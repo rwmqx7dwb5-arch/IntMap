@@ -1,0 +1,731 @@
+{
+ "country": "ZAF",
+ "atomSet": "zaf-provinces-1994@fbdf94d",
+ "scope": {
+  "from": "1994-04-27",
+  "to": "2006-02-28"
+ },
+ "polityNote": "First-level provinces of the Republic of South Africa from the start of the interim Constitution until the day before the 2006 provincial redetermination. Each atom is a historical provincial multipolygon from Adrian Frith’s pinned CC0 dataset at the supplied precision. Its original official shapefile is unidentified. Schedule 1 and the Municipal Demarcation Board map corroborate province membership and the broad outline. Court evidence confirms the pre-change assignments of Matatiele and Umzimkhulu. Renamings and spelling changes reuse the same outline.",
+ "units": [
+  {
+   "id": "ZAF:EasternCape@1994-04-27",
+   "names": {
+    "en": "Eastern Cape",
+    "ja": "東ケープ州"
+   },
+   "wikidata": "Q130840",
+   "spans": [
+    {
+     "from": "1994-04-27",
+     "precision": "day",
+     "to": "2006-03-01",
+     "atoms": [
+      "ZAF-1994-EC"
+     ],
+     "sources": [
+      {
+       "url": "https://www.justice.gov.za/trc/legal/sacon93.htm",
+       "title": "Constitution of the Republic of South Africa, Act 200 of 1993, section 124 and Schedule 1",
+       "says": "Establishes nine named provinces, defines their district membership and commences on 27 April 1994.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www3.saflii.org/za/cases/ZACC/2006/12.html",
+       "title": "Constitutional Court, Matatiele Municipality and Others v President and Others (No. 2), 2006",
+       "says": "Identifies Matatiele in KwaZulu-Natal and Umzimkhulu in the Eastern Cape before the 2006 changes.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www.gov.za/news/justice-and-constitutional-development-impact-implementation-constitution-twelfth-amendment",
+       "title": "Department of Justice and Constitutional Development, implementation of the Twelfth Amendment",
+       "says": "Confirms 1 March 2006 as the date of the provincial boundary redetermination and explains the change to municipal boundaries.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://github.com/afrith/historical-boundary-data/blob/fbdf94d8a561814510f5d62ec552d6d67f3488e6/provinces-1994.geojson",
+       "title": "Adrian Frith, historical boundary data — 1994 provincial outlines, fixed CC0 edition",
+       "says": "Supplies nine historical multipolygons. The publisher reports an official shapefile of unidentified origin and a statutory correction to the Drumleary and Stanford farm polygons.",
+       "accessed": "2026-12-05"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ZAF:EasternTransvaal@1994-04-27",
+   "names": {
+    "en": "Eastern Transvaal",
+    "ja": "東トランスヴァール州"
+   },
+   "wikidata": "Q132410",
+   "spans": [
+    {
+     "from": "1994-04-27",
+     "precision": "day",
+     "to": "1995-09-20",
+     "atoms": [
+      "ZAF-1994-ET"
+     ],
+     "sources": [
+      {
+       "url": "https://www.justice.gov.za/trc/legal/sacon93.htm",
+       "title": "Constitution of the Republic of South Africa, Act 200 of 1993, section 124 and Schedule 1",
+       "says": "Establishes nine named provinces, defines their district membership and commences on 27 April 1994.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www.gov.za/sites/default/files/gcis_document/201409/a44-95.pdf",
+       "title": "Constitution of the Republic of South Africa Second Amendment Act 44 of 1995, sections 13 and 15",
+       "says": "Published 20 September 1995. Section 13 replaces Eastern Transvaal and Northern Transvaal with Mpumalanga and Northern Province.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://github.com/afrith/historical-boundary-data/blob/fbdf94d8a561814510f5d62ec552d6d67f3488e6/provinces-1994.geojson",
+       "title": "Adrian Frith, historical boundary data — 1994 provincial outlines, fixed CC0 edition",
+       "says": "Supplies nine historical multipolygons. The publisher reports an official shapefile of unidentified origin and a statutory correction to the Drumleary and Stanford farm polygons.",
+       "accessed": "2026-12-05"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ZAF:Mpumalanga@1995-09-20",
+   "names": {
+    "en": "Mpumalanga",
+    "ja": "ムプマランガ州"
+   },
+   "wikidata": "Q132410",
+   "spans": [
+    {
+     "from": "1995-09-20",
+     "precision": "day",
+     "to": "2006-03-01",
+     "atoms": [
+      "ZAF-1994-ET"
+     ],
+     "sources": [
+      {
+       "url": "https://www.gov.za/sites/default/files/gcis_document/201409/a44-95.pdf",
+       "title": "Constitution of the Republic of South Africa Second Amendment Act 44 of 1995, sections 13 and 15",
+       "says": "Published 20 September 1995. Section 13 replaces Eastern Transvaal and Northern Transvaal with Mpumalanga and Northern Province.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www.gov.za/news/justice-and-constitutional-development-impact-implementation-constitution-twelfth-amendment",
+       "title": "Department of Justice and Constitutional Development, implementation of the Twelfth Amendment",
+       "says": "Confirms 1 March 2006 as the date of the provincial boundary redetermination and explains the change to municipal boundaries.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://github.com/afrith/historical-boundary-data/blob/fbdf94d8a561814510f5d62ec552d6d67f3488e6/provinces-1994.geojson",
+       "title": "Adrian Frith, historical boundary data — 1994 provincial outlines, fixed CC0 edition",
+       "says": "Supplies nine historical multipolygons. The publisher reports an official shapefile of unidentified origin and a statutory correction to the Drumleary and Stanford farm polygons.",
+       "accessed": "2026-12-05"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ZAF:KwaZuluNatalInterim@1994-04-27",
+   "names": {
+    "en": "KwaZulu/Natal",
+    "ja": "クワズール・ナタール州"
+   },
+   "wikidata": "Q81725",
+   "spans": [
+    {
+     "from": "1994-04-27",
+     "precision": "day",
+     "to": "1997-02-04",
+     "atoms": [
+      "ZAF-1994-KZN"
+     ],
+     "sources": [
+      {
+       "url": "https://www.justice.gov.za/trc/legal/sacon93.htm",
+       "title": "Constitution of the Republic of South Africa, Act 200 of 1993, section 124 and Schedule 1",
+       "says": "Establishes nine named provinces, defines their district membership and commences on 27 April 1994.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www3.saflii.org/za/cases/ZACC/2006/12.html",
+       "title": "Constitutional Court, Matatiele Municipality and Others v President and Others (No. 2), 2006",
+       "says": "Identifies Matatiele in KwaZulu-Natal and Umzimkhulu in the Eastern Cape before the 2006 changes.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www.gov.za/sites/default/files/gcis_document/201409/act108of1996s.pdf#page=48",
+       "title": "Constitution of the Republic of South Africa, Act 108 of 1996, section 103",
+       "says": "Lists KwaZulu-Natal and North West with revised orthography and preserves the boundaries existing at commencement.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www.justice.gov.za/legislation/constitution/amendments.html",
+       "title": "Department of Justice and Constitutional Development, commencement of the 1996 Constitution",
+       "says": "Records commencement of the 1996 Constitution on 4 February 1997.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://github.com/afrith/historical-boundary-data/blob/fbdf94d8a561814510f5d62ec552d6d67f3488e6/provinces-1994.geojson",
+       "title": "Adrian Frith, historical boundary data — 1994 provincial outlines, fixed CC0 edition",
+       "says": "Supplies nine historical multipolygons. The publisher reports an official shapefile of unidentified origin and a statutory correction to the Drumleary and Stanford farm polygons.",
+       "accessed": "2026-12-05"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ZAF:KwaZuluNatal@1997-02-04",
+   "names": {
+    "en": "KwaZulu-Natal",
+    "ja": "クワズール・ナタール州"
+   },
+   "wikidata": "Q81725",
+   "spans": [
+    {
+     "from": "1997-02-04",
+     "precision": "day",
+     "to": "2006-03-01",
+     "atoms": [
+      "ZAF-1994-KZN"
+     ],
+     "sources": [
+      {
+       "url": "https://www.gov.za/sites/default/files/gcis_document/201409/act108of1996s.pdf#page=48",
+       "title": "Constitution of the Republic of South Africa, Act 108 of 1996, section 103",
+       "says": "Lists KwaZulu-Natal and North West with revised orthography and preserves the boundaries existing at commencement.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www.justice.gov.za/legislation/constitution/amendments.html",
+       "title": "Department of Justice and Constitutional Development, commencement of the 1996 Constitution",
+       "says": "Records commencement of the 1996 Constitution on 4 February 1997.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www3.saflii.org/za/cases/ZACC/2006/12.html",
+       "title": "Constitutional Court, Matatiele Municipality and Others v President and Others (No. 2), 2006",
+       "says": "Identifies Matatiele in KwaZulu-Natal and Umzimkhulu in the Eastern Cape before the 2006 changes.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www.gov.za/news/justice-and-constitutional-development-impact-implementation-constitution-twelfth-amendment",
+       "title": "Department of Justice and Constitutional Development, implementation of the Twelfth Amendment",
+       "says": "Confirms 1 March 2006 as the date of the provincial boundary redetermination and explains the change to municipal boundaries.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://github.com/afrith/historical-boundary-data/blob/fbdf94d8a561814510f5d62ec552d6d67f3488e6/provinces-1994.geojson",
+       "title": "Adrian Frith, historical boundary data — 1994 provincial outlines, fixed CC0 edition",
+       "says": "Supplies nine historical multipolygons. The publisher reports an official shapefile of unidentified origin and a statutory correction to the Drumleary and Stanford farm polygons.",
+       "accessed": "2026-12-05"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ZAF:NorthWestInterim@1994-04-27",
+   "names": {
+    "en": "North-West",
+    "ja": "北西州"
+   },
+   "wikidata": "Q165956",
+   "spans": [
+    {
+     "from": "1994-04-27",
+     "precision": "day",
+     "to": "1997-02-04",
+     "atoms": [
+      "ZAF-1994-NW"
+     ],
+     "sources": [
+      {
+       "url": "https://www.justice.gov.za/trc/legal/sacon93.htm",
+       "title": "Constitution of the Republic of South Africa, Act 200 of 1993, section 124 and Schedule 1",
+       "says": "Establishes nine named provinces, defines their district membership and commences on 27 April 1994.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www.gov.za/sites/default/files/gcis_document/201409/act108of1996s.pdf#page=48",
+       "title": "Constitution of the Republic of South Africa, Act 108 of 1996, section 103",
+       "says": "Lists KwaZulu-Natal and North West with revised orthography and preserves the boundaries existing at commencement.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www.justice.gov.za/legislation/constitution/amendments.html",
+       "title": "Department of Justice and Constitutional Development, commencement of the 1996 Constitution",
+       "says": "Records commencement of the 1996 Constitution on 4 February 1997.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://github.com/afrith/historical-boundary-data/blob/fbdf94d8a561814510f5d62ec552d6d67f3488e6/provinces-1994.geojson",
+       "title": "Adrian Frith, historical boundary data — 1994 provincial outlines, fixed CC0 edition",
+       "says": "Supplies nine historical multipolygons. The publisher reports an official shapefile of unidentified origin and a statutory correction to the Drumleary and Stanford farm polygons.",
+       "accessed": "2026-12-05"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ZAF:NorthWest@1997-02-04",
+   "names": {
+    "en": "North West",
+    "ja": "北西州"
+   },
+   "wikidata": "Q165956",
+   "spans": [
+    {
+     "from": "1997-02-04",
+     "precision": "day",
+     "to": "2006-03-01",
+     "atoms": [
+      "ZAF-1994-NW"
+     ],
+     "sources": [
+      {
+       "url": "https://www.gov.za/sites/default/files/gcis_document/201409/act108of1996s.pdf#page=48",
+       "title": "Constitution of the Republic of South Africa, Act 108 of 1996, section 103",
+       "says": "Lists KwaZulu-Natal and North West with revised orthography and preserves the boundaries existing at commencement.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www.justice.gov.za/legislation/constitution/amendments.html",
+       "title": "Department of Justice and Constitutional Development, commencement of the 1996 Constitution",
+       "says": "Records commencement of the 1996 Constitution on 4 February 1997.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www.gov.za/news/justice-and-constitutional-development-impact-implementation-constitution-twelfth-amendment",
+       "title": "Department of Justice and Constitutional Development, implementation of the Twelfth Amendment",
+       "says": "Confirms 1 March 2006 as the date of the provincial boundary redetermination and explains the change to municipal boundaries.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://github.com/afrith/historical-boundary-data/blob/fbdf94d8a561814510f5d62ec552d6d67f3488e6/provinces-1994.geojson",
+       "title": "Adrian Frith, historical boundary data — 1994 provincial outlines, fixed CC0 edition",
+       "says": "Supplies nine historical multipolygons. The publisher reports an official shapefile of unidentified origin and a statutory correction to the Drumleary and Stanford farm polygons.",
+       "accessed": "2026-12-05"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ZAF:NorthernCape@1994-04-27",
+   "names": {
+    "en": "Northern Cape",
+    "ja": "北ケープ州"
+   },
+   "wikidata": "Q132418",
+   "spans": [
+    {
+     "from": "1994-04-27",
+     "precision": "day",
+     "to": "2006-03-01",
+     "atoms": [
+      "ZAF-1994-NC"
+     ],
+     "sources": [
+      {
+       "url": "https://www.justice.gov.za/trc/legal/sacon93.htm",
+       "title": "Constitution of the Republic of South Africa, Act 200 of 1993, section 124 and Schedule 1",
+       "says": "Establishes nine named provinces, defines their district membership and commences on 27 April 1994.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www.gov.za/news/justice-and-constitutional-development-impact-implementation-constitution-twelfth-amendment",
+       "title": "Department of Justice and Constitutional Development, implementation of the Twelfth Amendment",
+       "says": "Confirms 1 March 2006 as the date of the provincial boundary redetermination and explains the change to municipal boundaries.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://github.com/afrith/historical-boundary-data/blob/fbdf94d8a561814510f5d62ec552d6d67f3488e6/provinces-1994.geojson",
+       "title": "Adrian Frith, historical boundary data — 1994 provincial outlines, fixed CC0 edition",
+       "says": "Supplies nine historical multipolygons. The publisher reports an official shapefile of unidentified origin and a statutory correction to the Drumleary and Stanford farm polygons.",
+       "accessed": "2026-12-05"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ZAF:NorthernTransvaal@1994-04-27",
+   "names": {
+    "en": "Northern Transvaal",
+    "ja": "北トランスヴァール州"
+   },
+   "wikidata": "Q134907",
+   "spans": [
+    {
+     "from": "1994-04-27",
+     "precision": "day",
+     "to": "1995-09-20",
+     "atoms": [
+      "ZAF-1994-NT"
+     ],
+     "sources": [
+      {
+       "url": "https://www.justice.gov.za/trc/legal/sacon93.htm",
+       "title": "Constitution of the Republic of South Africa, Act 200 of 1993, section 124 and Schedule 1",
+       "says": "Establishes nine named provinces, defines their district membership and commences on 27 April 1994.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www.justice.gov.za/constitution/history/act/AMEND/ACT95020.PDF",
+       "title": "Constitution of the Republic of South Africa Amendment Act 20 of 1995, sections 3–4",
+       "says": "Published 3 July 1995. Section 3 replaces the PWV and Orange Free State names and uses the expression Province of Northern Transvaal for a further substitution.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www.gov.za/sites/default/files/gcis_document/201409/a44-95.pdf",
+       "title": "Constitution of the Republic of South Africa Second Amendment Act 44 of 1995, sections 13 and 15",
+       "says": "Published 20 September 1995. Section 13 replaces Eastern Transvaal and Northern Transvaal with Mpumalanga and Northern Province.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://github.com/afrith/historical-boundary-data/blob/fbdf94d8a561814510f5d62ec552d6d67f3488e6/provinces-1994.geojson",
+       "title": "Adrian Frith, historical boundary data — 1994 provincial outlines, fixed CC0 edition",
+       "says": "Supplies nine historical multipolygons. The publisher reports an official shapefile of unidentified origin and a statutory correction to the Drumleary and Stanford farm polygons.",
+       "accessed": "2026-12-05"
+      }
+     ],
+     "dateNote": "Act 20 used “Province of Northern Transvaal”. This row follows the name in section 124 until Act 44 substituted its exact “Northern Transvaal” wording."
+    }
+   ]
+  },
+  {
+   "id": "ZAF:NorthernProvince@1995-09-20",
+   "names": {
+    "en": "Northern Province",
+    "ja": "北部州"
+   },
+   "wikidata": "Q134907",
+   "spans": [
+    {
+     "from": "1995-09-20",
+     "precision": "day",
+     "to": "2003-07-11",
+     "atoms": [
+      "ZAF-1994-NT"
+     ],
+     "sources": [
+      {
+       "url": "https://www.gov.za/sites/default/files/gcis_document/201409/a44-95.pdf",
+       "title": "Constitution of the Republic of South Africa Second Amendment Act 44 of 1995, sections 13 and 15",
+       "says": "Published 20 September 1995. Section 13 replaces Eastern Transvaal and Northern Transvaal with Mpumalanga and Northern Province.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www.justice.gov.za/legislation/acts/dojcd-acts-promoted-since94.pdf#page=22",
+       "title": "Department of Justice and Constitutional Development, Constitution Eleventh Amendment Act of 2003",
+       "says": "Records the renaming of Northern Province to Limpopo and commencement of the amendment on 11 July 2003.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://github.com/afrith/historical-boundary-data/blob/fbdf94d8a561814510f5d62ec552d6d67f3488e6/provinces-1994.geojson",
+       "title": "Adrian Frith, historical boundary data — 1994 provincial outlines, fixed CC0 edition",
+       "says": "Supplies nine historical multipolygons. The publisher reports an official shapefile of unidentified origin and a statutory correction to the Drumleary and Stanford farm polygons.",
+       "accessed": "2026-12-05"
+      }
+     ],
+     "dateNote": "Act 44 corrected section 124’s name on 20 September 1995. This span continues under the 1996 Constitution through the day before the 2003 renaming."
+    }
+   ]
+  },
+  {
+   "id": "ZAF:Limpopo@2003-07-11",
+   "names": {
+    "en": "Limpopo",
+    "ja": "リンポポ州"
+   },
+   "wikidata": "Q134907",
+   "spans": [
+    {
+     "from": "2003-07-11",
+     "precision": "day",
+     "to": "2006-03-01",
+     "atoms": [
+      "ZAF-1994-NT"
+     ],
+     "sources": [
+      {
+       "url": "https://www.justice.gov.za/legislation/acts/dojcd-acts-promoted-since94.pdf#page=22",
+       "title": "Department of Justice and Constitutional Development, Constitution Eleventh Amendment Act of 2003",
+       "says": "Records the renaming of Northern Province to Limpopo and commencement of the amendment on 11 July 2003.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www.gov.za/news/justice-and-constitutional-development-impact-implementation-constitution-twelfth-amendment",
+       "title": "Department of Justice and Constitutional Development, implementation of the Twelfth Amendment",
+       "says": "Confirms 1 March 2006 as the date of the provincial boundary redetermination and explains the change to municipal boundaries.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://github.com/afrith/historical-boundary-data/blob/fbdf94d8a561814510f5d62ec552d6d67f3488e6/provinces-1994.geojson",
+       "title": "Adrian Frith, historical boundary data — 1994 provincial outlines, fixed CC0 edition",
+       "says": "Supplies nine historical multipolygons. The publisher reports an official shapefile of unidentified origin and a statutory correction to the Drumleary and Stanford farm polygons.",
+       "accessed": "2026-12-05"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ZAF:OrangeFreeState@1994-04-27",
+   "names": {
+    "en": "Orange Free State",
+    "ja": "オレンジ自由州"
+   },
+   "wikidata": "Q160284",
+   "spans": [
+    {
+     "from": "1994-04-27",
+     "precision": "day",
+     "to": "1995-07-03",
+     "atoms": [
+      "ZAF-1994-OFS"
+     ],
+     "sources": [
+      {
+       "url": "https://www.justice.gov.za/trc/legal/sacon93.htm",
+       "title": "Constitution of the Republic of South Africa, Act 200 of 1993, section 124 and Schedule 1",
+       "says": "Establishes nine named provinces, defines their district membership and commences on 27 April 1994.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www.justice.gov.za/constitution/history/act/AMEND/ACT95020.PDF",
+       "title": "Constitution of the Republic of South Africa Amendment Act 20 of 1995, sections 3–4",
+       "says": "Published 3 July 1995. Section 3 replaces the PWV and Orange Free State names and uses the expression Province of Northern Transvaal for a further substitution.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://github.com/afrith/historical-boundary-data/blob/fbdf94d8a561814510f5d62ec552d6d67f3488e6/provinces-1994.geojson",
+       "title": "Adrian Frith, historical boundary data — 1994 provincial outlines, fixed CC0 edition",
+       "says": "Supplies nine historical multipolygons. The publisher reports an official shapefile of unidentified origin and a statutory correction to the Drumleary and Stanford farm polygons.",
+       "accessed": "2026-12-05"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ZAF:FreeState@1995-07-03",
+   "names": {
+    "en": "Free State",
+    "ja": "自由州"
+   },
+   "wikidata": "Q160284",
+   "spans": [
+    {
+     "from": "1995-07-03",
+     "precision": "day",
+     "to": "2006-03-01",
+     "atoms": [
+      "ZAF-1994-OFS"
+     ],
+     "sources": [
+      {
+       "url": "https://www.justice.gov.za/constitution/history/act/AMEND/ACT95020.PDF",
+       "title": "Constitution of the Republic of South Africa Amendment Act 20 of 1995, sections 3–4",
+       "says": "Published 3 July 1995. Section 3 replaces the PWV and Orange Free State names and uses the expression Province of Northern Transvaal for a further substitution.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www.cogta.gov.za/cgta_2016/wp-content/uploads/2025/03/Policy-Review-on-Provincial-and-Local-Government.pdf#page=68",
+       "title": "Department of Cooperative Governance, Policy Review, map 2 on printed page 19",
+       "says": "Reproduces the Municipal Demarcation Board map of the nine 1994–2006 provinces, including the Eastern Cape enclave within KwaZulu-Natal.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www.gov.za/news/justice-and-constitutional-development-impact-implementation-constitution-twelfth-amendment",
+       "title": "Department of Justice and Constitutional Development, implementation of the Twelfth Amendment",
+       "says": "Confirms 1 March 2006 as the date of the provincial boundary redetermination and explains the change to municipal boundaries.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://github.com/afrith/historical-boundary-data/blob/fbdf94d8a561814510f5d62ec552d6d67f3488e6/provinces-1994.geojson",
+       "title": "Adrian Frith, historical boundary data — 1994 provincial outlines, fixed CC0 edition",
+       "says": "Supplies nine historical multipolygons. The publisher reports an official shapefile of unidentified origin and a statutory correction to the Drumleary and Stanford farm polygons.",
+       "accessed": "2026-12-05"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ZAF:PretoriaWitwatersrandVereeniging@1994-04-27",
+   "names": {
+    "en": "Pretoria-Witwatersrand-Vereeniging",
+    "ja": "プレトリア・ウィットウォーターズランド・フェリーニヒング州"
+   },
+   "wikidata": "Q133083",
+   "spans": [
+    {
+     "from": "1994-04-27",
+     "precision": "day",
+     "to": "1995-07-03",
+     "atoms": [
+      "ZAF-1994-PWV"
+     ],
+     "sources": [
+      {
+       "url": "https://www.justice.gov.za/trc/legal/sacon93.htm",
+       "title": "Constitution of the Republic of South Africa, Act 200 of 1993, section 124 and Schedule 1",
+       "says": "Establishes nine named provinces, defines their district membership and commences on 27 April 1994.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www.justice.gov.za/constitution/history/act/AMEND/ACT95020.PDF",
+       "title": "Constitution of the Republic of South Africa Amendment Act 20 of 1995, sections 3–4",
+       "says": "Published 3 July 1995. Section 3 replaces the PWV and Orange Free State names and uses the expression Province of Northern Transvaal for a further substitution.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://github.com/afrith/historical-boundary-data/blob/fbdf94d8a561814510f5d62ec552d6d67f3488e6/provinces-1994.geojson",
+       "title": "Adrian Frith, historical boundary data — 1994 provincial outlines, fixed CC0 edition",
+       "says": "Supplies nine historical multipolygons. The publisher reports an official shapefile of unidentified origin and a statutory correction to the Drumleary and Stanford farm polygons.",
+       "accessed": "2026-12-05"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ZAF:Gauteng@1995-07-03",
+   "names": {
+    "en": "Gauteng",
+    "ja": "ハウテン州"
+   },
+   "wikidata": "Q133083",
+   "spans": [
+    {
+     "from": "1995-07-03",
+     "precision": "day",
+     "to": "2006-03-01",
+     "atoms": [
+      "ZAF-1994-PWV"
+     ],
+     "sources": [
+      {
+       "url": "https://www.justice.gov.za/constitution/history/act/AMEND/ACT95020.PDF",
+       "title": "Constitution of the Republic of South Africa Amendment Act 20 of 1995, sections 3–4",
+       "says": "Published 3 July 1995. Section 3 replaces the PWV and Orange Free State names and uses the expression Province of Northern Transvaal for a further substitution.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www.gov.za/news/justice-and-constitutional-development-impact-implementation-constitution-twelfth-amendment",
+       "title": "Department of Justice and Constitutional Development, implementation of the Twelfth Amendment",
+       "says": "Confirms 1 March 2006 as the date of the provincial boundary redetermination and explains the change to municipal boundaries.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://github.com/afrith/historical-boundary-data/blob/fbdf94d8a561814510f5d62ec552d6d67f3488e6/provinces-1994.geojson",
+       "title": "Adrian Frith, historical boundary data — 1994 provincial outlines, fixed CC0 edition",
+       "says": "Supplies nine historical multipolygons. The publisher reports an official shapefile of unidentified origin and a statutory correction to the Drumleary and Stanford farm polygons.",
+       "accessed": "2026-12-05"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ZAF:WesternCape@1994-04-27",
+   "names": {
+    "en": "Western Cape",
+    "ja": "西ケープ州"
+   },
+   "wikidata": "Q127167",
+   "spans": [
+    {
+     "from": "1994-04-27",
+     "precision": "day",
+     "to": "2006-03-01",
+     "atoms": [
+      "ZAF-1994-WC"
+     ],
+     "sources": [
+      {
+       "url": "https://www.justice.gov.za/trc/legal/sacon93.htm",
+       "title": "Constitution of the Republic of South Africa, Act 200 of 1993, section 124 and Schedule 1",
+       "says": "Establishes nine named provinces, defines their district membership and commences on 27 April 1994.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www.cogta.gov.za/cgta_2016/wp-content/uploads/2025/03/Policy-Review-on-Provincial-and-Local-Government.pdf#page=68",
+       "title": "Department of Cooperative Governance, Policy Review, map 2 on printed page 19",
+       "says": "Reproduces the Municipal Demarcation Board map of the nine 1994–2006 provinces, including the Eastern Cape enclave within KwaZulu-Natal.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www.gov.za/news/justice-and-constitutional-development-impact-implementation-constitution-twelfth-amendment",
+       "title": "Department of Justice and Constitutional Development, implementation of the Twelfth Amendment",
+       "says": "Confirms 1 March 2006 as the date of the provincial boundary redetermination and explains the change to municipal boundaries.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://github.com/afrith/historical-boundary-data/blob/fbdf94d8a561814510f5d62ec552d6d67f3488e6/provinces-1994.geojson",
+       "title": "Adrian Frith, historical boundary data — 1994 provincial outlines, fixed CC0 edition",
+       "says": "Supplies nine historical multipolygons. The publisher reports an official shapefile of unidentified origin and a statutory correction to the Drumleary and Stanford farm polygons.",
+       "accessed": "2026-12-05"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "counts": [
+  {
+   "date": "1994-04-27",
+   "n": 9,
+   "sources": [
+    {
+     "url": "https://www.justice.gov.za/trc/legal/sacon93.htm",
+     "title": "Constitution of the Republic of South Africa, Act 200 of 1993, section 124 and Schedule 1",
+     "says": "Establishes nine named provinces, defines their district membership and commences on 27 April 1994.",
+     "accessed": "2026-12-05"
+    }
+   ]
+  },
+  {
+   "date": "1997-02-04",
+   "n": 9,
+   "sources": [
+    {
+     "url": "https://www.gov.za/sites/default/files/gcis_document/201409/act108of1996s.pdf#page=48",
+     "title": "Constitution of the Republic of South Africa, Act 108 of 1996, section 103",
+     "says": "Lists KwaZulu-Natal and North West with revised orthography and preserves the boundaries existing at commencement.",
+     "accessed": "2026-12-05"
+    },
+    {
+     "url": "https://www.justice.gov.za/legislation/constitution/amendments.html",
+     "title": "Department of Justice and Constitutional Development, commencement of the 1996 Constitution",
+     "says": "Records commencement of the 1996 Constitution on 4 February 1997.",
+     "accessed": "2026-12-05"
+    }
+   ]
+  },
+  {
+   "date": "2006-02-28",
+   "n": 9,
+   "sources": [
+    {
+     "url": "https://www.cogta.gov.za/cgta_2016/wp-content/uploads/2025/03/Policy-Review-on-Provincial-and-Local-Government.pdf#page=68",
+     "title": "Department of Cooperative Governance, Policy Review, map 2 on printed page 19",
+     "says": "Reproduces the Municipal Demarcation Board map of the nine 1994–2006 provinces, including the Eastern Cape enclave within KwaZulu-Natal.",
+     "accessed": "2026-12-05"
+    },
+    {
+     "url": "https://www.gov.za/news/justice-and-constitutional-development-impact-implementation-constitution-twelfth-amendment",
+     "title": "Department of Justice and Constitutional Development, implementation of the Twelfth Amendment",
+     "says": "Confirms 1 March 2006 as the date of the provincial boundary redetermination and explains the change to municipal boundaries.",
+     "accessed": "2026-12-05"
+    }
+   ]
+  }
+ ]
+}

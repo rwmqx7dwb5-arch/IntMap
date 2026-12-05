@@ -1,7 +1,7 @@
 {
   "gov": {
     "note": "これは「まだ果たしていない義務」の台帳であって、免責ではない。 Every entry is a bundle or a builder that does not yet state its own provenance as a value. The gate fails on anything NOT in here, and fails again when the counts are larger than reality — so a repair always shrinks this file, and nothing may be added to it except by a round that says in DEV-NOTES.md why the structure could not state it instead (.agents/rules/no-ad-hoc-hardcoding.md §6).",
-    "generatedAt": "2026-12-03T19:22:06.212Z",
+    "generatedAt": "2026-12-04T11:56:48.997Z",
     "declaredBy": "scripts/data-governance.mjs",
     "cadence": "static"
   },
@@ -3563,9 +3563,7 @@
         "integrity.rows",
         "integrity.missing",
         "integrity.outOfRange",
-        "integrity.duplicates",
-        "precedence.rank",
-        "precedence.over"
+        "integrity.duplicates"
       ],
       "why": "facet-undeclared"
     },
@@ -5667,7 +5665,7 @@
   "unreadableDeclaration": [],
   "counts": {
     "undeclared": 272,
-    "undeclaredFacets": 3999,
+    "undeclaredFacets": 3997,
     "updateFailureExposed": 0,
     "shardsWithoutIndex": 0,
     "unreadableDeclaration": 0

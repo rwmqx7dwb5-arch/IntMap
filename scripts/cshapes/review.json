@@ -149,6 +149,27 @@
  ],
  "edges": [
   {
+   "id": "serbia-state-union-succession-2006",
+   "gw": 340,
+   "upstream": [2006, 6, 6],
+   "at": [2006, 6, 3],
+   "history": "Montenegro declared independence on 3 June 2006. Under Article 60 of the Constitutional Charter the Republic of Serbia continued the State Union's UN membership that day. Its National Assembly adopted the domestic succession responsibilities resolution on 5 June. Date Serbia's existing June 2006 outline from 3 June.",
+   "sources": [
+    { "cite": "United Nations Treaty Collection, historical entries for Serbia and Montenegro", "url": "https://treaties.un.org/Pages/HistoricalInfo.aspx?clang=_en" },
+    { "cite": "National Assembly of the Republic of Serbia, resolution on successor responsibilities, 5 June 2006", "url": "https://www.parlament.gov.rs/akti/doneti-zakoni/u-sazivu-od-27-januara-2004.1.00.1035.html" }
+   ]
+  },
+  {
+   "id": "montenegro-independence-2006",
+   "gw": 341,
+   "upstream": [2006, 6, 12],
+   "at": [2006, 6, 3],
+   "history": "The National Assembly of Montenegro adopted the Declaration of Independence on 3 June 2006. Montenegro assumed responsibility for international relations on that date. Date Montenegro's existing June 2006 outline from 3 June.",
+   "sources": [
+    { "cite": "United Nations Treaty Collection, historical entries for Montenegro", "url": "https://treaties.un.org/Pages/HistoricalInfo.aspx?clang=_en" }
+   ]
+  },
+  {
    "id": "korea-annexation-1910",
    "wd": "Q495558",
    "gw": 730,
@@ -837,6 +858,22 @@
   }
  },
  "notes": [
+  {
+   "about": ["serbia-state-union-succession-2006"],
+   "gw": 340,
+   "s": [2006, 6, 3],
+   "e": [2006, 6, 5],
+   "en": "Serbia continued the State Union's international membership when Montenegro declared independence on 3 June 2006. Serbia's National Assembly adopted a resolution on successor responsibilities on 5 June. The outline is CShapes' June 2006 outline of Serbia.",
+   "jp": "2006年6月3日にモンテネグロが独立を宣言し、セルビアは国家連合の国際機関での加盟資格を継承しました。セルビア国民議会は6月5日に継承に伴う職務を決議しました。輪郭は CShapes の2006年6月のセルビアです。"
+  },
+  {
+   "about": ["montenegro-independence-2006"],
+   "gw": 341,
+   "s": [2006, 6, 3],
+   "e": [2006, 6, 11],
+   "en": "Montenegro declared independence and assumed responsibility for international relations on 3 June 2006. The outline is CShapes' June 2006 outline of Montenegro.",
+   "jp": "モンテネグロ議会は2006年6月3日に独立を宣言し、同日から対外関係を担当しました。輪郭は CShapes の2006年6月のモンテネグロです。"
+  },
   {
    "about": ["kuril-1875"],
    "gw": 740,

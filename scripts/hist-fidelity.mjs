@@ -57,6 +57,8 @@ import zlib from 'node:zlib';
 import { measure, status as knowStatus, KNOW, grid as kGrid, scan as kScan } from '../js/hist-knowledge.js';
 /* (hist-coverage-depth) the records spliced into the first tier — the one list js/time-admin1.js draws */
 import { HIST_ADMIN_GAPS } from '../js/border-coast.js';
+import { unitPieces, readOutlineRoles, outlineRoleStart } from './histadmin/outline-parts.mjs';
+import { checkFillRole } from './build-hist-admin-fill.mjs';
 import { pickSheet, pieceIn, reviewedClioTitle } from '../js/hist-sheet-pick.js';
 /* (hist-admin-continuity) the ground a tracking source covers unchanged — a function, so the import cycle is harmless */
 import { continuityAt } from './hist-continuity.mjs';
@@ -364,7 +366,7 @@ export function firstLevelAt(bs, y) {
 }
 /* ⚠ (hist-admin-continuity) COVERAGE IS WHAT THE MAP CAN DRAW ON KNOWN HISTORY: the first-level units the records hold
    at the date, AND the ground where a tracking source covers today's units unchanged (js/admin-continuity.js «T» —
-   ISO 3166-2's history, Wikidata's stated inception, a researched system date, a record saying its unit is still
+   ISO 3166-2's history, documented unit continuity, a researched system date, a record saying its unit is still
    today's), because there today's subdivisions ARE the date's (利用者の規則 (C), 2026-12-02). A present-day unit is
    counted when its outline's own centre lies on «T»; a unit on changed or unknown ground is not. */
 function continuityUnits(bs, y) {
@@ -404,48 +406,57 @@ function landShares(m) {
 
 /* ══ 3b. THE HOLES, AND WHY EACH ONE IS A HOLE ════════════════════════════════════════════
    (hist-coverage) «足せない国は穴として、理由と観測日付を記録する». A polity the measure finds
-   less than whole is a hole, and the uncovered part of it lies over present-day countries whose
-   units data/hist-admin-fill.js either draws, or refuses for a reason it now writes into the
-   bundle (`refused`). So each hole is broken down by the present-day country under its uncovered
-   ground — Natural Earth's own outline set, data/admin1-world.json.gz, the same one the fill is
-   built from — and each share states why that ground is empty in that year:
-     undated / no-identifier / no-set-floor / never-whole   the fill's own refusal (with its counts)
-     before-set-floor   the country's present-day units are drawn only from the latest founding
-                        any of them states, and that is after this year
-     withheld           the fill draws this country at this date, but not this ground: the era
-                        record places it in another polity, or it is a unit left to OpenHistoricalMap
-                        that OpenHistoricalMap does not cover at this date
-     no-outline         the land lies in no present-day unit of the outline set
+   less than whole is a hole, and the uncovered part of it lies over present-day units that
+   data/hist-admin-fill.js either draws or does not draw at that date. (hist-fill-unit-dates) The fill decides
+   PER UNIT, so the reason is asked per unit: each cell of Natural Earth's own outline set
+   (data/admin1-world.json.gz, the set the fill is built from, with its sourced pieces —
+   scripts/histadmin/outline-parts.mjs) knows its unit, and each hole's uncovered ground is broken down
+   by (present-day country, reason). One country may carry several entries:
+     before-own-date   the unit or its sourced role in its present country began after this date —
+                       [YYYYMMDD] (or [earliest, latest] over the units of the share)
+     after-own-end     the unit's stated lives (P576 / a reused code's predecessor, shipped as `lives`)
+                       do not reach this date — [YYYYMMDD] of the last stated end before it
+     part-absent       a source states this piece was not part of the unit then (outline-parts.json) —
+                       [YYYYMMDD] of its return
+     before-formation  an undated unit, before its country's verified formation (the fill's `floor`) — [YYYYMMDD]
+     no-identifier     the unit carries no ISO 3166-2 or placeholder code (the fill's `refused`)
+     withheld          the unit may be drawn at this date, but not this ground: the era record places it
+                       elsewhere or across two polities, or OpenHistoricalMap or a researched record
+                       answers for it and does not cover it now
+     no-outline        Natural Earth’s physical coastline identifies land outside present-day subdivision outlines
    The ledger is a PHOTOGRAPH and the gate re-takes it: data/hist-coverage-holes.json must equal
    what the shipped bundles measure, so a round that fills a hole has to re-record the ledger and
    cannot leave a stale reason standing ([[intmap-discovered-list-is-a-photograph]]). */
 export const HOLES = 'data/hist-coverage-holes.json';
-const HOLES_NOTE = 'The work list, toward a target of 100%: every land whose history is known carries its first-level subdivisions on every date. A hole here is not yet filled; coverage rounds read this list as what to fill next, by present-day country and reason. The breakdown uses the present outlines and the Natural Earth physical coast to identify land. Per measured year: [polity, % of its measured outline carrying a first-level unit, cells (0.25°), [[present-day ISO3 under the uncovered land, % of that land, reason, …]]]. Re-recorded by node scripts/hist-fidelity.mjs --update; npm run check:histfidelity fails when it is not what the shipped bundles measure.';
+const HOLES_NOTE = 'The work list, toward a target of 100%: every land whose history is known carries its first-level subdivisions on every date. A hole here is not yet filled; coverage rounds read this list as what to fill next, by present-day country and reason. The present outlines and Natural Earth’s physical coastline identify land. Per measured year: [polity, % of its land carrying a first-level unit, cells (0.25°), [[present-day ISO3 under the uncovered ground, % of that ground, reason, …]]] — the reason is asked of each present-day unit, so one country may carry several entries. The 5% reporting threshold is applied to the country’s combined share. Re-recorded by node scripts/hist-fidelity.mjs --update; npm run check:histfidelity fails when it is not what the shipped bundles measure.';
 /* the reasons, as data — so a reader of the ledger does not need this file to know what a code means */
-const HOLE_REASONS = {
-  undated: 'Wikidata states a founding (P571) for fewer than three, or fewer than half, of this country\'s present-day first-level units — [stated, units]',
-  'no-identifier': 'a present-day unit of this country carries no ISO 3166-2 or HASC code, so the country cannot be answered whole — [stated, units]',
-  'no-set-floor': 'dated, but no unit\'s own statement gives the set a floor — [stated, units]',
-  'never-whole': 'on no date can every present-day unit of this country be drawn: the lives Wikidata states for its units are never in force together (an outline set older than a reform, beside units dated only after it), or the era record places one across two polities — [stated, units]',
-  'before-set-floor': 'the present-day units are drawn only from the latest founding any of them states — [YYYYMMDD]',
-  withheld: 'the country is drawn at this date, but not this ground: the era record places it elsewhere, or OpenHistoricalMap answers for it and does not cover it now',
+export const HOLE_REASONS = {
+  'before-own-date': "the unit's founding (Wikidata P571) or its cited start as a subdivision of its present country (scripts/histadmin/outline-parts.json) is after this date — [YYYYMMDD], or [earliest, latest] over the units of this share",
+  'after-own-end': 'the lives Wikidata states for these units (P576, or a reused code\'s predecessor) do not reach this date — [YYYYMMDD], or [earliest, latest]: the last stated end before it',
+  'part-absent': 'a cited source (scripts/histadmin/outline-parts.json) states this piece was not part of the unit at this date — [YYYYMMDD], or [earliest, latest]: the day it returned',
+  'before-formation': 'Wikidata dates none of these units, and the fill carries each back only to its country\'s verified formation: the CShapes run of the country holding its ground on CShapes\' last day, or the country\'s researched system date, whichever is later — [YYYYMMDD], or [earliest, latest]',
+  'no-identifier': 'the present-day unit carries no ISO 3166-2 or placeholder code, so nothing about its dates can be joined',
+  withheld: 'the unit may be drawn at this date, but not this ground: the era record places it elsewhere or across two polities, or OpenHistoricalMap or a researched record answers for it and does not cover it now',
   'no-outline': 'Natural Earth physical coastline identifies land outside the present-day subdivision outlines',
-  '*': 'present-day countries each under less than 5% of the uncovered ground, together',
+  '*': 'present-day countries each under 5% of the uncovered ground, together',
 };
-const HOLE_SHARE_MIN = 5;   /* a present-day country under less than 5% of a hole's ground is folded into «other» */
+const HOLE_SHARE_MIN = 5;   /* countries below 5% of a hole's ground are folded into «other» */
 let _ne = null;
-function neGrid() {
+/* (hist-fill-unit-dates) `cell` holds the present-day COUNTRY of each 0.25° cell (as before) and `ucell` the UNIT —
+   one entry of `units` per piece of the outline set, so the Amami Islands' cells are Kagoshima's (JP-46) */
+export function neGrid() {
   if (_ne) return _ne;
   const ne = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(ROOT, 'data', 'admin1-world.json.gz'))));
   const G = kGrid(RES), win = { x0: -180, y0: -90, res: RES, NX: G.NX, NY: G.NY };
-  const iso = [], ix = new Map(), cell = new Int16Array(G.NX * G.NY).fill(-1), codeIso = new Map();
-  for (const f of ne.f) {
-    if (!ix.has(f.i)) { ix.set(f.i, iso.length); iso.push(f.i); }
-    const k = ix.get(f.i);
-    const code = String(f.n || '').split('|').find((p) => /^[A-Z]{2}-[A-Z0-9]{1,3}~?$/.test(p));
-    if (code) codeIso.set(code, f.i);
-    const g = f.g, polys = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
-    for (const p of polys) kScan(win, p, (j, i0, i1) => { const base = j * G.NX; for (let i = i0; i <= i1; i++) cell[base + i] = k; });
+  const iso = [], ix = new Map(), cell = new Int16Array(G.NX * G.NY).fill(-1), ucell = new Int32Array(G.NX * G.NY).fill(-1), codeIso = new Map(), units = [];
+  for (const u of unitPieces(ne)) {
+    if (!ix.has(u.iso3)) { ix.set(u.iso3, iso.length); iso.push(u.iso3); }
+    const k = ix.get(u.iso3);
+    if (u.code) codeIso.set(u.code, u.iso3);
+    for (const p of u.pieces) {
+      const ui = units.push({ code: u.code, iso3: u.iso3, absent: p.absent || [] }) - 1;
+      for (const poly of p.polys) kScan(win, poly, (j, i0, i1) => { const base = j * G.NX; for (let i = i0; i <= i1; i++) { cell[base + i] = k; ucell[base + i] = ui; } });
+    }
   }
   let coast;
   const land = new Int8Array(cell.length);
@@ -457,28 +468,44 @@ function neGrid() {
     }
     return land[k] > 0;
   }
-  return (_ne = { G, iso, cell, codeIso, landAt });
+  return (_ne = { G, iso, cell, ucell, units, codeIso, landAt });
 }
 function fillOf(bs) { const x = bs.find((q) => /admin-fill/.test(q.file)); return x ? x.b : null; }
-/** why the ground under present-day country `c` (an ISO3, or null = no unit's outline) carries no
- *  first-level unit on 1 July `y` — one of HOLE_REASONS. Shared by the ledger (`holes`) and the
- *  area-ranked backlog (`gaps`) so the two cannot give different reasons for the same ground. */
-function holeWhy(bs, y) {
-  const { codeIso } = neGrid(), fill = fillOf(bs) || {};
-  const refused = fill.refused || {}, inc = fill.inception || {};
-  const floor = new Map();
-  for (const [code, s] of Object.entries(inc)) { const c = codeIso.get(code); if (c && (!floor.has(c) || s > floor.get(c))) floor.set(c, s); }
-  const t = y * 10000 + 701;
-  return (c) => {
-    if (c == null) return ['no-outline'];
-    if (refused[c]) return refused[c];
-    if (floor.has(c) && t < floor.get(c)) return ['before-set-floor', floor.get(c)];
+/** why the ground under present-day unit `ui` (an index into neGrid().units, or -1 = no unit's outline) carries no
+ *  first-level unit on 1 July `y` — [reason, …extra], one of HOLE_REASONS. Shared by the ledger (`holes`) and the
+ *  area-ranked backlog (`gaps`) so the two cannot give different reasons for the same ground. The fill's own
+ *  evidence is read per unit alongside any sourced start of the unit's subdivision role. */
+export function holeWhy(bs, y, roles = readOutlineRoles()) {
+  const { units } = neGrid(), fill = fillOf(bs) || {};
+  const inc = fill.inception || {}, lives = fill.lives || {}, floor = fill.floor || {};
+  const t = y * 10000 + 701, memo = new Map();
+  const ask = (ui) => {
+    const u = units[ui];
+    if (!u.code) return ['no-identifier'];
+    const gone = u.absent.find(([a, b]) => t >= a && t < b);
+    if (gone) return ['part-absent', gone[1]];
+    const L = lives[u.code] || (inc[u.code] != null ? [[inc[u.code], null]] : null);
+    const roleStart = outlineRoleStart(roles, u.code, u.iso3);
+    const first = Math.max(L?.length ? Math.min(...L.map(([s]) => s)) : -Infinity, roleStart ?? -Infinity);
+    if (t < first) return ['before-own-date', first];
+    if (L?.length) {
+      if (!L.some(([s, e]) => t >= s && (e == null || t < e))) return ['after-own-end', Math.max(...L.filter(([, e]) => e != null && e <= t).map(([, e]) => e))];
+      return ['withheld'];
+    }
+    if (floor[u.code] && t < floor[u.code][0]) return ['before-formation', floor[u.code][0]];
     return ['withheld'];
   };
+  return (ui) => {
+    if (ui == null || ui < 0) return ['no-outline'];
+    if (!memo.has(ui)) memo.set(ui, ask(ui));
+    return memo.get(ui);
+  };
 }
+/* the extra of one (country, reason) share: the one date its units give, or the earliest and latest of them */
+const shareExtra = (dates) => { if (!dates.size) return []; const v = [...dates].sort((a, b) => a - b); return v.length === 1 ? [v[0]] : [v[0], v[v.length - 1]]; };
 export function holes(bs, y, m = null) {
   if (!m) m = measure(politiesAt(y), firstLevelAt(bs, y), RES);
-  const { iso, cell, landAt } = neGrid();
+  const { units, ucell, landAt } = neGrid();
   const why = holeWhy(bs, y);
   const out = [];
   /* the per-cell arrays measure() just filled: cid (which polity) and cov (covered) */
@@ -489,17 +516,24 @@ export function holes(bs, y, m = null) {
     const c = cid[k]; if (c < 0 || cov[k]) continue;
     const t2 = want.get(c); if (!t2) continue;
     if (!landAt(k)) continue;
-    const ii = cell[k], key = ii < 0 ? null : iso[ii];
-    t2.set(key, (t2.get(key) || 0) + 1);
+    const ui = ucell[k], w = why(ui), key = (ui < 0 ? '' : units[ui].iso3) + '|' + w[0];
+    let e = t2.get(key); if (!e) t2.set(key, e = { n: 0, dates: new Set() });
+    e.n++;
+    for (const x of w.slice(1)) e.dates.add(x);
   }
   for (const p of m.per) {
     const t2 = want.get(p.ix); if (!t2?.size) continue;
-    const un = [...t2.values()].reduce((sum, n) => sum + n, 0), parts = [];
+    const un = [...t2.values()].reduce((sum, { n }) => sum + n, 0), parts = [];
+    const countryCells = new Map();
+    for (const [key, { n }] of t2) {
+      const [country] = key.split('|');
+      countryCells.set(country, (countryCells.get(country) || 0) + n);
+    }
     let other = 0;
-    for (const [c, n] of [...t2].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0])))) {
-      const share = Math.round(1000 * n / un) / 10;
-      if (share < HOLE_SHARE_MIN) { other += n; continue; }
-      parts.push([c || '', share, ...why(c)]);
+    for (const [key, e] of [...t2].sort((a, b) => b[1].n - a[1].n || a[0].localeCompare(b[0]))) {
+      const [country, reason] = key.split('|');
+      if (Math.round(1000 * countryCells.get(country) / un) / 10 < HOLE_SHARE_MIN) { other += e.n; continue; }
+      parts.push([country, Math.round(1000 * e.n / un) / 10, reason, ...shareExtra(e.dates)]);
     }
     if (other) parts.push(['*', Math.round(1000 * other / un) / 10]);
     out.push([p.nm, Math.round(p.pct * 10) / 10, p.cells, parts]);
@@ -514,15 +548,15 @@ export function holes(bs, y, m = null) {
  *  to choose what to fill next. Only ground a polity holds on `y` is counted, and `m` must be the
  *  measure of that same year. Returns Map «ISO3|reason» → { km2, polities: Map name → km2 }. */
 export function gaps(bs, y, m) {
-  const { G, iso, cell, landAt } = neGrid(), why = holeWhy(bs, y);
+  const { G, units, ucell, landAt } = neGrid(), why = holeWhy(bs, y);
   const cid = m.cells.cid, cov = m.cells.cov, out = new Map();
   const KM = 111.195, nameOf = new Map(m.per.map((p) => [p.ix, p.nm]));
   for (let k = 0; k < cid.length; k++) {
     const c = cid[k]; if (c < 0 || cov[k] || !landAt(k)) continue;
     const j = Math.floor(k / G.NX), lat = -90 + (j + 0.5) * RES;
     const km2 = RES * RES * KM * KM * Math.cos(lat * Math.PI / 180);
-    const ii = cell[k], code = ii < 0 ? null : iso[ii];
-    const key = (code || '') + '|' + why(code)[0];
+    const ui = ucell[k];
+    const key = (ui < 0 ? '' : units[ui].iso3) + '|' + why(ui)[0];
     let e = out.get(key); if (!e) out.set(key, e = { km2: 0, polities: new Map() });
     e.km2 += km2;
     const nm = nameOf.get(c) || '?';
@@ -734,43 +768,41 @@ export function csNameProblems(ctx) {
   return { out, yearOnly };
 }
 
-/* ══ 6. A CARRIED-BACK UNIT IS NOT DRAWN BEFORE ITS COUNTRY'S SET WAS COMPLETE ═════════════════════
-   (hist-fidelity-sweep) data/hist-admin-fill.js drew Japan's 45 prefectures from 1881-02-07: the build
-   took each code's EARLIEST stated inception, and a refounded unit states several — 香川県 1871, 1875 and
-   1888-12-03 — so 1881-1888 drew Kagawa over 愛媛県, Nara over 大阪府, Toyama / Saga / Miyazaki before
-   1883. The bundle now carries the latest inception each code states (`inception`), and this re-derives
-   from the shipped bytes the two things a row claims: it is not drawn before its own last founding, and
-   not before the latest founding any unit of its country states (the whole-country set floor). A gap
-   record without that evidence cannot be measured, and says so. */
-export function fillInceptionProblems(bs) {
+/* ══ 6. (hist-fidelity-sweep → hist-fill-unit-dates) A CARRIED-BACK ROW BEFORE ITS OWN UNIT'S FLOOR
+   data/hist-admin-fill.js once drew Japan's 45 prefectures from 1881-02-07 (a refounded unit's EARLIEST stated
+   inception) and later cut every undated unit at the latest founding of its country's dated units. Each row now
+   claims one thing — it is not drawn before its OWN unit's floor — and the bundle carries the evidence: `inception`
+   (the latest founding Wikidata states for the code), `lives` (every stated life, where there are several or one
+   ends) and `floor` (the derived floor of a unit Wikidata does not date: [YYYYMMDD, why]). A cited role in the
+   present-day parent also constrains that unit. A gap record without inception or floor evidence cannot be measured. */
+export function fillInceptionProblems(bs, roles = readOutlineRoles()) {
   const out = [];
   for (const { file, b } of bs) {
     if (!/admin-fill/.test(file)) continue;
     const inc = b.inception;
     if (!inc || typeof inc !== 'object') { out.push(['fill-inception-unstated', file + ' carries no `inception` — the floor its rows are drawn from cannot be re-derived']); continue; }
-    /* ⚠ (hist-coverage) THE COUNTRY OF A CODE IS THE OUTLINE SET'S, NOT ITS PREFIX. This read «UA-43 → UA →
-       whichever country a drawn UA-row names», and Natural Earth — the set the build admits countries by —
-       files Crimea (UA-43, Wikidata 1991-02-12) and Sevastopol (UA-40) under RUS. Once the ranked join dated
-       UA-43, the prefix gave Ukraine a 1991 floor the build never applied, and the gate read 16 correct
-       Ukrainian rows as drawn too early. The code's country is asked of data/admin1-world.json.gz itself;
-       the prefix is only the fallback for a code that set does not hold. */
-    const iso3Of = new Map(), { codeIso } = neGrid();
-    for (const f of b.feats) iso3Of.set(String(f[10]).split('-')[0], f[11]);
-    const countryOf = (code) => codeIso.get(code) || iso3Of.get(code.split('-')[0]);
-    const F = new Map();
-    for (const [code, s] of Object.entries(inc)) { const c = countryOf(code); if (c && (!F.has(c) || s > F.get(c))) F.set(c, s); }
     /* (hist-fill-never-whole) a code SEVERAL Wikidata items hold (a reform reused it) has one life per item, and
        its `inception` is the earliest of them; a row of it must then lie inside ONE life — not in the gap between
        the predecessor's dissolution and the successor's founding, nor across it */
-    const lives = b.lives || {};
-    const bad = [];
+    const lives = b.lives || {}, floor = b.floor || {};
+    const roleCheck = checkFillRole(b, { roles });
+    const bad = [], none = [];
     for (const f of b.feats) {
       const s = f[2] * 10000 + f[3] * 100 + f[4], e = f[5] * 10000 + f[6] * 100 + f[7];
-      const own = inc[f[10]], floor = F.get(f[11]), L = lives[f[10]];
+      const code = f[10], own = inc[code] != null ? inc[code] : floor[code] ? floor[code][0] : null, L = lives[code];
+      if (roleCheck) {
+        if (!roleCheck(code, f[11], s, e, f)) bad.push(f[0] + ' ' + code + ' from ' + s + ' to ' + e + ' outside its admitted subdivision role');
+        continue;
+      }
+      if (own == null) { none.push(code); continue; }
+      const roleStart = outlineRoleStart(roles, code, f[11]);
       const outside = L && !L.some(([ls, le]) => s >= ls && (le == null || e <= le));
-      if ((own != null && s < own) || (floor != null && s < floor) || outside) bad.push(f[0] + ' ' + f[10] + ' from ' + [f[2], f[3], f[4]].join('-') + (outside ? ' outside every stated life ' + JSON.stringify(L) : ' (own ' + own + ', country ' + floor + ')'));
+      const row = f[0] + ' ' + code + ' from ' + [f[2], f[3], f[4]].join('-');
+      if (roleStart != null && s < roleStart) bad.push(row + ' before its subdivision role began (' + roleStart + ')');
+      else if (s < own || outside) bad.push(row + (outside ? ' outside every stated life ' + JSON.stringify(L) : ' (own floor ' + own + (inc[code] != null ? ', stated' : ', derived: ' + floor[code][1]) + ')'));
     }
-    if (bad.length) out.push(['fill-before-inception', bad.length + ' row(s) of ' + file + ' are drawn before a founding Wikidata states for them or for their country — ' + bad.slice(0, 6).join('; ')]);
+    if (none.length) out.push(['fill-floor-unstated', none.length + ' row(s) of ' + file + ' carry neither a stated inception nor a derived floor for their unit — ' + [...new Set(none)].slice(0, 6).join(', ')]);
+    if (bad.length) out.push(['fill-before-inception', bad.length + ' row(s) of ' + file + ' are drawn before their own unit\'s floor — ' + bad.slice(0, 6).join('; ')]);
   }
   return out;
 }
@@ -961,7 +993,7 @@ async function main() {
 
   const fip = fillInceptionProblems(bs);
   for (const [tag, msg] of fip) say(false, tag, msg);
-  if (!fip.length) say(true, 'fill-inception', 'no carried-back row is drawn before its own latest stated founding or its country\'s');
+  if (!fip.length) say(true, 'fill-inception', 'no carried-back row is drawn before its own unit\'s floor (its stated founding, or the derived floor the bundle ships)');
 
   const csn = csNameProblems(era);
   for (const [tag, msg] of csn.out) say(false, tag, msg);

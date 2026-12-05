@@ -116,12 +116,12 @@ test('③ 1950: one name candidate per prefecture, not one per island', () => {
 });
 
 /* ── ④ ─────────────────────────────────────────────────────────────────────────────────────────── */
-test('④ the carried-back Japan begins 1888-12-03 — the latest founding its prefectures state — and the gate re-derives it', () => {
+test('④ every carried-back Japanese prefecture starts on or after its OWN floor — and the gate re-derives it', () => {
   const fill = load('data/hist-admin-fill.js');
   const jp = fill.feats.filter((f) => f[11] === 'JPN');
   assert.ok(jp.length >= 40);
   assert.ok(jp.every((f) => ymd(f[2], f[3], f[4]) >= 18881203), 'a Japanese row starts before 1888-12-03');
-  assert.equal(fill.inception['JP-37'], 18881203, 'Kagawa\'s last founding');
+  assert.equal(fill.wikidata.inception['JP-37'], 18881203, 'Kagawa\'s last founding travels with the evidence');
   assert.deepEqual(fillInceptionProblems([{ file: 'data/hist-admin-fill.js', b: fill }]), []);
   /* the shipped defect: every Japanese row from 1881-02-07 */
   const bad = structuredClone(fill);
@@ -133,7 +133,7 @@ test('④ the carried-back Japan begins 1888-12-03 — the latest founding its p
   assert.equal(fillInceptionProblems([{ file: 'data/hist-admin-fill.js', b: none }])[0][0], 'fill-inception-unstated');
 });
 
-test('④ the builder keeps every stated inception and draws from the last; an earlier incarnation\'s end is not this one\'s', async () => {
+test('④ the builder keeps every stated inception; an earlier incarnation\'s end is not this one\'s', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'histfill-'));
   const v = (d) => ({ type: 'literal', value: d });
   const row = (code, q, inc, dis) => ({ code: v(code), item: v('http://www.wikidata.org/entity/' + q), ...(inc ? { inc: v(inc) } : {}), ...(dis ? { dis: v(dis) } : {}) });
@@ -148,12 +148,14 @@ test('④ the builder keeps every stated inception and draws from the last; an e
   ]));
   process.env.INTMAP_HISTFILL_CACHE = dir;
   try {
-    const { wikidataSpans } = await import('../scripts/build-hist-admin-fill.mjs');
+    const { unitLives, wikidataSpans, OPEN_END } = await import('../scripts/build-hist-admin-fill.mjs');
     const m = await wikidataSpans();
     assert.equal(m.get('JP-37').s, 18881203);
     assert.equal(m.get('JP-37').e, null, 'the 1876 merger ended an earlier Kagawa');
     assert.deepEqual(m.get('JP-37').ss.sort(), [18711226, 18750905, 18881203]);
     assert.equal(m.get('JP-18').s, 18810207);
+    assert.deepEqual(unitLives(m.get('JP-37'), null, 10000101, { trackedFrom: 18800101 })
+      .map((x) => [x.start, x.end]), [[18881203, OPEN_END]], 'the current Kagawa uses its own founding inside the tracked period');
   } finally { delete process.env.INTMAP_HISTFILL_CACHE; fs.rmSync(dir, { recursive: true, force: true }); }
 });
 

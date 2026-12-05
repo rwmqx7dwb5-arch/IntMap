@@ -15,8 +15,15 @@ import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { makeAdminStats, KIND_LABEL } from '../js/admin-stats.js';
 import { makeAtlasAdmin1 } from '../js/atlas-admin1.js';
+import { pointInRing } from '../scripts/histborders/geom.mjs';
 
 const gz = (p) => JSON.parse(gunzipSync(readFileSync(new URL('../' + p, import.meta.url))).toString('utf8'));
+const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
+const bundle = (p) => {
+  const raw = read(p);
+  return JSON.parse(raw.slice(raw.indexOf('=') + 1, raw.lastIndexOf(';')));
+};
+const stamp = (f, i) => f[i] * 10000 + f[i + 1] * 100 + f[i + 2];
 const REAL = gz('data/admin-stats.json.gz');
 const real = makeAdminStats({ data: REAL });
 const synth = (units, methods) => makeAdminStats({ data: { units: { 'iso3166-2': units }, methods: methods || { Q1: { en: 'census' }, Q2: { en: 'estimate' } }, source: 's', builtAt: 'x' } });
@@ -110,23 +117,83 @@ test('⑥ NUTS: the colouring joins Eurostat\'s boundaries to Wikidata\'s figure
   assert.equal((await real.nutsBoundaries({ type: 'FeatureCollection', features: [] })).why, 'no-boundaries');
 });
 
-test('⑦ the historical join is by code, only for the years the unit exists, and says the outline is today\'s', async () => {
-  const bundle = { inception: { 'AA-01': 19530101, 'AA-02': 20200101 }, feats: [['Alpha', 4, 2020, 1, 1, 9999, 12, 31, [[1]], {}, 'AA-01', 'AAA'], ['Beta', 4, 2020, 1, 1, 9999, 12, 31, [[2]], {}, 'AA-02', 'AAA']] };
+test('⑦ the historical join uses the in-force outline and preserves the unit’s lifespan guard', () => {
+  const bundle = { inception: { 'AA-01': 19530101, 'AA-02': 20200101 }, feats: [
+    ['Alpha', 4, 1980, 1, 1, 2021, 7, 1, [[1]], {}, 'AA-01', 'AAA'],
+    ['Beta', 4, 2020, 1, 1, 9999, 12, 31, [[2]], {}, 'AA-02', 'AAA'],
+  ] };
   const unit = { inc: '1953-01-01', s: [['1990-01-01', 5, null]] };
   const ok = real.historicalAt(bundle, 'AA-01', 1990, unit);
   assert.ok(ok.ok); assert.equal(ok.outline, 'present-day'); assert.equal(ok.inceptionYear, 1953); assert.deepEqual(ok.outlines, ['Alpha']);
+  assert.equal(ok.day, 19900701);
+  assert.deepEqual(ok.outlineRows, [0]);
   assert.equal(real.historicalAt(bundle, 'AA-01', 1900, unit).why, 'unit-not-yet-established', 'before the unit existed: refused, by the bundle\'s own stated inception');
   assert.equal(real.historicalAt(bundle, 'AA-02', 1990, null).why, 'unit-not-yet-established');
   assert.equal(real.historicalAt(bundle, 'ZZ-99', 1990, unit).why, 'no-outline-for-code', 'no outline for a code: nothing is matched by name');
   assert.equal(real.historicalAt(bundle, 'AA-01', 1990, { inc: '1995-01-01' }).why, 'unit-not-yet-established', 'the statistic\'s own lifespan refuses too');
+  assert.equal(real.historicalAt(bundle, 'AA-01', '1990-05-31', { inc: '1990-06-01' }).why, 'unit-not-yet-established');
+  assert.equal(real.historicalAt(bundle, 'AA-01', '1990-07-01', { dis: '1990-06-30' }).why, 'unit-abolished');
+  assert.equal(real.historicalAt(bundle, 'AA-01', '2021-07-01', unit).why, 'no-outline-for-date');
+  assert.equal(real.historicalAt(bundle, 'AA-01', '2021-02-29', unit).why, 'invalid-outline-date');
 });
 
-test('⑧ the real fill bundle: most of its coded units join to a statistics unit by ISO 3166-2, measured', async () => {
-  globalThis.window = globalThis; (0, eval)(readFileSync(new URL('../data/hist-admin-fill.js', import.meta.url), 'utf8'));
-  const b = globalThis.__HISTADMFILL; assert.ok(b && b.feats.length > 1000);
-  const keys = new Set(b.feats.map((f) => f[10]));
-  const joined = [...keys].filter((k) => REAL.units['iso3166-2'][k]).length;
-  assert.ok(joined / keys.size > 0.85, 'only ' + joined + ' of ' + keys.size + ' coded outlines join to a statistic by code');
-  const jp = [...keys].find((k) => /^JP-/.test(k) && REAL.units['iso3166-2'][k]);
-  const r = real.historicalAt(b, jp, 2015, REAL.units['iso3166-2'][jp]); assert.ok(r.ok, jp + ' ' + JSON.stringify(r)); assert.equal(r.outline, 'present-day');
+test('⑧ the real fill keeps historical statistic joins and measures the modern coverage separately', async (t) => {
+  const fill = bundle('data/hist-admin-fill.js');
+  const cshapes = bundle('data/cshapes.js');
+  const present = (Math.max(...cshapes.feats.map((f) => f[5])) + 1) * 10000 + 101;
+  const historical = new Set(fill.feats.filter((f) => stamp(f, 2) < present).map((f) => f[10]));
+  const all = new Set(fill.feats.map((f) => f[10]));
+  const modern = [...all].filter((code) => !historical.has(code));
+  const stats = REAL.units['iso3166-2'];
+  const dated = (code) => stats[code]?.s.some(([date, value]) => date && Number.isFinite(value));
+  const historicalJoined = [...historical].filter((code) => stats[code]).length;
+  const historicalDated = [...historical].filter(dated).length;
+  const modernJoined = modern.filter((code) => stats[code]).length;
+  t.diagnostic(`Historical: ${historicalJoined}/${historical.size} coded joins (${historicalDated} dated); modern-only: ${modernJoined}/${modern.length}; total: ${historicalJoined + modernJoined}/${all.size}`);
+  assert.ok(historicalDated / historical.size > 0.85, 'most historical shapes need a dated statistic');
+
+  const published = JSON.parse(read('scripts/histadmin/published-fill-lives.json')).units;
+  const previousJoins = [...new Set(Object.keys(published).map((key) => key.split('/')[1]))].filter((code) => stats[code]);
+  t.diagnostic(`Previously published coded joins still represented: ${previousJoins.filter((code) => all.has(code)).length}/${previousJoins.length}`);
+  const publishedHistorical = [...new Set(Object.entries(published).filter(([, windows]) => windows.some(([start]) => start < present))
+    .map(([key]) => key.split('/')[1]))].filter(dated);
+  assert.ok(publishedHistorical.length > 0);
+  assert.deepEqual(publishedHistorical.filter((code) => !historical.has(code)), [], 'previously published historical joins still have a historical row');
+
+  for (const code of ['AU-NSW', 'NZ-AUK']) {
+    assert.ok(dated(code), code + ' needs a sourced population statement');
+    const r = real.historicalAt(fill, code, '2023-07-01', stats[code]);
+    assert.ok(r.ok, code + ' ' + JSON.stringify(r));
+  }
+  const angola = 'AO-CCU';
+  assert.ok((await real.valueAt('iso3166-2', angola, { year: 2014 })).ok);
+  assert.equal(real.historicalAt(fill, angola, 2014, stats[angola]).why, 'no-outline-for-date',
+    'a population statement does not establish an old draw window');
+});
+
+test('⑨ Kagoshima’s published outline rows follow the two islands’ separate return dates', () => {
+  const fill = bundle('data/hist-admin-fill.js');
+  const at = (date) => {
+    const r = real.historicalAt(fill, 'JP-46', date);
+    assert.ok(r.ok && r.outline === 'present-day', JSON.stringify(r));
+    return r.outlineRows;
+  };
+  const tokara = [129.87, 29.85], amami = [129.5, 28.35];
+  const holds = (rows, point) => rows.some((i) => fill.feats[i][8].some(([outer, ...holes]) =>
+    pointInRing(point, fill.rings[outer]) && holes.every((hole) => !pointInRing(point, fill.rings[hole]))));
+  const mainland = at('1946-01-29');
+  assert.equal(mainland.length, 1);
+  const before = at('1946-01-28');
+  assert.ok(holds(before, tokara) && holds(before, amami));
+  assert.ok(!holds(mainland, tokara) && !holds(mainland, amami));
+  assert.deepEqual(at('1952-02-09'), mainland);
+  const tokaraReturn = at('1952-02-10');
+  assert.ok(mainland.every((i) => tokaraReturn.includes(i)));
+  assert.equal(tokaraReturn.length, 2);
+  assert.ok(holds(tokaraReturn, tokara) && !holds(tokaraReturn, amami));
+  assert.deepEqual(at('1953-12-24'), tokaraReturn);
+  const amamiReturn = at('1953-12-25');
+  assert.ok(tokaraReturn.every((i) => amamiReturn.includes(i)));
+  assert.equal(amamiReturn.length, 3);
+  assert.ok(holds(amamiReturn, tokara) && holds(amamiReturn, amami));
 });

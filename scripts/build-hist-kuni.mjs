@@ -77,7 +77,10 @@ const OUT = path.resolve(ROOT, argOf('--out', 'data/hist-kuni.js'));
 const TOL = parseFloat(argOf('--tol', '0.0007'));    /* half a cell — takes the staircase off, keeps the shape */
 const QUANT = Math.pow(10, parseInt(argOf('--dec', '5'), 10));   /* 5 decimals = ~1 m; the cell is ~112 m */
 const CACHE = path.resolve(argOf('--cache', path.join(process.env.TEMP || '/tmp', 'kuni-raster-cache')));
-const MIN_CELLS = 12;   /* a ring under a dozen cells is raster noise, not an island */
+/* a raster CODE (a whole province's cells) under a dozen cells is noise, not a province — read per code at the grouping
+   below, never per ring: every ring of a kept code is traced (≥ 5 vertices), so islets stay (隠岐国 ships 48 parts,
+   measured 2026-12-03). The island provinces this bundle does not carry (壱岐・対馬・淡路…) are OpenHistoricalMap's. */
+const MIN_CELLS = 12;
 
 const Z = 10, TS = 256, WORLD = TS * (1 << Z);
 const RASTER_REPO = 'Asukana/Ryoseikoku_20230626_TSV';

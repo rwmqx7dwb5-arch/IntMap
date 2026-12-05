@@ -163,6 +163,12 @@ window.IntMapHistBundles = (function () {
       for (k = 0; k < n; k++) { x += a[2 * k]; y += a[2 * k + 1]; out[k] = [x / sc, y / sc]; }
       return out;
     }
+    function gapPool(global, off, nRings, nFeats, gi, record) {
+      var pool = { global: global, off: off, nRings: nRings, nFeats: nFeats, gi: gi,
+        precision: record.precision || null, dateSemantics: record.dateSemantics || null };
+      if (record.boundaryPolicy != null) pool.boundaryPolicy = record.boundaryPolicy;
+      return pool;
+    }
     function openTiled(global, dirs) {
       var main = dirs[0], h = {}, k, parts = [{ dir: main, rOff: 0, fOff: 0, cOff: 0, gi: -1 }];
       var nR = main.head.nRings, nF = main.head.nFeats, nC = main.chunks.length, span = main.span.slice();
@@ -177,7 +183,7 @@ window.IntMapHistBundles = (function () {
           parts.push({ dir: g, rOff: nR, fOff: nF, cOff: nC, gi: gi });
           h.gapSrcs = (h.gapSrcs || []).concat(g.head.src ? [g.head.src] : []);
           h.gapSrc = h.gapSrcs.join(' · ') || null;
-          h.gapPools.push({ global: g.global, off: nR, nRings: g.head.nRings, nFeats: g.head.nFeats, gi: gi, precision: g.head.precision || null, dateSemantics: g.head.dateSemantics || null });
+          h.gapPools.push(gapPool(g.global, nR, g.head.nRings, g.head.nFeats, gi, g.head));
           /* the record's own dates, by its own row — `head` put them there (see `rowDates`) */
           (h.gapDates || (h.gapDates = []))[gi] = g.head.rowDates || null;
           for (k = 0; k < g.span.length; k++) span.push(g.span[k]);
@@ -425,7 +431,7 @@ window.IntMapHistBundles = (function () {
             for (k = 0; k < X.feats.length; k++) d.feats.push(splicedGapRow(X.feats[k], off, k, gi));
             d.gapSrcs = (d.gapSrcs || []).concat(X.src ? [X.src] : []);
             d.gapSrc = d.gapSrcs.join(' · ') || null;
-            d.gapPools.push({ global: g.global, off: off, nRings: X.rings.length, nFeats: X.feats.length, gi: gi, precision: X.precision || null, dateSemantics: X.dateSemantics || null });
+            d.gapPools.push(gapPool(g.global, off, X.rings.length, X.feats.length, gi, X));
             /* ⚠ (hist-coverage-depth) a gap row's column 10 is null after the splice, so it cannot address
                `d.dates`; a record that states its own dates (a surveyed one) keys them by its own row, which
                is column 11. They ride on the head as plain data — this runs on another thread, and the
@@ -1000,6 +1006,7 @@ window.IntMapHistBundles = (function () {
       if (Array.isArray(h.gapPools)) M.gapPools = h.gapPools.map((g) => {
         if (!g) return null;
         const view = { rings: new Array(g.nRings), feats: new Array(g.nFeats), precision: g.precision };
+        if (g.boundaryPolicy != null) view.boundaryPolicy = g.boundaryPolicy;
         if (globalOfObj) globalOfObj.set(view, g.global);
         return Object.assign({}, g, { view });
       });

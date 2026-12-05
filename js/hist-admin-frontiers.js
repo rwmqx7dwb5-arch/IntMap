@@ -22,6 +22,12 @@ const REVIEWS = [
   { ...VICTORIA_COUNTIES, ...COLONIAL_PERIOD, id: 'victoria-south-australia', sides: [904, 903], record: 'cshapes' },
 ];
 
+// The KRP dossier uses current ADM2 atoms, including this overland section
+// of the later Sino-DPRK frontier, for its full span. It is a polygon
+// approximation, with no period evidence for ink along this particular path.
+const PAEKTU = { id: 'paektu-east-of-lake', set: 'histadmrecon_east_asia',
+  source: 'recon:KRP-provinces-1700', from: 17000101, until: 19541030 };
+
 /* Allow one original 0.004° overview step plus the independent guide's
  * 0.001° simplification. This is for identifying a county's exterior,
  * never for joining the country and county by proximity alone. */
@@ -230,6 +236,7 @@ export function partitionNativeFrontiers(features, evidence, corroborated, guide
 
 const inForce = (review, day) => day >= review.from && day < review.until;
 export const isSharedFrontierDay = day => REVIEWS.some(review => inForce(review, day));
+export const isAnachronisticFrontierDay = (day, set = PAEKTU.set) => set === PAEKTU.set && inForce(PAEKTU, day);
 
 let guides;
 let pending;
@@ -256,8 +263,34 @@ function observesBothSides(review, evidence) {
     && evidence.strokes?.some(f => f.properties?._rec === review.record && review.sides.includes(ownerOf(f)));
 }
 
-function identifiedExterior(features, guide, exclusive = false) {
-  return samePlace(features, guide.map(line), { epsKm: GUIDE_TOLERANCE_KM, captureEra: true, exclusive, preserveUnmatched: exclusive });
+function identifiedExterior(features, guide, { excluded, exclusive = false } = {}) {
+  return samePlace(features, guide.map(line), { epsKm: GUIDE_TOLERANCE_KM, captureEra: true, excluded, exclusive, preserveUnmatched: exclusive });
+}
+
+/* Keep track of the runs actually cut, so the meter can compare their surviving
+ * parts over their drawn extent. Each untouched run keeps its original coordinates. */
+export function withoutAnachronisticFrontierInk(features, day, table = guides) {
+  const unchanged = { retained: features, clipped: [] };
+  const guide = table?.[PAEKTU.id];
+  if (!guide?.length || !isAnachronisticFrontierDay(day)) return unchanged;
+  const { selected, rest } = partition(features, f => f.properties?._frontierSet === PAEKTU.set
+    && f.properties?._frontierSource === PAEKTU.source);
+  if (!selected.length) return unchanged;
+  const runs = selected.flatMap(feature => {
+    const { type, coordinates } = feature.geometry;
+    return type === 'LineString' ? [feature] : coordinates.map(path => ({ ...line(path), properties: feature.properties }));
+  });
+  const marked = runs.map((feature, run) => ({ ...feature, properties: { run } }));
+  // The reviewed path runs east to west. Do not extend it along the adjoining
+  // border, even where that border continues on a similar course.
+  const [path] = guide;
+  const { era, eraMatched, matchedKm } = identifiedExterior(marked, guide, { excluded: x => x > path[0][0] || x < path.at(-1)[0] });
+  if (!matchedKm) return unchanged;
+  const removed = new Set(eraMatched.map(f => f.properties.run));
+  const retained = rest.concat(runs.filter((_, run) => !removed.has(run)));
+  const clipped = era.filter(f => removed.has(f.properties.run))
+    .map(f => ({ ...f, properties: runs[f.properties.run].properties }));
+  return { retained, clipped };
 }
 
 /* The same drawn edge on both named colonies is their actual common stroke.
@@ -329,7 +362,7 @@ function withoutReviewedFrontierInk(features, day, evidence, table, reviews, mat
     const { selected, rest } = partition(result, f => (!align || !f.properties?._frontierOrigin) &&
       (!matchesRecord || matchesRecord(f, review)));
     if (!selected.length) continue;
-    const identified = identifiedExterior(selected, guide, align);
+    const identified = identifiedExterior(selected, guide, { exclusive: align });
     if (!identified.eraMatched?.length) continue;
     const shared = commonStroke(national, review.sides);
     if (align) {

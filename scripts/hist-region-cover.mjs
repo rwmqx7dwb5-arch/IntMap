@@ -14,11 +14,11 @@
  *                     (the CShapes end year) — sovereignty unchanged, so the present units are the default;
  *                   · a present-day first-level unit (data/admin1-world.json.gz, the outline set the fill
  *                     is built from) lies there;
- *                   · no first-level unit is drawn over it at y, including the current outline
- *                     where tracked continuity lets the map draw it;
- *                   · that unit records no founding after y (the fill's own `inception`, Wikidata P571).
- *                     A unit with no recorded founding is NOT exempt: no recorded change is the
- *                     evidence for continuity (history-coverage.md §2 item 2).
+ *                   · no first-level unit is drawn over it at y, including tracked present-day outlines
+ *                     that the map draws at this location;
+ *                   · the evidence used by the coverage ledger does not say today's unit or this part was absent.
+ *                 A Wikidata date whose administrative meaning has not been confirmed never proves absence.
+ *                 These cells remain in the total and have their own measured backlog, alongside other undrawn ground. Both backlogs are checked for increases.
  *                 Reported in km² per year, by present-day country.
  *    names      — measured HERE: every first-level unit drawn at y carries a label in some language
  *                 (a drawn unit without one is the «地方名が消えた» shape). Must be 0.
@@ -40,8 +40,8 @@
  * ==========================================================================*/
 import fs from 'node:fs';
 import path from 'node:path';
-import zlib from 'node:zlib';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { BUILDER_REASONS } from './hist-not-drawn.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const LEDGER = path.join(ROOT, 'scripts', 'hist-region-cover-ledger.json');
@@ -65,20 +65,6 @@ export function sweepYears() {
   return out;
 }
 
-/** the present-day unit under every grid cell: { codes:[{code,iso}], ucell:Int32Array } */
-export function presentUnits(K, G, RES, root = ROOT) {
-  const ne = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(root, 'data', 'admin1-world.json.gz'))).toString());
-  const win = { x0: -180, y0: -90, res: RES, NX: G.NX, NY: G.NY };
-  const codes = [], ucell = new Int32Array(G.NX * G.NY).fill(-1);
-  for (const f of ne.f) {
-    const code = String(f.n || '').split('|').find(p => /^[A-Z]{2}-[A-Z0-9]{1,3}~?$/.test(p)) || null;
-    const k = codes.length; codes.push({ code, iso: f.i });
-    const g = f.g, polys = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
-    for (const p of polys) K.scan(win, p, (j, i0, i1) => { const b = j * G.NX; for (let i = i0; i <= i1; i++) ucell[b + i] = k; });
-  }
-  return { codes, ucell };
-}
-
 /** a drawn unit has a name when the bundle states one in ANY language: f[0], or a label in f[9]. The map
     (js/time-admin1.js nameOf) shows the reader's language, else English, else any label the source wrote. */
 export function hasLabel(f) {
@@ -90,12 +76,10 @@ export function hasLabel(f) {
 
 /**
  * The pure judgement of one cell — exported so the rule is tested apart from the data.
- * @param {{same:boolean, unit:boolean, drawn:boolean, inception:number|null|undefined, year:number}} c
+ * @param {{same:boolean, unit:boolean, drawn:boolean, reason:string|undefined}} c
  */
-export function cellErased({ same, unit, drawn, inception, year }) {
-  if (!same || !unit || drawn) return false;
-  if (inception && inception > year * 10000 + 701) return false;   /* founded after this date: a recorded change */
-  return true;
+export function cellErased({ same, unit, drawn, reason }) {
+  return same && unit && !drawn && BUILDER_REASONS[reason] !== 'stated-otherwise';
 }
 
 export async function measureAll(years, root = ROOT) {
@@ -103,33 +87,38 @@ export async function measureAll(years, root = ROOT) {
   const { continuityAt } = await import(pathToFileURL(path.join(root, 'scripts', 'hist-continuity.mjs')).href);
   const K = await import(pathToFileURL(path.join(root, 'js', 'hist-knowledge.js')).href);
   const bs = HF.bundles();
-  const fill = (bs.find(q => /admin-fill/.test(q.file)) || { b: { inception: {} } }).b;
-  const inception = fill.inception || {};
-  const RES = K.KNOW.res, G = K.grid(RES);
-  const { codes, ucell } = presentUnits(K, G, RES, root);
+  const fill = bs.find(({ file }) => /admin-fill/.test(file))?.b;
+  const entityDates = fill?.wikidata?.inception || {};
+  const { units: outlines, ucell, G } = HF.neGrid();
+  const RES = G.res;
   const R0 = HF.politiesAt(SWEEP_TO), m0 = K.measure(R0, [], RES);
   const nowName = new Array(G.NX * G.NY).fill(null);
   for (let k = 0; k < m0.cells.cid.length; k++) { const c = m0.cells.cid[k]; if (c >= 0) nowName[k] = R0[c].nm; }
   const rows = [];
   for (const y of years) {
     const P = HF.politiesAt(y), units = HF.firstLevelAt(bs, y), m = K.measure(P, units, RES);
-    const { r } = continuityAt(bs, y * 10000 + 701);
-    let erased = 0, same = 0; const byIso = {};
+    const why = HF.holeWhy(bs, y), day = y * 10000 + 701;
+    const { r } = continuityAt(bs, day);
+    let erased = 0, unverifiedDates = 0, same = 0;
+    const byIso = {};
     for (let j = 0; j < G.NY; j++) {
       const w = Math.cos(G.latC(j) * Math.PI / 180) * (111.32 * RES) ** 2;
       for (let i = 0; i < G.NX; i++) {
         const k = j * G.NX + i, c = m.cells.cid[k];
         if (c < 0) continue;
-        const u = ucell[k], isSame = P[c].nm === nowName[k];
-        if (isSame && u >= 0) same += w;
-        const cd = u >= 0 ? codes[u].code : null;
-        if (!cellErased({ same: isSame, unit: u >= 0, drawn: !!m.cells.cov[k], inception: cd && inception[cd], year: y })) continue;
+        const u = ucell[k];
+        if (u < 0 || P[c].nm !== nowName[k]) continue;
+        same += w;
+        if (m.cells.cov[k] || !cellErased({ same: true, unit: true, drawn: false, reason: why(u)[0] })) continue;
         if (r.todayAt(G.lonC(i), G.latC(j))) continue;
-        erased += w; byIso[codes[u].iso] = (byIso[codes[u].iso] || 0) + w;
+        const { code, iso3 } = outlines[u];
+        if (code && entityDates[code] > day) unverifiedDates += w;
+        else erased += w;
+        byIso[iso3] = (byIso[iso3] || 0) + w;
       }
     }
     const nameless = units.filter(x => !hasLabel(x.f)).map(x => x.file);
-    rows.push({ year: y, sameKm2: Math.round(same), erasedKm2: Math.round(erased),
+    rows.push({ year: y, sameKm2: Math.round(same), erasedKm2: Math.round(erased), unverifiedDatesKm2: Math.round(unverifiedDates),
       byIso: Object.fromEntries(Object.entries(byIso).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, Math.round(v)])), nameless: nameless.length });
   }
   return rows;
@@ -145,7 +134,10 @@ export function judge(rows, ledger, today, root = ROOT) {
     const l = lent[r.year];
     if (r.erasedKm2 > 0 && l == null) problems.push(`${r.year}: ${r.erasedKm2} km² erased and the ledger lends this year nothing`);
     else if (r.erasedKm2 > (l || 0)) problems.push(`${r.year}: ${r.erasedKm2} km² erased > ${l} km² lent — a new erasure of ground that is the same as now`);
-    else if (expired && r.erasedKm2 > 0) problems.push(`${r.year}: the loan expired ${ledger.expires} with ${r.erasedKm2} km² still erased`);
+    const unverifiedDates = r.unverifiedDatesKm2 || 0;
+    const before = ledger?.unverifiedDates?.[r.year] || 0;
+    if (unverifiedDates > before) problems.push(`${r.year}: ${unverifiedDates} km² with unverified unit dates > ${before} km² previously missing`);
+    if (expired && r.erasedKm2 + unverifiedDates > 0) problems.push(`${r.year}: the loan expired ${ledger.expires} with ${r.erasedKm2 + unverifiedDates} km² still erased`);
   }
   let pkg = {};
   try { pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')); } catch { /* reported below */ }
@@ -167,18 +159,22 @@ async function main() {
   console.log(`check:histregioncover — the same ground as Now, ${years[0]}–${years[years.length - 1]} (every ${SWEEP_STEP} y; before ${SWEEP_FROM} the polity names cannot be matched to Now and are not measured)`);
   for (const r of rows) {
     const top = Object.entries(r.byIso).slice(0, 5).map(([k, v]) => `${k} ${v}`).join(', ');
-    console.log(`  ${r.year}  erased ${String(r.erasedKm2).padStart(9)} km² of ${r.sameKm2} km² unchanged${top ? '  — ' + top : ''}${r.nameless ? `  nameless ${r.nameless}` : ''}`);
+    const missing = r.erasedKm2 + r.unverifiedDatesKm2;
+    console.log(`  ${r.year}  erased ${String(missing).padStart(9)} km² of ${r.sameKm2} km² unchanged (${r.unverifiedDatesKm2} km² with unverified unit dates)${top ? '  — ' + top : ''}${r.nameless ? `  nameless ${r.nameless}` : ''}`);
   }
   if (args.includes('--update')) {
-    const prev = (ledger && ledger.years) || {}, next = {};
-    for (const r of rows) next[r.year] = prev[r.year] == null ? r.erasedKm2 : Math.min(prev[r.year], r.erasedKm2);
-    const out = { measured: today, expires: (ledger && ledger.expires) || null, why: (ledger && ledger.why) || '', years: { ...prev, ...next } };
+    const years = { ...ledger?.years }, unverifiedDates = { ...ledger?.unverifiedDates };
+    for (const r of rows) {
+      years[r.year] = Math.min(years[r.year] || 0, r.erasedKm2);
+      unverifiedDates[r.year] = Math.min(unverifiedDates[r.year] || 0, r.unverifiedDatesKm2);
+    }
+    const out = { ...ledger, measured: today, years, unverifiedDates };
     fs.writeFileSync(LEDGER, JSON.stringify(out, null, 1) + '\n');
     console.log(`ledger written (downward only): ${path.relative(ROOT, LEDGER)}`);
     return;
   }
   const problems = judge(rows, ledger, today);
-  const left = rows.reduce((s, r) => s + r.erasedKm2, 0);
+  const left = rows.reduce((s, r) => s + r.erasedKm2 + r.unverifiedDatesKm2, 0);
   console.log(`  borders → check:bordersame · basemap → tests/hist-basemap-continuity-checks.test.mjs`);
   console.log(`  still erased over the sweep: ${left} km²-years${ledger && ledger.expires ? ` · loan expires ${ledger.expires}` : ''}`);
   if (args.includes('--check') && problems.length) {

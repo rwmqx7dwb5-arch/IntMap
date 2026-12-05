@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { withoutModernSharedFrontierInk, withoutSharedFrontierInk } from '../js/hist-admin-frontiers.js';
+import * as frontierPolicy from '../js/hist-admin-frontiers.js';
 import { sharedFrontierGuides } from '../js/hist-admin-frontier-paths.js';
+import { borderAdminSeam } from '../scripts/hist-line-precision.mjs';
 
+const { withoutModernSharedFrontierInk, withoutSharedFrontierInk, withoutAnachronisticFrontierInk } = frontierPolicy;
 const line = (x, properties = {}) => ({
   type: 'Feature',
   properties,
@@ -162,4 +164,62 @@ test('the observed Broken Hill county exterior yields while the shared county in
       assert.deepEqual(withoutSharedFrontierInk(input, 19000615, proof, sharedFrontierGuides), [interior]);
     }
   }
+});
+
+const hamgyeongOutline = [
+  [128.5639, 41.9975], [128.5412, 42.0045], [128.4889, 41.9974], [128.463, 42.008],
+  [128.4422, 42.0294], [128.3281, 42.0384], [128.2388, 42.0308], [128.1869, 42.0088],
+  [128.1515, 42.0035], [128.1157, 41.9772], [128.097, 41.9926], [128.0796, 41.993],
+];
+const korea = { _frontierSet: 'histadmrecon_east_asia', _frontierSource: 'recon:KRP-provinces-1700' };
+
+test('the Paektu guide cuts only the later exterior from the Korean reconstruction', async () => {
+  await frontierPolicy.loadSharedFrontierGeometry();
+  const inland = [[128.344, 41.8], [128.39, 41.9]];
+  const reconstructed = { ...line(128, korea), geometry: { type: 'MultiLineString', coordinates: [hamgyeongOutline, inland] } };
+  const otherSource = { ...line(128, { ...korea, _frontierSource: 'treaty-record' }),
+    geometry: { type: 'LineString', coordinates: hamgyeongOutline } };
+  const input = [reconstructed, otherSource];
+  const { retained, clipped } = withoutAnachronisticFrontierInk(input, 17500701);
+  assert.ok(retained.includes(otherSource));
+  assert.ok(retained.some(f => f.geometry.coordinates === inland));
+  assert.equal(clipped.length, 2);
+  assert.ok(clipped.some(f => f.geometry.coordinates[0] === hamgyeongOutline[0]));
+  assert.ok(clipped.some(f => f.geometry.coordinates.at(-1) === hamgyeongOutline.at(-1)));
+  assert.ok(clipped.every(f => f.geometry.coordinates.every(([x]) => x < 128.15 || x > 128.42)));
+  assert.equal(reconstructed.geometry.coordinates[0], hamgyeongOutline, 'the original outline is available for the polygon');
+  for (const day of [16991231, 19541030, 19640320]) {
+    assert.equal(withoutAnachronisticFrontierInk(input, day).retained, input);
+  }
+  for (const day of [17000101, 19090904, 19541029]) {
+    const result = withoutAnachronisticFrontierInk(input, day);
+    assert.ok(result.retained.includes(otherSource), 'a separately sourced line keeps its stroke');
+    assert.equal(result.clipped.length, clipped.length);
+  }
+  assert.equal(withoutAnachronisticFrontierInk(input, 17500701, {}).retained, input, 'fallback before the guide is ready');
+});
+
+test('the Paektu comparison stops at a cut endpoint and still detects the uncut frontier in the raw route', async () => {
+  await frontierPolicy.loadSharedFrontierGeometry();
+  const row = source => ['record', 4, 1700, 1, 1, 1901, 1, 1, [[0]], {}, source];
+  const record = (key, rings, feats, levels) => ({
+    key, draw: rings.map(ring => [[0, ring.length - 1]]), b: { rings, feats, levels },
+  });
+  // A small section of the 1750 OHM Joseon/Qing line at the measured residual.
+  const border = [[128.3275, 41.97555], [128.3215, 41.97370]];
+  const national = record('hb', [border], [row()]);
+  const sheet = { key: 'histeras', global: '__HISTERAS', draw: national.draw,
+    b: { rings: [border], snaps: [{ y: 1750, feats: [['sheet record', null, [[0]]]] }] } };
+  const admin = record(korea._frontierSet, [hamgyeongOutline], [row(korea._frontierSource)], [4]);
+  const present = { national: { nearest: () => Infinity } };
+  const measure = (a, sheetRoute) => borderAdminSeam([national, sheet, a], present, 1750, { sheetRoute, sharedFrontiers: frontierPolicy })[0];
+  const raw = measure(admin, 'raw');
+  assert.ok(raw.doubledKm > 0);
+  for (const route of ['normal', 'fallback']) {
+    const measured = measure(admin, route);
+    assert.equal(measured.drawnKm, raw.drawnKm, 'the historical country line keeps its extent');
+    assert.equal(measured.doubledKm, 0);
+  }
+  const other = record(korea._frontierSet, [hamgyeongOutline], [row('treaty-record')], [4]);
+  assert.equal(measure(other, 'normal').doubledKm, raw.doubledKm);
 });

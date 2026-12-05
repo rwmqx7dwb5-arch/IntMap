@@ -2351,10 +2351,10 @@ internal consistency is not geographic accuracy.
 （`RECORD_INLAND_KM`）は、印の再導出が各束の帯で行われることと、各束が自分の帯を名乗っていることを同じ門が見る。
 
 ⚠ **こちらは再導出する。** `scripts/build-border-coast.mjs --check` は上流を必要としない——
-入力は `data/` から**発見された**束（現在は17束）と
-`data/coastline.json.gz` だけなので、**全 146,979 リングを判定し直して `data/border-coast.js` と
+入力は `data/` から**発見された**束（現在は23束）と
+`data/coastline.json.gz` だけなので、**全 150,522 リングを判定し直して `data/border-coast.js` と
 バイト単位で突き合わせる**。⚠ **束の母集合そのものも門である**——印されている集合が `data/` の束の集合と一致しなければ落ちるので、束を1つ足して印を忘れることができない（`data/hist-eras.js` は、手で並べた一覧だったころ気づかれずに抜けていた）。⚠ **`npm test` の中の写しは `--sample 8`**
-（#R564。この回で印す対象が 4,830 本から 25,506 本へ一桁増え（束が育った現在は上の 146,979 リング）ので、網羅版は CI の
+（#R564。この回で印す対象が 4,830 本から 25,506 本へ一桁増え（束が育った現在は上の 150,522 リング）ので、網羅版は CI の
 `npm run check:bordercoast` に置き、suite の中は 8 本に 1 本を再導出する。形の検査は
 **全件**を歩いたままなので、抜けるのは「再導出」の母数だけ）。
 上の門が「記録が自分自身と整合するか」を問うのに対し、ここは
@@ -2671,31 +2671,33 @@ sha256 を固定）から**ネットワーク無しで**導き直し、バイト
 `scripts/build-hist-admin-fill.mjs --check` は `data/hist-admin-fill.js` の不変条件を測る:
 `src` が **Natural Earth（public domain）と Wikidata（CC0）の両方**を名乗ること／`v`・`built`・
 `tolerance` が形を満たすこと／リングが**閉じ・地球上にあり・1本残らず参照される**こと／
-列が 10 で span が順序どおり・月日が実在すること／**全行に英語名がある**こと／そして
-**「1つの国は丸ごと読者に見えるか、1件も見えないか」**——これは同梱の `data/admin1-world.json.gz` から
-**再導出して**照合する（利用者の指摘「ある国家でも、一部にあっても全体にはなかったりする」を
-規則にしたものなので、門が破れることを確かめられなければ意味がない。`tests/history-admin-coverage-gate-checks.test.mjs #R719 ⑤`
-が実際に 1 単位を落として赤くなることを測る）。⚠ **識別子は ISO 3166-2 とは限らない**——ISO を持たない
-Natural Earth の単位は出典自身の代替コード（末尾が `~`）で数え、識別子を 1 つも持たない単位を含む国は
-束に入っていてはならない。
+列が 12 で span が順序どおり・月日が実在すること／**全行に英語名がある**こと／そして
+**「どの行も同じ親政体・単位について根拠がある期間内にある」**を検証する。行政上の役割と現行外周の典拠、独立に追跡された制度、公開済み期間、日付のない単位の導出床を照合する。Wikidata の項目の発足と終了は `wikidata` で保持する。
+`tests/history-admin-coverage-gate-checks.test.mjs #R719 ⑤` が、1 行を自分の床の 1 年前へ動かすと赤くなること、
+床を束から抜くと赤くなることを測る。さらに: 導出の床は `inception` と同時に持たない・理由は `floorWhy` が説明する 4 つの
+どれか・その国に研究した制度の日付（`scripts/histadmin/systems.json`）があれば床はそれより前でなく、理由が `system` なら
+それと等しい／`refused` は識別子を持たない**単位**だけ（`«ISO3/名前»: ["no-identifier"]`）／行の国の列が輪郭集合と一致／
+`scripts/histadmin/outline-parts.json` の一片（奄美群島・トカラ列島）は自分の単位の行にだけ現れ、不在の期間に描かれない
+（一片はリングで見分ける）。⚠ **識別子は ISO 3166-2 とは限らない**——ISO を持たない Natural Earth の単位は出典自身の
+代替コード（末尾が `~`）を識別子にする。
 
-⚠ **完全性は「この束が描くか」ではなく「読者が見るか」で測るので、門は `deferred` を検証する。**
-束は、上流（`data/hist-admin{1,2,3}.js`）に委ねたので自分は出さない単位を `deferred` という欄で申告し、
-完全性の再導出はその申告を**見えている側**に数える。⚠ **申告は列挙では検証しない**——`--check` は
-申告された各単位の**内部点**を取り、それが本当に上流の束の行の中に落ちるかを**幾何で**確かめる。
-落ちなければ落第（そうでなければ、申告は「出さない理由」を自分で書けることになる）。
+⚠ **門は `deferred` を検証する。** 束は、上流（`data/hist-admin{1,2,3}.js`・出版元・復元の記録）に委ねたので自分は出さない
+単位を `deferred` という欄で申告する。⚠ **申告は列挙では検証しない**——`--check` は申告された各単位の**内部点**を取り、
+それが本当に上流の束の行の中に落ちるかを**幾何で**確かめる。落ちなければ落第。
 
 ⚠ **残余を、隠さずここに書く。** ① 発足日は **Wikidata に問い合わせないと再導出できない**ので、
 `--check` は「この行の開始日が本当に P571 か」を確かめない（`check:histborders`・`check:histadmin`・
-`check:kuni` と同じ形の残余）。上流が日付を述べない単位が**同じ国の単位が述べる最も遅い発足日**を
-継いでいること、国の床がその同じ日付であることも、同じ理由で `--check` からは再導出できない
-（⚠ 床は**現在の国家の成立日ではない**——それだと 19 世紀を埋める記録が 19 世紀を全部禁じる）。② 地理の条件（その年その土地が1つの政体の中にあったか）は
+`check:kuni` と同じ形の残余）。日付の無い単位の床の (a)——その土地を CShapes の最後の日に持つ国の連なりの始まり——も、
+`homeCode` が土地の標本から決めるので `--check` は再導出しない（(b) の制度の日付は上のとおり照合する）。
+② 地理の条件（その年その土地が1つの政体の中にあったか）は
 **読者が見る国境の合成（`data/cshapes.js`・`data/hist-borders.js`・`data/hist-clio.js`・`data/hist-eras-rest.js`）を
 読み直す**必要があり、`--check` はそれもしない。その合成を読んでいること自体は
-`tests/hist-coverage-depth-checks.test.mjs` ⑩ が `eraIndex` を評価して測る。⑤ どの政体も覆わない土地の単位は
-束の `unplaced` 欄に載るが、`--check` はその申告を `deferred` のように幾何で検証していない。③ **輪郭は今日のもの**である
+`tests/hist-coverage-depth-checks.test.mjs` ⑩ が `eraIndex` を評価して測る。③ **輪郭は今日のもの**である
 ——「その年に存在した単位」であることは上流が述べているが、「その年もこの形だった」とは誰も
 述べていない。だから線は導出線として描かれ、レイヤー行の説明がそう言う（`docs/MAP-LAYERS.md` §7.7）。
+④ ISO 3166-2 コードが**市の項目**に付いている単位（`AM-ER`＝Yerevan、P571 は紀元前 782 年）は、その日付が単位自身のものとして
+読まれる。項目の種別（P31）を結合が問わないためで、`historical-verification.md` §4-3 の残余として記録している
+（`dev-notes/2026-12-04-hist-fill-unit-dates.md`）。
 
 ### `npm run check:histsurveys` — 出版元が述べた日付と、出版元のライセンスを出荷バイトの側から測る
 
@@ -3271,11 +3273,11 @@ span が順序どおりで、どの世紀にも在force の単位がある——
 期限）だけで通り、期限を過ぎる・件数を超えると赤。`--list` が全件と欠けているもの、`--tighten` が直した分だけ貸しを下げる。
 検査は `tests/no-retreat-gate-checks.test.mjs`。
 
-**出荷する束が述べる空白も読む。** `data/hist*`（`.gz` を除く）のうち、最上位に `refused`（国ごとの拒否）・`unplaced`・`years[].holes`（`data/hist-coverage-holes.json` の穴と国ごとの理由。陸地は現代の区分輪郭と Natural Earth の海岸線から判定する）を持つものを**形で**見つけ、1 件ごとに描かない記録として数える。生成器の理由コードは `BUILDER_REASONS` で §3 に分類する（`undated`・`no-set-floor`・`before-set-floor` → 上流に日付が無い、`no-identifier`・`never-whole`・`no-outline` → 部品に合わない、`withheld`・`unplaced` → 典拠を挙げていない）。分類に無いコードは赤。`--owed` は貸しごとに残り件数／貸した件数・期限までの日数を出す（地域セッションが返す一覧）。検査は `tests/hist-region-cover-checks.test.mjs`。
+**出荷する束が述べる空白も読む。** `data/hist*`（`.gz` を除く）のうち、最上位に `refused`（識別子を持たない単位）・`years[].holes`（`data/hist-coverage-holes.json` の穴と、現代の国と理由ごとの内訳——1 国が複数の理由を持ちうる。陸地は現代の区分輪郭と Natural Earth の海岸線から判定する）を持つものを**形で**見つける。同じ年・政体の穴の下にある現代の国を1件と数え、その内訳の理由をすべて検査する。生成器の理由コードは `BUILDER_REASONS` で §3 に分類する（`before-own-date`・`after-own-end`・`part-absent` → 認める理由 `stated-otherwise`＝典拠がその時点で単位は無かったと述べる。証拠は束の `inception`・`lives` と `scripts/histadmin/outline-parts.json` にあり、これらの理由には貸しを要さない。`before-formation` → 上流に日付が無い、`no-identifier`・`no-outline` → 部品に合わない、`withheld` → 典拠を挙げていない）。分類に無いコードは赤。`--owed` は貸しごとに残り件数／貸した件数・期限までの日数を出す（地域セッションが返す一覧）。検査は `tests/hist-region-cover-checks.test.mjs`。
 
 ### `npm run check:histregioncover` — 今と同じ所を、過去の日付で消していないか
 
-`scripts/hist-region-cover.mjs --check`（オフライン・約 20 秒）は `.agents/rules/history-coverage.md` §2 の 6（**消しすぎ・劣化も赤**）の計器。CShapes の窓 1886–2019 を 5 年おきに掃引し、0.25° の格子で、その年に描かれる政体が Now と同じ名の政体で・現代の第一級区分（`data/admin1-world.json.gz`）の下にあり・その年に第一級区分が描かれていない地面を**消去**として km² で数える（その区分自身の `P571` がその年より後なら記録された変更として除く。日付が無いことは除く理由にならない——連続が既定）。現代の輪郭を引き継いで描く地面は、実描画と同じ `r.todayAt` で格子の中心ごとに判定する。名前は、その年に描かれる第一級区分が**どの言語でも**名を持つこと（0 件でなければ赤。地図の読み手 `js/time-admin1.js` `nameOf` は読者の言語→英語→出典が書いた名の順に出す）。国境は `check:bordersame`、基図は `tests/hist-basemap-continuity-checks.test.mjs` が測り、この門はその 2 つが在ることを確かめる。1886 年より前は政体の名の語彙が違い「Now と同じ政体か」を名で訊けないので測らず、そう述べる。既に消えている km² は基準ではなく**貸し**（`scripts/hist-region-cover-ledger.json`・年ごと・期限付き）で、年が貸しを超える・貸しの無い年に消去がある・期限を過ぎて残る、のどれでも赤。`--update` は貸しを**下げる方向にだけ**書き直す。検査は `tests/hist-region-cover-checks.test.mjs`。
+`scripts/hist-region-cover.mjs --check`（オフライン・約 20 秒）は `.agents/rules/history-coverage.md` §2 の 6（**消しすぎ・劣化も赤**）の計器。CShapes の窓 1886–2019 を 5 年おきに掃引し、0.25° の格子で、その年に描かれる政体が Now と同じ名の政体で・現代の第一級区分（`data/admin1-world.json.gz`）の下にあり・その年に第一級区分が描かれていない地面を**消去**として km² で数える。単位や島の不在を資料が明示する場合は数えない。行政上の意味が未確認の Wikidata 発足日を持つ土地も面積の合計に含め、日付を確かめる対象として面積を併記する。現代の輪郭を引き継いで描く地面は、実描画と同じ `r.todayAt` で格子の中心ごとに判定する。名前は、その年に描かれる第一級区分が**どの言語でも**名を持つこと（0 件でなければ赤。地図の読み手 `js/time-admin1.js` `nameOf` は読者の言語→英語→出典が書いた名の順に出す）。国境は `check:bordersame`、基図は `tests/hist-basemap-continuity-checks.test.mjs` が測り、この門はその 2 つが在ることを確かめる。1886 年より前は政体の名の語彙が違い「Now と同じ政体か」を名で訊けないので測らず、そう述べる。既に消えている km² は基準ではなく**貸し**（`scripts/hist-region-cover-ledger.json`・年ごと・期限付き）で、未描画全体を報告し、従来対象と日付未確定分は各年の上限を別々に検査する。いずれかが超過するか、期限日以降に未描画面積が残れば赤。`--update` は貸しを**下げる方向にだけ**書き直す。検査は `tests/hist-region-cover-checks.test.mjs`。
 
 ### `npm run check:histcontinuity` — 過去の日付の地方区分が今と同じ線か、追跡されていない土地を今の線で埋めていないか (hist-admin-continuity)
 `scripts/hist-continuity.mjs --check`（オフライン・約 2〜4 分）は、ページが使う `js/admin-continuity.js` の関数を、出荷した束と追跡の台帳
@@ -3285,8 +3287,8 @@ span が順序どおりで、どの世紀にも在force の単位がある——
 長さ（`doubled`）が 0 km、⑶ 「後から始まった」を変更の証拠に使う行はどれも記録が開始日を**述べている**、⑷ **目標であって観測ではない**:
 資料が無くて描けない長さ（`lostUnknown`・国別の作業一覧、目標 0）は増えてはならず、描く長さ（`kept`）は減ってはならない
 （`data/hist-continuity.json`、出荷物の測定と一致しなければ落ちる。`--update` で取り直す）、⑸ 追跡の台帳が入力
-（`scripts/histadmin/iso3166-changes.json`・`scripts/histadmin/systems.json`・`data/hist-admin-fill.js` の `inception`）から再導出できる
-（`node scripts/build-hist-admin-continuity.mjs --check`。調査した制度の成立日の後に ISO の構成変更か Wikidata の設立がある項目は拒む）。
+（ISO 3166-2、調査済みの制度、単位の役割・外周の日付、公開済み区間と補完束）から再導出できる
+（`node scripts/build-hist-admin-continuity.mjs --check`。制度の日付より後の ISO 構成変更と、根拠が明示する単位の発足を検査）。
 出力の先頭に日付ごとの描く割合と残りの km。`--date YYYY-MM-DD [--in w,s,e,n]` はその日付・その場所で今と違って描かれる単位と根拠を列挙する。
 ⚠ 門は束と関数を測り、ブラウザの今の線（OpenFreeMap のタイル）は測らない——そこは `tests/r530.spec.js` と本番の検証が見る。
 ### `tests/history-fidelity-checks.test.mjs` (#R730)
@@ -3346,7 +3348,7 @@ span が順序どおりで、どの世紀にも在force の単位がある——
 9 本。門の側は**壊して鳴るかを測る**（合成の root を作って `--check` を走らせる。#R680 の仕掛け）:
 階層の admin_level が**集合として**不整合なら落ちる（重複・穴）／1 階層 1 レベルは通る／
 世紀の穴は落ちるが「単に遅く始まる階層」は通る／**名前の天井を述べていない階層**は落ちる／
-穴埋め記録から 1 単位を落とすと「1国は丸ごと」が落ちる。描画の側は `js/map-tools.js` の
+穴埋め記録の 1 行を自分の単位の床より前へ動かす・床を束から抜くと落ちる。描画の側は `js/map-tools.js` の
 **捕捉の細かさ**だけが残っている（線を面積の追跡より細かく採ること）——⑧ が測っていた
 Catmull–Rom スプラインは #R782 が撤去した。
 

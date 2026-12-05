@@ -456,16 +456,19 @@ export function applyReview(data, review, photo = (review.cuts || []).length ? r
   for (const ed of review.edges || []) {
     const lo = Math.min(ymdA(ed.upstream), ymdA(ed.at)), hi = Math.max(ymdA(ed.upstream), ymdA(ed.at));
     const rows = feats.filter((f) => f[1] === ed.gw).sort((a, b) => ymdA(rowS(a)) - ymdA(rowS(b)));
-    /* the code's ONE change between the two days: a boundary between two of its rows, or (hist-findings-sweep) the
-       first day of its first row when the code begins there (a colony CShapes starts on the signing day — Taiwan
-       1895, Hawaii 1898), or the last day of its last row when it ends there. The ground the code does not hold
-       in between is the ground of whatever records stand under CShapes there (the composition is rebuilt on it) */
+    /* The code's one change in range is a hand-off between consecutive rows or the beginning
+       or end of a continuous episode. A code can return after a different polity held its
+       ground, as when Serbia reappeared after the State Union in 2006. */
+    const inRange = day => ymdA(day) >= lo && ymdA(day) <= hi;
+    const adjacent = (a, b) => ymdA(dayShift(rowE(a), 1)) === ymdA(rowS(b));
     const pairs = [];
-    for (let i = 0; i + 1 < rows.length; i++) { const b = ymdA(rowS(rows[i + 1]));
-      if (ymdA(dayShift(rowE(rows[i]), 1)) === b && b >= lo && b <= hi) pairs.push([rows[i], rows[i + 1]]); }
-    const first = rows.length && ymdA(rowS(rows[0])) >= lo && ymdA(rowS(rows[0])) <= hi ? rows[0] : null;
-    const last = rows.length && ymdA(dayShift(rowE(rows[rows.length - 1]), 1)) >= lo && ymdA(dayShift(rowE(rows[rows.length - 1]), 1)) <= hi ? rows[rows.length - 1] : null;
-    const n = pairs.length + (first ? 1 : 0) + (last ? 1 : 0);
+    for (let i = 1; i < rows.length; i++) {
+      if (adjacent(rows[i - 1], rows[i]) && inRange(rowS(rows[i]))) pairs.push([rows[i - 1], rows[i]]);
+    }
+    const starts = rows.filter((f, i) => (i === 0 || !adjacent(rows[i - 1], f)) && inRange(rowS(f)));
+    const ends = rows.filter((f, i) => (i === rows.length - 1 || !adjacent(f, rows[i + 1])) && inRange(dayShift(rowE(f), 1)));
+    const [first] = starts, [last] = ends;
+    const n = pairs.length + starts.length + ends.length;
     if (n !== 1) throw new Error(`review edge ${ed.id}: ${n} changes of code ${ed.gw} between ${ed.upstream.join('-')} and ${ed.at.join('-')}, not one`);
     let before;
     if (pairs.length) {

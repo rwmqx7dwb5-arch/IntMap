@@ -43,10 +43,16 @@ test('Atlas and the place card report the modern drawing after the dated nationa
   assert.doesNotMatch(String(r.html), /No historical record covers these years/);
   // A change during a year must not return both jurisdictions for a question about one day.
   const magome = { lng: 137.5663, lat: 35.5261 };
-  for (const [at, unit] of [['2005-02-12', 'Nagano'], ['2005-02-13', 'Gifu']]) {
+  const mapped = await H.admin.placeRecords(magome.lng, magome.lat);
+  for (const [at, day, unit, iso] of [
+    ['2005-02-12', 20050212, 'Nagano', 'JP-20'],
+    ['2005-02-13', 20050213, 'Gifu', 'JP-21'],
+  ]) {
     const answer = await action.run({ ...magome, date: at }, {}, K);
     const entries = answer.exec.placeHistory.atDate.admin;
     assert.deepEqual(entries.map(e => e.name), [unit]);
+    assert.deepEqual(mapped.filter(r => r.s <= day && day < r.e).map(r => r.id), [{ iso }],
+      'the transferred prefecture replaces its fill row in the map record itself');
     assert.match(entries[0].transferSource, /city\.nakatsugawa\.lg\.jp/);
     assert.match(entries[0].geometrySource, /mlit\.go\.jp/);
     assert.ok(String(answer.html).includes(entries[0].geometrySource) && String(answer.html).includes(entries[0].transferSource));

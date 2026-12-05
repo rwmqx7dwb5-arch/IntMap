@@ -127,6 +127,13 @@ export function checkDossier(D, atomsByCountryIn) {
     for (const x of g) if (!catAll.some((a) => a.group === x)) E('atomGroups: no atom belongs to group ' + x);
     cat = catAll.filter((a) => g.has(a.group));
   }
+  /* (hist-recon-regions) …or only a named part of a country whose atoms share one group (the Ryukyu Islands and Amami among
+     Japan's municipalities): `atomIds` lists them, ③ is judged over them, and two dossiers may cover different parts */
+  if (D.atomIds) {
+    const want = new Set(D.atomIds);
+    for (const id of want) if (!catAll.some((a) => a.id === id)) E('atomIds: no atom ' + id + ' in ' + D.country);
+    cat = cat.filter((a) => want.has(a.id));
+  }
   const known = new Set(cat.map((a) => a.id));
   const sc = D.scope || {};
   let scope;

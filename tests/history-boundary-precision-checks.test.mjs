@@ -24,9 +24,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { refineCShapes, cutCShapesRing } from '../scripts/build-cshapes.mjs';
 import { geometryOf, repoolGeometry, previousPrecision, generatedPrecision } from '../scripts/histborders/precision.mjs';
-import { eligible, check, planDetailBuild, detailAssets } from '../scripts/build-border-detail.mjs';
+import { eligible, check, planDetailBuild, detailAssets, todayOutlineUnits } from '../scripts/build-border-detail.mjs';
 import { HIST_ADMIN_GAPS } from '../js/border-coast.js';
 import { detailPolys } from '../scripts/build-hist-admin1.mjs';
+import { simplifyGeom } from '../scripts/build-admin1.mjs';
 import { importModule } from './helpers/import-module.mjs';
 
 /* ══ #R710 — precision replacement preserves what the record says ═══════════════════════════ */
@@ -192,6 +193,27 @@ test('#R711 the real Florida small hole cannot disappear behind an increased tot
   fine[0].push([[-80.8,28.8],[-80.79,28.8],[-80.79,28.81],[-80.8,28.81],[-80.8,28.8]]);
   assert.equal(coarse[0].length,fine[0].length);
   assert.equal(eligible(coarse,coarse,fine),false);
+});
+
+test('Natural Earth detail follows the fill partition and proves each piece against its overview', () => {
+  const polygon = x => [detail.map(([lon, lat]) => [lon + x, lat])];
+  const feature = (code, ...polys) => ({ properties: { iso_3166_2: code }, geometry: { type: 'MultiPolygon', coordinates: polys } });
+  const mainland = polygon(0), splitIsland = polygon(2), movedIsland = polygon(4), otherIsland = polygon(6), unchanged = polygon(8);
+  const features = [feature('JP-46', mainland, splitIsland), feature('JP-47', movedIsland, otherIsland), feature('JP-13', unchanged)];
+  const parts = [
+    { code: 'JP-46', part: 'moved', moveFrom: 'JP-47', bbox: [4, 0, 5, 1], absent: [] },
+    { code: 'JP-46', part: 'split', bbox: [2, 0, 3, 1], absent: [] },
+  ];
+  const units = todayOutlineUnits(features, parts);
+  assert.deepEqual(units.get('JP-46').map(g => g.coordinates), [[mainland], [movedIsland], [splitIsland]]);
+  assert.deepEqual(units.get('JP-47').map(g => g.coordinates), [[otherIsland]]);
+  assert.deepEqual(units.get('JP-13'), [features[2].geometry]);
+  const mainlandOverview = [simplifyGeom(units.get('JP-46')[0], 0.01).coordinates];
+  for (const geometry of [...units.get('JP-46').slice(1), ...units.get('JP-47')]) {
+    const overview = [simplifyGeom(geometry, 0.01).coordinates];
+    assert.ok(eligible(overview, overview, geometry.coordinates));
+    assert.equal(eligible(mainlandOverview, overview, geometry.coordinates), false);
+  }
 });
 
 test('#R711 detail is fetched only for a visible high-zoom outline and replaces its line after arrival', async () => {

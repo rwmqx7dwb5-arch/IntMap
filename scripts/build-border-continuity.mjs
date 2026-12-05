@@ -61,6 +61,7 @@ export const GOVERNANCE = {
 };
 
 const ymd = (r, i) => r[i] * 10000 + r[i + 1] * 100 + r[i + 2];
+const finalSnapshotDay = data => data.feats.reduce((last, row) => Math.max(last, ymd(row, 5)), 0);
 function nextDay(t) {
   const d = new Date(Date.UTC(Math.floor(t / 10000), Math.floor(t / 100) % 100 - 1, t % 100 + 1));
   return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate();
@@ -169,7 +170,7 @@ function sameEvidence(a,b) {
 }
 
 export function deriveContinuity(d,reviews=[]) {
-  const through=d.feats.reduce((last,row)=>Math.max(last,ymd(row,5)),0);
+  const through=finalSnapshotDay(d);
   const scale=10**(d.precision?.decimals??5);
   reviews=[...reviews].sort((a,b)=>b.effective-a.effective || a.id.localeCompare(b.id));
   const windings=d.rings.map(winding), rows=d.rings.map(()=>[]);
@@ -278,10 +279,24 @@ function validDay(day) {
 const digest = data => createHash('sha256').update(data).digest('hex');
 const sha256 = /^[0-9a-f]{64}$/;
 const neDir = new URL('../data/ne-countries/', import.meta.url);
+
+/* The regional builder consumes only this country's end-of-series polygons. The
+   fingerprint follows those exact coordinates, including the polygon and hole structure. */
+export function regionalCShapesReference(data, owner, through = finalSnapshotDay(data)) {
+  const rows = data.feats.filter(row => row[1] === owner && ymd(row, 5) === through);
+  if (rows.length !== 1) return null;
+  const [row] = rows;
+  const polygons = row[8].map(polygon => polygon.map(ri => data.rings[ri]));
+  return {
+    name: row[0],
+    polygons,
+    basis: { owner, through, outlineSha256: digest(JSON.stringify(polygons)) },
+  };
+}
+
 function regionalInputs() {
   const {gov} = JSON.parse(readFileSync(new URL('index.json', neDir), 'utf8'));
   return {
-    cshapes: digest(readFileSync(new URL('../data/cshapes.js', import.meta.url), 'utf8').replace(/\r\n/g, '\n')),
     modern: digest(readFileSync(new URL('ne_10m_admin_0_countries.json.gz', neDir))),
     modernSource: {source: gov.publisher, url: gov.url, asOf: gov.asOf},
   };
@@ -303,10 +318,10 @@ function validArea(geometry, bounds) {
 
 function publishedRegion(course, data, through, inputs) {
   const {owner, observations, interiorFile, since, modernId} = course;
-  const row = data.feats.find(row => row[1] === owner && ymd(row, 5) === through);
+  const reference = regionalCShapesReference(data, owner, through);
   const invalid = what => { throw new Error('Invalid regional interior for ' + course.id + ': ' + what); };
   if (!/^data\/cshapes-continuity\.[a-z0-9-]+\.json\.gz$/.test(interiorFile) ||
-      !row || !course.source || !course.url || !course.licence || !course.observationBasis ||
+      !reference || !course.source || !course.url || !course.licence || !course.observationBasis ||
       !course.localId || !validDay(since) || since !== nextDay(through) || !modernId ||
       !Array.isArray(observations) || observations.length < 2 || observations[0].day > through ||
       observations.at(-1).day < since ||
@@ -322,14 +337,14 @@ function publishedRegion(course, data, through, inputs) {
       JSON.stringify(observations) !== JSON.stringify(doc.observations) ||
       doc.gov?.method !== course.observationBasis || doc.gov?.url !== course.url ||
       doc.gov?.publisher !== course.source || doc.gov?.quality?.rows !== observations.length) invalid('bundle metadata');
-  if (doc.inputs?.cshapes?.through !== through || doc.inputs.cshapes.sha256 !== inputs.cshapes ||
+  if (Object.entries(reference.basis).some(([key, value]) => doc.inputs?.cshapes?.[key] !== value) ||
       doc.inputs?.modern?.sha256 !== inputs.modern || doc.inputs.modern.id !== modernId ||
       !modernSource || Object.keys(inputs.modernSource).some(k => inputs.modernSource[k] !== modernSource[k]))
     invalid('national reference editions changed. Regenerate with scripts/build-border-interiors.py');
   if (!validArea(interior, bbox) || typeof modernMatchesInterior !== 'boolean' ||
       (modernMatchesInterior && modern !== null) || (modern !== null && !validArea(modern, bbox)) ||
       (variation !== null && !validArea(variation, bbox))) invalid('polygon geometry');
-  return {...course, ownerName: row[0], observedThrough, bbox, interiorSha256: digest(bytes)};
+  return {...course, ownerName: reference.name, observedThrough, bbox, interiorSha256: digest(bytes)};
 }
 
 // Keep the static declaration in agreement with a measurement of every published run.

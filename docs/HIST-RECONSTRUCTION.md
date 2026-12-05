@@ -22,6 +22,8 @@
 | `ristat-1897-uyezd@v3` | ロシア帝国 1897 年の郡 824（RISTAT） | CC0（出典表示の依頼） | 県 = 郡の和集合。1897 年から前後へ、外周の変化まで |
 | `gb-adm1@2026-10-06`・`gb-adm2@…`・`gb-adm3@…` | geoBoundaries gbOpen の各国 ADM1／ADM2／ADM3（データセットごとに commit 固定・`scripts/histrecon/atoms/geoboundaries-manifest.json`） | データセットごと（PD・CC0・CC BY・CC BY IGO・ODbL・CC BY-SA）。継承条項つきの部品から組んだ記録はその条件で提供（LICENSE §5、記録ごとの `sources[].offeredUnder`） | 今日の郡・市町村の和集合として、それより前の州・県。郡境がその期間に引き直されていないことを変更一覧で示せる所だけ |
 | `au-cadastre@2026-12-02` | 植民地期からの地籍区分を州別の `group` で扱う。NSW Spatial Services の郡 141 と、Tasmania の the LIST の land district 20（郡 18 と同じ名前・同じ境界、ほかに Flinders・King）。Victoria はメルボルン大学に関連する ArcGIS Online アカウント `athomas3_UOM` が公開した郡 37 で、測量年月・方法の記載はない。郡の記事と 1876 年の郡の地図で所属を独立に確認できる 1,787 parish のうち 1,777 が公開形状と一致した（`scripts/histrecon/sasia-oceania/vic-parish-county.json` の `check`）。ArcGIS の配信には commit がないため、読んだ集合の SHA-256 を `scripts/histrecon/atoms/au-cadastre.mjs` に固定する | NSW は CC BY 4.0、Tasmania は CC BY 3.0 AU、Victoria は記載なし（`unknown`） | 1901 年より前の植民地の第 1 層は、植民地期の国勢調査の集計単位である郡。NSW・Tasmania は設置から連邦成立（1901-01-01）まで、今と同じ所を公開地籍の線で描く（§0b）。Victoria は官報にある 1853 年の正式画定と 1870・1871・1873・1881・1894 年の境界変更で該当期間を分け、当時の線を確認できていない期間は後世の形状を `approximate` とし、官報と根拠を記録する。郡の存在を確認できる以前は、先行する牧畜区などの線を運ぶ部品がなく `unresolved` とする |
+| `zaf-provinces-1994@fbdf94d` | Adrian Frith 公開の暫定憲法下の9州。固定された GeoJSON と、官報・法令に従う州名 | CC0 1.0 | 1994-04-27から2006-03-01の境界改正直前まで |
+| `namibian-regions-2013@9a8372a` | ナミビア土地改革省・NSDIの2013年選挙区を14州に統合した境界。Benguela Current Convention配信の地物とCRSのSHA-256を固定 | パブリックドメイン | 官報布告25が施行された2013-08-09から。カバンゴ東・西を別に描き、カラスの2015年の表記変更を同じ外形に適用 |
 | 明治（`scripts/histrecon/assembled/meiji.mjs`） | 国土数値情報 N03 1920 年の郡・町村（CC BY 4.0 相当）と e-Stat 2020 小地域の大字（政府標準利用規約 2.0・CC BY 4.0 互換） | 同左 | 府県 1871-12 → 1890-12（試作として承認済み） |
 
 ### 現代の区分を部品にするときの 2 つの形
@@ -96,6 +98,8 @@
 - 日付は ISO。`to` は**排他的**（その日にはもう無い）。年・月までしか確定しないものは `"1984"`・`"1984-02"` と
   書き `precision` を合わせる（日を作らない）。ロシアの法令は**旧暦（ユリウス暦）を新暦に換算**し、原日付を `dateNote` に残す。
 - 今日の国境をまたぐ単位（オスマンのヴィラーエト・清の省・英領インドの州）は、`country` に 3 文字の政体キー（`OTT`・`QNG`・`BRI` …、既存の ISO3 と衝突しないもの）を置き、`"atomCountries": ["TUR", "SYR", …]` で部品を取る国を列挙する。③ 分割はその国々の部品全部について判定する（政体の外の部品は `atomsOutside` に期間つきで）。
+- 国の一部だけを扱う調書（日本の自治体のうち琉球・奄美だけ、など）は `"atomIds": [...]` でその部品を列挙する。③ はその部品だけで判定し、
+  同じ部品の集合の別の調書とは部品ごとに重なりを判定する（部品が同じ group を持ち `atomGroups` で分けられないとき）。
 - `says` は出典が述べることの短い要約（長い引用をしない）。Wikipedia は版（oldid）を固定して引く。
 
 ## 4. 対象の選び方（2026-10-05 の全世界調査）
@@ -128,6 +132,8 @@ Berkeley/China Data Center、UN SALB。
 「旧高旧領取調帳」データベース（利用規程が営利目的を禁じる）と、その領主の列を転載した Kyudaka_agrivillage（作者の
 CC BY-SA は上流の禁止を外さない。村の位置と農業集落の対応は作者の作業なので使える）。
 
+エストニアの2001年は、Maa- ja Ruumiametが2001年1月1日時点として公開した15県の配置を同じ年版で用いる。調書の再構成はこの年の公式測量記録に譲る。隣接県の共有辺は同じ原データに従う。資料に記された表記は「Haldus- ja asustusjaotus: Maa- ja Ruumiamet 01.01.2001」。 [当局の資料目録と利用条件](https://geoportaal.maaruum.ee/est/ruumiandmed/haldus-ja-asustusjaotus/ajalooline-haldusjaotus-p827.html)
+
 **部品として使えないと実測した geoBoundaries のデータセット**（名前と形が一致しない・線が公表値と大きく食い違う。
 各調書の `unresolved` が測った数字を持つ）: BFA ADM3（2007、「Ouagadougou」の形が約 150 km 離れた所にある）、
 COG ADM2（名前と形が入れ違い、Brazzaville が約 6,000 km²）、GNB（Bissau 自治区が公表面積の 2.4 倍）、
@@ -158,6 +164,9 @@ ADM2 の県ごとの和集合とも互いに合わない——2026-11-17 実測�
 営利利用できる明治大学図書館本（パブリックドメイン・明治大学図書館所蔵の明示と加工の明示が条件・4,429 コマ）は公開画像の
 解像度では翻刻が 2 回の読みで村名 98.8%・石高 89.9%・領主 81.3% しか一致しない（`scripts/histrecon/kyudaka-meiji-pilot.json`）。
 高精細な画像（明治大学への照会）と互いに独立した 3 人読み・郡の村数と石高の合計による検算が揃うまで出荷しない。
+1871–1890 年の府県を組む際、旧村の所属を確定できない場合は、その旧村を含む 1920 年時点の町村など、
+判断が未確定の部品だけを保留する。郡を丸ごと使う区間で一部の町村だけが保留に当たる場合は、郡を町村に分け、
+所属が確定した部品で府県を組む。判定の根拠と、保留した部品・面積は組み立て報告に残す。
 1891–1943 年の府県は `scripts/histrecon/assembled/fuken-1891.mjs`（1920 年の町村の和集合）。
 部品の集合が当時の土地を持たないときは `scripts/histrecon/annex/<KEY>.json`（`scripts/histrecon/annex.mjs`）が、別の部品の集合から
 環 `within` の内側に外環が丸ごと入る多角形だけをその単位の区間に足す（和集合の外に並べ、切らない）。N03-1920 は 1950 年の
@@ -168,16 +177,14 @@ ADM2 の県ごとの和集合とも互いに合わない——2026-11-17 実測�
 エヤレト・アラビアとリビアのヴィラーエト（線が引かれていない）、オスマン期のシリア・イラク・アラビアのヴィラーエト
 （今日の郡の線が当時の県境と一致すると示す変更一覧が無い）、カージャール朝のイラン（1907 年法の郡の一覧と 1911 年の
 区分図が手に入らない）、1708 年以前のロシアの郡と 1775 年以前の旧県（郡の一部が魂数で振り分けられた）、
-1708–1822 年のシベリアの県（要塞線・ゴルビツァ川の条約線が 1897 年の郡を横切る）、清と中華民国の省（再配布できる部品が
-無い——上の CHGIS 派生を参照）、満洲国の省（再配布可能な形が無く、戦後に郡界が大きく引き直された）、清代台湾の番界、
+1708–1822 年のシベリアの県（要塞線・ゴルビツァ川の条約線が 1897 年の郡を横切る）、清の内モンゴルの盟旗（今日の旗が当時の範囲を運ばない）、満洲国の省（再配布可能な形が無く、戦後に郡界が大きく引き直された）、清代台湾の番界、
 1500 年より前のほぼ全域（線を運ぶ部品が無い）、先史・文化圏の「政体」（区分が存在しない）。
 
 ## 5. 地域ごとのファイル（複数のセッションが同時に作業するための形）
 
 復元は 1 つの記録だが、**ファイルは地域ごとに分かれる**。地域の調書は `scripts/histrecon/dossiers/<region>/*.json`
-に置き、`data/hist-admin-recon-<region>.js`（`window.__HISTADMRECON_<REGION>`）に組まれる。地域を持たない最上位の調書と
-明治の組み立て器は従来どおり `data/hist-admin-recon.js`。読み手（地図・穴埋め記録・拡大時の詳細・出所の索引・時刻で切った
-タイル）はどれも `HIST_ADMIN_GAPS`（`js/border-coast.js`）を同じ規則で読むので、地域を足しても読み手のコードは変わらない。
+に置き、`data/hist-admin-recon-<region>.js`（`window.__HISTADMRECON_<REGION>`）に組まれる。地域を持たない調書は
+`data/hist-admin-recon.js` に組む。記録の一覧と所属階層は `js/border-coast.js` の `HIST_ADMIN_GAP_RECORDS` が持つ。描画と出典索引は全階層の一覧を使い、第1級の穴埋めとその検査は第1級の部分 `HIST_ADMIN_GAPS` を読む。
 
 - **地域を足す**: `js/border-coast.js` の `RECON_REGIONS` に 1 語足し、`scripts/histrecon/dossiers/<region>/` を作る
   （片方だけだと組み立て器と門が落ちる）。組み立て器は `export const REGION = '<region>'` を持てば、その地域に入る。
@@ -190,6 +197,29 @@ ADM2 の県ごとの和集合とも互いに合わない——2026-11-17 実測�
   期間の内。
 - **調べたが決まらない土地**は地域ごとの分（`recon-withheld.<region>.json`、部品のキャッシュ）を組み立て器が 1 つの
   ファイルに併せる。ある地域の分がこのマシンに無ければ併せずに止まる（その地域を一度 `--region` で組む）。
-- いまの地域: `east-asia`（中国・朝鮮・モンゴル・台湾。日本の明治の府県は既存の検査が最上位のファイルの行を
-  読んでいるので、まだ最上位）、`sasia-oceania`（植民地期ニューサウスウェールズ・タスマニアの郡）。
+- 現在は、`east-asia` に中国・日本・朝鮮・モンゴル・台湾の調書と、1871–1890 年・1891–1943 年の日本の府県の組み立て器が入る。
+- モンゴルの1931〜94年の州級輪郭は、出典で確認した所属に沿って現郡・区を集めた概略。1950年のソ連測量図、1959年のモンゴル科学研究所図、1978年のCIA図のデジタル化資料を独立照合に使う。1959年資料は北のスフバートル県都と東のスフバートル県に同じ県名を付し、1978年資料にはダルハン・エルデネトの市域が収録されていない。セレンゲ再置の222号は1959年12月31日付で、その日だけ施行時点を保留する。エルデネトの独立市化は266号第1・2項に従い1976年1月1日施行とする。1977年には全国の州・郡界が再承認されているため、1978年図を1975年へ遡及しない。
+  [1950年図](https://geodata.lib.utexas.edu/catalog/berkeley-s7rt29) · [1959年図](https://geodata.lib.utexas.edu/catalog/berkeley-s7p68r) · [1978年図](https://geodata.lib.utexas.edu/catalog/berkeley-s7gm5w) · [セレンゲ土地庁](https://selenge.gazar.gov.mn/?p=1111) · [266号本文](https://nli.gov.mn/wp-content/uploads/2025/02/2021-3.pdf#page=121) · [地籍・測地庁の境界調査沿革](https://www.gazar.gov.mn/service/land-organization)
+  `sasia-oceania` はオーストラリア植民地期の郡を収録する。
+
+**中華人民共和国の省級単位（1949–58）**。 `CHN-provinces-1958.json` に、熱河・察哈爾・綏遠・平原・西康・松江・遼東・遼西・寧夏省・川東西南北・蘇北蘇南・
+皖北皖南を足した（区画地名網の年ごとの頁）。郷・村の移管は省の面積の 1% に満たないので今日の県の線で描き、区間の注に名指す。
+中央直轄市の 1950 年代の市域は今日の区の和集合でないので、その区で概略として描く。新疆とチベットは国境の辺を Natural Earth から取り（`clipTo`）、
+1949–2019 年を描く（条約で動いた土地は新疆の 0.2% 未満、注に名指す）。アクサイチンを横切る新疆とチベットの線（和田県・日土県）は今日の県の線で、概略と示す。
+
+朝鮮の復元は当時の所属を現代の郡で近似する。白頭山天池の東側では、1962年署名の条約が定めた陸上経路を現代の郡外周から同定し、当時の国境に見える行政線の重ね描きを避ける。区分の面・名前・出典と、当時の政体を描く資料はそれぞれ参照できる。 [米国国務省地理局の1962年6月の調査図](https://library.law.fsu.edu/Digital-Collections/LimitsinSeas/pdf/ibs017.pdf) [中朝国境条約第1条](https://zh.wikisource.org/w/index.php?oldid=2164573)
   読んでいるので、まだ最上位）。
+
+### 千島・南樺太の下位区分
+
+区分の根拠を [千島の調書](../scripts/histrecon/districts/east-asia.json) と [南樺太の調書](../scripts/histrecon/districts/karafuto.json) に記録する。形状の出典・利用条件と行政史料は各行の出典カードで確認できる。配布は千島の [第2級](../data/hist-admin-recon-east-asia-a2.js)・[第3級](../data/hist-admin-recon-east-asia-a3.js)、南樺太の [第2級](../data/hist-admin-recon-karafuto-a2.js)・[第3級](../data/hist-admin-recon-karafuto-a3.js)。
+
+- 北部3郡と国後・色丹の島を geoBoundaries RUS ADM2 の固定版から選び、史料に従って郡に割り当てた。牟知列岩と国後・色丹の付属島は、海図で島を照合して OpenStreetMap の固定海岸で補った。輪郭の帰属は OpenStreetMap contributors と Wambacher。ODbL 1.0 で提供する。 [形状データ](https://github.com/wmgeolab/geoBoundaries/blob/9469f09/releaseData/gbOpen/RUS/ADM2/geoBoundaries-RUS-ADM2.geojson) · [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) · [『法令全書 明治9年』](https://dl.ndl.go.jp/pid/787956/1/53) · [外務省の管轄表](https://www.mofa.go.jp/mofaj/erp/rss/hoppo/page1w_000024.html)
+- 南部の区分の輪郭は CODH の『歴史的行政区域データセットβ版』（doi:10.20676/00000447）の個別自治体GeoJSONを使用し、行政区分と時期を官報と照合した。CODH が示す原資料、筑波大学の行政界変遷データベース、照合用の国土数値情報 N03 を図形と行政史料の出典欄で区別する。1924年・1933年の個別形状ファイルはいずれも CC BY-SA 4.0 を指定している。 [CODH](https://geoshape.ex.nii.ac.jp/city/) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)、[筑波大学](https://giswin.geo.tsukuba.ac.jp/teacher/murayama/data_map.html)、[国土交通省 N03](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2015.html)、[大正12年の官報](https://dl.ndl.go.jp/pid/2955319/1/8)
+- 南樺太では1924年4月1日施行の改定から12月25日施行の次の編制まで、16郡・9支庁と富内・鵜城・散江の3村を描く。原図の郡境を法規・測量図に照合し、郡を管轄表で支庁へまとめた。3村は官報がそれぞれ郡一円を指定した。海馬島・海豹島には現代の実海岸を使う。本島は当時の図の位置合わせで、独立海岸点の誤差はRMS 1.73 km、最大6.10 km。 [国立公文書館所蔵資料](https://www.digital.archives.go.jp/item/1228954) · [樺太庁法規](https://dl.ndl.go.jp/pid/1445880/1/10) · [拓殖大学図書館『樺太廳治要覽』](https://opac.lib.takushoku-u.ac.jp/kyugaichi/htmls/pages/krf_map.html) · [12月の編制を記録する官報](https://dl.ndl.go.jp/pid/2955872/1/3)
+
+### 西オーストラリアの道路区
+
+1888年道路法の道路区は地方行政の単位。オーガスタ、コテスロー、ミニリャ、サウスパースの4区について、1900年官報の施行日と外周を官製図および地籍図で照合した。植民地時代は第1級、1901年1月1日の連邦成立からは西オーストラリア州の下の第2級として扱う。サウスパースの1902年2月21日の自治体移行は、官報にある地番の外周が前後で一致する。調書は各区の出典・施行日・近似の根拠を持つ。 [調書](../scripts/histrecon/districts/western-australia.json) · [第1級配布](../data/hist-admin-recon-western-australia-a1.js) · [第2級配布](../data/hist-admin-recon-western-australia-a2.js) · [1905年官製図](https://purl.slwa.wa.gov.au/slwa_b2158771_2) · [サウスパースの地籍図](https://purl.slwa.wa.gov.au/slwa_b1631345_1.pdf?force=#page=43)
+
+陸上の行政境界と海岸を線の根拠ごとに記録した。ミニリャの官製図から読んだ内陸境は、独立した二つの地物と8.0〜15.1 kmの差がある。物理的な海岸は取得できた最古の Digital Earth Australia 平均海面海岸線（1988年、CC BY 4.0）で近似する。 [Geoscience Australia](https://www.dea.ga.gov.au/products/dea-coastlines) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)

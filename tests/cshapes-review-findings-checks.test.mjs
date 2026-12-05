@@ -55,6 +55,17 @@ test('③ Korea changes hands on 1910-08-29 (promulgation, Art. 8), not on the d
   assert.deepEqual(rows, ['1886-1-1-1910-8-28', '1910-8-29-1945-8-14']);
 });
 
+test('Serbia and Montenegro appear on the day the State Union ended', () => {
+  const belgrade = [20.46, 44.82], podgorica = [19.26, 42.44];
+  for (const point of [belgrade, podgorica]) {
+    assert.deepEqual(owners(CS, point, 20060602), ['Yugoslavia']);
+  }
+  for (const day of [20060603, 20060605, 20060612]) {
+    assert.deepEqual(owners(CS, belgrade, day), ['Serbia']);
+    assert.deepEqual(owners(CS, podgorica, day), ['Montenegro']);
+  }
+});
+
 test('④ the Nansei Islands: US administration 1946-01-29..1972-05-14, Amami back on 1953-12-25, Proclamation No. 27\'s line', () => {
   const at = (pt, y, m, d) => owners(CS, pt, ymd(y, m, d));
   assert.deepEqual(at(OKINAWA, 1946, 1, 28), ['Japan']);

@@ -4,20 +4,35 @@ import test from 'node:test';
 import { administrativeTransfers, unpackAdminSurvey } from '../js/hist-admin-changes.js';
 import { ptInPoly } from '../js/routing-ops.js';
 import packed from '../data/hist-admin-changes.json' with {type: 'json'};
+import { reindexFillSurvey } from '../scripts/build-hist-admin-changes.mjs';
 
 const data = unpackAdminSurvey(packed);
 const c = data.changes[0];
 const adminChanges = administrativeTransfers(data);
 const magome = [137.5667, 35.5267];
 const fill = JSON.parse(readFileSync(new URL('../data/hist-admin-fill.js', import.meta.url), 'utf8').split('=')[1].trim().replace(/;$/, ''));
+const ymd = (row, i) => row[i] * 10000 + row[i + 1] * 100 + row[i + 2];
 const faces = c.parents.map(code => {
-  const i = data.parents[code].rows[0], row = fill.feats[i];
-  assert.equal(row[10], code, 'regenerate the survey join if the base record reorders its ISO-coded rows');
+  const rows = data.parents[code].rows;
+  for (const ix of rows) assert.equal(fill.feats[ix][10], code, 'reindex surveyed parents if Fill reorders its rows');
+  const active = rows.filter(ix => ymd(fill.feats[ix], 2) <= c.effective && c.effective < ymd(fill.feats[ix], 5));
+  assert.equal(active.length, 1, 'the survey day has one outline per parent');
+  const [i] = active, row = fill.feats[i];
   return {type:'Feature', properties: {_gapSet:0, _gapIx:i},
     geometry: {type:'MultiPolygon', coordinates:row[8].map(poly => poly.map(ix => fill.rings[ix]))}};
 });
 const line = coordinates => ({type:'Feature',properties:{admin_level:4},geometry:{type:'LineString',coordinates}});
 const runs = g => g.type === 'LineString' ? [g.coordinates] : g.coordinates;
+
+test('reindexing refuses a changed outline at a surveyed transfer', () => {
+  const changed = structuredClone(fill);
+  const first = changed.feats[faces[0].properties._gapIx];
+  changed.rings[first[8][0][0]][1][0] += 0.001;
+  const shipped = new URL('../data/hist-admin-changes.json', import.meta.url);
+  const before = readFileSync(shipped);
+  assert.throws(() => reindexFillSurvey(changed, fill), /Fill outline changed at the surveyed crossing/u);
+  assert.deepEqual(readFileSync(shipped), before);
+});
 
 test('the two days at Magome select different parents for both the map and the place history', () => {
   assert.deepEqual(faces.map(f => ptInPoly(magome,f.geometry)), [true,false], 'baseline bundles answer Nagano on both days');

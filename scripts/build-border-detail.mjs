@@ -21,6 +21,7 @@ import { requireData, placed, readManifest } from './data-assets.mjs';
 import { OPENHISTORICALMAP } from './lib/upstream-cadence.mjs';
 import { requireModule } from './lib/import-module.mjs';
 import { simplifyGeoJSON } from './lib/elections-geo.mjs';
+import { unitPieces } from './histadmin/outline-parts.mjs';
 import { HIST_ADMIN_GAPS } from '../js/border-coast.js';
 
 /* ⚠ (upstream-liveness) 出自は値である。読むのは js/data-governance.js の read() と
@@ -218,14 +219,27 @@ const decimalsOf = v => { const t = String(v), e = t.indexOf('e-'); if (e >= 0) 
 /* the publisher key a fill fragment names for each unit, beside the unit's ISO 3166-2 code */
 const NE_KEY = 'naturalearth';
 export const NE_ADMIN1_RAW = process.env.INTMAP_NE_ADMIN1 || join(tmpdir(), 'intmap-ne-admin1', 'ne_10m_admin_1_states_provinces.geojson');
-function neUnits() {
-  if (!existsSync(NE_ADMIN1_RAW)) throw new Error('no Natural Earth admin-1 at ' + NE_ADMIN1_RAW + ' — node scripts/build-admin1.mjs --fetch-raw');
+export function todayOutlineUnits(features, parts) {
+  const f = [];
+  for (const { properties, geometry } of features) {
+    const code = properties?.iso_3166_2;
+    if (!code || (geometry?.type !== 'Polygon' && geometry?.type !== 'MultiPolygon')) continue;
+    f.push({ n: code, g: geometry });
+  }
   const out = new Map();
-  for (const f of JSON.parse(readFileSync(NE_ADMIN1_RAW, 'utf8')).features) {
-    const k = f.properties && f.properties.iso_3166_2; if (!k || !f.geometry) continue;
-    if (!out.has(k)) out.set(k, []); out.get(k).push(f);
+  for (const { code, pieces } of unitPieces({ f }, parts)) {
+    if (!code) continue;
+    for (const { polys } of pieces) {
+      if (!out.has(code)) out.set(code, []);
+      out.get(code).push({ type: 'MultiPolygon', coordinates: polys });
+    }
   }
   return out;
+}
+
+function neUnits() {
+  if (!existsSync(NE_ADMIN1_RAW)) throw new Error('no Natural Earth admin-1 at ' + NE_ADMIN1_RAW + ' — node scripts/build-admin1.mjs --fetch-raw');
+  return todayOutlineUnits(JSON.parse(readFileSync(NE_ADMIN1_RAW, 'utf8')).features);
 }
 
 async function build(names = null) {
@@ -317,16 +331,16 @@ async function build(names = null) {
       };
       let decimals = 0;
       if (gap.todayOutline) {
-        /* the row's column 10 is its ISO 3166-2 code; the outline it was cut from is the Natural Earth unit with that
-           code, simplified exactly as scripts/build-admin1.mjs does (`simplifyGeom`, the bundle's own tolerance) */
+        /* Natural Earth pieces are filed by the same sourced partition as the fill. An exact match to the
+           shipped overview of the piece proves that its original vertices belong to this row. */
         const units = neUnits(), { simplifyGeom } = await import('./build-admin1.mjs');
         for (let i = 0; i < d.feats.length; i++) {
           if (!wanted.has(rowKeys[i])) continue;
-          for (const u of units.get(d.feats[i][10]) || []) {
-            const g = simplifyGeom(u.geometry, d.tolerance); if (!g) continue;
+          for (const geometry of units.get(d.feats[i][10]) || []) {
+            const g = simplifyGeom(geometry, d.tolerance); if (!g) continue;
             const coarse = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
             if (fp(coarse) !== rowKeys[i]) continue;
-            const fine = surveyPolys(u.geometry);
+            const fine = surveyPolys(geometry);
             for (const p of fine) for (const r of p) for (const c of r) for (const v of c) decimals = Math.max(decimals, decimalsOf(v));
             accept([NE_KEY, d.feats[i][10]], coarse, fine);
             break;
@@ -472,18 +486,28 @@ export function check(root = ROOT) {
    The stats are recounted from the files, as retainUnsafe does. */
 function reindexRemoved(file, wasFile) {
   const set = SETS.find((s) => s[0] === file);
-  if (!set || set[3]) throw new Error('--reindex takes an OpenHistoricalMap set: ' + SETS.filter((s) => !s[3]).map((s) => s[0]).join(','));
+  if (!set || (set[3] && !set[3].reconstructed)) {
+    throw new Error('--reindex takes an OpenHistoricalMap or reconstructed set: '
+      + SETS.filter((s) => !s[3] || s[3].reconstructed).map((s) => s[0]).join(','));
+  }
+  const reconstructed = !!set[3]?.reconstructed;
   const global = set[1], index = loadIndex(OUT), now = read(join(ROOT, 'data', file + '.js')), was = read(wasFile);
   const old = index.sets[global] || {};
-  const idOf = (f) => f[10] + '|' + f.slice(2, 8).join('.');
+  const refKey = (ref) => reconstructed ? JSON.stringify(ref) : ref;
+  const sourceOf = (f) => reconstructed ? f.slice(10, 12) : f[10];
+  const idOf = (f) => refKey(sourceOf(f)) + '|' + f.slice(2, 8).join('.');
   const wasAt = new Map(was.feats.map((f, i) => [idOf(f), i]));
+  if (reconstructed && wasAt.size !== was.feats.length) throw new Error('--reindex: prior rows are not unique by unit and date');
   const fresh = {}, shippedByKey = new Map();
   now.feats.forEach((f, i) => {
     const key = fp(geometryOf(now, f));
     if (!shippedByKey.has(key)) shippedByKey.set(key, new Set());
-    shippedByKey.get(key).add(f[10]);
+    shippedByKey.get(key).add(refKey(sourceOf(f)));
     const j = wasAt.get(idOf(f));
     if (j === undefined) throw new Error('--reindex: row ' + i + ' (' + idOf(f) + ') has no twin in ' + wasFile + ' — rebuild the set');
+    if (reconstructed && fp(geometryOf(was, was.feats[j])) !== key) {
+      throw new Error('--reindex: row ' + i + ' changed geometry — rebuild the set');
+    }
     const e = old[j]; if (!e) return;
     if (e[0] !== key) throw new Error('--reindex: row ' + i + ' changed geometry — rebuild the set');
     fresh[i] = [e[0], e[1].map((p) => p.slice())];
@@ -492,12 +516,18 @@ function reindexRemoved(file, wasFile) {
   for (const path of paths) {
     const d = JSON.parse(readLF(join(OUT, path)));
     let changed = false;
-    for (const key of Object.keys(d.relations)) {
+    const refs = reconstructed ? d.records : d.relations;
+    for (const key of Object.keys(refs)) {
       const ids = shippedByKey.get(key);
-      if (ids && ids.has(d.relations[key])) continue;
+      if (ids?.has(refKey(refs[key]))) continue;
       changed = true;
-      if (ids && ids.size) d.relations[key] = Math.min(...ids);
-      else { delete d.relations[key]; delete d.lines[key]; }
+      if (ids?.size) {
+        if (reconstructed) throw new Error('--reindex: the precise source of ' + key + ' was removed — rebuild the set');
+        refs[key] = Math.min(...ids);
+      } else {
+        delete refs[key];
+        delete d.lines[key];
+      }
     }
     if (!changed) continue;
     const body = JSON.stringify(d), name = file + '-' + createHash('sha256').update(body).digest('hex').slice(0, 16) + '.json';
@@ -505,6 +535,10 @@ function reindexRemoved(file, wasFile) {
   }
   for (const e of Object.values(fresh)) for (const p of e[1]) if (renamed.has(p[0])) p[0] = renamed.get(p[0]);
   index.sets[global] = fresh;
+  if (reconstructed) {
+    const publisher = index.publishers[global];
+    publisher.sources = Object.fromEntries(Object.keys(now.sources).map((key) => [key, publisher.sources[key]]));
+  }
   const stats = index.stats[global]; stats.records = now.feats.length; stats.refined = Object.keys(fresh).length; stats.retained = stats.records - stats.refined;
   const used = new Set(Object.values(fresh).flatMap((e) => e[1].map((p) => p[0])));
   stats.bytes = 0; stats.vertices = 0; stats.chunks = used.size;

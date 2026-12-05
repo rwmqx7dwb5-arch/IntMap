@@ -659,10 +659,10 @@ export const IntMapRefData = (function(){
        countries at zero and 38 answered only in part. OHM has no more to give — the bundles ship
        99.5% of what its Overpass holds at admin_level 3–6, and 42 countries have no administrative
        relation at ANY level from 3 to 8. So data/hist-admin-fill.js carries the units that STILL
-       STAND, back only as far as three records agree they may go: Natural Earth's outlines (public
-       domain, read from the copy already in the tree), the inception Wikidata STATES for that
-       unit's ISO 3166-2 code, and the era borders IntMap already draws. A country enters whole or
-       not at all, and a unit is withheld on any span where its ground straddled two polities of
+       STAND, each back to its own floor: Natural Earth's outlines (public
+       domain, read from the copy already in the tree), the lives Wikidata STATES for that unit's
+       ISO 3166-2 code (an undated unit runs back to its country's verified formation), and the era
+       borders IntMap already draws. Each unit is decided by itself, and a unit is withheld on any span where its ground straddled two polities of
        that era, or where the OHM record already answers. Both publishers have a row above; the
        derivation is IntMap's and the map draws these lines in the derived style, not OHM's. */
     /* ⚠⚠ (hist-coverage-depth) AND WHERE A PUBLISHER SURVEYED AND DATED THE UNITS, THE MAP DRAWS THEIR
@@ -714,11 +714,17 @@ export const IntMapRefData = (function(){
      cite:'国土交通省「国土数値情報（行政区域データ N03・2000年10月1日時点）」をIntMapが加工。原典の位置・時点に誤差があり、測量・証明には使用できません。'},
     {n:'Nakatsugawa City — Yamaguchi district history',u:'https://www.city.nakatsugawa.lg.jp/soshikikarasagasu/yamaguchi/local/1152.html',cite:'The city dates the transfer of Yamaguchi from Nagano to Nakatsugawa in Gifu. Only the fact and its date are used.'},
     {n:'ISO 3166-2 change history — iso3166-updates (MIT)',u:'https://github.com/amckenna41/iso3166-updates',lic:'MIT',licUrl:'https://github.com/amckenna41/iso3166-updates/blob/main/LICENSE',credit:true,
-     cite:'ISO 3166-2 changes as collected from the ISO Online Browsing Platform and newsletters by iso3166-updates (A. McKenna). IntMap reads only the date and wording of each change to decide from when each country’s present subdivisions are tracked (data/hist-admin-continuity.json).'},
+     cite:'ISO 3166-2 changes as collected from the ISO Online Browsing Platform and newsletters by iso3166-updates (A. McKenna). IntMap reads the date and wording of each change to decide from when each country’s present subdivisions are tracked. The continuity ledger also records sourced administrative roles and previously published periods that continue today (data/hist-admin-continuity.json).'},
     {n:'国土交通省 国土数値情報 行政区域データ（N03・1920 年 1 月 1 日時点）— 明治の府県の復元の部品',u:'https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2015.html',lic:'国土数値情報ダウンロードサイトコンテンツ利用規約（旧国土情報利用約款準拠版）',licUrl:'https://nlftp.mlit.go.jp/ksj/other/agreement_02.html',credit:true,
      cite:'出典：国土数値情報（行政区域データ N03, 1920年（大正9年）1月1日時点）（国土交通省）を加工して作成。'},
     {n:'Emre Amasyalı (McGill University) — Ottoman Anatolia Schooling HGIS: kaza boundaries c. 1893 (CC BY 4.0), parts of the reconstructed Ottoman provinces',u:'https://github.com/emreamasyali/ottoman-anatolia-schooling-hgis',lic:'CC BY 4.0',licUrl:'https://creativecommons.org/licenses/by/4.0/',credit:true,
      cite:'Amasyalı, Emre. 2020. Ottoman Anatolia Schooling HGIS Dataset [Data set]. McGill University. Kaza boundaries traced from R. Huber\'s 1899 map; IntMap removed the part of each kaza that lies at sea (a georeferencing offset of the tracing) and unions the kazas into provinces.'},
+    {n:'Adrian Frith — South African provinces under the 1993 interim Constitution (CC0 1.0)',u:'https://github.com/afrith/historical-boundary-data/blob/fbdf94d8a561814510f5d62ec552d6d67f3488e6/provinces-1994.geojson',lic:'CC0 1.0',licUrl:'https://github.com/afrith/historical-boundary-data/blob/fbdf94d8a561814510f5d62ec552d6d67f3488e6/LICENSE',credit:false,
+     cite:'Adrian Frith, provinces-1994.geojson. The publisher reports an official shapefile of unidentified origin and a correction to the Drumleary and Stanford farm polygons using the interim Constitution.'},
+    {n:'Namibia Ministry of Land Reform / NSDI — NAM CSR regional administrative boundaries (public domain)',u:'https://geodata.benguelacc.org/catalogue/csw_to_extra_format/5c5aac70-6182-11ec-a394-0242ac1c0006/NAM%20CSR%20%28Regional%29%20Administrative%20Boundaries.html',lic:'Public domain',licUrl:'https://geodata.benguelacc.org/catalogue/csw_to_extra_format/5c5aac70-6182-11ec-a394-0242ac1c0006/NAM%20CSR%20%28Regional%29%20Administrative%20Boundaries.html',credit:false,
+     cite:'Ministry of Land Reform / NSDI. Constituency outlines captured by the 2013 Delimitation Commission and dissolved into fourteen regions. Distributed by the Benguela Current Convention.'},
+    {n:'Maa- ja Ruumiamet — Haldus- ja asustusjaotus, 01.01.2001',u:'https://geoportaal.maaruum.ee/est/ruumiandmed/haldus-ja-asustusjaotus/ajalooline-haldusjaotus-p827.html',lic:'Maa- ja Ruumiamet historical data attribution terms',licUrl:'https://geoportaal.maaruum.ee/est/ruumiandmed/haldus-ja-asustusjaotus/ajalooline-haldusjaotus-p827.html',credit:true,
+     cite:'Haldus- ja asustusjaotus: Maa- ja Ruumiamet 01.01.2001. IntMap transformed the archived county polygons from EPSG:3301 to WGS84.'},
     {n:'Geoscience Australia — Australia’s Land Borders',u:'https://services.ga.gov.au/gis/rest/services/AustraliasLandBorders/MapServer/2',lic:'CC BY 4.0',licUrl:'https://creativecommons.org/licenses/by/4.0/',credit:true,
      cite:'© Commonwealth of Australia (Geoscience Australia) 2021. Simplified reference paths for identifying reviewed colonial frontiers of New South Wales and Victoria.'},
     {n:'NSW Spatial Services — NSW Administrative Boundaries: County, parts of the reconstructed colonial counties',u:'https://portal.spatial.nsw.gov.au/server/rest/services/NSW_Administrative_Boundaries_Theme/FeatureServer/11',lic:'CC BY 4.0',licUrl:'https://www.spatial.nsw.gov.au/copyright',credit:true,
@@ -729,6 +735,37 @@ export const IntMapRefData = (function(){
      cite:'athomas3_UOM, Counties of Victoria (ArcGIS Online item 7fa4ac730d1746c4bc45ea5741ec891a), uploaded 2024-01-10 and fetched 2026-12-03. IntMap compared the polygons with parish records and a historical map. The item does not give the date or method of the boundary survey.'},
     {n:'geoBoundaries (William & Mary geoLab) — national boundary datasets used as parts of the reconstructed historical divisions',u:'https://www.geoboundaries.org/',lic:'per dataset — public domain, CC0, CC BY, CC BY IGO, ODbL 1.0 or CC BY-SA, as each publisher states',licUrl:'https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/scripts/histrecon/atoms/geoboundaries-manifest.json',credit:true,
      cite:'Runfola, D. et al. (2020) geoBoundaries: A global database of political administrative boundaries. PLoS ONE 15(4): e0231866. Each dataset credits its original publisher (national statistics offices, OCHA, GRID3, OpenStreetMap contributors …) under its own licence — listed in scripts/histrecon/atoms/geoboundaries-manifest.json and in each reconstructed record; records derived from ODbL or CC BY-SA datasets are offered under that licence (LICENSE §5).'},
+    {n:'IntMap — Chishima district data',u:'https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/data/hist-admin-recon-east-asia-a2.js',lic:'ODbL 1.0',licUrl:'https://opendatacommons.org/licenses/odbl/1-0/',credit:true,
+     cite:'© OpenStreetMap contributors and Wambacher, via geoBoundaries. Historical districts and sources assembled by IntMap. / 千島の郡と典拠はIntMapが復元。'},
+    {n:'IntMap — Chishima village data',u:'https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/data/hist-admin-recon-east-asia-a3.js',lic:'CC BY-SA 4.0',licUrl:'https://creativecommons.org/licenses/by-sa/4.0/',credit:true,
+     cite:'CODH, Historical Administrative Areas Dataset Beta. Historical villages and sources assembled by IntMap. / 「歴史的行政区域データセットβ版」（CODH作成）からIntMapが千島の村を抽出。'},
+    {n:'IntMap — southern Karafuto subprefecture and district data',u:'https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/data/hist-admin-recon-karafuto-a2.js',lic:'ODbL 1.0',licUrl:'https://opendatacommons.org/licenses/odbl/1-0/',credit:true,
+     cite:'IntMap digitized the official Karafuto chart. Selected physical coastlines © OpenStreetMap contributors. / 樺太庁の原図からIntMapが支庁・郡を図化。一部の実海岸はOpenStreetMap提供。'},
+    {n:'IntMap — southern Karafuto village data',u:'https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/data/hist-admin-recon-karafuto-a3.js',lic:'ODbL 1.0',licUrl:'https://opendatacommons.org/licenses/odbl/1-0/',credit:true,
+     cite:'IntMap digitized the official Karafuto chart and checked the village jurisdictions. Selected physical coastlines © OpenStreetMap contributors. / 樺太庁の原図と法令からIntMapが村を図化。一部の実海岸はOpenStreetMap提供。'},
+    {n:'IntMap — Western Australia road district data (colony)',u:'https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/data/hist-admin-recon-western-australia-a1.js',lic:'Per component',licUrl:'https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/docs/HIST-RECONSTRUCTION.md',credit:true,
+     cite:'Government maps and gazettes, IntMap reconstructions, and Geoscience Australia’s 1988 shoreline for Minilya (CC BY 4.0). / 西豪州の官製図・官報、IntMapの復元、ミニリャの海岸は豪州地球科学庁の1988年データ（CC BY 4.0）。'},
+    {n:'IntMap — Western Australia road district and municipal data (state)',u:'https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/data/hist-admin-recon-western-australia-a2.js',lic:'Per component',licUrl:'https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/docs/HIST-RECONSTRUCTION.md',credit:true,
+     cite:'Government maps and gazettes, IntMap reconstructions, and Geoscience Australia’s 1988 shoreline for Minilya (CC BY 4.0). / 西豪州の官製図・官報、IntMapの復元、ミニリャの海岸は豪州地球科学庁の1988年データ（CC BY 4.0）。'},
+    {n:'State Library of Western Australia — Western Australia Road Board Districts, 1 March 1905',u:'https://purl.slwa.wa.gov.au/slwa_b2158771_2',
+     cite:'Western Australia Department of Lands and Surveys, Western Australia Road Board Districts as at 1 March 1905. IntMap registered selected district outlines from the government map and cited the official gazette behind each effective date.'},
+    {n:'State Library of Western Australia — Handy street directory of Perth and suburbs, c.1918',u:'https://purl.slwa.wa.gov.au/slwa_b1631345_1.pdf?force=#page=43',
+     cite:'Printed page 41, cadastral plan showing the former gazetted limits used to register the South Perth outline.'},
+    {n:'Western Australia — Municipal Boundary Amendment Register',u:'https://www.boundaries.wa.gov.au/sites/default/files/documents/2011/reports/2011_municipal_boundary_amendment_register_web.pdf'},
+    {n:'Geoscience Australia — Digital Earth Australia Coastlines (1988)',u:'https://www.dea.ga.gov.au/products/dea-coastlines',lic:'CC BY 4.0',licUrl:'https://creativecommons.org/licenses/by/4.0/',credit:true,
+     cite:'Geoscience Australia, Digital Earth Australia Coastlines (1988), CC BY 4.0. IntMap selected the mean sea level shoreline as a geographic proxy for the Minilya road district’s physical coast.'},
+    {n:'OpenStreetMap contributors — selected physical coastlines',u:'https://www.openstreetmap.org/copyright',lic:'ODbL 1.0',licUrl:'https://opendatacommons.org/licenses/odbl/1-0/',credit:true,
+     cite:'© OpenStreetMap contributors, ODbL 1.0. The Chishima and southern Karafuto dataset records identify their retained coastline editions and historic administrative sources.'},
+    {n:'geoBoundaries RUS ADM2 — OpenStreetMap contributors and Wambacher',u:'https://github.com/wmgeolab/geoBoundaries/blob/9469f09/releaseData/gbOpen/RUS/ADM2/geoBoundaries-RUS-ADM2.geojson',lic:'ODbL 1.0',licUrl:'https://opendatacommons.org/licenses/odbl/1-0/',credit:true,
+     cite:'© OpenStreetMap contributors and Wambacher, via geoBoundaries RUS ADM2, release 9469f09. IntMap selected island coastlines and assigned them to historical counties from cited records.'},
+    {n:'CODH — Historical Administrative Areas Dataset Beta',u:'https://geoshape.ex.nii.ac.jp/city/',lic:'CC BY-SA 4.0',licUrl:'https://creativecommons.org/licenses/by-sa/4.0/',credit:true,
+     cite:'CODH/NII, Historical Administrative Areas Dataset Beta (DOI 10.20676/00000447), adapted from the Administrative Boundaries Transition Database of Yuji Murayama Laboratory, University of Tsukuba. The 1924 and 1933 municipality GeoJSON editions carry CC BY-SA 4.0. / 千島の自治体GeoJSONは筑波大学・村山祐司研究室の地図データを国立情報学研究所が加工したものです。'},
+    {n:'筑波大学 村山祐司研究室「行政界変遷データベース」',u:'https://giswin.geo.tsukuba.ac.jp/teacher/murayama/data_map.html'},
+    {n:'国立国会図書館デジタルコレクション『法令全書 明治9年』太政官布告第2号',u:'https://dl.ndl.go.jp/pid/787956/1/53'},
+    {n:'国立国会図書館デジタルコレクション『官報』大正12年・千島の町村制関係告示',u:'https://dl.ndl.go.jp/pid/2955319/1/8'},
+    {n:'国立公文書館所蔵『樺太要覧』巻末「樺太全圖」',u:'https://www.digital.archives.go.jp/item/1228954'},
+    {n:'拓殖大学図書館所蔵『樺太廳治要覽』（1923年）',u:'https://opac.lib.takushoku-u.ac.jp/kyugaichi/htmls/pages/krf_map.html'},
+    {n:'国際日本文化研究センター所蔵『樺太全島新地圖』（1924年、002464618）',u:'https://lapis.nichibun.ac.jp/chizu/map_detail.php?id=002464618'},
     {n:'政府統計の総合窓口（e-Stat）国勢調査 2020 年 小地域（町丁・字等別）境界データ — 明治の府県の復元で旧村を切り分ける部品',u:'https://www.e-stat.go.jp/gis',lic:'政府標準利用規約（第2.0版）',licUrl:'https://www.e-stat.go.jp/terms-of-use',credit:true,
      cite:'出典：政府統計の総合窓口(e-Stat)（https://www.e-stat.go.jp/）「国勢調査 2020年 小地域（町丁・字等別）境界データ」を加工して作成。'},
     /* ⚠⚠⚠ (#R700) THE LICENCE AND THE CITATION ARE VALUES ON THE ROW, NOT A SENTENCE SOMEBODY

@@ -1,0 +1,939 @@
+{
+  "geometry": {
+    "north-kuril-coast": {
+      "id": "chishima-north-1876",
+      "annex": "scripts/histrecon/annex/JPN-fuken-1891.json",
+      "iso": "RUS",
+      "level": "ADM2",
+      "commit": "9469f09",
+      "url": "https://github.com/wmgeolab/geoBoundaries/raw/9469f09/releaseData/gbOpen/RUS/ADM2/geoBoundaries-RUS-ADM2.geojson",
+      "sha256": "74012237384e53061aa63b6e20b9be24f94facfe615b52bbe72e62a81fa68ff0",
+      "licence": "Open Data Commons Open Database License 1.0",
+      "title": "Northern Chishima districts — dated Japanese administrative records",
+      "citation": "IntMap reconstruction from the 1876 Japanese proclamation, the Japanese Hydrographic Office chart, and the 1924 Hokkaido Government register. The islands’ physical coasts come from geoBoundaries RUS ADM2, release 9469f09, from OpenStreetMap contributors and Wambacher, ODbL 1.0. The historical boundaries are island memberships stated by the period documents.",
+      "unplacedPolygons": 0,
+      "titleJp": "北千島の3郡の所属と島の輪郭",
+      "citationJp": "郡の所属は日本の官報と当時の官製図で確認。島の海岸は geoBoundaries RUS ADM2（9469f09、OpenStreetMap contributors、Wambacher、ODbL 1.0）から取得。"
+    },
+    "codh-01b0380001": {
+      "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19241231/01/01B0380001.geojson",
+      "sha256": "e2f2d1ee51b606f3f3b96fc7b1a829beebaf6fc56a9c2845884b7a565fe22677",
+      "attribution": {
+        "title": "GeoShape Historical Administrative Area Dataset — 斜古丹村",
+        "publisher": "Center for Open Data in the Humanities, ROIS-DS",
+        "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19241231/01/01B0380001.geojson",
+        "licence": "Creative Commons Attribution-ShareAlike 4.0 International",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "citation": "Historical Administrative Areas Dataset (CODH/NII, DOI 10.20676/00000447), adapted from the Administrative Boundaries Transition Database (Yuji Murayama Laboratory, University of Tsukuba), CC BY-SA 4.0. IntMap assigned independently documented effective dates, retained the published municipality geometry, and repacked its rings.",
+        "parts": [
+          {
+            "dataset": "GeoShape Historical Administrative Area Dataset",
+            "url": "https://doi.org/10.20676/00000447"
+          },
+          {
+            "dataset": "University of Tsukuba, Administrative Boundaries Transition Database, source of the reconstructions",
+            "url": "https://giswin.geo.tsukuba.ac.jp/teacher/murayama/data_map.html"
+          }
+        ],
+        "titleJp": "CODH 歴史的行政区域データセット — 斜古丹村",
+        "citationJp": "筑波大学大学院・村山祐司研究室「行政界変遷データベース（地図データ）」を国立情報学研究所が加工したCODHの歴史的行政区域データセット（DOI 10.20676/00000447、CC BY-SA 4.0）。IntMapが官報の施行期間を付け、公開形状を維持して格納形式を変更しました。"
+      }
+    },
+    "codh-01696a1968": {
+      "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19241231/01/01696A1968.geojson",
+      "sha256": "5e6c7693149c2ceacd94b71eac47d87f5a46d19f8b32ec64c757d5b8651b7a34",
+      "attribution": {
+        "title": "GeoShape Historical Administrative Area Dataset — 泊村",
+        "publisher": "Center for Open Data in the Humanities, ROIS-DS",
+        "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19241231/01/01696A1968.geojson",
+        "licence": "Creative Commons Attribution-ShareAlike 4.0 International",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "citation": "Historical Administrative Areas Dataset (CODH/NII, DOI 10.20676/00000447), adapted from the Administrative Boundaries Transition Database (Yuji Murayama Laboratory, University of Tsukuba), CC BY-SA 4.0. IntMap assigned independently documented effective dates, retained the published municipality geometry, and repacked its rings.",
+        "parts": [
+          {
+            "dataset": "GeoShape Historical Administrative Area Dataset",
+            "url": "https://doi.org/10.20676/00000447"
+          },
+          {
+            "dataset": "University of Tsukuba, Administrative Boundaries Transition Database, source of the reconstructions",
+            "url": "https://giswin.geo.tsukuba.ac.jp/teacher/murayama/data_map.html"
+          }
+        ],
+        "titleJp": "CODH 歴史的行政区域データセット — 泊村",
+        "citationJp": "筑波大学大学院・村山祐司研究室「行政界変遷データベース（地図データ）」を国立情報学研究所が加工したCODHの歴史的行政区域データセット（DOI 10.20676/00000447、CC BY-SA 4.0）。IntMapが官報の施行期間を付け、公開形状を維持して格納形式を変更しました。"
+      }
+    },
+    "codh-01697a1968": {
+      "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19241231/01/01697A1968.geojson",
+      "sha256": "ad8eed25a87495324745993c31c4441ccd2517e445ae43df1555213ae2e51d07",
+      "attribution": {
+        "title": "GeoShape Historical Administrative Area Dataset — 留夜別村",
+        "publisher": "Center for Open Data in the Humanities, ROIS-DS",
+        "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19241231/01/01697A1968.geojson",
+        "licence": "Creative Commons Attribution-ShareAlike 4.0 International",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "citation": "Historical Administrative Areas Dataset (CODH/NII, DOI 10.20676/00000447), adapted from the Administrative Boundaries Transition Database (Yuji Murayama Laboratory, University of Tsukuba), CC BY-SA 4.0. IntMap assigned independently documented effective dates, retained the published municipality geometry, and repacked its rings.",
+        "parts": [
+          {
+            "dataset": "GeoShape Historical Administrative Area Dataset",
+            "url": "https://doi.org/10.20676/00000447"
+          },
+          {
+            "dataset": "University of Tsukuba, Administrative Boundaries Transition Database, source of the reconstructions",
+            "url": "https://giswin.geo.tsukuba.ac.jp/teacher/murayama/data_map.html"
+          }
+        ],
+        "titleJp": "CODH 歴史的行政区域データセット — 留夜別村",
+        "citationJp": "筑波大学大学院・村山祐司研究室「行政界変遷データベース（地図データ）」を国立情報学研究所が加工したCODHの歴史的行政区域データセット（DOI 10.20676/00000447、CC BY-SA 4.0）。IntMapが官報の施行期間を付け、公開形状を維持して格納形式を変更しました。"
+      }
+    },
+    "codh-01698a1968": {
+      "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19241231/01/01698A1968.geojson",
+      "sha256": "60911b145fd0b98ee5c976e2f5a74480519a78ff3b2ab7e3259b2613d1c190ab",
+      "attribution": {
+        "title": "GeoShape Historical Administrative Area Dataset — 留別村",
+        "publisher": "Center for Open Data in the Humanities, ROIS-DS",
+        "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19241231/01/01698A1968.geojson",
+        "licence": "Creative Commons Attribution-ShareAlike 4.0 International",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "citation": "Historical Administrative Areas Dataset (CODH/NII, DOI 10.20676/00000447), adapted from the Administrative Boundaries Transition Database (Yuji Murayama Laboratory, University of Tsukuba), CC BY-SA 4.0. IntMap assigned independently documented effective dates, retained the published municipality geometry, and repacked its rings.",
+        "parts": [
+          {
+            "dataset": "GeoShape Historical Administrative Area Dataset",
+            "url": "https://doi.org/10.20676/00000447"
+          },
+          {
+            "dataset": "University of Tsukuba, Administrative Boundaries Transition Database, source of the reconstructions",
+            "url": "https://giswin.geo.tsukuba.ac.jp/teacher/murayama/data_map.html"
+          }
+        ],
+        "titleJp": "CODH 歴史的行政区域データセット — 留別村",
+        "citationJp": "筑波大学大学院・村山祐司研究室「行政界変遷データベース（地図データ）」を国立情報学研究所が加工したCODHの歴史的行政区域データセット（DOI 10.20676/00000447、CC BY-SA 4.0）。IntMapが官報の施行期間を付け、公開形状を維持して格納形式を変更しました。"
+      }
+    },
+    "codh-01699a1968": {
+      "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19241231/01/01699A1968.geojson",
+      "sha256": "b1412a7eb708f6ff564ef317ae4c81b45c9abeb1fe857c225d186782f986cdeb",
+      "attribution": {
+        "title": "GeoShape Historical Administrative Area Dataset — 紗那村",
+        "publisher": "Center for Open Data in the Humanities, ROIS-DS",
+        "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19241231/01/01699A1968.geojson",
+        "licence": "Creative Commons Attribution-ShareAlike 4.0 International",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "citation": "Historical Administrative Areas Dataset (CODH/NII, DOI 10.20676/00000447), adapted from the Administrative Boundaries Transition Database (Yuji Murayama Laboratory, University of Tsukuba), CC BY-SA 4.0. IntMap assigned independently documented effective dates, retained the published municipality geometry, and repacked its rings.",
+        "parts": [
+          {
+            "dataset": "GeoShape Historical Administrative Area Dataset",
+            "url": "https://doi.org/10.20676/00000447"
+          },
+          {
+            "dataset": "University of Tsukuba, Administrative Boundaries Transition Database, source of the reconstructions",
+            "url": "https://giswin.geo.tsukuba.ac.jp/teacher/murayama/data_map.html"
+          }
+        ],
+        "titleJp": "CODH 歴史的行政区域データセット — 紗那村",
+        "citationJp": "筑波大学大学院・村山祐司研究室「行政界変遷データベース（地図データ）」を国立情報学研究所が加工したCODHの歴史的行政区域データセット（DOI 10.20676/00000447、CC BY-SA 4.0）。IntMapが官報の施行期間を付け、公開形状を維持して格納形式を変更しました。"
+      }
+    },
+    "codh-01700a1968": {
+      "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19241231/01/01700A1968.geojson",
+      "sha256": "6a999c0cb9ff72cc7559a7a53f18c43f84a5e3c373ffdf7a1cf3d4d76c2b0676",
+      "attribution": {
+        "title": "GeoShape Historical Administrative Area Dataset — 蘂取村",
+        "publisher": "Center for Open Data in the Humanities, ROIS-DS",
+        "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19241231/01/01700A1968.geojson",
+        "licence": "Creative Commons Attribution-ShareAlike 4.0 International",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "citation": "Historical Administrative Areas Dataset (CODH/NII, DOI 10.20676/00000447), adapted from the Administrative Boundaries Transition Database (Yuji Murayama Laboratory, University of Tsukuba), CC BY-SA 4.0. IntMap assigned independently documented effective dates, retained the published municipality geometry, and repacked its rings.",
+        "parts": [
+          {
+            "dataset": "GeoShape Historical Administrative Area Dataset",
+            "url": "https://doi.org/10.20676/00000447"
+          },
+          {
+            "dataset": "University of Tsukuba, Administrative Boundaries Transition Database, source of the reconstructions",
+            "url": "https://giswin.geo.tsukuba.ac.jp/teacher/murayama/data_map.html"
+          }
+        ],
+        "titleJp": "CODH 歴史的行政区域データセット — 蘂取村",
+        "citationJp": "筑波大学大学院・村山祐司研究室「行政界変遷データベース（地図データ）」を国立情報学研究所が加工したCODHの歴史的行政区域データセット（DOI 10.20676/00000447、CC BY-SA 4.0）。IntMapが官報の施行期間を付け、公開形状を維持して格納形式を変更しました。"
+      }
+    },
+    "codh-01695a1968": {
+      "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19331231/01/01695A1968.geojson",
+      "sha256": "d5005f5bb0ee39a361bf44e4c4d6e4052f7dff495699776d38de9471bb2af9cd",
+      "attribution": {
+        "title": "GeoShape Historical Administrative Area Dataset — 色丹村",
+        "publisher": "Center for Open Data in the Humanities, ROIS-DS",
+        "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19331231/01/01695A1968.geojson",
+        "licence": "Creative Commons Attribution-ShareAlike 4.0 International",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "citation": "Historical Administrative Areas Dataset (CODH/NII, DOI 10.20676/00000447), adapted from the Administrative Boundaries Transition Database (Yuji Murayama Laboratory, University of Tsukuba), CC BY-SA 4.0. IntMap assigned independently documented effective dates, retained the published municipality geometry, and repacked its rings.",
+        "parts": [
+          {
+            "dataset": "GeoShape Historical Administrative Area Dataset",
+            "url": "https://doi.org/10.20676/00000447"
+          },
+          {
+            "dataset": "University of Tsukuba, Administrative Boundaries Transition Database, source of the reconstructions",
+            "url": "https://giswin.geo.tsukuba.ac.jp/teacher/murayama/data_map.html"
+          }
+        ],
+        "titleJp": "CODH 歴史的行政区域データセット — 色丹村",
+        "citationJp": "筑波大学大学院・村山祐司研究室「行政界変遷データベース（地図データ）」を国立情報学研究所が加工したCODHの歴史的行政区域データセット（DOI 10.20676/00000447、CC BY-SA 4.0）。IntMapが官報の施行期間を付け、公開形状を維持して格納形式を変更しました。"
+      }
+    },
+    "south-kuril-coast": {
+      "id": "chishima-south-coast",
+      "iso": "RUS",
+      "level": "ADM2",
+      "commit": "9469f09",
+      "url": "https://github.com/wmgeolab/geoBoundaries/raw/9469f09/releaseData/gbOpen/RUS/ADM2/geoBoundaries-RUS-ADM2.geojson",
+      "sha256": "74012237384e53061aa63b6e20b9be24f94facfe615b52bbe72e62a81fa68ff0",
+      "licence": "Open Data Commons Open Database License 1.0",
+      "title": "Kunashiri and Shikotan districts — dated Japanese administrative records",
+      "citation": "IntMap historical island membership, derived from the Japanese proclamations and the Ministry of Foreign Affairs administrative record. Physical island outlines are from geoBoundaries RUS ADM2, release 9469f09, OpenStreetMap contributors and Wambacher, ODbL 1.0.",
+      "atoms": {
+        "names": [
+          "Yuzhno-Kurilsky District"
+        ]
+      },
+      "titleJp": "国後郡・色丹郡の所属と島の輪郭",
+      "citationJp": "郡の所属は日本の官報と当時の官製図で確認。島の海岸は geoBoundaries RUS ADM2（9469f09、OpenStreetMap contributors、Wambacher、ODbL 1.0）から取得。"
+    },
+    "lovushki-osm-coast": {
+      "path": "scripts/histrecon/districts/lovushki-coast.geojson",
+      "sha256": "9d6a742e5290960e9e5fff156a7bee3b66ef93dec4e96b364fbc66ed9c2d3b2f",
+      "attribution": {
+        "dataset": "Lovushki Rocks physical coastlines",
+        "publisher": "OpenStreetMap contributors",
+        "licence": "ODbL 1.0",
+        "licenceUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+        "url": "https://www.openstreetmap.org/way/22919899",
+        "citation": "OpenStreetMap contributors mapped the four closed above-water outlines of the Lovushki Rocks. The frozen OSM extract was reduced to the four island geometries and their contributor edition numbers under ODbL 1.0.",
+        "upstreamSha256": "d321edf544ec8a0093aec14e7f6548c6bda9ce1d0909ba17a10bd3040d8f1d37",
+        "upstreamUrl": "https://api.openstreetmap.org/api/0.6/map?bbox=153.61,48.49,153.91,48.59",
+        "citationJp": "付属島の海岸は OpenStreetMap contributors（ODbL 1.0）の固定版。資料別の版と島の照合地点を入力に保全しています。"
+      }
+    },
+    "kunashiri-osm-coast": {
+      "path": "scripts/histrecon/districts/kunashiri-osm-coast.geojson",
+      "sha256": "5e5853544b6261322e1b83ef0407617cfa3d3f0244e1514e1faac7a8d22baf2c",
+      "attribution": {
+        "dataset": "Physical coastlines of the Kunashiri offshore islets",
+        "publisher": "OpenStreetMap contributors",
+        "licence": "ODbL 1.0",
+        "licenceUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+        "url": "https://www.env.go.jp/nature/biodic/kaiyo-hozen/kaiiki/engan/10501.html",
+        "citation": "IntMap retained the closed coastlines from OpenStreetMap contributors, ODbL 1.0. The Japanese government charts establish the island identities. The OSM editions and WGS84 check points are recorded with the rings.",
+        "citationJp": "付属島の海岸は OpenStreetMap contributors（ODbL 1.0）の固定版。資料別の版と島の照合地点を入力に保全しています。"
+      }
+    },
+    "shikotan-osm-coast": {
+      "path": "scripts/histrecon/districts/shikotan-osm-coast.geojson",
+      "sha256": "301fb891855ff327badcc1a67c8a7bd536b6ed2164b8d2219db21b495fedfb23",
+      "attribution": {
+        "dataset": "Physical coastlines of the Shikotan offshore islets",
+        "publisher": "OpenStreetMap contributors",
+        "licence": "ODbL 1.0",
+        "licenceUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+        "url": "https://www1.kaiho.mlit.go.jp/ryokai/chokusen.html",
+        "citation": "IntMap retained the closed coastlines from OpenStreetMap contributors, ODbL 1.0. The Japanese government charts establish the island identities. The OSM editions and WGS84 check points are recorded with the rings.",
+        "citationJp": "付属島の海岸は OpenStreetMap contributors（ODbL 1.0）の固定版。資料別の版と島の照合地点を入力に保全しています。"
+      }
+    }
+  },
+  "districts": [
+    {
+      "id": "JPN:Chishima:Shumshu",
+      "names": {
+        "en": "Shumshu District",
+        "ja": "占守郡"
+      },
+      "level": 6,
+      "country": "JPN",
+      "source": "district:JPN-chishima-shumshu",
+      "from": "1876-01-14",
+      "to": "1945-08-18",
+      "endBasis": "The final unambiguous pre-occupation span ends when Soviet forces landed on Shumshu. This date does not claim that all of the district's islands changed hands together.",
+      "within": [
+        [
+          149,
+          48.42
+        ],
+        [
+          158,
+          48.42
+        ],
+        [
+          158,
+          52
+        ],
+        [
+          149,
+          52
+        ],
+        [
+          149,
+          48.42
+        ]
+      ],
+      "note": "The county covers the islands from Shumshu through the Lovushki group and includes Chirinkotan and Shirinki, named by the Army Land Survey. In 1924 it belonged to the Nemuro Subprefecture and had no municipalities under the town and village system.",
+      "evidence": [
+        {
+          "title": "Proclamation no. 2, 14 January 1876, Complete Collection of Statutes, Meiji 9",
+          "url": "https://dl.ndl.go.jp/pid/787956/1/53",
+          "titleJp": "太政官布告第2号（法令全書 明治9年）"
+        },
+        {
+          "title": "Japanese Hydrographic Office chart no. 9, county assignments reproduced in the archival catalogue, p. 340",
+          "url": "https://www.hoppou.go.jp/assets/docs/research/r3_rep-06.pdf#page=66",
+          "titleJp": "海軍水路部 海図第9号（史料目録340頁）"
+        },
+        {
+          "title": "Hokkaido Government, 1924 statistical handbook, pp. 2–3",
+          "url": "https://dl.ndl.go.jp/pid/972535/1/17",
+          "titleJp": "北海道庁『北海道道勢一班』大正13年、2–3頁"
+        },
+        {
+          "title": "Cabinet Office, chronology of the 1945 occupation",
+          "url": "https://www8.cao.go.jp/hoppo/mondai/02",
+          "titleJp": "内閣府「北方領土問題の経緯」"
+        },
+        {
+          "title": "Army Land Survey, Chirinkotan Island, 1:50,000, surveyed in 1916, Stanford digital map",
+          "url": "https://purl.stanford.edu/rv016px1793",
+          "titleJp": "陸地測量部「知林古丹嶋」5万分1（スタンフォード大学）"
+        },
+        {
+          "title": "Army Land Survey, Shirinki Island, 1:50,000, surveyed in 1914, published 1924, Stanford digital map",
+          "url": "https://purl.stanford.edu/bk228mk6916",
+          "titleJp": "陸地測量部「志林規嶋」5万分1（スタンフォード大学）"
+        },
+        {
+          "title": "Imperial Japanese Navy Hydrographic Office, Kuril Islands, 1895 chart no. 9, Mushiru Rocks inset, Hokkaido University",
+          "url": "https://www.lib.hokudai.ac.jp/hoppodb/iiifimg/tif/d/0D020190000000000.tif/pct:62.5,34.5,13.5,20/1200,/0/default.jpg",
+          "titleJp": "海軍水路部「牟知列岩」海図第9号の分図（北海道大学）"
+        },
+        {
+          "title": "National Geospatial-Intelligence Agency, Sailing Directions (Enroute), Pub. 155, Mushiru Retsugan, pp. 63–64",
+          "url": "https://msi.nga.mil/api/publications/download?key=16694491%2FSFH00000%2FPub155bk.pdf#page=71",
+          "titleJp": "米国地理空間情報局『Sailing Directions』第155号、牟知列岩"
+        }
+      ],
+      "geometry": "north-kuril-coast",
+      "supplements": [
+        "lovushki-osm-coast"
+      ],
+      "endBasisJp": "ソ連軍の占守島への上陸を境に、郡の全域を同じ行政下に置く表示を終えます。他の島の移行日は個別に異なります。",
+      "noteJp": "占守島から牟知列岩までに加え、陸地測量部が明記した知林古丹島と志林規島を含みます。1924年は根室支庁の管内で、町村制の町村は設置されていません。"
+    },
+    {
+      "id": "JPN:Chishima:Shimushiru",
+      "names": {
+        "en": "Shimushiru District",
+        "ja": "新知郡"
+      },
+      "level": 6,
+      "country": "JPN",
+      "source": "district:JPN-chishima-shimushiru",
+      "from": "1876-01-14",
+      "to": "1945-08-25",
+      "endBasis": "The last whole-district interval ends at the first documented Soviet disarmament on Matua. Simushir did not change hands at that same time.",
+      "within": [
+        [
+          149,
+          46.75
+        ],
+        [
+          158,
+          46.75
+        ],
+        [
+          158,
+          48.42
+        ],
+        [
+          149,
+          48.42
+        ],
+        [
+          149,
+          46.75
+        ]
+      ],
+      "note": "The county covers Simushir through Raikoke, including the Ushishir group. In 1924 it belonged to the Nemuro Subprefecture and had no municipalities under the town and village system.",
+      "evidence": [
+        {
+          "title": "Proclamation no. 2, 14 January 1876, Complete Collection of Statutes, Meiji 9",
+          "url": "https://dl.ndl.go.jp/pid/787956/1/53",
+          "titleJp": "太政官布告第2号（法令全書 明治9年）"
+        },
+        {
+          "title": "Japanese Hydrographic Office chart no. 9, county assignments reproduced in the archival catalogue, p. 340",
+          "url": "https://www.hoppou.go.jp/assets/docs/research/r3_rep-06.pdf#page=66",
+          "titleJp": "海軍水路部 海図第9号（史料目録340頁）"
+        },
+        {
+          "title": "Hokkaido Government, 1924 statistical handbook, pp. 2–3",
+          "url": "https://dl.ndl.go.jp/pid/972535/1/17",
+          "titleJp": "北海道庁『北海道道勢一班』大正13年、2–3頁"
+        },
+        {
+          "title": "National Institute for Defense Studies, dated disarmament sequence, p. 24",
+          "url": "https://www.nids.mod.go.jp/publication/militaryhistory_research/mh_tokushu/eastasia_military_history/pdf/emh01_15.pdf#page=24",
+          "titleJp": "防衛研究所の武装解除経過、24頁"
+        }
+      ],
+      "geometry": "north-kuril-coast",
+      "endBasisJp": "松輪島の武装解除を確認できる日で、郡全域を一括して表示する期間を区切りました。新知島の武装解除は別日です。",
+      "noteJp": "新知島から雷公計島までと宇志知島群を含みます。1924年は根室支庁の管内で、町村制の町村は設置されていません。"
+    },
+    {
+      "id": "JPN:Chishima:Uruppu",
+      "names": {
+        "en": "Uruppu District",
+        "ja": "得撫郡"
+      },
+      "level": 6,
+      "country": "JPN",
+      "source": "district:JPN-chishima-uruppu",
+      "from": "1876-01-14",
+      "to": "1945-08-31",
+      "endBasis": "The published chronology records the Soviet occupation of Urup on this date. It does not independently date the handover of the uninhabited smaller islands.",
+      "within": [
+        [
+          148.9,
+          44.9
+        ],
+        [
+          158,
+          44.9
+        ],
+        [
+          158,
+          46.75
+        ],
+        [
+          148.9,
+          46.75
+        ],
+        [
+          148.9,
+          44.9
+        ]
+      ],
+      "note": "The county covers Urup, the Chirpoy group, and Broutona. In 1924 it belonged to the Nemuro Subprefecture and had no municipalities under the town and village system.",
+      "evidence": [
+        {
+          "title": "Proclamation no. 2, 14 January 1876, Complete Collection of Statutes, Meiji 9",
+          "url": "https://dl.ndl.go.jp/pid/787956/1/53",
+          "titleJp": "太政官布告第2号（法令全書 明治9年）"
+        },
+        {
+          "title": "Japanese Hydrographic Office chart no. 9, county assignments reproduced in the archival catalogue, p. 340",
+          "url": "https://www.hoppou.go.jp/assets/docs/research/r3_rep-06.pdf#page=66",
+          "titleJp": "海軍水路部 海図第9号（史料目録340頁）"
+        },
+        {
+          "title": "Hokkaido Government, 1924 statistical handbook, pp. 2–3",
+          "url": "https://dl.ndl.go.jp/pid/972535/1/17",
+          "titleJp": "北海道庁『北海道道勢一班』大正13年、2–3頁"
+        },
+        {
+          "title": "Cabinet Secretariat, map of the 1945 occupation sequence",
+          "url": "https://www.cas.go.jp/jp/ryodo/tenjikan/pdf/hoppou_210316.pdf#page=1",
+          "titleJp": "内閣官房「北方四島の占領経過」"
+        },
+        {
+          "title": "Army Land Survey, Broutona Island, 1:50,000, Stanford digital map",
+          "url": "https://purl.stanford.edu/pc497qb5588",
+          "titleJp": "陸地測量部「武魯頓嶋」5万分1（スタンフォード大学）"
+        }
+      ],
+      "geometry": "north-kuril-coast",
+      "endBasisJp": "ソ連軍の得撫島占領日です。無人の付属島の移行日は島ごとには確定していません。",
+      "noteJp": "得撫島・知理保以島群・武魯頓島を含みます。1924年は根室支庁の管内で、町村制の町村は設置されていません。"
+    },
+    {
+      "id": "JPN:Chishima:Kunashiri",
+      "names": {
+        "en": "Kunashiri District",
+        "ja": "国後郡"
+      },
+      "level": 6,
+      "country": "JPN",
+      "source": "district:JPN-chishima-kunashiri",
+      "geometry": "south-kuril-coast",
+      "from": "1869-09-20",
+      "to": "1945-09-01",
+      "startBasis": "Gregorian conversion of Meiji 2, 8th month, 15th day.",
+      "endBasis": "Island occupation recorded by the Cabinet Secretariat. The island date does not independently date the transfer of the district offices.",
+      "within": [
+        [
+          145.35,
+          43.6523
+        ],
+        [
+          146.582,
+          43.6523
+        ],
+        [
+          146.582,
+          44.54
+        ],
+        [
+          145.35,
+          44.54
+        ],
+        [
+          145.35,
+          43.6523
+        ]
+      ],
+      "note": "Kunashiri Island forms the district. In 1924 it belonged to the Nemuro Subprefecture. The source geometry represents islands and land, without asserting any maritime boundary.",
+      "evidence": [
+        {
+          "title": "Grand Council Proclamation no. 734, Hokkaido provinces and districts, JACAR A15070635000",
+          "url": "https://www.jacar.archives.go.jp/das/meta/A15070635000",
+          "titleJp": "太政官布告第734号「北海道国郡名制定」（国立公文書館）"
+        },
+        {
+          "title": "Ministry of Foreign Affairs, Northern Territories data, historical administrative jurisdictions",
+          "url": "https://www.mofa.go.jp/mofaj/erp/rss/hoppo/page1w_000024.html",
+          "titleJp": "外務省「北方領土データ」戦前の行政管轄"
+        },
+        {
+          "title": "Hokkaido Government statistical handbook, 1924, pp. 2–3",
+          "url": "https://dl.ndl.go.jp/pid/972535/1/17",
+          "titleJp": "北海道庁『北海道道勢一班』大正13年、2–3頁"
+        },
+        {
+          "title": "Cabinet Secretariat, dated map of the Soviet occupation",
+          "url": "https://www.cas.go.jp/jp/ryodo/tenjikan/pdf/hoppou_210316.pdf#page=1",
+          "titleJp": "内閣官房「北方四島の占領経過」"
+        },
+        {
+          "title": "Imperial Japanese Navy Hydrographic Office, Kuril Islands, 1912 chart no. 42, Hokkaido University",
+          "url": "https://www.lib.hokudai.ac.jp/hoppodb/iiif/d/0D020250000000000/manifest.json",
+          "titleJp": "海軍水路部 海図第42号（1912年、北海道大学）"
+        },
+        {
+          "title": "Hokkaido prefecture jurisdiction, Imperial Ordinances no. 392 and 395, 1897, Official Gazette no. 4303, pp. 19–20",
+          "url": "https://dl.ndl.go.jp/api/iiif/2947590/R0000003/full/1390,/0/default.jpg",
+          "titleJp": "根室支庁の所管（官報第4303号19–20頁、勅令第392・395号）"
+        },
+        {
+          "title": "Ministry of the Environment, waters and islands off Kunashiri",
+          "url": "https://www.env.go.jp/nature/biodic/kaiyo-hozen/kaiiki/engan/10501.html",
+          "titleJp": "環境省「国後島周辺海域」"
+        }
+      ],
+      "supplements": [
+        "kunashiri-osm-coast"
+      ],
+      "endBasisJp": "内閣官房が記録した国後島の占領日です。郡役所の個別の引継ぎ日は史料に記載されていません。",
+      "noteJp": "国後島全島と史料で確認できる付属島が郡に属します。1924年は根室支庁の管内です。地図は陸域を表示します。",
+      "startBasisJp": "明治2年旧暦8月15日をグレゴリオ暦に換算しました。"
+    },
+    {
+      "id": "JPN:Chishima:Shikotan",
+      "names": {
+        "en": "Shikotan District",
+        "ja": "色丹郡"
+      },
+      "level": 6,
+      "country": "JPN",
+      "source": "district:JPN-chishima-shikotan",
+      "geometry": "south-kuril-coast",
+      "from": "1885-01-06",
+      "to": "1945-09-01",
+      "endBasis": "Island occupation recorded by the Cabinet Secretariat. The island date does not independently date the transfer of the district offices.",
+      "within": [
+        [
+          146.582,
+          43.68
+        ],
+        [
+          146.98,
+          43.68
+        ],
+        [
+          146.98,
+          44.13
+        ],
+        [
+          146.582,
+          44.13
+        ],
+        [
+          146.582,
+          43.68
+        ]
+      ],
+      "note": "Shikotan and its documented immediate dependencies were assigned to the district. Where the source omits minor rocks, no outline is inferred. In 1924 it belonged to the Nemuro Subprefecture.",
+      "evidence": [
+        {
+          "title": "Grand Council Proclamation no. 1, Official Gazette no. 453, p. 1, 6 January 1885",
+          "url": "https://dl.ndl.go.jp/api/iiif/2943658/R0000001/full/1200,/0/default.jpg",
+          "titleJp": "太政官布告第1号「色丹郡設置」（官報第453号1頁）"
+        },
+        {
+          "title": "Ministry of Foreign Affairs, Northern Territories data, historical administrative jurisdictions",
+          "url": "https://www.mofa.go.jp/mofaj/erp/rss/hoppo/page1w_000024.html",
+          "titleJp": "外務省「北方領土データ」戦前の行政管轄"
+        },
+        {
+          "title": "Hokkaido Government statistical handbook, 1924, pp. 2–3",
+          "url": "https://dl.ndl.go.jp/pid/972535/1/17",
+          "titleJp": "北海道庁『北海道道勢一班』大正13年、2–3頁"
+        },
+        {
+          "title": "Cabinet Secretariat, dated map of the Soviet occupation",
+          "url": "https://www.cas.go.jp/jp/ryodo/tenjikan/pdf/hoppou_210316.pdf#page=1",
+          "titleJp": "内閣官房「北方四島の占領経過」"
+        },
+        {
+          "title": "Imperial Japanese Navy Hydrographic Office, Kuril Islands, 1912 chart no. 42, Hokkaido University",
+          "url": "https://www.lib.hokudai.ac.jp/hoppodb/iiif/d/0D020250000000000/manifest.json",
+          "titleJp": "海軍水路部 海図第42号（1912年、北海道大学）"
+        },
+        {
+          "title": "Hokkaido prefecture jurisdiction, Imperial Ordinances no. 392 and 395, 1897, Official Gazette no. 4303, pp. 19–20",
+          "url": "https://dl.ndl.go.jp/api/iiif/2947590/R0000003/full/1390,/0/default.jpg",
+          "titleJp": "根室支庁の所管（官報第4303号19–20頁、勅令第392・395号）"
+        },
+        {
+          "title": "Japan Coast Guard, chart of the Shikotan offshore islands",
+          "url": "https://www1.kaiho.mlit.go.jp/ryokai/chokusen.html",
+          "titleJp": "海上保安庁「色丹島沖の領海基線」"
+        }
+      ],
+      "supplements": [
+        "shikotan-osm-coast"
+      ],
+      "endBasisJp": "内閣官房が記録した色丹島の占領日です。郡役所の個別の引継ぎ日は史料に記載されていません。",
+      "noteJp": "色丹島と所管が確認できる付属島が郡に属します。1924年は根室支庁の管内です。形状の確認できた島を収録しています。"
+    },
+    {
+      "id": "JPN:Chishima:Shikotan:municipality",
+      "names": {
+        "en": "Shakotan Village",
+        "ja": "斜古丹村"
+      },
+      "level": 7,
+      "country": "JPN",
+      "source": "district:JPN-chishima-01B0380001",
+      "geometry": "codh-01b0380001",
+      "from": "1923-04-01",
+      "to": "1933-10-01",
+      "endBasis": "The CODH historical municipality record dates the name change to October 1, 1933; the cabinet account independently identifies the month.",
+      "note": "The 1923 order placed the municipality in 色丹郡. The displayed geometry is a later reconstruction verified against the contemporary record and an independent historical map compilation.",
+      "evidence": [
+        {
+          "title": "Official Gazette, Hokkaido government order no. 80, 30 March 1923, p. 775",
+          "url": "https://dl.ndl.go.jp/pid/2955319/1/8",
+          "titleJp": "内務省告示第80号（官報第3197号、775頁）"
+        },
+        {
+          "title": "Hokkaido Government, 1924 statistical handbook, pp. 2–3",
+          "url": "https://dl.ndl.go.jp/pid/972535/1/17",
+          "titleJp": "北海道庁『北海道道勢一班』大正13年、2–3頁"
+        },
+        {
+          "title": "CODH, dated municipality dataset and boundary reconstruction",
+          "url": "https://geoshape.ex.nii.ac.jp/city/resource/01B0380001.html",
+          "titleJp": "ROIS-DS CODH 歴史的行政区域データセット"
+        },
+        {
+          "title": "MLIT, National Land Numerical Information, 1920 administrative geometry from historical topographic maps; comparison edition",
+          "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2015.html",
+          "titleJp": "国土交通省「国土数値情報 行政区域データ」1920年版（旧版地図からの復元、比較資料）"
+        },
+        {
+          "title": "Cabinet Secretariat, map of the island-by-island Soviet occupation in 1945",
+          "url": "https://www.cas.go.jp/jp/ryodo/tenjikan/pdf/hoppou_210316.pdf#page=1",
+          "titleJp": "内閣官房「北方四島の占領経過」"
+        },
+        {
+          "title": "Cabinet Office, 27 March 2018 historical briefing on the 1933 village renaming",
+          "url": "https://www.cao.go.jp/minister/1802_t_hukui/kaiken/2018/0327kaiken.html",
+          "titleJp": "内閣府・福井大臣会見（1933年の改称）"
+        }
+      ],
+      "noteJp": "1923年の告示では色丹郡に属します。図形は後年の復元資料で、当時の資料と別系統の旧版地図に照合しました。",
+      "endBasisJp": "CODHの行政区域履歴は1933年10月1日を示します。内閣府の資料でも同年10月の改称を確認できます。"
+    },
+    {
+      "id": "JPN:Chishima:Tomari:municipality",
+      "names": {
+        "en": "Tomari Village",
+        "ja": "泊村"
+      },
+      "level": 7,
+      "country": "JPN",
+      "source": "district:JPN-chishima-01696A1968",
+      "geometry": "codh-01696a1968",
+      "from": "1923-04-01",
+      "to": "1945-09-01",
+      "endBasis": "Last unambiguous pre-occupation interval ends on the island’s dated Soviet occupation. The source does not separately date the change in municipal administration.",
+      "note": "The 1923 order placed the municipality in 国後郡. The displayed geometry is a later reconstruction verified against the contemporary record and an independent historical map compilation.",
+      "evidence": [
+        {
+          "title": "Official Gazette, Hokkaido government order no. 80, 30 March 1923, p. 775",
+          "url": "https://dl.ndl.go.jp/pid/2955319/1/8",
+          "titleJp": "内務省告示第80号（官報第3197号、775頁）"
+        },
+        {
+          "title": "Hokkaido Government, 1924 statistical handbook, pp. 2–3",
+          "url": "https://dl.ndl.go.jp/pid/972535/1/17",
+          "titleJp": "北海道庁『北海道道勢一班』大正13年、2–3頁"
+        },
+        {
+          "title": "CODH, dated municipality dataset and boundary reconstruction",
+          "url": "https://geoshape.ex.nii.ac.jp/city/resource/01696A1968.html",
+          "titleJp": "ROIS-DS CODH 歴史的行政区域データセット"
+        },
+        {
+          "title": "MLIT, National Land Numerical Information, 1920 administrative geometry from historical topographic maps; comparison edition",
+          "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2015.html",
+          "titleJp": "国土交通省「国土数値情報 行政区域データ」1920年版（旧版地図からの復元、比較資料）"
+        },
+        {
+          "title": "Cabinet Secretariat, map of the island-by-island Soviet occupation in 1945",
+          "url": "https://www.cas.go.jp/jp/ryodo/tenjikan/pdf/hoppou_210316.pdf#page=1",
+          "titleJp": "内閣官房「北方四島の占領経過」"
+        }
+      ],
+      "noteJp": "1923年の告示では国後郡に属します。図形は後年の復元資料で、当時の資料と別系統の旧版地図に照合しました。",
+      "endBasisJp": "内閣官房が記録した島の占領日まで表示します。町村ごとの行政引継ぎ日は史料に記載されていません。"
+    },
+    {
+      "id": "JPN:Chishima:Ruyabetsu:municipality",
+      "names": {
+        "en": "Ruyabetsu Village",
+        "ja": "留夜別村"
+      },
+      "level": 7,
+      "country": "JPN",
+      "source": "district:JPN-chishima-01697A1968",
+      "geometry": "codh-01697a1968",
+      "from": "1923-04-01",
+      "to": "1945-09-01",
+      "endBasis": "Last unambiguous pre-occupation interval ends on the island’s dated Soviet occupation. The source does not separately date the change in municipal administration.",
+      "note": "The 1923 order placed the municipality in 国後郡. The displayed geometry is a later reconstruction verified against the contemporary record and an independent historical map compilation.",
+      "evidence": [
+        {
+          "title": "Official Gazette, Hokkaido government order no. 80, 30 March 1923, p. 775",
+          "url": "https://dl.ndl.go.jp/pid/2955319/1/8",
+          "titleJp": "内務省告示第80号（官報第3197号、775頁）"
+        },
+        {
+          "title": "Hokkaido Government, 1924 statistical handbook, pp. 2–3",
+          "url": "https://dl.ndl.go.jp/pid/972535/1/17",
+          "titleJp": "北海道庁『北海道道勢一班』大正13年、2–3頁"
+        },
+        {
+          "title": "CODH, dated municipality dataset and boundary reconstruction",
+          "url": "https://geoshape.ex.nii.ac.jp/city/resource/01697A1968.html",
+          "titleJp": "ROIS-DS CODH 歴史的行政区域データセット"
+        },
+        {
+          "title": "MLIT, National Land Numerical Information, 1920 administrative geometry from historical topographic maps; comparison edition",
+          "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2015.html",
+          "titleJp": "国土交通省「国土数値情報 行政区域データ」1920年版（旧版地図からの復元、比較資料）"
+        },
+        {
+          "title": "Cabinet Secretariat, map of the island-by-island Soviet occupation in 1945",
+          "url": "https://www.cas.go.jp/jp/ryodo/tenjikan/pdf/hoppou_210316.pdf#page=1",
+          "titleJp": "内閣官房「北方四島の占領経過」"
+        }
+      ],
+      "noteJp": "1923年の告示では国後郡に属します。図形は後年の復元資料で、当時の資料と別系統の旧版地図に照合しました。",
+      "endBasisJp": "内閣官房が記録した島の占領日まで表示します。町村ごとの行政引継ぎ日は史料に記載されていません。"
+    },
+    {
+      "id": "JPN:Chishima:Rubetsu:municipality",
+      "names": {
+        "en": "Rubetsu Village",
+        "ja": "留別村"
+      },
+      "level": 7,
+      "country": "JPN",
+      "source": "district:JPN-chishima-01698A1968",
+      "geometry": "codh-01698a1968",
+      "from": "1923-04-01",
+      "to": "1945-08-28",
+      "endBasis": "Last unambiguous pre-occupation interval ends on the island’s dated Soviet occupation. The source does not separately date the change in municipal administration.",
+      "note": "The 1923 order placed the municipality in 択捉郡. The displayed geometry is a later reconstruction verified against the contemporary record and an independent historical map compilation.",
+      "evidence": [
+        {
+          "title": "Official Gazette, Hokkaido government order no. 80, 30 March 1923, p. 775",
+          "url": "https://dl.ndl.go.jp/pid/2955319/1/8",
+          "titleJp": "内務省告示第80号（官報第3197号、775頁）"
+        },
+        {
+          "title": "Hokkaido Government, 1924 statistical handbook, pp. 2–3",
+          "url": "https://dl.ndl.go.jp/pid/972535/1/17",
+          "titleJp": "北海道庁『北海道道勢一班』大正13年、2–3頁"
+        },
+        {
+          "title": "CODH, dated municipality dataset and boundary reconstruction",
+          "url": "https://geoshape.ex.nii.ac.jp/city/resource/01698A1968.html",
+          "titleJp": "ROIS-DS CODH 歴史的行政区域データセット"
+        },
+        {
+          "title": "MLIT, National Land Numerical Information, 1920 administrative geometry from historical topographic maps; comparison edition",
+          "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2015.html",
+          "titleJp": "国土交通省「国土数値情報 行政区域データ」1920年版（旧版地図からの復元、比較資料）"
+        },
+        {
+          "title": "Cabinet Secretariat, map of the island-by-island Soviet occupation in 1945",
+          "url": "https://www.cas.go.jp/jp/ryodo/tenjikan/pdf/hoppou_210316.pdf#page=1",
+          "titleJp": "内閣官房「北方四島の占領経過」"
+        }
+      ],
+      "noteJp": "1923年の告示では択捉郡に属します。図形は後年の復元資料で、当時の資料と別系統の旧版地図に照合しました。",
+      "endBasisJp": "内閣官房が記録した島の占領日まで表示します。町村ごとの行政引継ぎ日は史料に記載されていません。"
+    },
+    {
+      "id": "JPN:Chishima:Shana:municipality",
+      "names": {
+        "en": "Shana Village",
+        "ja": "紗那村"
+      },
+      "level": 7,
+      "country": "JPN",
+      "source": "district:JPN-chishima-01699A1968",
+      "geometry": "codh-01699a1968",
+      "from": "1923-04-01",
+      "to": "1945-08-28",
+      "endBasis": "Last unambiguous pre-occupation interval ends on the island’s dated Soviet occupation. The source does not separately date the change in municipal administration.",
+      "note": "The 1923 order placed the municipality in 紗那郡. The displayed geometry is a later reconstruction verified against the contemporary record and an independent historical map compilation.",
+      "evidence": [
+        {
+          "title": "Official Gazette, Hokkaido government order no. 80, 30 March 1923, p. 775",
+          "url": "https://dl.ndl.go.jp/pid/2955319/1/8",
+          "titleJp": "内務省告示第80号（官報第3197号、775頁）"
+        },
+        {
+          "title": "Hokkaido Government, 1924 statistical handbook, pp. 2–3",
+          "url": "https://dl.ndl.go.jp/pid/972535/1/17",
+          "titleJp": "北海道庁『北海道道勢一班』大正13年、2–3頁"
+        },
+        {
+          "title": "CODH, dated municipality dataset and boundary reconstruction",
+          "url": "https://geoshape.ex.nii.ac.jp/city/resource/01699A1968.html",
+          "titleJp": "ROIS-DS CODH 歴史的行政区域データセット"
+        },
+        {
+          "title": "MLIT, National Land Numerical Information, 1920 administrative geometry from historical topographic maps; comparison edition",
+          "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2015.html",
+          "titleJp": "国土交通省「国土数値情報 行政区域データ」1920年版（旧版地図からの復元、比較資料）"
+        },
+        {
+          "title": "Cabinet Secretariat, map of the island-by-island Soviet occupation in 1945",
+          "url": "https://www.cas.go.jp/jp/ryodo/tenjikan/pdf/hoppou_210316.pdf#page=1",
+          "titleJp": "内閣官房「北方四島の占領経過」"
+        }
+      ],
+      "noteJp": "1923年の告示では紗那郡に属します。図形は後年の復元資料で、当時の資料と別系統の旧版地図に照合しました。",
+      "endBasisJp": "内閣官房が記録した島の占領日まで表示します。町村ごとの行政引継ぎ日は史料に記載されていません。"
+    },
+    {
+      "id": "JPN:Chishima:Shibetoro:municipality",
+      "names": {
+        "en": "Shibetoro Village",
+        "ja": "蘂取村"
+      },
+      "level": 7,
+      "country": "JPN",
+      "source": "district:JPN-chishima-01700A1968",
+      "geometry": "codh-01700a1968",
+      "from": "1923-04-01",
+      "to": "1945-08-28",
+      "endBasis": "Last unambiguous pre-occupation interval ends on the island’s dated Soviet occupation. The source does not separately date the change in municipal administration.",
+      "note": "The 1923 order placed the municipality in 蘂取郡. The displayed geometry is a later reconstruction verified against the contemporary record and an independent historical map compilation.",
+      "evidence": [
+        {
+          "title": "Official Gazette, Hokkaido government order no. 80, 30 March 1923, p. 775",
+          "url": "https://dl.ndl.go.jp/pid/2955319/1/8",
+          "titleJp": "内務省告示第80号（官報第3197号、775頁）"
+        },
+        {
+          "title": "Hokkaido Government, 1924 statistical handbook, pp. 2–3",
+          "url": "https://dl.ndl.go.jp/pid/972535/1/17",
+          "titleJp": "北海道庁『北海道道勢一班』大正13年、2–3頁"
+        },
+        {
+          "title": "CODH, dated municipality dataset and boundary reconstruction",
+          "url": "https://geoshape.ex.nii.ac.jp/city/resource/01700A1968.html",
+          "titleJp": "ROIS-DS CODH 歴史的行政区域データセット"
+        },
+        {
+          "title": "MLIT, National Land Numerical Information, 1920 administrative geometry from historical topographic maps; comparison edition",
+          "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2015.html",
+          "titleJp": "国土交通省「国土数値情報 行政区域データ」1920年版（旧版地図からの復元、比較資料）"
+        },
+        {
+          "title": "Cabinet Secretariat, map of the island-by-island Soviet occupation in 1945",
+          "url": "https://www.cas.go.jp/jp/ryodo/tenjikan/pdf/hoppou_210316.pdf#page=1",
+          "titleJp": "内閣官房「北方四島の占領経過」"
+        }
+      ],
+      "noteJp": "1923年の告示では蘂取郡に属します。図形は後年の復元資料で、当時の資料と別系統の旧版地図に照合しました。",
+      "endBasisJp": "内閣官房が記録した島の占領日まで表示します。町村ごとの行政引継ぎ日は史料に記載されていません。"
+    },
+    {
+      "id": "JPN:Chishima:Shikotan:municipality",
+      "names": {
+        "en": "Shikotan Village",
+        "ja": "色丹村"
+      },
+      "level": 7,
+      "country": "JPN",
+      "source": "district:JPN-chishima-01695A1968",
+      "geometry": "codh-01695a1968",
+      "from": "1933-10-01",
+      "to": "1945-09-01",
+      "startBasis": "The CODH historical municipality record dates the name change to October 1, 1933; the cabinet account independently identifies the month.",
+      "endBasis": "Last unambiguous pre-occupation interval ends on the island’s dated Soviet occupation. The source does not separately date the change in municipal administration.",
+      "note": "The 1923 order placed the municipality in 色丹郡. The displayed geometry is a later reconstruction verified against the contemporary record and an independent historical map compilation.",
+      "evidence": [
+        {
+          "title": "Official Gazette, Hokkaido government order no. 80, 30 March 1923, p. 775",
+          "url": "https://dl.ndl.go.jp/pid/2955319/1/8",
+          "titleJp": "内務省告示第80号（官報第3197号、775頁）"
+        },
+        {
+          "title": "Hokkaido Government, 1924 statistical handbook, pp. 2–3",
+          "url": "https://dl.ndl.go.jp/pid/972535/1/17",
+          "titleJp": "北海道庁『北海道道勢一班』大正13年、2–3頁"
+        },
+        {
+          "title": "CODH, dated municipality dataset and boundary reconstruction",
+          "url": "https://geoshape.ex.nii.ac.jp/city/resource/01695A1968.html",
+          "titleJp": "ROIS-DS CODH 歴史的行政区域データセット"
+        },
+        {
+          "title": "MLIT, National Land Numerical Information, 1920 administrative geometry from historical topographic maps; comparison edition",
+          "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2015.html",
+          "titleJp": "国土交通省「国土数値情報 行政区域データ」1920年版（旧版地図からの復元、比較資料）"
+        },
+        {
+          "title": "Cabinet Secretariat, map of the island-by-island Soviet occupation in 1945",
+          "url": "https://www.cas.go.jp/jp/ryodo/tenjikan/pdf/hoppou_210316.pdf#page=1",
+          "titleJp": "内閣官房「北方四島の占領経過」"
+        },
+        {
+          "title": "Cabinet Office, 27 March 2018 historical briefing on the 1933 village renaming",
+          "url": "https://www.cao.go.jp/minister/1802_t_hukui/kaiken/2018/0327kaiken.html",
+          "titleJp": "内閣府・福井大臣会見（1933年の改称）"
+        }
+      ],
+      "noteJp": "1923年の告示では色丹郡に属します。図形は後年の復元資料で、当時の資料と別系統の旧版地図に照合しました。",
+      "startBasisJp": "CODHの行政区域履歴は1933年10月1日を示します。内閣府の資料でも同年10月の改称を確認できます。",
+      "endBasisJp": "内閣官房が記録した島の占領日まで表示します。町村ごとの行政引継ぎ日は史料に記載されていません。"
+    }
+  ]
+}

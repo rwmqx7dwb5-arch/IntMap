@@ -1,4 +1,5 @@
-/* (hist-fill-never-whole) data/hist-admin-fill.js refused whole countries as `never-whole` — Latvia's 119
+/* (hist-fill-never-whole) data/hist-admin-fill.js once refused whole countries as `never-whole` (that rule is gone:
+   hist-fill-unit-dates decides per unit) — Latvia's 119
    municipalities on every date, 2011 included, when all 119 were in force together. Two structural causes:
    ① a code held by TWO Wikidata items (a reform reused it) was folded into ONE unit, so the predecessor's
      outline took the successor's founding and the set floor fell after three quarters of the set had ended;
@@ -13,6 +14,9 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { fillInceptionProblems } from '../scripts/hist-fidelity.mjs';
+import { checkFillRole } from '../scripts/build-hist-admin-fill.mjs';
+import { build } from '../scripts/build-hist-admin-continuity.mjs';
+import { trackedGround } from '../js/admin-continuity.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rd = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -49,27 +53,27 @@ test('① two items holding one code are two lives, not one unit with both items
   assert.deepEqual(jp.lives.map((l) => [l.s, l.e]), [[18881203, null]], 'one item is one life, drawn from its last founding');
 });
 
-test('① the set floor is the first date every dated unit is in force — and the old floor wherever codes have one life', async () => {
+test('① each unit is drawn inside its OWN lives — a sibling\'s founding or dissolution moves nothing (hist-fill-unit-dates)', async () => {
   const { F, m } = await spansFrom([
     row('LV-058', 'Q932445', '2009-07-01T00:00:00Z', '2021-06-30T00:00:00Z'),
     row('LV-058', 'Q97231943', '2021-07-01T00:00:00Z'),
-    row('LV-005', 'Q1', '2009-07-01T00:00:00Z', '2021-06-30T00:00:00Z'),
     row('LV-063', 'Q2', '2011-01-01T00:00:00Z', '2021-06-30T00:00:00Z'),
     row('LV-RIX', 'Q1773', '1201-01-01T00:00:00Z'),
-    row('JP-37', 'Q161454', '1888-12-03T00:00:00Z'),
-    row('JP-18', 'Q133879', '1881-02-07T00:00:00Z'),
-    row('NO-02', 'Q50615', '2024-01-01T00:00:00Z'),
-    row('NO-17', 'Q50629', '1919-01-01T00:00:00Z', '2017-12-31T00:00:00Z'),
   ]);
-  const lv = ['LV-058', 'LV-005', 'LV-063', 'LV-RIX'].map((c) => m.get(c));
-  assert.equal(F.setFloorOf(lv), 20110101, 'Latvia\'s set is in force together from the latest founding inside its predecessors\' window');
-  assert.deepEqual(F.setLife(lv), [[20110101, 20210630]]);
-  /* one life per code: exactly the latest stated founding, as before */
-  assert.equal(F.setFloorOf(['JP-37', 'JP-18'].map((c) => m.get(c))), 18881203);
-  /* a set that is never in force together keeps the latest founding, so the whole-country rule refuses it by name */
-  const no = ['NO-02', 'NO-17'].map((c) => m.get(c));
-  assert.deepEqual(F.setLife(no), []);
-  assert.equal(F.setFloorOf(no), 20240101);
+  const lo = 10000101;
+  const dates = (lives) => lives.map((l) => [l.qid, l.start, l.end]);
+  /* Both entity lives remain distinct; exact earlier and later shapes need their own evidence. */
+  const published = [[20090701, 20210630]], trackedFrom = 20210701;
+  assert.deepEqual(dates(F.unitLives(m.get('LV-058'), null, lo, { published, trackedFrom })),
+    [['Q932445', 20090701, 20210630], ['Q97231943', 20210701, F.OPEN_END]]);
+  assert.deepEqual(dates(F.unitLives(m.get('LV-058'), null, lo, { published, trackedFrom, outlineUntil: 20210701 })),
+    [['Q932445', 20090701, 20210630]], 'a successor can retain its code without retaining the old footprint');
+  assert.deepEqual(F.unitLives(m.get('LV-RIX'), null, lo), [], 'Riga’s founding does not date its municipality');
+  assert.equal(F.unitLives(m.get('LV-RIX'), null, 20100101, { trackedFrom: 20090701 })[0].start, 20100101);
+  assert.deepEqual(F.unitLives(null, [18930401, 'system'], lo), [], 'an undated unit needs evidence beyond territorial continuity');
+  assert.deepEqual(dates(F.unitLives(null, [18930401, 'system'], lo, { trackedFrom: 19981215 })),
+    [[null, 19981215, F.OPEN_END]]);
+  assert.deepEqual(F.unitLives(null, null, lo), []);
 });
 
 test('② a point stands for its cell: an edge within half a cell places it, one farther does not', async () => {
@@ -93,13 +97,13 @@ test('③ the gate re-derives lives: a row of a reused code must lie inside ONE 
   assert.match(across[0][1], /outside every stated life/);
 });
 
-test('④ the shipped bundle draws Latvia whole, from its predecessors\' lives, and refuses it nowhere', () => {
+test('④ the shipped bundle preserves Latvia before reform and admits only the documented polygons afterwards', () => {
   const fill = load('data/hist-admin-fill.js');
   const ne = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(ROOT, 'data', 'admin1-world.json.gz'))));
   const codes = new Set(ne.f.filter((f) => f.i === 'LVA').map((f) => f.n.split('|').find((p) => /^[A-Z]{2}-[A-Z0-9]{1,3}~?$/.test(p))));
-  assert.ok(!fill.refused.LVA, 'Latvia is refused: ' + JSON.stringify(fill.refused.LVA));
+  assert.ok(!Object.keys(fill.refused || {}).some((k) => k.startsWith('LVA/')), 'a Latvian unit is refused: ' + JSON.stringify(fill.refused));
   const lv = fill.feats.filter((f) => f[11] === 'LVA');
-  const at = (y, m, d) => new Set(lv.filter((f) => f[2] * 10000 + f[3] * 100 + f[4] <= y * 10000 + m * 100 + d && f[5] * 10000 + f[6] * 100 + f[7] > y * 10000 + m * 100 + d).map((f) => f[10]));
+  const at = (t) => lv.filter((f) => f[2] * 10000 + f[3] * 100 + f[4] <= t && f[5] * 10000 + f[6] * 100 + f[7] > t);
   /* (hist-recon-expand) the defect #1015 fixed is «Latvia refused whole». Since the reconstruction draws Latvia's
      rajoni, novadi and cities 1991–2019 the fill yields there unit by unit, so «drawn whole» is asked of the GROUND
      the READER sees on the day: a point inside every one of Natural Earth's Latvian units must lie inside a fill row
@@ -120,7 +124,24 @@ test('④ the shipped bundle draws Latvia whole, from its predecessors\' lives, 
     if (pt && !seen.some(([b, f]) => holds(b, f, pt[0], pt[1]))) missing.push(u.n.split('|')[0]);
   }
   assert.deepEqual(missing, [], 'Latvia in 2015 is not drawn whole — no fill or reconstruction row holds: ' + missing.join(', '));
-  assert.equal(at(2022, 6, 15).size, 0, 'the 2009 outlines are drawn after the 2021 reform');
-  assert.ok(fill.lives['LV-058'], 'the evidence for drawing a reused code in its predecessor\'s life is not carried');
+  const admits = checkFillRole(fill, { ne });
+  assert.ok(at(20220615).every((f) => admits(f[10], 'LVA', 20220615, 20220616, f)), 'only the original polygons whose roles continued can draw after reform');
+  assert.ok(at(20220615).some((f) => f[10] === 'LV-102'), 'Varakļāni retained its own municipality until the later reform');
+  assert.ok(!at(20250701).some((f) => f[10] === 'LV-102'), 'its municipality ended at the first sitting of the merged council');
+  assert.ok(!at(20220615).some((f) => f[10] === 'LV-058'), 'the successor Ludza cannot inherit the earlier shape');
+  assert.ok(fill.wikidata.lives['LV-058'], 'the evidence for drawing a reused code in its predecessor\'s life is not carried');
   assert.deepEqual(fillInceptionProblems([{ file: 'data/hist-admin-fill.js', b: fill }]), []);
+});
+
+test('⑤ ISO continuity retires the old rural extent but retains the state city with the same identifiers', () => {
+  const ne = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(ROOT, 'data', 'admin1-world.json.gz'))));
+  const { problems, data } = build(JSON.parse(rd('scripts/histadmin/iso3166-changes.json')).countries);
+  assert.deepEqual(problems, []);
+  const at = (t) => trackedGround(data, { f: ne.f.filter((f) => f.i === 'LVA') }, t);
+  const codes = (g, code) => g.tracked.filter((f) => f.properties.code === code);
+  for (const code of ['LV-DGV', 'LV-JEL', 'LV-REZ']) assert.equal(codes(at(20220615), code).length, 1, code);
+  assert.equal(codes(at(20220615), 'LV-VEN').length, 2, 'city and county both kept their different extents');
+  assert.equal(codes(at(20220615), 'LV-058').length, 0);
+  assert.equal(codes(at(20250630), 'LV-102').length, 1);
+  assert.equal(codes(at(20250701), 'LV-102').length, 0);
 });

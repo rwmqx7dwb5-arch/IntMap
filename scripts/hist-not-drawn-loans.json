@@ -176,25 +176,9 @@
   "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
-  "file": "scripts/histrecon/dossiers/east-asia/CHN-provinces-1958.json",
-  "field": "unresolved",
-  "count": 35,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
-  "file": "scripts/histrecon/dossiers/east-asia/CHN-provinces-2008.json",
-  "field": "unresolved",
-  "count": 2,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
   "file": "scripts/histrecon/dossiers/east-asia/CHN.json",
   "field": "unresolved",
-  "count": 5,
+  "count": 1,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
   "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
@@ -512,14 +496,6 @@
   "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
-  "file": "scripts/histrecon/dossiers/east-asia/MNG.json",
-  "field": "unresolved",
-  "count": 5,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
   "file": "scripts/histrecon/dossiers/MOZ-distritos-1954.json",
   "field": "unresolved",
   "count": 1,
@@ -643,14 +619,6 @@
   "file": "scripts/histrecon/dossiers/PHL.json",
   "field": "unresolved",
   "count": 6,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
-  "file": "scripts/histrecon/dossiers/east-asia/PRK.json",
-  "field": "unresolved",
-  "count": 8,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
   "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
@@ -952,33 +920,9 @@
   "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
-  "file": "scripts/histrecon/meiji-prefectures.json",
-  "field": "unresolved",
-  "count": 26,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
-  "file": "scripts/histrecon/meiji-resolutions.json",
-  "field": "stillUnresolved",
-  "count": 26,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
-  "file": "scripts/histrecon/meiji-v2-ops.json",
-  "field": "skip",
-  "count": 3,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
   "file": "data/hist-admin-fill.js",
   "field": "refused",
-  "count": 178,
+  "count": 10,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
   "why": "a shipped bundle leaves this ground blank for a builder reason that history-coverage.md §3 refuses (undated / no-set-floor / before-set-floor: settle the dates; no-identifier / never-whole / no-outline: draw the source shape) or names no sources (withheld). Repaid by the builder that writes it, not by editing the bundle."
@@ -986,7 +930,7 @@
  {
   "file": "data/hist-coverage-holes.json",
   "field": "holes",
-  "count": 5515,
+  "count": 5116,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
   "why": "a shipped bundle leaves this ground blank for a builder reason that history-coverage.md §3 refuses (undated / no-set-floor / before-set-floor: settle the dates; no-identifier / never-whole / no-outline: draw the source shape) or names no sources (withheld). Repaid by the builder that writes it, not by editing the bundle."

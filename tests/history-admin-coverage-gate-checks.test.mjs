@@ -26,8 +26,10 @@ import { mkdtempSync, mkdirSync, writeFileSync, copyFileSync, rmSync, readFileSy
 import { tmpdir } from 'node:os';
 import { join, resolve, dirname, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parse } from 'acorn';
 import { HIST_ADMIN_GAPS } from '../js/border-coast.js';
 import { registry, shipTags } from '../scripts/histadmin/langs.mjs';
+import { checkFillRole, splitYmd } from '../scripts/build-hist-admin-fill.mjs';
 import { ciRuns } from './helpers/ci-reach.mjs';
 import { publishedList } from './helpers/layer-groups.mjs';   /* the default lists are views of js/layer-manifest.js */
 
@@ -45,23 +47,25 @@ const ring = (lon, lat) => [[lon, lat], [lon + 1, lat], [lon + 1, lat + 1], [lon
    refactor — #R695 learned that the hard way in #R680's harness below). The files it adds by PATH are the
    ones the builder evaluates rather than imports (so the walk cannot see them); this is #R719's list,
    a superset of the one #R680 wrote. */
+function copyInput(dir, rel) {
+  mkdirSync(dirname(join(dir, rel)), { recursive: true });
+  copyFileSync(join(ROOT, rel), join(dir, rel));
+}
+
 function copyGraph(dir, script, rel) {
   const seen = new Set();
   (function follow(abs, r) {
     if (seen.has(r)) return;
     seen.add(r);
     const body = readFileSync(abs, 'utf8');
-    mkdirSync(dirname(join(dir, r)), { recursive: true });
-    copyFileSync(abs, join(dir, r));
-    for (const m of body.matchAll(/^\s*(?:import|export)\b[^\r\n]*?from\s*['"](\.[^'"]+)['"]/gm)) {
-      const child = resolve(dirname(abs), m[1]);
+    copyInput(dir, r);
+    for (const { source } of parse(body, { ecmaVersion: 'latest', sourceType: 'module' }).body) {
+      if (!source?.value?.startsWith('.')) continue;
+      const child = resolve(dirname(abs), source.value);
       follow(child, relative(ROOT, child).split(sep).join('/'));
     }
   })(script, rel);
-  for (const f of ['js/ohm-rings.js', 'js/lang-registry.js', 'js/locales/_langs.js', 'js/hist-scale.js']) {
-    mkdirSync(dirname(join(dir, f)), { recursive: true });
-    copyFileSync(join(ROOT, f), join(dir, f));
-  }
+  for (const f of ['js/ohm-rings.js', 'js/lang-registry.js', 'js/locales/_langs.js', 'js/hist-scale.js']) copyInput(dir, f);
 }
 
 function runGate(dir, rel) {
@@ -340,40 +344,53 @@ test('#R719 ④ a shipped tier with no stated ceiling fails, and one over its ow
   assert.match(over.out, /data\/hist-admin1\.js: .*cannot be read/, over.out);
 });
 
-/* ── ⑤ THE FILL RECORD ANSWERS A COUNTRY WHOLE OR NOT AT ALL ──────────────────────────────────
-   This is the reader's own second sentence made into a rule, so it is the one the gate must be
-   able to catch being broken. The mutation removes ONE unit of a country the record answers for —
-   exactly the shape 「一部にあっても全体にはない」 describes. */
-test('#R719 ⑤ dropping one unit of an answered country fails check:histfill', () => {
+/* ── ⑤ THE DRAW WINDOW NEEDS EVIDENCE FOR THE ADMINISTRATIVE ROLE ────────────────────────────── */
+test('#R719 ⑤ a row before the unit’s role or without the evidence it needs fails check:histfill', () => {
   const dir = mkdtempSync(join(tmpdir(), 'r719f-'));
   try {
     mkdirSync(join(dir, 'data'), { recursive: true });
     copyGraph(dir, FILL, 'scripts/build-hist-admin-fill.mjs');
-    copyFileSync(join(ROOT, 'data', 'admin1-world.json.gz'), join(dir, 'data', 'admin1-world.json.gz'));
+    for (const f of [
+      'data/admin1-world.json.gz',
+      'data/ne-countries/ne_50m_admin_0_countries.json.gz',
+      'scripts/histadmin/iso3166-changes.json',
+      'scripts/histadmin/outline-parts.json',
+      'scripts/histadmin/published-fill-lives.json',
+      'scripts/histadmin/systems.json',
+    ]) copyInput(dir, f);
 
     const w = {}; vm.runInNewContext(read('data/hist-admin-fill.js'), { window: w });
     const d = w.__HISTADMFILL;
     assert.ok(d && d.feats.length, 'the committed fill record must hold rows');
+    const write = (x) => writeFileSync(join(dir, 'data', 'hist-admin-fill.js'), 'window.__HISTADMFILL=' + JSON.stringify(x) + ';\n');
 
     /* well-formed first: the copy passes where the original does */
-    writeFileSync(join(dir, 'data', 'hist-admin-fill.js'), 'window.__HISTADMFILL=' + JSON.stringify(d) + ';\n');
+    write(d);
     const original = runGate(dir, 'scripts/build-hist-admin-fill.mjs');
     assert.equal(original.failed, false, original.out);
 
-    /* now drop every row of ONE unit and keep the rest of its country — addressed by its ISO
-       3166-2 code, because the record is joined by the code and names repeat across countries */
-    const victim = d.feats[0][10];
-    const cut = { ...d, feats: d.feats.filter((f) => f[10] !== victim) };
-    const used = new Set(); for (const f of cut.feats) for (const poly of f[8]) for (const ri of poly) used.add(ri);
-    /* re-pool so the failure is the WHOLE-COUNTRY rule and not «a ring nobody uses» */
-    const map = new Map(); const rings = [];
-    for (const ri of [...used].sort((a, b) => a - b)) { map.set(ri, rings.push(cut.rings[ri]) - 1); }
-    cut.rings = rings;
-    cut.feats = cut.feats.map((f) => [...f.slice(0, 8), f[8].map((poly) => poly.map((ri) => map.get(ri))), ...f.slice(9)]);
-    writeFileSync(join(dir, 'data', 'hist-admin-fill.js'), 'window.__HISTADMFILL=' + JSON.stringify(cut) + ';\n');
+    const k = d.feats.findIndex((f) => d.inception[f[10]] != null);
+    assert.ok(k >= 0, 'the fixture needs a row with a documented subdivision role');
+    const early = structuredClone(d);
+    const [roleYear] = splitYmd(d.inception[early.feats[k][10]]);
+    early.feats[k].splice(2, 3, roleYear - 1, 1, 1);
+    write(early);
     const r = runGate(dir, 'scripts/build-hist-admin-fill.mjs');
     assert.equal(r.failed, true, r.out);
-    assert.match(r.out, /answered completely or not at all/, r.out);
+    assert.ok(r.out.includes(early.feats[k][10] + ' from ') && r.out.includes('outside its admitted subdivision role'), r.out);
+
+    /* Choose a real undated row that relies on its floor. Published or separately sourced windows can
+       still be admitted when that evidence is removed, so neither makes a valid negative fixture. */
+    const withoutFloors = checkFillRole({ ...d, floor: {} });
+    const reliant = d.feats.find((f) => d.floor[f[10]] && !withoutFloors(f[10], f[11],
+      f[2] * 10000 + f[3] * 100 + f[4], f[5] * 10000 + f[6] * 100 + f[7], f));
+    assert.ok(reliant, 'the fixture needs a real row relying on a derived floor');
+    const code = reliant[10], bare = structuredClone(d);
+    delete bare.floor[code];
+    write(bare);
+    const r2 = runGate(dir, 'scripts/build-hist-admin-fill.mjs');
+    assert.equal(r2.failed, true, r2.out);
+    assert.ok(r2.out.includes(code + ' from ') && r2.out.includes('outside its admitted subdivision role'), r2.out);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 

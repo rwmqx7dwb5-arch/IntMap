@@ -506,12 +506,12 @@
    "describes": {
     "period": {
      "start": "1998-12-15",
-     "note": "ISO 3166-2 tracks from its first edition; researched system dates and Wikidata inceptions reach earlier"
+     "note": "ISO 3166-2 tracks from its first edition; researched system and subdivision dates can reach earlier"
     },
     "extent": "every country of the present-day first-level outline set (data/admin1-world.json.gz) that ISO 3166-2 codes",
-    "method": "per present-day country, the date from which its first-level set is tracked (ISO 3166-2 first edition, or the latest change to the set after it) and, where research establishes it, the date the set stands since; per unit, the inception Wikidata states",
-    "resolution": "per country (ISO 3166-2) and per present-day first-level unit (Wikidata inception)",
-    "completeness": "every ISO 3166-2 change the dataset holds from 1998-12-15; researched system dates for the countries scripts/histadmin/systems.json names; Wikidata inceptions only where data/hist-admin-fill.js carries them",
+    "method": "per country, use the independently tracked set since its first unchanged ISO edition or its sourced system date. Per unit, use documented subdivision-role and outline dates or the intersection of a previously published open draw window with the fill’s current open window. Pieces with a distinct history retain their fill-specific treatment",
+    "resolution": "per country (ISO 3166-2) and per present-day first-level unit (documented continuity)",
+    "completeness": "every held ISO 3166-2 change from 1998-12-15, cited system and unit dates, and previously published unit windows that still reach the present",
     "accuracy": "the ISO issue date lags the legal change it records; a change is read from ISO’s wording, conservatively (any change to the set ends continuity for the whole country before it)"
    },
    "unstated": []
@@ -521,10 +521,10 @@
    "cadenceBasis": "estimate",
    "asOf": null,
    "describes": {
-    "extent": "1,229 first-level unit rows covering 1,096 ISO 3166-2 units in 51 countries; the earliest row starts in 1927 and open-ended rows run to the present (measured on the bundle)",
-    "method": "Reconstruction, not a survey: today's Natural Earth 10m admin-1 outline of a unit that still stands, drawn only over the span on which three records agree it may be (Wikidata states when the unit began and, if it did, ended; the country's own stated inception is a floor; the ground lay inside one polity of the era record; no OpenHistoricalMap-derived unit already speaks for that ground), and only for a country whose every unit may be drawn on those dates. Dates and names are Wikidata's, joined by ISO 3166-2 code, never by spelling; an undated unit is not carried back",
+    "extent": "first-level units in the Natural Earth 10m admin-1 outline set, on the admitted half-open spans recorded in the bundle",
+    "method": "Reconstruction from Natural Earth 10m admin-1 outlines. Wikidata entity dates (P571/P576, joined by ISO 3166-2 or HASC) remain source evidence. Admitting a span requires a cited subdivision role or outline, a tracked first-level system, or a previously published window for the exact unit and parent. A documented outline's dates apply to that particular shape, including where new and old units share a code. The floor for an undated unit comes from CShapes and researched system dates and limits the span of the tracked set. The ground must lie inside one polity of the era record and inside the unit's country where CShapes draws it. Surveyed and reconstructed records have precedence. Pieces with a different sourced history have individual spans",
     "resolution": "overview: the unit outline simplified once at 0.01 degrees with four decimals; from zoom 8 the Natural Earth outline itself, unsimplified (data/border-detail, scripts/build-border-detail.mjs); spans exact between the dates on which a test can change, to the day",
-    "completeness": "A unit absent here is not a statement that it did not exist: units that fail any test are withheld for that span, and a country is drawn only where all its units pass, so countries are either whole or silent (the bundle lists the units it deferred and refused)"
+    "completeness": "unit and period coverage follows source admissibility, geographical fit and precedence. The bundle gives the entity-date evidence, per-unit derived floors, deferred units and outlines without a usable unit identifier"
    },
    "unstated": [
     "period",
@@ -540,7 +540,7 @@
      "start": "1727",
      "end": "2020"
     },
-    "extent": "3,908 first-level unit rows from 138 top-level reconstruction dossiers and two assembled records. The earliest row starts in 1727 and the latest ends in 2020 (measured on the bundle).",
+    "extent": "3,664 first-level unit rows from 138 top-level reconstruction dossiers. The earliest row starts in 1727 and the latest ends in 2020 (measured on the bundle).",
     "method": "Reconstruction by IntMap, not a surveyed record: a unit on a span is a union of finer atoms (Natural Earth admin-1, RISTAT 1897 uyezds, geoBoundaries, Japanese N03 1920 and e-Stat 2020 areas, Amasyali kazas, colonial Australian county layers) that carry the line for the period, with unverified geometry marked approximate. Each membership is a stated fact with a citation in a dossier; nothing is drawn by hand, smoothed or interpolated. A span draws ground in one polity of the era map on that date, or records the documented affiliation of an island outside its polygons under the cited evidence; it yields to OpenHistoricalMap and to every publisher's dated record",
     "resolution": "the precision of each atom set as its publisher released it, simplified to a 0.004 degree tolerance with four decimals for the overview; spans are dated to the day, with exclusive ends",
     "completeness": "Only units whose membership could be established from cited facts on atoms with a documented basis for the line; a line no supported atom carries is not drawn and is listed as unresolved in the dossier, and a span withheld by a test is reported with its reason, so absence here is not a statement that the unit did not exist"
@@ -555,10 +555,10 @@
    "asOf": "2019-12-31",
    "describes": {
     "period": {
-     "start": "1958-03-21",
+     "start": "1429-01-01",
      "end": "2019-12-31"
     },
-    "extent": "First-level reconstruction in CHN, MNG, TWN from scripts/histrecon/dossiers/east-asia/ and its assemblers.",
+    "extent": "First-level reconstruction in CHN, JPN, KRP, MNG, PRK, TWN from scripts/histrecon/dossiers/east-asia/ and its assemblers.",
     "method": "Reconstruction by IntMap, not a surveyed record: a unit on a span is a union of finer atoms (Natural Earth admin-1, RISTAT 1897 uyezds, geoBoundaries, Japanese N03 1920 and e-Stat 2020 areas, Amasyali kazas, colonial Australian county layers) that carry the line for the period, with unverified geometry marked approximate. Each membership is a stated fact with a citation in a dossier; nothing is drawn by hand, smoothed or interpolated. A span draws ground in one polity of the era map on that date, or records the documented affiliation of an island outside its polygons under the cited evidence; it yields to OpenHistoricalMap and to every publisher's dated record",
     "resolution": "the precision of each atom set as its publisher released it, simplified to a 0.004 degree tolerance with four decimals for the overview; spans are dated to the day, with exclusive ends",
     "completeness": "Only units whose membership could be established from cited facts on atoms with a documented basis for the line; a line no supported atom carries is not drawn and is listed as unresolved in the dossier, and a span withheld by a test is reported with its reason, so absence here is not a statement that the unit did not exist",
@@ -1200,10 +1200,10 @@
      "start": "1346",
      "end": "2024"
     },
-    "extent": "world: polities drawn by CShapes 2.0 and the war record, with 101 dated Wikidata events; 940 day-precision entries on 315 calendar days (1886-12-30 to 2014-03-18) and events dated 1346 to 2024 (measured over the committed bundle)",
+    "extent": "world: polities drawn by CShapes 2.0 and the war record, with 101 dated Wikidata events; 939 day-precision entries on 315 calendar days (1886-12-30 to 2014-03-18) and events dated 1346 to 2024 (measured over the committed bundle)",
     "method": "a border day is read off the map's own records: a polity in force on the day but not the day before appears, the reverse ends, and one in both whose drawn area differs by at least 1 km2 is redrawn; the OpenHistoricalMap record, record seams, names the record does not date and the sheets before 1689 are left out and counted in `skipped`",
     "resolution": "day",
-    "completeness": "states only what a record states on the day the record states it: 1 January CShapes rows are kept but marked maybeYearOnly, and the omissions are counted in `skipped` (1 seam, 881 not a day record, 21 undated name, 97 unchanged)"
+    "completeness": "states only what a record states on the day the record states it: 1 January CShapes rows are kept but marked maybeYearOnly, and the omissions are counted in `skipped` (1 seam, 881 not a day record, 27 undated name, 97 unchanged)"
    },
    "unstated": [
     "accuracy"
@@ -2343,6 +2343,108 @@
     "completeness",
     "accuracy"
    ]
+  },
+  "data/hist-admin-recon-east-asia-a2.js": {
+   "cadence": "static",
+   "cadenceBasis": "stated",
+   "asOf": "1945-08-31",
+   "describes": {
+    "period": {
+     "start": "1869-09-20",
+     "end": "1945-08-31"
+    },
+    "extent": "Source-supported historical county divisions of Chishima.",
+    "method": "IntMap reconstructs local divisions from documented island membership and period boundaries. Each record gives the applicable licence for its geometry and cites the administrative documents separately.",
+    "resolution": "The coordinate precision of the selected source geometry or documented map reconstruction. The end day is exclusive. Each row carries the source precision and identifies a derived date bound.",
+    "completeness": "Coverage is limited to the administrative units and intervals with evidence of both geographic extent and jurisdiction.",
+    "accuracy": "The northern island outlines show physical coasts, while the period documents establish historical membership. Boundary traces and reconstructed extents identify their own sources."
+   },
+   "unstated": []
+  },
+  "data/hist-admin-recon-east-asia-a3.js": {
+   "cadence": "static",
+   "cadenceBasis": "stated",
+   "asOf": "1945-08-31",
+   "describes": {
+    "period": {
+     "start": "1923-04-01",
+     "end": "1945-08-31"
+    },
+    "extent": "Source-supported historical municipal divisions of the southern Chishima Islands.",
+    "method": "The CODH Historical Administrative Areas Dataset Beta supplies outlines. Dated Japanese government records establish the municipal status and applicable periods.",
+    "resolution": "The coordinate precision of the selected source geometry or documented map reconstruction. The end day is exclusive. Each row carries the source precision and identifies a derived date bound.",
+    "completeness": "Coverage is limited to the administrative units and intervals with evidence of both geographic extent and jurisdiction.",
+    "accuracy": "The municipal outlines are historical reconstructions and cite the geographic dataset used for the applicable edition."
+   },
+   "unstated": []
+  },
+  "data/hist-admin-recon-karafuto-a2.js": {
+   "cadence": "static",
+   "cadenceBasis": "stated",
+   "asOf": "1924-12-24",
+   "describes": {
+    "period": {
+     "start": "1924-04-01",
+     "end": "1924-12-24"
+    },
+    "extent": "Sixteen districts and nine subprefectures of southern Karafuto recorded in the 1924 administrative map.",
+    "method": "Digitized and georeferenced county lines in the dated official foldout. Each subprefecture consists of its legally assigned counties.",
+    "resolution": "The coordinate precision of the selected source geometry or documented map reconstruction. The end day is exclusive. Each row carries the source precision and identifies a derived date bound.",
+    "completeness": "Coverage is limited to the administrative units and intervals with evidence of both geographic extent and jurisdiction.",
+    "accuracy": "The archive map geometry has an independent coastal RMS residual of 1.73 km and maximum residual of 6.10 km. Two named detached islands use independently identified physical shorelines."
+   },
+   "unstated": []
+  },
+  "data/hist-admin-recon-karafuto-a3.js": {
+   "cadence": "static",
+   "cadenceBasis": "stated",
+   "asOf": "1924-12-24",
+   "describes": {
+    "period": {
+     "start": "1924-04-01",
+     "end": "1924-12-24"
+    },
+    "extent": "Three southern Karafuto villages whose formally defined jurisdiction covers their entire county.",
+    "method": "Reuses the county footprints only where the legally stated municipal jurisdiction covers the entire county.",
+    "resolution": "The coordinate precision of the selected source geometry or documented map reconstruction. The end day is exclusive. Each row carries the source precision and identifies a derived date bound.",
+    "completeness": "Coverage is limited to the administrative units and intervals with evidence of both geographic extent and jurisdiction.",
+    "accuracy": "The date and district membership follow the official notices; the inherited geographic precision is that of the mapped counties."
+   },
+   "unstated": []
+  },
+  "data/hist-admin-recon-western-australia-a1.js": {
+   "cadence": "static",
+   "cadenceBasis": "stated",
+   "asOf": "1900-12-31",
+   "describes": {
+    "period": {
+     "start": "1900-05-04",
+     "end": "1900-12-31"
+    },
+    "extent": "Four surveyed local road districts in Western Australia, including the successor municipality of South Perth.",
+    "method": "The gazettes establish the district extent and effective date. The reconstruction registers boundaries from the government road district map and the South Perth cadastre. Minilya uses the 1988 Digital Earth Australia mean sea level shoreline as a geographic proxy.",
+    "resolution": "The coordinate precision of the selected source geometry or documented map reconstruction. The end day is exclusive. Each row carries the source precision and identifies a derived date bound.",
+    "completeness": "Coverage is limited to the administrative units and intervals with evidence of both geographic extent and jurisdiction.",
+    "accuracy": "The South Perth cadastral fit has a 0.319 km residual. Minilya has inland chart differences of 8.0–15.1 km at two independent landmarks."
+   },
+   "unstated": []
+  },
+  "data/hist-admin-recon-western-australia-a2.js": {
+   "cadence": "static",
+   "cadenceBasis": "stated",
+   "asOf": "1915-01-07",
+   "describes": {
+    "period": {
+     "start": "1901-01-01",
+     "end": "1915-01-07"
+    },
+    "extent": "Four surveyed local road districts in Western Australia, including the successor municipality of South Perth.",
+    "method": "The gazettes establish the district extent and effective date. The reconstruction registers boundaries from the government road district map and the South Perth cadastre. Minilya uses the 1988 Digital Earth Australia mean sea level shoreline as a geographic proxy.",
+    "resolution": "The coordinate precision of the selected source geometry or documented map reconstruction. The end day is exclusive. Each row carries the source precision and identifies a derived date bound.",
+    "completeness": "Coverage is limited to the administrative units and intervals with evidence of both geographic extent and jurisdiction.",
+    "accuracy": "The South Perth cadastral fit has a 0.319 km residual. Minilya has inland chart differences of 8.0–15.1 km at two independent landmarks."
+   },
+   "unstated": []
   },
   "data/language-aliases.json": {
    "cadence": "P6M",
