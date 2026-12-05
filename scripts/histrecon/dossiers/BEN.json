@@ -10,8 +10,8 @@
   {
    "id": "BEN:Atacora@1975",
    "names": {
-    "en": "Atacora (department/province, before the 1999 split)",
-    "ja": "アタコラ県（1999年分割前）",
+    "en": "Atacora",
+    "ja": "アタコラ県",
     "local": "Atacora"
    },
    "spans": [
@@ -121,8 +121,8 @@
   {
    "id": "BEN:Borgou@1975",
    "names": {
-    "en": "Borgou (department/province, before the 1999 split)",
-    "ja": "ボルグー県（1999年分割前）",
+    "en": "Borgou",
+    "ja": "ボルグー県",
     "local": "Borgou"
    },
    "spans": [
@@ -243,8 +243,8 @@
   {
    "id": "BEN:Zou@1975",
    "names": {
-    "en": "Zou (department/province, before the 1999 split)",
-    "ja": "ズー県（1999年分割前）",
+    "en": "Zou",
+    "ja": "ズー県",
     "local": "Zou"
    },
    "spans": [
@@ -417,8 +417,8 @@
   {
    "id": "BEN:Mono@1975",
    "names": {
-    "en": "Mono (department/province, before the 1999 split)",
-    "ja": "モノ県（1999年分割前）",
+    "en": "Mono",
+    "ja": "モノ県",
     "local": "Mono"
    },
    "spans": [
@@ -540,8 +540,8 @@
   {
    "id": "BEN:Atlantique@1975",
    "names": {
-    "en": "Atlantique (department/province, before the 1999 split)",
-    "ja": "アトランティック県（1999年分割前）",
+    "en": "Atlantique",
+    "ja": "アトランティック県",
     "local": "Atlantique"
    },
    "spans": [
@@ -665,8 +665,8 @@
   {
    "id": "BEN:Oueme@1975",
    "names": {
-    "en": "Ouémé (department/province, before the 1999 split)",
-    "ja": "ウエメ県（1999年分割前）",
+    "en": "Ouémé",
+    "ja": "ウエメ県",
     "local": "Ouémé"
    },
    "spans": [

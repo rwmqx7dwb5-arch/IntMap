@@ -540,7 +540,7 @@
      "start": "1727",
      "end": "2020"
     },
-    "extent": "3,908 first-level unit rows from 138 top-level reconstruction dossiers and two assembled records. The earliest row starts in 1727 and the latest ends in 2020 (measured on the bundle).",
+    "extent": "3,664 first-level unit rows from 138 top-level reconstruction dossiers. The earliest row starts in 1727 and the latest ends in 2020 (measured on the bundle).",
     "method": "Reconstruction by IntMap, not a surveyed record: a unit on a span is a union of finer atoms (Natural Earth admin-1, RISTAT 1897 uyezds, geoBoundaries, Japanese N03 1920 and e-Stat 2020 areas, Amasyali kazas, colonial Australian county layers) that carry the line for the period, with unverified geometry marked approximate. Each membership is a stated fact with a citation in a dossier; nothing is drawn by hand, smoothed or interpolated. A span draws ground in one polity of the era map on that date, or records the documented affiliation of an island outside its polygons under the cited evidence; it yields to OpenHistoricalMap and to every publisher's dated record",
     "resolution": "the precision of each atom set as its publisher released it, simplified to a 0.004 degree tolerance with four decimals for the overview; spans are dated to the day, with exclusive ends",
     "completeness": "Only units whose membership could be established from cited facts on atoms with a documented basis for the line; a line no supported atom carries is not drawn and is listed as unresolved in the dossier, and a span withheld by a test is reported with its reason, so absence here is not a statement that the unit did not exist"
@@ -555,10 +555,10 @@
    "asOf": "2019-12-31",
    "describes": {
     "period": {
-     "start": "1958-03-21",
+     "start": "1429-01-01",
      "end": "2019-12-31"
     },
-    "extent": "First-level reconstruction in CHN, MNG, TWN from scripts/histrecon/dossiers/east-asia/ and its assemblers.",
+    "extent": "First-level reconstruction in CHN, JPN, KRP, MNG, PRK, TWN from scripts/histrecon/dossiers/east-asia/ and its assemblers.",
     "method": "Reconstruction by IntMap, not a surveyed record: a unit on a span is a union of finer atoms (Natural Earth admin-1, RISTAT 1897 uyezds, geoBoundaries, Japanese N03 1920 and e-Stat 2020 areas, Amasyali kazas, colonial Australian county layers) that carry the line for the period, with unverified geometry marked approximate. Each membership is a stated fact with a citation in a dossier; nothing is drawn by hand, smoothed or interpolated. A span draws ground in one polity of the era map on that date, or records the documented affiliation of an island outside its polygons under the cited evidence; it yields to OpenHistoricalMap and to every publisher's dated record",
     "resolution": "the precision of each atom set as its publisher released it, simplified to a 0.004 degree tolerance with four decimals for the overview; spans are dated to the day, with exclusive ends",
     "completeness": "Only units whose membership could be established from cited facts on atoms with a documented basis for the line; a line no supported atom carries is not drawn and is listed as unresolved in the dossier, and a span withheld by a test is reported with its reason, so absence here is not a statement that the unit did not exist",

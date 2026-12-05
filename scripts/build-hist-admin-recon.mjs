@@ -59,6 +59,7 @@ import { hitMask, answeredSpans, eraIndex, recordUnits, recordFiles, LOCATED_MIN
 import { applyAnnex, annexProblems } from './histrecon/annex.mjs';   /* (hist-findings-sweep) ground an assembler's atoms do not hold — scripts/histrecon/annex/<KEY>.json */
 import { samplePointsFast as samplePoints } from './histrecon/sample-points.mjs';   /* the fill's samplePoints, by scanline — identical points (scripts/histrecon/sample-points.mjs) */
 import { heavyEntry } from './heavy-lock.mjs';
+import { topShards, topCountryJob, shardFile } from './histrecon/top-shards.mjs';
 // A metadata refresh only reads the small regional payloads and never builds geometry.
 if (!process.argv.includes('--refresh-governance')) await heavyEntry(import.meta.url);
 
@@ -68,6 +69,9 @@ const ATOMS = path.join(ROOT, 'scripts', 'histrecon', 'atoms');
 const args = process.argv.slice(2);
 const argOf = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const ONLY = argOf('--only', null);
+const SHARD = argOf('--top-shard', null);
+const SHARD_COUNTRIES = SHARD ? new Set(topCountryJob(SHARD)?.countries ?? []) : null;
+const includesCountry = country => (!ONLY || country === ONLY) && (!SHARD_COUNTRIES || SHARD_COUNTRIES.has(country));
 const RECORDS_ONLY = args.includes('--records-only');
 /* ══ ONE FILE PER REGION (hist-recon-regions) ════════════════════════════════════════════════════════════════
    The dossiers of a region live in scripts/histrecon/dossiers/<region>/ and build data/hist-admin-recon-<region>.js
@@ -81,6 +85,8 @@ const RECORDS_ONLY = args.includes('--records-only');
 const TOP = 'top-level';
 const REGION_DIR = /^[a-z][a-z0-9-]*$/;
 const REGION_ARG = argOf('--region', null);
+const PART_ONLY = args.includes('--part-only');
+const buildDate = () => process.env.INTMAP_HISTRECON_BUILD_DATE || new Date().toISOString().slice(0, 10);
 const RECON_GAPS = HIST_ADMIN_GAPS.filter((g) => g.reconstructed);
 /** the gap entry a region builds into (null / 'top-level' → the record without a region) */
 export const gapOfRegion = (r) => RECON_GAPS.find((g) => (g.region || null) === (r == null || r === TOP ? null : r)) || null;
@@ -163,7 +169,7 @@ export const GOVERNANCE = (() => {
        ⚠ THIS IS IntMap'S OWN RECONSTRUCTION and the method says so; no accuracy figure is stated because none has been
        measured across the whole record (the dossiers are checked for internal consistency, not scored against a survey). */
     period: { start: '1727', end: '2020' },
-    extent: '3,908 first-level unit rows from 138 top-level reconstruction dossiers and two assembled records. The earliest row starts in 1727 and the latest ends in 2020 (measured on the bundle).',
+    extent: '3,664 first-level unit rows from 138 top-level reconstruction dossiers. The earliest row starts in 1727 and the latest ends in 2020 (measured on the bundle).',
     method: 'Reconstruction by IntMap, not a surveyed record: a unit on a span is a union of finer atoms (Natural Earth admin-1, RISTAT 1897 uyezds, geoBoundaries, Japanese N03 1920 and e-Stat 2020 areas, Amasyali kazas, colonial Australian county layers) that carry the line for the period, with unverified geometry marked approximate. Each membership is a stated fact with a citation in a dossier; nothing is drawn by hand, smoothed or interpolated. A span draws ground in one polity of the era map on that date, or records the documented affiliation of an island outside its polygons under the cited evidence; it yields to OpenHistoricalMap and to every publisher\'s dated record',
     resolution: 'the precision of each atom set as its publisher released it, simplified to a 0.004 degree tolerance with four decimals for the overview; spans are dated to the day, with exclusive ends',
     completeness: 'Only units whose membership could be established from cited facts on atoms with a documented basis for the line; a line no supported atom carries is not drawn and is listed as unresolved in the dossier, and a span withheld by a test is reported with its reason, so absence here is not a statement that the unit did not exist',
@@ -312,7 +318,8 @@ export function sameLandClaims(entries) {
   const meet = (p, q) => p[0] < q[1] && q[0] < p[1];
   const claim = new Map();
   for (const { file, D, atoms } of entries) {
-    const mine = D.atomGroups ? atoms.filter((x) => D.atomGroups.includes(x.group)) : atoms;
+    const byGroup = D.atomGroups ? atoms.filter((x) => D.atomGroups.includes(x.group)) : atoms;
+    const mine = D.atomIds ? byGroup.filter((x) => D.atomIds.includes(x.id)) : byGroup;
     const w = win(D);
     for (const x of mine) {
       const k = D.atomSet + '|' + x.id;
@@ -355,13 +362,17 @@ function readLock() {
   }
   return out;
 }
-function writeLock(mods, region = null) {
-  const CATALOGUE_LOCK = lockFileOf(region);
+function catalogueSets(mods) {
   const sets = {};
   for (const [set, { cat, countries }] of [...mods].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
     sets[set] = {};
     for (const c of countries.slice().sort()) if (cat[c]) sets[set][c] = cat[c].map((a) => (a.group != null && a.group !== c ? [a.id, a.group] : a.id)).sort((p, q) => (String(p) < String(q) ? -1 : 1));
   }
+  return sets;
+}
+
+function writeLock(sets, region = null) {
+  const CATALOGUE_LOCK = lockFileOf(region);
   fs.writeFileSync(CATALOGUE_LOCK, JSON.stringify({ note: 'The atom ids (and their group where a dossier selects by it) of every atom set and country the dossiers name — written by the full build of scripts/build-hist-admin-recon.mjs, read by its --check (the gate never downloads atoms).', sets }) + '\n');
   console.error('· wrote ' + path.relative(ROOT, CATALOGUE_LOCK) + ' ' + (fs.statSync(CATALOGUE_LOCK).size / 1e6).toFixed(2) + ' MB');
 }
@@ -374,7 +385,7 @@ export async function loadDossiers({ fromLock = false, region } = {}) {
   if (region === undefined) bad.push(...regionProblems());
   const want = region === undefined ? null : (region === TOP ? null : region);
   const read = dossierFiles().map((f) => ({ f, D: JSON.parse(fs.readFileSync(f, 'utf8')) }))
-    .filter(({ f, D }) => (!ONLY || D.country === ONLY) && (region === undefined || dossierDeliversTo(f, D, want)));
+    .filter(({ f, D }) => includesCountry(D.country) && (region === undefined || dossierDeliversTo(f, D, want)));
   /* an atom set is asked only for the countries its dossiers name (geoBoundaries has 459 datasets) */
   const countriesOf = new Map();
   for (const { D } of read) { if (!countriesOf.has(D.atomSet)) countriesOf.set(D.atomSet, new Set()); for (const c of atomCountriesOf(D)) countriesOf.get(D.atomSet).add(c); }
@@ -628,7 +639,7 @@ async function build(region = TOP) {
   const { dossiers, mods, bad } = await loadDossiers({ region });
   const layout = regionProblems();
   if (bad.length || layout.length) { console.error('✖ dossiers refused:\n  ' + bad.concat(layout).join('\n  ')); process.exit(1); }
-  if (!ONLY) writeLock(mods, region);
+  if (!ONLY && !SHARD) writeLock(catalogueSets(mods), region);
   console.error('· region ' + region + ': ' + dossiers.length + ' dossier(s)');
   const geomOf = new Map();
   for (const [set, { m, countries }] of mods) geomOf.set(set, await m.geometries(countries));
@@ -660,13 +671,13 @@ async function build(region = TOP) {
     groups.push({ key: path.basename(file, '.json'), country: D.country, file: path.relative(ROOT, file).split(path.sep).join('/'), units: D.units.length, unresolved: (D.unresolved || []).length, list, parts: gbDatasetsOf(D), edge: D.clipTo ? D.clipTo.atomSet : null });
   }
   for (const m of await assemblers(region)) {
-    if (ONLY && m.COUNTRY !== ONLY) continue;
+    if (!includesCountry(m.COUNTRY)) continue;
     const g = await m.candidates({ log: (x) => console.error('    ' + x) });
-    const list = applyAnnex(m.KEY, g.list, (x) => console.error('    ' + x));
+    const list = await applyAnnex(m.KEY, g.list, (x) => console.error('    ' + x));
     groups.push({ key: m.KEY, country: m.COUNTRY, file: g.file, units: g.units, unresolved: g.unresolved, list: list.map((c) => ({ ...c, polys: () => c.polys })) });
   }
 
-  const rows = [], report = { built: new Date().toISOString().slice(0, 10), records: {} };
+  const rows = [], report = { built: buildDate(), records: {} };
   let eraPolities;
   for (const grp of groups) {
     const t0 = Date.now();
@@ -822,7 +833,7 @@ async function build(region = TOP) {
         polys: atoms.flatMap((x) => geomOf.get(D.atomSet).get(x)).map((p) => p.filter((r) => r.length >= 4)).filter((p) => p.length) });
     }
   }
-  return { rows, report, withheld };
+  return { rows, report, withheld, catalogue: SHARD ? catalogueSets(mods) : null };
 }
 
 /** the withheld ground, simplified as the overview is (it is compared with the fill's lattice, never drawn) */
@@ -838,7 +849,7 @@ function writeWithheld(withheld, file, tol, dec) {
     } catch { return round([poly]); }
   };
   const out = withheld.map((w) => ({ key: w.key, s: w.from, e: w.to, what: w.what, polys: w.polys.flatMap(one) })).sort((p, q) => p.s - q.s || (p.key < q.key ? -1 : p.key > q.key ? 1 : 0));
-  fs.writeFileSync(file, JSON.stringify({ note: 'Ground the reconstruction dossiers researched and could not settle (their unresolved entries with atoms), per window [s, e) as YYYYMMDD. Never drawn; the present-day outline carried back (scripts/build-hist-admin-fill.mjs) yields to it. Written by scripts/build-hist-admin-recon.mjs.', built: new Date().toISOString().slice(0, 10), tolerance: tol, decimals: dec, units: out }) + '\n');
+  fs.writeFileSync(file, JSON.stringify({ note: 'Ground the reconstruction dossiers researched and could not settle (their unresolved entries with atoms), per window [s, e) as YYYYMMDD. Never drawn; the present-day outline carried back (scripts/build-hist-admin-fill.mjs) yields to it. Written by scripts/build-hist-admin-recon.mjs.', built: buildDate(), tolerance: tol, decimals: dec, units: out }) + '\n');
   console.error('· wrote ' + file + ' ' + (fs.statSync(file).size / 1e6).toFixed(2) + ' MB | ' + out.length + ' withheld windows');
 }
 
@@ -882,7 +893,7 @@ export async function fineUnits(recordKey) {
   }
   for (const m of await assemblers()) {
     if (m.KEY !== recordKey) continue;
-    for (const c of applyAnnex(m.KEY, (await m.candidates()).list)) out.push({ id: c.unit.id, coords: c.polys });
+    for (const c of await applyAnnex(m.KEY, (await m.candidates()).list)) out.push({ id: c.unit.id, coords: c.polys });
   }
   return out;
 }
@@ -1029,13 +1040,66 @@ function write(rows, file, tol, dec, gap = G) {
     };
   });
   const data = { v: 1, src: 'IntMap reconstruction: first-level units as unions of finer units — Natural Earth admin-1 (public domain), RISTAT 1897 uyezds (CC0 1.0), geoBoundaries (per dataset: public domain, CC0, CC BY, CC BY IGO, ODbL 1.0, CC BY-SA), Amasyalı kazas (CC BY 4.0), N03 and e-Stat for Japan (CC BY 4.0 compatible) — one cited fact per membership (scripts/histrecon/dossiers); a record derived from a share-alike source is offered under that licence, named in its sources entry (LICENSE §5) · assembled by scripts/build-hist-admin-recon.mjs',
-    built: new Date().toISOString().slice(0, 10), tolerance: gap.fullGeometry ? 0 : tol, ...(gap.fullGeometry ? {} : { decimals: dec }),
+    built: buildDate(), tolerance: gap.fullGeometry ? 0 : tol, ...(gap.fullGeometry ? {} : { decimals: dec }),
     levels: [LEVEL], dateSemantics: 'exclusive-end', reconstructed: true, sources, dates, rings, feats };
   const stamp = gap.region ? regionFacts(data, gap) : null;
   if (stamp) REGION_FACTS[gap.file] = stamp;
   fs.writeFileSync(file, 'window.' + gap.global + '=' + JSON.stringify(stamp ? stampRegion(data, gap, stamp) : data) + ';\n');
   console.error('· wrote ' + path.relative(ROOT, file) + ' ' + (fs.statSync(file).size / 1e6).toFixed(2) + ' MB | rows ' + feats.length + ' | rings ' + rings.length);
   return data;
+}
+
+function recordDigest(rows, withheld, key) {
+  return createHash('sha256')
+    .update(JSON.stringify(rows.filter(row => row.key === key)))
+    .update('\n').update(JSON.stringify(withheld.filter(window => window.key === key))).digest('hex');
+}
+
+async function joinTopShards(directory) {
+  if (!directory) throw new Error('--join-top-shards needs the verified shard directory');
+  const rows = [], withheld = [], recordHashes = new Map(), merged = new Map();
+  const dossiers = dossierFiles().filter(file => regionOf(file) === null);
+  const owners = new Map(dossiers.map(file => [path.basename(file, '.json'), JSON.parse(fs.readFileSync(file, 'utf8')).country]));
+  for (const module of await assemblers(TOP)) owners.set(module.KEY, module.COUNTRY);
+  for (const { name, countries } of topShards()) {
+    const part = JSON.parse(fs.readFileSync(shardFile(directory, name), 'utf8'));
+    for (const [key, sha] of Object.entries(part.records)) {
+      if (recordHashes.has(key) || !countries.includes(owners.get(key)) || sha !== recordDigest(part.rows, part.withheld, key)) {
+        throw new Error('Invalid or duplicate reconstruction record in ' + name + ': ' + key);
+      }
+      recordHashes.set(key, sha);
+    }
+    if (part.rows.some(row => !countries.includes(row.country) || !Object.hasOwn(part.records, row.key)) ||
+        part.withheld.some(window => !Object.hasOwn(part.records, window.key))) {
+      throw new Error('A reconstruction record was returned by the wrong shard: ' + name);
+    }
+    for (const row of part.rows) rows.push(row);
+    for (const window of part.withheld) withheld.push(window);
+    for (const [set, countries] of Object.entries(part.catalogue)) {
+      if (!merged.has(set)) merged.set(set, new Map());
+      const sorted = merged.get(set);
+      for (const [country, entries] of Object.entries(countries)) {
+        if (sorted.has(country) && JSON.stringify(sorted.get(country)) !== JSON.stringify(entries)) {
+          throw new Error('Inconsistent atom catalogue for ' + set + ' / ' + country);
+        }
+        sorted.set(country, entries);
+      }
+    }
+  }
+  const expected = [...owners.keys()];
+  const positions = new Map(expected.map((key, index) => [key, index]));
+  withheld.sort((a, b) => positions.get(a.key) - positions.get(b.key));
+  for (const key of expected) {
+    if (!recordHashes.has(key)) throw new Error('Missing top-level reconstruction record: ' + key);
+  }
+  const { tol, dec } = readTol();
+  const sets = Object.fromEntries([...merged.keys()].sort().map(set => [
+    set, Object.fromEntries([...merged.get(set).keys()].sort().map(country => [country, merged.get(set).get(country)])),
+  ]));
+  writeLock(sets, TOP);
+  write(rows, path.join(ROOT, gapOfRegion(TOP).file), tol, dec, gapOfRegion(TOP));
+  writeWithheld(withheld, withheldPartFile(null), tol, dec);
+  console.log('Verified ' + recordHashes.size + ' top-level reconstruction record hashes');
 }
 
 /* ── --check: the committed dossiers and bundle, offline ───────────────────────────────────────── */
@@ -1103,13 +1167,32 @@ async function check() {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   if (!G) { console.error('HIST_ADMIN_GAPS has no `reconstructed` record (js/border-coast.js)'); process.exit(2); }
-  if (args.includes('--check')) await check();
+  if (PART_ONLY && (!REGION_ARG || ONLY)) throw new Error('--part-only requires a complete named region');
+  if (PART_ONLY && RECORDS_ONLY) throw new Error('--part-only and --records-only produce different outputs');
+  if (SHARD && (!SHARD_COUNTRIES.size || ONLY || REGION_ARG || PART_ONLY || RECORDS_ONLY || !argOf('--shard-file', null))) {
+    throw new Error('--top-shard requires a valid shard and --shard-file');
+  }
+  if (SHARD) {
+    const { rows, report, withheld, catalogue } = await build(TOP);
+    const records = {};
+    for (const key of Object.keys(report.records)) {
+      records[key] = recordDigest(rows, withheld, key);
+    }
+    fs.writeFileSync(argOf('--shard-file', null), JSON.stringify({ rows, withheld, catalogue, records }) + '\n');
+  }
+  else if (args.includes('--join-top-shards')) await joinTopShards(argOf('--join-top-shards', null));
+  else if (args.includes('--check')) await check();
+  else if (args.includes('--assemble-parts')) {
+    if (REGION_ARG || ONLY || PART_ONLY) throw new Error('--assemble-parts requires all regions');
+    mergeWithheld();
+    if (RECON_REGIONS.length) refreshRegionGovernance();
+  }
   else if (args.includes('--refresh-governance')) refreshRegionGovernance();
   else if (args.includes('--lock')) {
     for (const r of REGION_ARG ? [REGION_ARG] : [TOP, ...regionDirs()]) {
       const { mods, bad } = await loadDossiers({ region: r });
       if (bad.length) { for (const b of bad) console.error(b); process.exit(1); }
-      writeLock(mods, r);
+      writeLock(catalogueSets(mods), r);
     }
   }
   else {
@@ -1117,14 +1200,14 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const regions = REGION_ARG ? [REGION_ARG] : [TOP, ...regionDirs()];
     for (const r of regions) if (r !== TOP && !gapOfRegion(r)) { console.error('✖ no file for region ' + r + ' — add it to RECON_REGIONS (js/border-coast.js)'); process.exit(2); }
     const { tol, dec } = readTol();
-    const report = { built: new Date().toISOString().slice(0, 10), records: {} };
+    const report = { built: buildDate(), records: {} };
     for (const r of regions) {
       const { rows, report: rep1, withheld } = await build(r);
       Object.assign(report.records, rep1.records);
       if (!ONLY) write(rows, path.join(ROOT, gapOfRegion(r).file), tol, dec, gapOfRegion(r));
       if (!ONLY && !RECORDS_ONLY) writeWithheld(withheld, withheldPartFile(r === TOP ? null : r), tol, dec);
     }
-    if (!ONLY) {
+    if (!ONLY && !PART_ONLY) {
       if (regions.some((r) => r !== TOP)) writeRegionFacts();
       if (!RECORDS_ONLY) mergeWithheld();
     }

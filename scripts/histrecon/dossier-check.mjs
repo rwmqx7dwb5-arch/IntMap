@@ -27,6 +27,24 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 const ISO_ANY = /^\d{4}(-\d{2}(-\d{2})?)?$/;
 const QID = /^Q\d+$/;
+const countryHistory = JSON.parse(fs.readFileSync(new URL('../../data/hist-admin-continuity.json', import.meta.url), 'utf8')).countries;
+const countryLabels = { en: new Intl.DisplayNames('en', { type: 'region' }), ja: new Intl.DisplayNames('ja', { type: 'region' }) };
+const qualifierKey = value => String(value || '').normalize('NFKC').toLowerCase().trim();
+
+/** Recognise editorial parentheses in IntMap's authored names, leaving upstream local names alone. */
+export function nameWithoutQualifier(name, language, dossier) {
+  if (typeof name !== 'string' || !Object.hasOwn(countryLabels, language)) return name;
+  const ending = name.match(/\s*[(（]([^()（）]+)[)）]\s*$/u);
+  if (!ending) return name;
+  const qualifier = qualifierKey(ending[1]);
+  const iso2 = countryHistory[dossier.country]?.iso2;
+  const country = iso2 ? countryLabels[language].of(iso2) : '';
+  const enclosingCountry = [country, dossier.country].some(value => qualifierKey(value) === qualifier);
+  const enclosingColony = /^County of /i.test(name) && qualifierKey(dossier.polityNote).includes(qualifier);
+  const period = /^\d{4}(?:\s*[-–—]\s*\d{2,4})?年?$/u.test(qualifier);
+  const subdivisionChange = /\bbefore (?:the )?\d{4} split\b|\d{4}年\s*分割前/u.test(qualifier);
+  return enclosingCountry || enclosingColony || period || subdivisionChange ? name.slice(0, ending.index).trimEnd() : name;
+}
 
 /** a date as the dossier writes it → the first day it can mean, plus its precision */
 export function norm(d) {
@@ -109,6 +127,13 @@ export function checkDossier(D, atomsByCountryIn) {
     for (const x of g) if (!catAll.some((a) => a.group === x)) E('atomGroups: no atom belongs to group ' + x);
     cat = catAll.filter((a) => g.has(a.group));
   }
+  /* (hist-recon-regions) …or only a named part of a country whose atoms share one group (the Ryukyu Islands and Amami among
+     Japan's municipalities): `atomIds` lists them, ③ is judged over them, and two dossiers may cover different parts */
+  if (D.atomIds) {
+    const want = new Set(D.atomIds);
+    for (const id of want) if (!catAll.some((a) => a.id === id)) E('atomIds: no atom ' + id + ' in ' + D.country);
+    cat = cat.filter((a) => want.has(a.id));
+  }
   const known = new Set(cat.map((a) => a.id));
   const sc = D.scope || {};
   let scope;
@@ -124,6 +149,11 @@ export function checkDossier(D, atomsByCountryIn) {
     unitIds.add(u.id);
     if (!u.names || !u.names.en) E(u.id + ': names.en missing');
     if (!u.names || !u.names.ja) W(u.id + ': names.ja missing');
+    for (const language of ['en', 'ja']) {
+      const name = u.names?.[language];
+      const plain = nameWithoutQualifier(name, language, D);
+      if (name !== plain) E(u.id + ': names.' + language + ' appends context to its name; use «' + plain + '» and keep the context with the unit or date');
+    }
     if (u.wikidata != null && !QID.test(u.wikidata)) E(u.id + ': wikidata not a QID: ' + u.wikidata);
     const spans = (u.spans || []).slice();
     if (!spans.length) E(u.id + ': no spans');

@@ -245,7 +245,7 @@ export function timeAdmin1(HOST) {
        tiles do not carry — they hold a bare `name`), still the answer to a click (`geomAt`), still
        what `coverage()` counts, and still the line when the tiles do not arrive: a reader offline, or
        behind a filter that blocks the host, keeps the coarse line rather than losing the layer. */
-    const VT_SRC = 'ohm-vt', VT_LAYER = 'land_ohm_lines';
+    const VT_SRC = 'ohm-vt', VT_LAYER = 'land_ohm_lines', FRONTIER_TILES = 'ohm-vt-frontier';
     const VT_TILES = 'https://vtiles.openhistoricalmap.org/maps/ohm/{z}/{x}/{y}.pbf';
     /* the derived units carry their own attribution: the raster is CC0 and Wikidata is CC0, and a
        derived work still says where it came from. */
@@ -376,14 +376,25 @@ export function timeAdmin1(HOST) {
        in each. Everything a bundle knows about itself now lives in its own closure, and the module
        holds only what the two tiers must agree on: the clock, and the switchboard. */
     const frontierDay = when => when ? _ymd(when.getFullYear(), when.getMonth() + 1, when.getDate()) : null;
-    let frontierPolicy = null, frontierPolicyPending = false;
+    let frontierPolicy = null, frontierPolicyPending = false, latestFrontierGuides = null;
     function prepareFrontierPolicy() {
       if (frontierPolicy || frontierPolicyPending) return;
       frontierPolicyPending = true;
-      import('./hist-admin-frontiers.js').then(policy => {
-        frontierPolicy = policy;
-        eraBorders()?.onFrontierStrokes?.(policy.isSharedFrontierDay, T1.frontierStrokeChanged);
-        T1.frontierStrokeChanged();
+      import('./hist-admin-frontiers.js').then(({
+        alignReviewedFrontierInk, alignedSubdivisionInk, alignedTileInk,
+        continuousSubdivisionInk, frontierGuides, frontierWayInForce,
+        isAnachronisticFrontierDay, isSharedFrontierDay, loadSharedFrontierGeometry, partitionNativeFrontiers,
+        withoutAnachronisticFrontierInk,
+      }) => {
+        frontierPolicy = {
+          alignReviewedFrontierInk, alignedSubdivisionInk, alignedTileInk,
+          continuousSubdivisionInk, frontierGuides, frontierWayInForce,
+          isAnachronisticFrontierDay, isSharedFrontierDay, loadSharedFrontierGeometry, partitionNativeFrontiers,
+          withoutAnachronisticFrontierInk,
+        };
+        const refresh = (day, previous) => TIERS.forEach(t => t.frontierStrokeChanged(day, previous));
+        eraBorders()?.onFrontierStrokes?.(day => day != null, refresh);
+        refresh();
       }).catch(() => {});
     }
 
@@ -395,7 +406,9 @@ export function timeAdmin1(HOST) {
       let wantedWhen, shownSeq = 0, declaredSeq = 0, sentFC = null, readRetry = 0, drawRetry = 0, waitingForStyle = false;
       let handingOff = false, labelSourceKey = null;
       let drawnDay = null, frontierGeometry = null, frontierReady = false, frontierWatch = null;
-      let frontierDirty = false, modernFrontierMemo = null;
+      let frontierDirty = false, modernFrontierMemo = null, guideContext = null, nativeFrontierMemo = null;
+      const tileRemainder = cfg.now?.vtoLine || cfg.vtLine + '-remainder';
+      const tileRemainderSrc = cfg.now?.vtoSrc || cfg.vtLine + '-remainder-src';
       const current = my => active && my === seq && wantedWhen === lastWhen;
       /* The JSON hand-off owns these sources. Native tiles and modern continuity are additional supplies. */
       const sources = [cfg.src, cfg.lnSrc], layers = [cfg.line];
@@ -612,20 +625,24 @@ export function timeAdmin1(HOST) {
          their own, from the same rings, drawn whenever the layer is on. The rule is not «Japan» and
          not a list of names — it is _gap, which is «this row has no relation id», which is «the
          tiles cannot be carrying it». */
-      function frontierEvidence(fc, day, my) {
-        if (cfg.key !== 'a1' || !frontierPolicy?.isSharedFrontierDay(day)) return null;
-        const evidence = eraBorders()?.frontierStrokesAt?.(day);
-        if (!evidence) return null;
-        if (frontierReady) return evidence;
+      function frontierGuidesReady(fc, day, my) {
+        if (frontierReady) return true;
         if (frontierWatch?.seq !== my || frontierWatch.fc !== fc) {
           frontierWatch = { seq: my, fc };
           frontierGeometry ||= frontierPolicy.loadSharedFrontierGeometry();
           frontierGeometry.then(() => {
             frontierReady = true;
-            refreshFrontier(fc, day, my);
+            if (frontierPolicy.isSharedFrontierDay(day)) refreshFrontier(fc, day, my);
+            else refreshGap(fc, day, my);
           }).catch(() => { frontierGeometry = null; frontierWatch = null; });
         }
-        return null;
+        return false;
+      }
+      function frontierEvidence(fc, day, my) {
+        if (!frontierPolicy || day == null) return null;
+        const evidence = eraBorders()?.frontierStrokesAt?.(day);
+        if (evidence && cfg.gaps && frontierPolicy.isSharedFrontierDay(day)) frontierGuidesReady(fc, day, my);
+        return evidence ?? null;
       }
       const isDrawn = (fc, day, my) => fc && !handingOff && current(my) && declaredSeq === my &&
         sentFC === fc && shownFC === fc && drawnDay === day;
@@ -639,11 +656,14 @@ export function timeAdmin1(HOST) {
         schedulePresent();
       }
       function frontierStrokeChanged(day, previous) {
-        if (frontierPolicy?.isSharedFrontierDay(drawnDay) &&
-          (day === undefined || day === drawnDay || previous === drawnDay)) refreshFrontier(shownFC, drawnDay, shownSeq);
+        if (drawnDay == null || (day !== undefined && day !== drawnDay && previous !== drawnDay)) return;
+        refreshFrontier(shownFC, drawnDay, shownSeq);
+        if (day === undefined && cfg.key === 'a1' && frontierPolicy?.isAnachronisticFrontierDay(drawnDay))
+          refreshGap(shownFC, drawnDay, shownSeq);
       }
       function gapLinesFor(fc, day, my) {
         const evidence = frontierEvidence(fc, day, my);
+        const trimLater = cfg.key === 'a1' && frontierPolicy?.isAnachronisticFrontierDay(day) && frontierGuidesReady(fc, day, my);
         /* ⚠ AND IT IS NOT THE POLYGON EITHER. Stroking these rings whole draws the record's own copy
            of the coastline in the same violet dashes as a real provincial border — the claim #R531
            took off the country line and #R564 took off the provinces, and Japan is almost all coast.
@@ -674,13 +694,24 @@ export function timeAdmin1(HOST) {
             const polys = (g.type === 'Polygon') ? [g.coordinates] : (g.coordinates || []);
             for (const poly of polys) for (const ring of poly) mine.push({ type: 'Feature', geometry: { type: 'LineString', coordinates: ring }, properties: { _lvl: f.properties._lvl } });
           }
-          const source = evidence ? row?.[10] : null;
+          const set = cfg.gaps[gi]?.set;
+          const source = evidence || (trimLater && set && frontierPolicy.isAnachronisticFrontierDay(day, set))
+            ? row?.[10] : null;
           for (const x of eraPart(f, mine)) feats.push(source == null ? x :
-            { ...x, properties: { ...x.properties, _frontierSet: cfg.gaps[gi].set, _frontierSource: source } });
+            { ...x, properties: { ...x.properties, _frontierSet: set, _frontierSource: source } });
         }
         let lines = changes ? changes.lines(feats, fc, true) : feats;
-        if (evidence) lines = frontierPolicy.withoutSharedFrontierInk(lines, day, evidence);
-        return onceEach({ type: 'FeatureCollection', features: lines });
+        if (trimLater) {
+          const { retained, clipped } = frontierPolicy.withoutAnachronisticFrontierInk(lines, day);
+          lines = clipped.length ? retained.concat(clipped) : retained;
+        }
+        if (evidence && frontierReady) lines = frontierPolicy.alignReviewedFrontierInk(lines, day, evidence);
+        return subdivisionInk(lines, day, evidence);
+      }
+      function subdivisionInk(lines, day, evidence) {
+        const aligned = evidence?.strokes.length
+          ? frontierPolicy.alignedSubdivisionInk(lines, evidence, guidesFor(day, evidence)) : lines;
+        return onceEach({ type: 'FeatureCollection', features: aligned });
       }
       function _setGap(fc, day, my) {
         if (cfg.gaps) writeSource(cfg.gapSrc, gapLinesFor(fc, day, my));
@@ -826,13 +857,19 @@ export function timeAdmin1(HOST) {
         // both forms of the OHM fallback so every row has one line source.
         const ordinary = cfg.gaps ? { ...fc, features: (fc.features || []).filter(f => !f.properties?._gap) } : fc;
         const m = BC() ? BC().marks(cfg.set) : null;
-        if (!_D || !m) { try { const all = BC().wholeLines(ordinary); if (changes) all.features = changes.lines(all.features, fc); return onceEach(all); } catch (_) { return { type: 'FeatureCollection', features: [] }; } }
+        const day = frontierDay(shownWhen), evidence = frontierEvidence(fc, day, shownSeq);
+        if (!_D || !m) {
+          try {
+            const all = BC().wholeLines(ordinary);
+            return subdivisionInk(changes ? changes.lines(all.features, fc) : all.features, day, evidence);
+          } catch (_) { return EMPTY(); }
+        }
         const feats = [];
         for (const f of ordinary.features || []) {
           const g = BC().lineGeom(dataFor(fc), f.properties._ix, m, vtState === 'absent');
           if (g) for (const x of eraPart(f, [{ type: 'Feature', geometry: g, properties: { _lvl: f.properties._lvl } }])) feats.push(x);
         }
-        return onceEach({ type: 'FeatureCollection', features: changes ? changes.lines(feats, fc) : feats });
+        return subdivisionInk(changes ? changes.lines(feats, fc) : feats, day, evidence);
       }
 
       /* ══ (hist-admin-continuity) TODAY'S LINE WHERE A TRACKING SOURCE COVERS THE GROUND AND NO RECORD SAYS IT CHANGED ══
@@ -848,6 +885,7 @@ export function timeAdmin1(HOST) {
          So a boundary is struck once. ⚠ ONLY ON EVIDENCE THAT TODAY'S TILES ARE THERE (`ofmLive`): offline, the era lines are
          drawn whole, as before — a reader with no present-day supply keeps the record's line rather than losing it. */
       let region = null, regionFC = null, ofmLive = false, presentStyle = false, presentNames = [], _presT = 0, vtF = null;
+      let continuityFrontierMemo = null;
       let excludedWays = '', nearModern = null, nearSig = '', nativeClipped = false;
       function regionOf() {
         if (!cfg.now || !shownFC || !shownFC.newer || !AC) return null;   /* the tracking evidence is not in yet */
@@ -912,10 +950,72 @@ export function timeAdmin1(HOST) {
       const EMPTY = () => ({ type: 'FeatureCollection', features: [] });
       /* what a line set is, for «did it change»: every vertex counts, so a moved line is never mistaken for the same one */
       let _nowKey = null, _vtoKey = null;
-      function shapeKey(fs) {
+      const guidesFor = (day, evidence) =>
+        guideContext?.day === day && guideContext.revision === evidence.revision ? guideContext.lines : [];
+      function readGuides(day, evidence, shown, tolerance) {
+        if (!evidence || !aimDate) {
+          const changed = guideContext?.lines.length > 0;
+          guideContext = null;
+          return changed;
+        }
+        const at = _dec(...aimDate), C = GE().coords;
+        const f = _vtFilter(1, 2, at);
+        const dated = f => frontierPolicy.frontierWayInForce(f, at);
+        const outside = ownPieces(shown(C.querySourceFeatures(VT_SRC, { sourceLayer: VT_LAYER, filter: f })).filter(dated));
+        const review = T1.frontierWitnesses(day, outside);
+        if (!review) {
+          const changed = guideContext?.lines.length > 0;
+          guideContext = null;
+          return changed;
+        }
+        const { ways, surveyed } = review;
+        const key = shapeKey(ways, true) + '/' + shapeKey(surveyed), previous = guideContext, cached = latestFrontierGuides;
+        const reference = evidence.reference || evidence.strokes, witness = evidence.witness || reference;
+        if (cached?.day !== day || cached.reference !== reference || cached.witness !== witness || cached.key !== key || cached.tolerance !== tolerance) {
+          const IDs = [...new Set(ways.map(f => f.properties?.osm_id).filter(id => id != null))];
+          let confirmed = [];
+          if (IDs.length && evidence.reference) {
+            const query = ['all', _vtFilter(3, 7, at), ['in', ['get','osm_id'], ['literal', IDs]]];
+            const subdivisions = shown(C.querySourceFeatures(VT_SRC, { sourceLayer: VT_LAYER, filter: query })).filter(dated);
+            const sameWays = new Set(subdivisions.map(f => f.properties.osm_id));
+            confirmed = ways.filter(f => sameWays.has(f.properties?.osm_id));
+          }
+          const { strokes, lines, native } = frontierPolicy.frontierGuides(reference, witness, ways, confirmed, tolerance, surveyed);
+          if (strokes !== reference) eraBorders()?.acceptSharedFrontierCourse?.(day, reference, strokes);
+          latestFrontierGuides = { day, reference, witness, key, tolerance, lines, native };
+        }
+        const resolved = latestFrontierGuides;
+        const revision = eraBorders()?.frontierStrokesAt?.(day)?.revision ?? evidence.revision;
+        if (previous?.resolved === resolved && previous.revision === revision) return false;
+        guideContext = { day, revision, lines: resolved.lines, native: resolved.native, resolved };
+        return !!previous?.lines.length || resolved.lines.length > 0;
+      }
+      function nativeFrontierInk(ended, evidence, day, tolerance) {
+        if (!evidence || !guideContext?.native.length) return { ids: new Set(), remainder: [] };
+        const key = shapeKey(ended, true), memo = nativeFrontierMemo;
+        if (memo?.context === guideContext && memo?.day === day && memo?.revision === evidence.revision
+          && memo?.key === key && memo?.tolerance === tolerance) return memo.ink;
+        const ink = frontierPolicy.partitionNativeFrontiers(ended, evidence, guideContext.native, tolerance);
+        nativeFrontierMemo = { context: guideContext, day, revision: evidence.revision, key, tolerance, ink };
+        return ink;
+      }
+      function setNativeExclusions(ids, on) {
+        const key = [...ids].sort().join(',');
+        if (!vtF || (excludedWays === key && nativeClipped === on)) return;
+        const base = nativeVt(vtF, on);
+        setRankedFilter(cfg.vtLine, key ? ['all', base, ['!', ['in', ['get', 'osm_id'], ['literal', [...ids]]]]] : base);
+        excludedWays = key;
+        nativeClipped = on;
+      }
+      function shapeKey(fs, ways = false) {
         let n = 0, h = 0;
         const run = (l) => { for (const p of l) { n++; h = (h * 31 + Math.round(p[0] * 1e5) * 7 + Math.round(p[1] * 1e5)) | 0; } };
-        for (const f of fs) { const g = f && f.geometry; if (!g) continue; if (g.type === 'LineString') run(g.coordinates); else if (g.type === 'MultiLineString') g.coordinates.forEach(run); }
+        for (const f of fs) {
+          const g = f?.geometry; if (!g) continue;
+          if (ways) h = (h * 31 + (+f.properties?.osm_id || 0)) | 0;
+          if (g.type === 'LineString') run(g.coordinates);
+          else if (g.type === 'MultiLineString') g.coordinates.forEach(run);
+        }
         return fs.length + ':' + n + ':' + h;
       }
       function modernFrontierLines(lines, fc, day, my) {
@@ -923,43 +1023,66 @@ export function timeAdmin1(HOST) {
         const evidence = frontierEvidence(fc, day, my);
         if (!evidence) return lines;
         const key = shapeKey(lines), memo = modernFrontierMemo;
-        if (memo?.fc === fc && memo.day === day && memo.revision === evidence.revision && memo.key === key)
+        if (memo?.fc === fc && memo.day === day && memo.revision === evidence.revision && memo.guide === guideContext && memo.ready === frontierReady && memo.key === key)
           return memo.unchanged ? lines : memo.lines;
-        const kept = frontierPolicy.withoutModernSharedFrontierInk(lines, day, evidence);
-        modernFrontierMemo = { fc, day, revision: evidence.revision, key, unchanged: kept === lines, lines: kept };
+        const reviewed = cfg.gaps && frontierReady ? frontierPolicy.alignReviewedFrontierInk(lines, day, evidence, true) : lines;
+        const kept = frontierPolicy.alignedSubdivisionInk(reviewed, evidence, guidesFor(day, evidence));
+        modernFrontierMemo = { fc, day, revision: evidence.revision, guide: guideContext, ready: frontierReady, key, unchanged: kept === lines, lines: kept };
         return kept;
+      }
+      function continuityFrontierInk(ended, now, evidence, region, day, step, tolerance) {
+        const keep = region.keepEra(nearModern), cut = AC.pieces(step);
+        const guides = evidence ? guidesFor(day, evidence) : [];
+        if (!guides.length) return clipLines(ended, keep, cut);
+        const key = shapeKey(ended, true) + '/' + shapeKey(now), memo = continuityFrontierMemo;
+        if (memo?.region === region && memo.context === guideContext && memo.step === step && memo.key === key) return memo.lines;
+        const lines = frontierPolicy.continuousSubdivisionInk(ended, now, evidence, guides, keep, cut, tolerance);
+        continuityFrontierMemo = { region, context: guideContext, step, key, lines };
+        return lines;
       }
       function presentNow() {
         const fc = shownFC, day = drawnDay, my = shownSeq;
-        if (!cfg.now || !isDrawn(fc, day, my)) return;
+        if (!isDrawn(fc, day, my)) return;
         try {
           const was = presentOn();
           if (!ensure()) return;
           if (sentFC !== fc) { handoff(my); return; }
-          const reviseGap = frontierDirty; frontierDirty = false;
-          if (!presentStyle) {
-            if (was && isDrawn(fc, day, my)) apply(fc);
-            else if (reviseGap) refreshGap(fc, day, my);
+          const C = GE().coords, L = GE().layers;
+          let evidence = frontierEvidence(fc, day, my);
+          let tz = 22; try { tz = Math.floor(GE().camera.getZoom()); } catch (_) {}
+          if (GE().camera?.getZoom?.() < cfg.minZ) return;
+          const shown = (fs) => (fs || []).filter((f) => f._z == null || f._z <= tz);
+          // The equatorial 1024-unit overview tile grid gives the largest quantisation
+          // displacement at this zoom. The historical record's error is separate.
+          const tolerance = Math.min(0.65, 40075 / (1024 * 2 ** Math.max(0, tz)));
+          const newGuides = readGuides(day, evidence, shown, tolerance);
+          if (newGuides) evidence = frontierEvidence(fc, day, my);
+          const reviseGap = frontierDirty || newGuides; frontierDirty = false;
+          if (!cfg.now) {
+            const pieces = evidence && vtF && guideContext?.native.length
+              ? ownPieces(shown(C.querySourceFeatures(VT_SRC, { sourceLayer: VT_LAYER, filter: vtF }))) : [];
+            const { ids, remainder } = nativeFrontierInk(pieces, evidence, day, tolerance);
+            writeTileRemainder(remainder);
+            if (hasTileStyle() && L.has(tileRemainder)) setNativeExclusions(ids, false);
+            if (reviseGap && vtState === 'absent') refreshLines();
             return;
           }
-          const C = GE().coords, L = GE().layers;
+          if (!presentStyle) {
+            if (was && isDrawn(fc, day, my)) apply(fc);
+            else if (reviseGap) refreshLines();
+            return;
+          }
           const lv = ['all', ['>=', ['get', 'admin_level'], cfg.lo], ['<=', ['get', 'admin_level'], cfg.hi], ['!=', ['get', 'maritime'], 1]];
           const r = readPresentTiles(), on = !!r, names = readPresentNames(r);
           let now = [], vto = [], sig = '';
           const revision = changes?.revision(shownFC);
-          if (vtF && nativeClipped !== on) {
-            setRankedFilter(cfg.vtLine, nativeVt(vtF, on));
-            nativeClipped = on;
-            excludedWays = '';
-          }
+          let ids = new Set();
           if (on) {
-            const cut = AC.pieces(pieceKm());
+            const step = pieceKm(), cut = AC.pieces(step);
             /* ⚠ ONLY THE TILES THE MAP IS SHOWING. The source cache also holds deeper tiles from earlier views (and a globe
                keeps several zooms at once); reading those drew a finer «today's line» at a past date than `ref-admin1`
                draws at Now at the same zoom (measured 2026-12-02 over China at z3.6: the z3 tile's 11 lines at Now,
                977 pieces at 2023). A 512 px tile is shown at floor(zoom); nothing deeper is today's line on this screen. */
-            let tz = 22; try { tz = Math.floor(GE().camera.getZoom()); } catch (_) {}
-            const shown = (fs) => (fs || []).filter((f) => f._z == null || f._z <= tz);
             /* every tile way in force at the date — the ended ones are drawn below where today's line does not run;
                all of them state that a boundary ran there at the date */
             let ways = vtF ? ownPieces(shown(C.querySourceFeatures(VT_SRC, { sourceLayer: VT_LAYER, filter: vtF }))) : [];
@@ -970,45 +1093,55 @@ export function timeAdmin1(HOST) {
             const lines = AC.linesOf(now);
             nearModern = AC.nearLines(lines, AC.CONTINUITY_TOL_KM);
             sig = lines.length + ':' + lines.reduce((n, l) => n + l.length, 0);
-            vto = clipLines(ways.filter(f => f.properties && f.properties.end_decdate != null), r.keepEra(nearModern), cut);
+            const ended = ways.filter(f => f.properties && f.properties.end_decdate != null);
+            vto = continuityFrontierInk(ended, now, evidence, r, day, step, tolerance);
             if (changes) vto = changes.lines(vto, shownFC);
           } else {
             nearModern = null;
-            /* no present-day supply: the native layer draws the ended ways and the open ones come through here whole */
-            const open = vtF ? (C.querySourceFeatures(VT_SRC, { sourceLayer: VT_LAYER, filter: ['all', vtF, ['!', ['has', 'end_decdate']]] }) || []) : [];
-            vto = ownPieces(open);
-            if (changes) {
-              // End-dated ways crossing a surveyed area normally paint natively. Move the
-              // affected IDs alone into the clipped supply, including their other tile pieces.
-              const ended = vtF && changes.inView(shownFC, GE().camera?.getBounds?.())
-                ? C.querySourceFeatures(VT_SRC, {sourceLayer: VT_LAYER, filter: nativeVt(vtF, false)}) || [] : [];
-              const ids = new Set(ended.filter(f => changes.touches(f.geometry, shownFC, f.properties)).map(f => f.properties?.osm_id).filter(id => id != null));
-              const key = [...ids].sort().join(',');
-              if (vtF && key !== excludedWays) {
-                setRankedFilter(cfg.vtLine, ids.size ? ['all', nativeVt(vtF), ['!', ['in', ['get', 'osm_id'], ['literal', [...ids]]]]] : nativeVt(vtF));
-                excludedWays = key;
-              }
-              const affected = ownPieces(ended.filter(f => ids.has(f.properties?.osm_id)));
-              vto = changes.lines(changes.upstreamLines(vto.concat(affected), shownFC), shownFC);
-            }
+            /* The native layer paints ended ways. Transfer only ways that a
+               survey or a corroborated frontier cuts, with their remaining tile pieces. */
+            const ways = vtF ? shown(C.querySourceFeatures(VT_SRC, { sourceLayer: VT_LAYER, filter: vtF })) : [];
+            const open = ways.filter(f => f.properties?.end_decdate == null);
+            const ended = ways.filter(f => f.properties?.end_decdate != null);
+            const reviewed = changes?.inView(shownFC, GE().camera?.getBounds?.())
+              ? new Set(ended.filter(f => changes.touches(f.geometry, shownFC, f.properties)).map(f => f.properties?.osm_id).filter(id => id != null))
+              : new Set();
+            const affectedByFrontier = guideContext?.native.length
+              ? ownPieces(ended.filter(f => !reviewed.has(f.properties?.osm_id))) : [];
+            const native = nativeFrontierInk(affectedByFrontier, evidence, day, tolerance);
+            const affected = ownPieces(ended.filter(f => reviewed.has(f.properties?.osm_id)));
+            vto = ownPieces(open).concat(affected);
+            if (changes) vto = changes.lines(changes.upstreamLines(vto, shownFC), shownFC);
+            ids = new Set([...reviewed, ...native.ids]);
+            if (evidence) vto = frontierPolicy.alignedTileInk(vto, evidence, guideContext?.native || [], tolerance);
+            vto = vto.concat(native.remainder);
           }
           /* ⚠ ONLY WHAT CHANGED IS HANDED TO THE MAP. This runs on every `idle`; handing the same lines back re-tiles the
              source, the map renders, goes idle, and asks again — a loop that held the page in CI (tests/r530.spec.js,
              2026-12-03). The same lines are «already there», not work to redo (.agents/rules/one-pass-or-a-reason.md). */
-          const nowKey = shapeKey(now), vtoKey = shapeKey(vto);
+          const nowKey = shapeKey(now);
           const linesMoved = sig !== nearSig || (nowKey !== _nowKey && (reviseGap || frontierPolicy?.isSharedFrontierDay(day)));
           if (nowKey !== _nowKey) { _nowKey = nowKey; L.setSourceData(cfg.now.nowSrc, { type: 'FeatureCollection', features: now }); }
-          if (vtoKey !== _vtoKey) { _vtoKey = vtoKey; L.setSourceData(cfg.now.vtoSrc, { type: 'FeatureCollection', features: vto }); }
+          writeTileRemainder(vto);
+          if (hasTileStyle() && L.has(tileRemainder)) setNativeExclusions(ids, on);
           const namesMoved = names.join(',') !== presentNames.join(',');
           presentNames = names;
           nearSig = sig;
           if (was !== on) { try { L.setSourceData(cfg.src, labelsFor(shownFC)); } catch (_) {} }
-          if (was !== on || linesMoved) { try { L.setSourceData(cfg.lnSrc, linesFor(shownFC)); } catch (_) {} }
+          if (was !== on || linesMoved || (reviseGap && vtState === 'absent')) {
+            try { L.setSourceData(cfg.lnSrc, linesFor(shownFC)); } catch (_) {}
+          }
           if (cfg.gaps && (was !== on || linesMoved || reviseGap || revision !== changes?.revision(shownFC))) refreshGap(fc, day, my);
           if (namesMoved || was !== on) _applyNow();
         } catch (_) {}
       }
-      function schedulePresent() { if (!cfg.now) return; clearTimeout(_presT); _presT = setTimeout(presentNow, 60); }
+      function writeTileRemainder(lines) {
+        const key = shapeKey(lines, true);
+        if (key === _vtoKey || !GE().layers.hasSource(tileRemainderSrc)) return;
+        writeSource(tileRemainderSrc, { type: 'FeatureCollection', features: lines });
+        _vtoKey = key;
+      }
+      function schedulePresent() { clearTimeout(_presT); _presT = setTimeout(presentNow, 60); }
       /* (hist-border-same-look) a boundary two units share is cut from both of their rings; strike it once,
          as `ref-admin1` does at Now (js/border-coast.js `strokedOnce`, which says what doubling looked like) */
       function onceEach(lfc) { try { return BC().strokedOnce(lfc); } catch (_) { return lfc; } }
@@ -1064,6 +1197,7 @@ export function timeAdmin1(HOST) {
           vtAt = null;
           nativeClipped = presentOn();
           setRankedFilter(cfg.vtLine, nativeVt(vtF, nativeClipped));
+          writeTileRemainder([]);
           vtAt = t; if (!vtSince) vtSince = Date.now();
           excludedWays = '';
           schedulePresent();
@@ -1140,6 +1274,23 @@ export function timeAdmin1(HOST) {
             layout: { visibility: 'none', 'line-join': 'round' },
             paint: PAINT
           }, cfg.minZ ? { minzoom: cfg.minZ } : {}), before, true); } catch (_) {}
+          // Shared country geometry still needs its dated tile evidence when the
+          // subdivision switch is off. This source user never paints a line.
+          if (cfg.gaps && ensureVTSource() && !GE().layers.has(FRONTIER_TILES)) GE().layers.add({
+            id: FRONTIER_TILES, type: 'line', source: VT_SRC, 'source-layer': VT_LAYER,
+            filter: ['literal', false], layout: { visibility: 'none' },
+          }, before);
+          if (!cfg.now && ensureVTSource()) {
+            const L = GE().layers;
+            if (!L.hasSource(tileRemainderSrc)) {
+              L.addSource(tileRemainderSrc, { type: 'geojson', data: EMPTY(), attribution: VT_ATTR });
+              _vtoKey = null;
+            }
+            if (!L.has(tileRemainder)) addRankedLine({
+              id: tileRemainder, type: 'line', source: tileRemainderSrc, minzoom: cfg.minZ,
+              layout: { visibility: 'none', 'line-join': 'round' }, paint: PAINT
+            }, before, true);
+          }
           /* (#R669) …and the same paint again for the units upstream does not hold, so that WHICH
              record answered is never visible as a change of style (#R212 applied to the supply). */
           if (cfg.gaps && !GE().layers.has(cfg.gapLine)) addRankedLine(Object.assign({
@@ -1249,7 +1400,7 @@ export function timeAdmin1(HOST) {
             if (!hasTileStyle()) vtState = 'absent';
             else if (vtAt == null && aimDate) vtAim(...aimDate);
             const fc = shownFC, sent = sentFC === fc;
-            const day = cfg.gaps ? frontierDay(shownWhen) : null;
+            const day = frontierDay(shownWhen);
             if (!sent) {
               if (cfg.now) presentNames = readPresentNames(readPresentTiles());
               if (!handoffLabels(my, labelsFor(fc), shownKey) || !current(my)) throw new Error('historical subdivision labels could not be handed off');
@@ -1258,8 +1409,11 @@ export function timeAdmin1(HOST) {
             // A reused epoch can enter or leave a review, including a return to the
             // same rendered day after another request superseded its pending evidence.
             const revisitsFrontier = declaredSeq !== my &&
-              (frontierPolicy?.isSharedFrontierDay(day) || frontierPolicy?.isSharedFrontierDay(drawnDay));
-            if (!sent || revisitsFrontier) _setGap(fc, day, my);
+              (day !== drawnDay || frontierPolicy?.isSharedFrontierDay(day));
+            const trimsLater = cfg.key === 'a1' && frontierPolicy?.isAnachronisticFrontierDay(day);
+            const revisitsLater = declaredSeq !== my && trimsLater && !frontierReady;
+            if (sent && revisitsFrontier && vtState === 'absent') writeSource(cfg.lnSrc, linesFor(fc));
+            if (!sent || revisitsFrontier || revisitsLater) _setGap(fc, day, my);
             if (current(my) && hasStyle() && _applyNow(cfg) && current(my) && hasStyle()) {
               if (day !== drawnDay) frontierDirty = false;
               if (sent && revisitsFrontier) frontierDirty = true;
@@ -1310,15 +1464,16 @@ export function timeAdmin1(HOST) {
         clearTimeout(drawRetry); drawRetry = 0;
         clearTimeout(_pollT); _pollT = 0;
         clearTimeout(_presT); _presT = 0; presentNames = []; region = null; regionFC = null;
-        frontierDirty = false; modernFrontierMemo = null;
+        frontierDirty = false; modernFrontierMemo = guideContext = nativeFrontierMemo = null;
+        if (!cfg.now) { try { writeTileRemainder([]); } catch (_) {} }
         if (labelSourceKey != null) retireLabelLayer();
         if (cfg.now) { _nowKey = _vtoKey = null; }
         if (cfg.now) for (const s of [cfg.now.nowSrc, cfg.now.vtoSrc]) { try { if (GE().layers.hasSource(s)) GE().layers.setSourceData(s, EMPTY()); } catch (_) {} }
-        if (cfg.now) for (const id of [cfg.now.nowLine, cfg.now.vtoLine]) { try { if (GE().layers.has(id)) GE().layers.setLayout(id, 'visibility', 'none'); } catch (_) {} }
         try { GE().layers.setSourceData(cfg.src, { type: 'FeatureCollection', features: [] }); } catch (_) {}
         try { GE().layers.setSourceData(cfg.lnSrc, { type: 'FeatureCollection', features: [] }); } catch (_) {}
         try { if (cfg.gaps && GE().layers.hasSource(cfg.gapSrc)) GE().layers.setSourceData(cfg.gapSrc, { type: 'FeatureCollection', features: [] }); } catch (_) {}
-        try { [cfg.line, cfg.vtLine, cfg.gapLine, cfg.lbl].filter(Boolean).flatMap(lineIds).forEach(id => { if (id && GE().layers.has(id)) GE().layers.setLayout(id, 'visibility', 'none'); }); } catch (_) {}
+        try { [cfg.line, cfg.vtLine, tileRemainder, cfg.now?.nowLine, cfg.gapLine, cfg.lbl].filter(Boolean).flatMap(lineIds)
+          .forEach(id => { if (GE().layers.has(id)) GE().layers.setLayout(id, 'visibility', 'none'); }); } catch (_) {}
       }
 
       function keyFor(d, y, m, day) {
@@ -1355,7 +1510,7 @@ export function timeAdmin1(HOST) {
         clearTimeout(drawRetry); drawRetry = 0;
         const [y, m, dd] = partsOfDay(when);
         const stamp = when instanceof Date && !isNaN(when.getTime()) ? when : new Date(y, 6, 1, 12, 0, 0);
-        if (cfg.key === 'a1') prepareFrontierPolicy();
+        prepareFrontierPolicy();
         /* ══ (#R604) THE TILE LINE IS AIMED BEFORE THE BUNDLE IS EVEN ASKED FOR ══════════════════
            The date the reader chose is known synchronously; the 10 MB bundle is not, and on a cold
            page it is seconds away (the window #R530 measured as modern provinces painted over 1900).
@@ -1435,7 +1590,12 @@ export function timeAdmin1(HOST) {
       function reassert() { if (needsStyle()) handoff(shownSeq); }
 
       return {
-        cfg, load, go, clear, refreshLines, relocalize, matchUpperDay, reconcileCountryRank, needsStyle, reassert, ensure, vtProbe, vtState: () => vtState,
+        cfg, tileRemainder, load, go, clear, refreshLines, relocalize, matchUpperDay, reconcileCountryRank, needsStyle, reassert, ensure, vtProbe, vtState: () => vtState,
+        frontierWitnesses(day, ways) {
+          // Every level uses the same active reconstruction and review.
+          if (day !== drawnDay || !shownFC) return null;
+          return changes ? changes.frontierWitnesses(ways, shownFC) : { ways, surveyed: [] };
+        },
         queryCollection, labelsOutdated, retireLabelLayer, frontierStrokeChanged, lineIds, baseLine,
         schedulePresent, presentNames: () => labelsOutdated() ? [] : presentNames, presentOn,
         presentEvidence: (p, level) => changes?.evidenceOnPresent(shownFC, p, level) || null,
@@ -1804,9 +1964,8 @@ export function timeAdmin1(HOST) {
        units is the right owner of the rule that decides whether they or the live ones are shown.
        app-body keeps one call and one hand-back.
        ⚠ ONE FEATURE, ONE SWITCH, IN BOTH DIRECTIONS — #R94g's principle without #R94l's carve-out.
-       The country border keeps its exception (travelling must never leave the map border-less); a
-       reader who switched province borders OFF has said what they want, and honouring that costs
-       the map nothing here, because the country borders and coastlines are still drawn.
+       The country and subdivision switches are independent in both periods.
+       The chosen course is available to either layer even if the other is hidden.
        ⚠ The NAMES follow `cb-names`, not `cb-admin1` — that is the split the present-day pair
        already has (#R198: a prefecture name is a place name). Travelling must not re-cut a switch. */
     const applyAdmin1 = window._applyAdmin1 = function () {
@@ -1831,6 +1990,7 @@ export function timeAdmin1(HOST) {
         const box = document.getElementById('cb-admin1'), on = box ? !!box.checked : true;
         const nbox = document.getElementById('cb-names'), namesOn = nbox ? !!nbox.checked : true;
         if (on) ensureModernDeep();
+        show(FRONTIER_TILES, traveling);
         show('ref-admin1', on && !traveling);
         show('ref-admin2', on && !traveling);
         show('ref-admin3', on && !traveling);
@@ -1846,8 +2006,9 @@ export function timeAdmin1(HOST) {
             for (const alternate of t.lineIds?.(id)?.slice(1) || []) show(alternate, visible, essential);
           };
           showLine(t.cfg.vtLine, on && traveling);
+          showLine(t.tileRemainder, on && traveling);
           /* (hist-modern-admin) today's line and the tiles' open-ended lines: the same switch as the tile line */
-          if (t.cfg.now) for (const id of [t.cfg.now.nowLine, t.cfg.now.vtoLine]) showLine(id, on && traveling);
+          if (t.cfg.now) showLine(t.cfg.now.nowLine, on && traveling);
           showLine(t.cfg.line, on && traveling && stand, needed);
           /* (!) (#R669) NOT gated on `stand`. The tiles being alive is exactly why the bundle line is
              hidden, and exactly why these fifteen would vanish if they were hidden along with it. */
@@ -2184,7 +2345,7 @@ export function timeAdmin1(HOST) {
           const p = f.properties;
           evidence = { kind: p.kind, precision: p.precision, effective: p.effective, source: p.source, survey: p.survey, dateSource: p.dateSource };
         }
-        if (id === t.cfg.vtLine || (t.cfg.now && id === t.cfg.now.vtoLine)) {
+        if (id === t.cfg.vtLine || id === t.tileRemainder) {
           supply = 'tiles'; const p = f.properties || {}; const w = Number(p.osm_id);
           if (!isFinite(w) || seen.has(w)) continue; seen.add(w);
           const rv = reviewed.filter(x => Array.isArray(x.ways) && x.ways.indexOf(w) >= 0).map(x => ({ relation: x.id, edge: x.edge, raw: x.raw, at: x.at, wareki: x.wareki || null }));
@@ -2215,7 +2376,7 @@ export function timeAdmin1(HOST) {
           continuity: records?.evidenceAt(_ymd(y, m, d), point) || null,
         };
       },
-      layers: () => active ? TIERS.filter(t => t.isActive() && t.fc()).flatMap(t => [t.cfg.vtLine, t.cfg.now?.vtoLine, t.cfg.now?.nowLine, t.cfg.line, t.cfg.gapLine].filter(Boolean).flatMap(t.lineIds)) : [],
+      layers: () => active ? TIERS.filter(t => t.isActive() && t.fc()).flatMap(t => [t.cfg.vtLine, t.tileRemainder, t.cfg.now?.nowLine, t.cfg.line, t.cfg.gapLine].filter(Boolean).flatMap(t.lineIds)) : [],
       sidesAt: (lngLat, rDeg) => {
         if (!active) return [];
         const out = [];
@@ -2225,9 +2386,11 @@ export function timeAdmin1(HOST) {
       },
       lineFacts: (features, point) => {
         const ids = new Set((features || []).map(f => f && f.layer && f.layer.id));
-        const t = TIERS.find(x => [x.cfg.vtLine, x.cfg.now?.vtoLine, x.cfg.now?.nowLine, x.cfg.line, x.cfg.gapLine]
+        const t = TIERS.find(x => [x.cfg.vtLine, x.tileRemainder, x.cfg.now?.nowLine, x.cfg.line, x.cfg.gapLine]
           .filter(Boolean).some(id => x.lineIds(id).some(layer => ids.has(layer))));
-        return t ? _provLine(t, features, point) : null;
+        if (!t) return null;
+        const facts = _provLine(t, features, point);
+        return features[0]?.properties?._frontierOrigin ? { ...facts, sharedFrontier: true } : facts;
       },
       date: () => { try { const w = lastWhen; if (w instanceof Date && !isNaN(w.getTime())) return { y: w.getFullYear(), m: w.getMonth() + 1, d: w.getDate(), exact: true }; if (w != null && isFinite(+w)) return { y: Math.round(+w), m: 7, d: 1, exact: false }; } catch (_) {} return null; } });
 

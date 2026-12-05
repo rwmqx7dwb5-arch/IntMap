@@ -232,7 +232,9 @@ test('⑧ reading a second tier preserves the first tier’s geometry and epochs
   const w = { __HISTADM1: A1, __HISTADM2: A2, IntMapHistScale: { FLOOR: -200000 } };
   const ctx = vm.createContext({ window: w, _ymd: ymd });
   vm.runInContext(rd('js/hist-bundles.js'), ctx);
-  const factory = liftFunction(TA, 'makeTier').replace('cfg, load, go,', 'epoch, cache, cfg, load, go,');
+  const source = liftFunction(TA, 'makeTier');
+  const factory = source.replace(/(\breturn\s*\{\s*)(?=cfg,)/, '$1epoch, cache, ');
+  assert.notEqual(factory, source, 'expose the private epoch and cache from the tier’s return object');
   const make = vm.runInContext('(' + factory + ')', ctx);
   const tiers = [make({global:'__HISTADM1'}), make({global:'__HISTADM2'})];
   await Promise.all(tiers.map(t => t.load()));

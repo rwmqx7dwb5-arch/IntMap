@@ -36,3 +36,17 @@ export const sharedFrontierGuides = Object.fromEntries(
  * Start at the first archived vertex on that side. This guide supplies no map ink. */
 sharedFrontierGuides['wade-survey'] = sharedFrontierGuides['victoria-south-australia']
   .map(path => path.slice(path.findIndex(([, lat]) => lat <= -36)));
+
+// The overland runs east of Paektu Lake in Article I.4 of the 1962 border treaty.
+// Treaty text: https://zh.wikisource.org/w/index.php?oldid=2164573
+// The earlier lines and unresolved headwaters are shown in the US State
+// Department Geographer's June 1962 study: https://library.law.fsu.edu/Digital-Collections/LimitsinSeas/pdf/ibs017.pdf
+// Guide only: geoBoundaries gbOpen PRK ADM2 (9469f09), WFP and OCHA ROAP,
+// CC BY 3.0 IGO. Samjiyon shape 82179303B58303989641607, outer ring vertices
+// 323, 444, 515, 567, 618, 696. The intervening vertices are within 0.28 km.
+// Frozen GeoJSON SHA-256: 4265ce501c4402a8bafdc27298c8462e41ed6f3170d50624503c3770b8ce91e9.
+sharedFrontierGuides['paektu-east-of-lake'] = [[
+  [128.44222992200002, 42.02935760400004], [128.32810834200006, 42.03843363400006],
+  [128.23875266800007, 42.03082116300004], [128.186860173, 42.00884486000007],
+  [128.15147282500004, 42.00345555800004], [128.11572204200002, 41.97715406200007],
+]];

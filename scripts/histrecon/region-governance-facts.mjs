@@ -1,7 +1,7 @@
 /* Measured from the regional reconstruction bundles by build-hist-admin-recon.mjs. */
 export const REGION_GOVERNANCE_FACTS = {
   "data/hist-admin-recon-east-asia.js": {
-    "generatedAt": "2026-12-02",
+    "generatedAt": "2026-12-04",
     "retrievedAt": "2026-10-06",
     "retrievalBasis": {
       "kind": "latest documented acquisition among the pinned inputs",
@@ -14,12 +14,12 @@ export const REGION_GOVERNANCE_FACTS = {
     },
     "asOf": "2019-12-31",
     "period": {
-      "start": "1958-03-21",
+      "start": "1429-01-01",
       "end": "2019-12-31"
     },
-    "extent": "First-level reconstruction in CHN, MNG, TWN from scripts/histrecon/dossiers/east-asia/ and its assemblers.",
+    "extent": "First-level reconstruction in CHN, JPN, KRP, MNG, PRK, TWN from scripts/histrecon/dossiers/east-asia/ and its assemblers.",
     "quality": {
-      "rows": 129,
+      "rows": 814,
       "missing": {
         "name": 0,
         "start": 0,

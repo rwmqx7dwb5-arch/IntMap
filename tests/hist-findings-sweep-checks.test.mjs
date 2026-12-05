@@ -161,7 +161,8 @@ test('6a. no «Okinawa» prefecture while the Nansei Islands were under United S
 });
 
 test('6b. the Kurils from Urup to Shumshu are inside 北海道庁 in 1891–1943', () => {
-  const rc = load('data/hist-admin-recon.js', '__HISTADMRECON');
+  /* (hist-recon-regions) Japan's assembled records are East Asia's file */
+  const rc = load('data/hist-admin-recon-east-asia.js', '__HISTADMRECON_EAST_ASIA');
   for (const y of [1891, 1900, 1930, 1943]) for (const p of ['paramushir', 'shumshu', 'urup']) {
     const n = at(rc, ...P[p], ymd(y, 6, 1)).map((f) => f[9] && f[9].ja);
     assert.ok(n.includes('北海道庁'), p + ' ' + y + ' is in no first-level unit: ' + n.join(', '));

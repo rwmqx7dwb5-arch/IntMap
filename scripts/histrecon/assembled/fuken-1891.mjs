@@ -26,6 +26,7 @@ import { cacheDir } from '../atoms/ne-admin1.mjs';
 
 export const KEY = 'JPN-fuken-1891';
 export const COUNTRY = 'JPN';
+export const REGION = 'east-asia';   /* its rows are built into data/hist-admin-recon-east-asia.js (scripts/build-hist-admin-recon.mjs) */
 const HERE = path.dirname(path.dirname(fileURLToPath(import.meta.url)));     // scripts/histrecon
 const FACTS = 'fuken1891-changes.json';
 const INPUTS = [FACTS, 'meiji-prefectures.json', 'munis-n03-1920.mjs', 'assembled/fuken-1891.mjs'];

@@ -50,3 +50,9 @@ date: 2026-12-05
 SHA-256がそれぞれ一致した。 [千島の入力照合](https://github.com/rwmqx7dwb5-arch/IntMap/actions/runs/47385157960) ·
 [南樺太の入力照合](https://github.com/rwmqx7dwb5-arch/IntMap/actions/runs/47396967144) ·
 [西オーストラリアの入力照合](https://github.com/rwmqx7dwb5-arch/IntMap/actions/runs/47410672944)
+
+千島の個別GeoJSONを固定SHAと照合し、1924年6件と1933年1件の配布メタデータにある
+CC BY-SA 4.0 と、筑波大学大学院・村山祐司研究室の地図データを国立情報学研究所が加工した旨を
+各行の出典、配信の出典索引、規約に記録した。旧候補と比較したリング、境界印、有効期間は同一。
+[個別版の出典](https://geoshape.ex.nii.ac.jp/city/geojson/19241231/01/01699A1968.geojson) ·
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
