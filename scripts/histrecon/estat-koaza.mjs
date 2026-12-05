@@ -23,12 +23,25 @@
  * ========================================================================== */
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { readPinnedArchive, repackedShapefileDigest } from './source-cache.mjs';
 import { tmpdir } from 'node:os';
 import pc from 'polygon-clipping';
 import area from '@turf/area';
 import { zipEntries, shapefileToGeoJSON } from '../lib/elections-geo.mjs';
 
-const CACHE = join(tmpdir(), 'intmap-histrecon-cache');
+const CACHE = process.env.INTMAP_HISTRECON_CACHE || join(tmpdir(), 'intmap-histrecon-cache');
+const MODERN_JAPAN = JSON.parse(readFileSync(new URL('./modern-japan-lock.json', import.meta.url), 'utf8'));
+const ESTAT_ARCHIVE = '59f44d7e39450ec0c9c25aaa1914da6b3502180fbc6ece54647afc38bc79cf6a';
+const ESTAT_ARCHIVE_URL = 'https://github.com/rwmqx7dwb5-arch/IntMap/releases/download/histrecon-source-cache/';
+let estatArchive;
+async function archivedEstat(name) {
+  const path = join(CACHE, ESTAT_ARCHIVE + '.zip');
+  estatArchive ??= readPinnedArchive(path, ESTAT_ARCHIVE_URL + ESTAT_ARCHIVE + '.zip', ESTAT_ARCHIVE).then(zipEntries);
+  const item = (await estatArchive).get(name);
+  if (!item) throw new Error('The reviewed e-Stat archive has no ' + name);
+  return item;
+}
+
 const ESTAT = (code) => 'https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=' + code + '&coordSys=1&format=shape&downloadType=5&datum=2000';
 const N03PAGE = 'https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2024.html';
 const N03DATA = 'https://nlftp.mlit.go.jp/ksj/gml/data/N03/';
@@ -52,6 +65,25 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function cached(dir, name, url, log) {
   mkdirSync(join(CACHE, dir), { recursive: true });
   const f = join(CACHE, dir, name);
+  const pin = MODERN_JAPAN[dir + '/' + name];
+  if (pin) {
+    return readPinnedArchive(f, url, pin, {
+      ...(dir === 'estat-2020' && { fingerprint: repackedShapefileDigest }),
+      fetchImpl: async (...args) => {
+        if (dir === 'estat-2020') {
+          log('GET verified e-Stat snapshot ' + name);
+          return new Response(await archivedEstat(name));
+        }
+        log('GET ' + url);
+        const response = await fetch(...args);
+        if (response.ok) await sleep(500);
+        return response;
+      },
+    });
+  }
+  if (process.env.INTMAP_HISTRECON_PIN_ALL_SOURCES === '1') {
+    throw new Error('No reviewed archive hash for ' + dir + '/' + name);
+  }
   if (existsSync(f)) return readFileSync(f);
   log('GET ' + url);
   const res = await fetch(url);
@@ -78,12 +110,14 @@ let n03Names = null;
 const n03Memo = new Map();
 async function n03Modern(prefCode, log) {
   if (n03Memo.has(prefCode)) return n03Memo.get(prefCode);
-  if (!n03Names) {
+  const pattern = 'N03-20200101_' + prefCode + '_GML.zip';
+  let name = MODERN_JAPAN['n03-2020/' + pattern] ? pattern : null;
+  if (!name && !n03Names && process.env.INTMAP_HISTRECON_PIN_ALL_SOURCES !== '1') {
     const html = (await cached('n03-2020', '_page.html', N03PAGE, log)).toString('utf8');
     n03Names = [...new Set([...html.matchAll(/N03-2020\/(N03-20200101_[0-9]{2}_GML\.zip)/g)].map((m) => m[1]))];
     if (n03Names.length < 47) throw new Error('expected 47 N03-2020 files on ' + N03PAGE + ', found ' + n03Names.length);
   }
-  const name = n03Names.find((n) => n.includes('_' + prefCode + '_'));
+  name ||= n03Names?.find(n => n.includes('_' + prefCode + '_')) ?? pattern;
   const buf = await cached('n03-2020', name, N03DATA + 'N03-2020/' + name, log);
   const ent = zipEntries(buf);
   const cpg = [...ent.keys()].find((k) => /\.cpg$/i.test(k));
