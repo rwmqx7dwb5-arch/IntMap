@@ -788,6 +788,7 @@ window.IntMapPageI18N.define('en', {
     "Ancient World Mapping Center — Roman Republic, 60 BCE (ODbL 1.0)": "Approximate boundaries for selected Roman provinces in 60 BCE, checked against historical studies of the Republic's provincial administration.",
     "Lukasb1992 and Malyszkz — Polish voivodeships of 1975 (CC BY-SA 3.0)": "The historical boundaries of Poland’s 49 voivodeships in 1975, including the Warsaw exclave of Zabieżki.",
     "Direção-Geral do Território — Azores historical districts (CC BY 4.0)": "Historic districts of the Azores, reconstructed from official island outlines and the shoreline survey of Capelinhos.",
+    "Belgian State Archives — 1374 charters of Brabant": "The archive’s inventories record the style of the dukes of Brabant. Chronos uses them as evidence for the polity’s historical title.",
     "Oostindiër and Stapel — Fiscal quarters of Brabant in 1374 (CC BY-SA 4.0)": "Six fiscal quarters reconstructed from the local jurisdictions assigned to them in the study of the 1374 count.",
     "Gay, Gobbi and Goñi — Généralités and associated territories of France in 1789 (CC BY 4.0)": "Fiscal districts and associated territories reconstructed by joining the judicial districts in the authors’ map of France in 1789.",
     "HGIS de las Indias (Werner Stangl, University of Graz) — Territorial gazetteer for Spanish America, 1701-1808": "Provinces of Spanish America, 1701–1808, year by year. Licensed CC BY-NC-SA, so they are kept in a separate non-commercial file.",

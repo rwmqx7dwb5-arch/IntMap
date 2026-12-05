@@ -777,6 +777,7 @@ window.IntMapPageI18N.define('ja', {
     "Ancient World Mapping Center — Roman Republic, 60 BCE (ODbL 1.0)": "紀元前60年の共和政ローマの一部の属州を描いた概略境界です。属州の編成は共和政の行政史研究と照合しました。",
     "Lukasb1992 and Malyszkz — Polish voivodeships of 1975 (CC BY-SA 3.0)": "1975年のポーランドの49県の境界です。ワルシャワ県の飛び地ザビェシュキも記録しています。",
     "Direção-Geral do Território — Azores historical districts (CC BY 4.0)": "アゾレスの歴史行政区です。公式の島の輪郭を当時の管轄ごとにまとめ、カペリーニョスの海岸線を調査資料から復元しています。",
+    "Belgian State Archives — 1374 charters of Brabant": "ベルギー国立公文書館の文書目録が記録するブラバントの公爵称号を、Chronos で当時の政体名を確認する典拠に使います。",
     "Oostindiër and Stapel — Fiscal quarters of Brabant in 1374 (CC BY-SA 4.0)": "1374年の成人数調査に基づく研究で、所属が確認できる地方区分を結合して復元したブラバント公領の6課税管区です。",
     "Gay, Gobbi and Goñi — Généralités and associated territories of France in 1789 (CC BY 4.0)": "著者らが作成した1789年フランスの地方裁判管区の図を結合して復元した財務管区と関連地域です。",
     "HGIS de las Indias (Werner Stangl, University of Graz) — Territorial gazetteer for Spanish America, 1701-1808": "スペイン領アメリカの州（1701–1808 年、年ごとに）。CC BY-NC-SA のため、非商用の別ファイルに分けて持つ。",
