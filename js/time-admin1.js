@@ -1596,7 +1596,6 @@ export function timeAdmin1(HOST) {
       }
       const load = () => mod || (mod = Promise.all([
         import('./hist-knowledge-hatch.js'), import('../src/hist-knowledge-worker-client.js'),
-        import('./historical-surface-loader.js'), import('./historical-coverage-faces.js'),
       ]).catch(() => { mod = null; return null; }));
       function loadLand() {
         return landP ||= HOST.loadNECountries('10m').then(fc => fc.features, () => { landP = null; return null; });
@@ -1682,12 +1681,14 @@ export function timeAdmin1(HOST) {
         try {
           const needsLand = newer.length > 0 || !!unknown?.length;
           const modulesP = load();
-          const evidenceP = needsLand ? modulesP.then(modules => current() && modules
-            ? modules[2].loadHistoricalSurfaces(partsOfDay(when), exact, url => jsonWithin(url, clockFor(url))).catch(() => []) : []) : [];
-          const facesP = needsLand ? modulesP.then(modules => current() && modules
-            ? modules[3].loadCoverageFaces(fc.features, _ymd(...partsOfDay(when)), {
-              geometryKey: BC().geometryKey, polysOf: modules[0].polysOf,
-            }).catch(() => null) : null) : null;
+          // Original outlines and dated surface observations supplement the base coverage.
+          // A missing optional chunk must leave the archived outlines and reference land usable.
+          const evidenceP = needsLand ? import('./historical-surface-loader.js').then(surfaces => current()
+            ? surfaces.loadHistoricalSurfaces(partsOfDay(when), exact, url => jsonWithin(url, clockFor(url))) : []).catch(() => []) : [];
+          const facesP = needsLand ? modulesP.then(modules => modules && current()
+            ? import('./historical-coverage-faces.js').then(faces => current() ? faces.loadCoverageFaces(
+              fc.features, _ymd(...partsOfDay(when)), { geometryKey: BC().geometryKey, polysOf: modules[0].polysOf },
+            ) : null) : null).catch(() => null) : null;
           const [modules, earth, evidence, faces] = await Promise.all([modulesP, needsLand ? loadLand() : [], evidenceP, facesP]);
           if (!modules || (needsLand && !earth?.length) || !current()) return;
           const [M, { startHistoricalCoverage }] = modules;
