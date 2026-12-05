@@ -26,7 +26,7 @@ import vm from 'node:vm';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as OpenCC from 'opencc-js';
-import { itemVerdicts, fillNames, chineseTags, missingByTag, REFUSE } from '../scripts/histadmin/names.mjs';
+import { itemVerdicts, fillNames, chineseTags, missingByTag, reviewedLabels, REFUSE } from '../scripts/histadmin/names.mjs';
 import { registry, harvestTags, shipTags, harvestWikidataCodes, codeForTag } from '../scripts/histadmin/langs.mjs';
 import { labelsByTag } from '../scripts/histadmin/wikidata.mjs';
 import { plainLabel } from '../scripts/histeras/match.mjs';
@@ -384,4 +384,20 @@ test('#R712 offline topology ledger gate rejects corrupt digests and inconsisten
   assert.ok(topologyErrors({ ...good, topology: null }).length);
   const rebuilt = refreshTopology(bundle(), () => ({ ...relation, members: relation.members.slice(0, 1) }), baseline, { reassembleSource: true });
   assert.deepEqual(topologyErrors({ ...rebuilt.data, topology: { ...good.topology, ...rebuilt.stats } }), []);
+});
+
+
+test('reviewed historical labels update only the cited row and tolerate a repeated build', () => {
+  const row = ['Local typo', 4, 1919, 8, 14, 1938, 4, 1, [[0]], {en: 'English typo', ja: '既存'}, 501];
+  const other = [...row.slice(0, 9), {...row[9]}, 502];
+  const ledger = {labels: [{id: 501, source: 'https://example.invalid/folio/2', cite: 'Folio 2',
+    fields: {name: ['Local typo', 'Local name'], en: ['English typo', 'English name']}}]};
+  const before = structuredClone([row, other]);
+  assert.equal(reviewedLabels([row, other], ledger).problems.length, 2);
+  assert.equal(reviewedLabels([row, other], ledger, {apply: true}).changed, 2);
+  assert.deepEqual(row, ['Local name', ...before[0].slice(1, 9), {en: 'English name', ja: '既存'}, 501]);
+  assert.deepEqual(other, before[1]);
+  assert.equal(reviewedLabels([row, other], ledger, {apply: true}).changed, 0);
+  row[9].en = 'A different source reading';
+  assert.throws(() => reviewedLabels([row, other], ledger, {apply: true}), /different source reading/);
 });

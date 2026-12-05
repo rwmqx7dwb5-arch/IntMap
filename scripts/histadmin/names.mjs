@@ -22,6 +22,35 @@
  *  tests/history-admin-build-checks.test.mjs (#R695) evaluates it rather than reading it (#R505).
  * ==========================================================================*/
 
+/* Both readings are recorded. A third reading needs fresh review. */
+export function reviewedLabels(rows, ledger, {apply = false} = {}) {
+  const byId = new Map(rows.map(row => [row[10], row]));
+  let changed = 0;
+  const problems = [];
+  for (const {id, source, cite, fields} of ledger.labels || []) {
+    const row = byId.get(id);
+    if (!row && apply) continue; // The full generator may be writing a different tier.
+    if (!row || !source || !cite || !fields || !Object.keys(fields).length) {
+      problems.push(`r${id}: reviewed label needs a shipped row, source, citation and fields`);
+      continue;
+    }
+    for (const [language, [original, reviewed]] of Object.entries(fields)) {
+      const labels = language === 'name' ? row : row[9];
+      const key = language === 'name' ? 0 : language;
+      const value = labels?.[key];
+      if (value === reviewed && reviewed) continue;
+      if (!apply || !reviewed || value !== original) {
+        problems.push(`r${id} ${language}: expected ${JSON.stringify(reviewed)}, got ${JSON.stringify(value)}`);
+        continue;
+      }
+      labels[key] = reviewed;
+      changed++;
+    }
+  }
+  if (apply && problems.length) throw new Error(problems.join('\n'));
+  return {changed, problems};
+}
+
 export const REFUSE = {
   BORROWED: 'shared-by-units-with-different-names',  /* two units, one item, two names */
   ANONYMOUS: 'shared-by-unnamed-units',              /* nothing in the record to agree ON */

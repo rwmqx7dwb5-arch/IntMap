@@ -1852,6 +1852,8 @@ API ホストを含むか目録を import するファイルの行表（`{id:'<k
   キャッシュは 9 言語ぶん取るので、戻すのに再取得は要らない。上流が書いた他言語は 1 つも消さない）。
   ⚠ **`node scripts/build-hist-admin1.mjs --names` は名前だけを焼き直し、ジオメトリに触れない**——
   リングは番号で `data/border-coast.js` と結ばれているので、名前のためにリングを作り直さない。
+  官報などで確認できる誤記の訂正は `data/hist-admin-edges.json` の `labels` に典拠と原表記を記録する。
+  `--reviewed-labels` は確認済みの誤記だけを同梱束に適用する。通常生成でも同じ訂正を使う。
   ⚠ **(#R680) この 2 本の門は `npm run check:histadmin`。** それまで**どちらにも門が無く**、
   `data/hist-admin1.js` と `data/hist-admin2.js` の同梱データがどの不変条件にも守られていなかった（他の 4 本の束にはそれぞれ門がある）。
   ⚠ **再生成はしない**——OHM の `admin_level` 3–6 抽出そのものが要るので、測るのは**コミットされた
