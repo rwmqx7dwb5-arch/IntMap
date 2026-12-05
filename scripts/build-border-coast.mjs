@@ -295,12 +295,138 @@ export function discoverBundles(dir = join(ROOT, 'data')) {
   return out;
 }
 
+/* A source with noded polygons can prove land boundaries from its own vertices. Edge
+   direction comes from the coordinates; which side is occupied comes from ring winding
+   and whether the ring is a hole. Reversed copies of the same outline occupy the same
+   side. A segment retraced inside one ring cannot establish a boundary. */
+function indexedRingEdges(ring) {
+  const vertices = closedRing(ring);
+  if (vertices.length < 4) return [];
+  const winding = Math.sign(ringArea(vertices));
+  if (!winding) return [];
+  const edges = new Map();
+  for (let i = 0; i + 1 < vertices.length; i++) {
+    const a = vertices[i].slice(0, 2).join(','), b = vertices[i + 1].slice(0, 2).join(',');
+    if (a === b) continue;
+    const forward = a < b;
+    const key = forward ? a + '|' + b : b + '|' + a;
+    const side = forward ? winding : -winding;
+    if (!edges.has(key)) edges.set(key, { key, side, i });
+    else if (edges.get(key)?.side !== side) edges.set(key, null);
+  }
+  return [...edges.values()].filter(Boolean);
+}
+
+const dayOf = (f, i) => f[i] * 10000 + f[i + 1] * 100 + f[i + 2];
+
+function coveredByNeighbours(use, uses) {
+  const neighbours = uses.filter((other) => other.unit !== use.unit && other.side !== use.side
+    && other.from < use.to && use.from < other.to).sort((a, b) => a.from - b.from);
+  let covered = use.from;
+  for (const neighbour of neighbours) {
+    if (neighbour.from > covered) break;
+    covered = Math.max(covered, neighbour.to);
+    if (covered >= use.to) return true;
+  }
+  return false;
+}
+
+function sharedLandMarks(d) {
+  const edges = d.rings.map(indexedRingEdges);
+  const usesByEdge = new Map();
+  for (const f of d.feats) {
+    const from = dayOf(f, 2), to = dayOf(f, 5);
+    if (!(from < to)) continue;
+    // Reissued rows of one administrative unit do not establish neighbours for one another.
+    const unit = f[11] ?? f;
+    for (const poly of f[8]) {
+      for (const [j, ring] of poly.entries()) {
+        for (const edge of edges[ring]) {
+          const key = f[1] + ':' + edge.key;
+          let uses = usesByEdge.get(key);
+          if (!uses) usesByEdge.set(key, uses = []);
+          uses.push({ unit, ring, i: edge.i, side: j === 0 ? edge.side : -edge.side, from, to });
+        }
+      }
+    }
+  }
+
+  // A mark is static and belongs to a pooled ring, even if several dated rows reuse it.
+  // Mark a side only when a neighbour covers every day of each of its uses. If two
+  // rows only partly overlap and neither side is covered in full, the marks hold the
+  // edge back. Drawing just the overlap would require a date-specific mark.
+  const covered = d.rings.map(() => new Map());
+  for (const uses of usesByEdge.values()) for (const use of uses) {
+    const ring = covered[use.ring];
+    if (ring.get(use.i) !== false) ring.set(use.i, coveredByNeighbours(use, uses));
+  }
+
+  return covered.map((ring, i) => {
+    const indices = [...ring].filter(([, draw]) => draw).map(([at]) => at).sort((a, b) => a - b);
+    if (!indices.length) return 0;
+    if (indices.length === closedRing(d.rings[i]).length - 1) return 1;
+    const runs = [];
+    for (const at of indices) {
+      const last = runs.at(-1);
+      if (last?.[1] === at) last[1]++;
+      else runs.push([at, at + 1]);
+    }
+    return runs;
+  });
+}
+
+function validRingMark(mark, edges) {
+  if (mark === 0) return true;
+  if (mark === 1) return edges > 0;
+  if (!Array.isArray(mark) || !mark.length) return false;
+  let previous = -1;
+  for (const run of mark) {
+    if (!Array.isArray(run) || run.length !== 2) return false;
+    const [a, b] = run;
+    if (!Number.isInteger(a) || !Number.isInteger(b) || a <= previous || b <= a || b > edges) return false;
+    previous = b;
+  }
+  return true;
+}
+
+function applyVerifiedLandMarks(d, marks) {
+  if (d.landEdgeMarks === undefined) return;
+  if (!d.landEdgeMarks || typeof d.landEdgeMarks !== 'object' || Array.isArray(d.landEdgeMarks)) {
+    throw new Error('landEdgeMarks must be an object keyed by ring index');
+  }
+  // The source builder has already tied each supplied mark to this ring and its dated uses.
+  for (const [key, mark] of Object.entries(d.landEdgeMarks)) {
+    const i = Number(key);
+    if (!/^(?:0|[1-9]\d*)$/.test(key) || !Number.isSafeInteger(i) || i >= d.rings.length) {
+      throw new Error('landEdgeMarks has an invalid ring index: ' + key);
+    }
+    if (!validRingMark(mark, closedRing(d.rings[i]).length - 1)) {
+      throw new Error('landEdgeMarks has an invalid mark for ring ' + i);
+    }
+    marks[i] = mark;
+  }
+}
+
+/** The same marks for generation, scoped rebuilds and the offline gate. */
+export function ringMarkerForBundle(d, W, cut) {
+  if (d.boundaryPolicy == null) return (i) => markRing(W, d.rings[i], cut);
+  if (d.boundaryPolicy !== 'shared-land-edges' || !Array.isArray(d.feats)) {
+    throw new Error('Unsupported boundary policy for this bundle: ' + d.boundaryPolicy);
+  }
+  const marks = sharedLandMarks(d);
+  applyVerifiedLandMarks(d, marks);
+  return (i) => marks[i];
+}
+
 function markAll(W, cut, sets) {
   const out = {};
   for (const s of sets) {
     const d = loadBundle(s.file, s.global);
     const c = cut == null ? inlandKmFor(s.global) : cut;
-    out[s.key] = { file: 'data/' + s.file, global: s.global, rings: d.rings.length, ...(c !== INLAND_KM ? { inlandKm: c } : {}), draw: d.rings.map((r) => markRing(W, r, c)) };
+    const draw = ringMarkerForBundle(d, W, c);
+    out[s.key] = { file: 'data/' + s.file, global: s.global, rings: d.rings.length,
+      ...(c !== INLAND_KM ? { inlandKm: c } : {}),
+      ...(d.boundaryPolicy ? { boundaryPolicy: d.boundaryPolicy } : {}), draw: d.rings.map((_, i) => draw(i)) };
     const zero = d.rings.reduce((a, r) => a + (ringArea(closedRing(r)) === 0 ? 1 : 0), 0);
     console.log('  ' + s.key + ': ' + d.rings.length + ' rings, ' + zero + ' of them enclosing no area at the stored precision (not stroked)');
   }
@@ -383,10 +509,13 @@ function build() {
   const found = discoverBundles();
   console.log('bundles discovered in data/:', found.map((s) => s.file + ' → ' + s.key).join(', '));
   const sets = markAll(W, null, found);
+  const sourceEdges = Object.values(sets).some((s) => s.boundaryPolicy === 'shared-land-edges');
   const doc = {
     v: 1,
-    src: 'derived: ' + found.map((s2) => 'data/' + s2.file).join(' + ') + ' against data/coastline.json.gz',
-    authority: 'Natural Earth 1:10m physical — coastline (public domain), 2 km tolerance',
+    src: 'derived: ' + found.map((s2) => 'data/' + s2.file).join(' + ') + ' against data/coastline.json.gz'
+      + (sourceEdges ? ', or from shared or verified land edges where the source polygons declare that policy' : ''),
+    authority: 'Natural Earth 1:10m physical — coastline (public domain), 2 km tolerance'
+      + (sourceEdges ? '; exact shared or source-verified land edges for sets with the shared-land-edges policy' : ''),
     inlandKm: INLAND_KM,
     sampleKm: SAMPLE_KM,
     means: '`draw[i]` for ring i of the named bundle: 1 = stroke every edge, 0 = stroke none, else the runs [a,b] of a CLOSED ring — the drawn line is V.slice(a, b+1). `global` names the window property the bundle assigns, so a reader holding a ring can find its mark without knowing the key.',
@@ -433,21 +562,16 @@ function check(step) {
     ok(got && got.global === s.global, s.key + ': the entry names the global it marks (' + s.global + ')');
     ok(got && (got.inlandKm || INLAND_KM) === inlandKmFor(s.global), s.key + ': marked with a band of ' + (got && (got.inlandKm || INLAND_KM)) + ' km, but the record band is ' + inlandKmFor(s.global));
     ok(got && got.draw.length === d.rings.length, s.key + ': one entry per ring');
+    ok(got && got.boundaryPolicy === d.boundaryPolicy, s.key + ': boundary policy matches ' + s.file);
     if (!got || got.draw.length !== d.rings.length) continue;
+    const mark = ringMarkerForBundle(d, W, inlandKmFor(s.global));
     let mism = 0, badShape = 0, tried = 0;
     for (let i = 0; i < d.rings.length; i++) {
-      const V = closedRing(d.rings[i]), E = V.length - 1, v = got.draw[i];
-      if (v !== 0 && v !== 1) {
-        if (!Array.isArray(v) || !v.length) { badShape++; continue; }
-        let prev = -1;
-        for (const [a, b] of v) {
-          if (!(Number.isInteger(a) && Number.isInteger(b) && a > prev && a < b && b <= E)) { badShape++; break; }
-          prev = b;
-        }
-      }
+      const edges = closedRing(d.rings[i]).length - 1, v = got.draw[i];
+      if (!validRingMark(v, edges)) { badShape++; continue; }
       if (i % step) continue;
       tried++;
-      const re = markRing(W, d.rings[i], inlandKmFor(s.global));
+      const re = mark(i);
       if (JSON.stringify(re) !== JSON.stringify(v)) mism++;
     }
     ok(badShape === 0, s.key + ': every entry is 0, 1 or ordered in-range runs (' + badShape + ' bad)');

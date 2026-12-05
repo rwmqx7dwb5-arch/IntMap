@@ -130,7 +130,7 @@ export const BorderProvenanceCard = (function () {
       if (d.raw) bits.push((d.derived ? T('derived', '導出') : T('as the record states', '記録が述べるとおり')) + ' «' + d.raw + '»' + (d.precision ? ' (' + d.precision + ')' : ''));
       else if (d.derived && d.bound) bits.push(T('not stated upstream; drawn from ' + d.bound + ', taken from other units of the same system', '上流は述べていない。同じ制度の他の単位が述べる ' + d.bound + ' から描いている'));
       else bits.push(T('not stated', '述べられていない'));
-      if (d.derived && d.basis) bits.push(T('basis: ', '根拠: ') + d.basis);
+      if (d.derived && d.basis) bits.push(T('basis: ' + d.basis, '根拠: ' + (d.basisJp || d.basis)));
       if (d.corrected && d.corrected.at) bits.push(T('drawn from the reviewed date ' + d.corrected.at + (d.corrected.wareki ? ' (' + d.corrected.wareki + ')' : ''), '査読済みの日付 ' + d.corrected.at + (d.corrected.wareki ? '（' + d.corrected.wareki + '）' : '') + ' で描いている'));
       const boundary = isEnd ? T(' (exclusive)', '（この日を含まない）') : '';
       return lab + ' ' + shown + boundary + ' — ' + bits.join(' · ');
@@ -223,6 +223,7 @@ export const BorderProvenanceCard = (function () {
     if (side.sheet != null) row(T('Dates', '日付'), T('none — this shape belongs to the sheet for ' + w.year(side.sheet) + '; the map shows the sheet nearest to the date', 'なし — この形は ' + w.year(side.sheet) + ' の年代図のもので、地図はその日付に最も近い年代図を示している'));
     else if (side.start) { row(T('From', 'から'), edgeText(side, 'start', ixr, w)); row(T('Until', 'まで'), edgeText(side, 'end', ixr, w)); }
     const geo = geometryLines(side, set, w); if (geo.length) row(T('Geometry', '幾何'), br(geo));
+    if (side.dates?.note) row(T('Record scope', '記録の対象'), T(side.dates.note, side.dates.noteJp || side.dates.note));
     /* (hist-coverage-approx-line) a span whose dossier says the unit is stated but its LINE is today's carried back */
     if (side.dates && side.dates.line && side.dates.line.certainty === 'approximate') row(T('Outline', '輪郭'), br([T('approximate — the unit and its dates are stated; the line is today\'s outline carried back and is not established as it ran then', '近似 — 単位と日付は述べられているが、線は今日の輪郭を遡らせたもので、当時の線としては確定していない'), side.dates.line.note]));
     /* (coast-snap-gaps) the press fell on the land between this row's copy of the coast and the real coastline */
@@ -242,7 +243,14 @@ export const BorderProvenanceCard = (function () {
         const r = ixr.row, srcs = (set && set.sources) || {}, s = r[1] != null ? srcs[r[1]] : null;
         if (s?.licence) row(T('Licence', 'ライセンス'), s.licenceUrl ? link(s.licenceUrl, s.licence) : s.licence);
         else if (set && set.src) row(T('Licence', 'ライセンス'), set.src);
-        if (s) row(T('Source', '出典'), html`${s.url ? link(s.url, s.title || s.publisher || s.url) : (s.title || s.publisher || '')}${s.citation ? html`<br>${s.citation}` : ''}`);
+        if (s) {
+          const title = s.title || s.publisher || s.url || '';
+          const name = T(title, s.titleJp || title);
+          const credit = s.citation ? T(s.citation, s.citationJp || s.citation) : '';
+          row(T('Source', '出典'), html`${s.url ? link(s.url, name) : name}${credit ? html`<br>${credit}` : ''}`);
+          const authorities = Array.isArray(s.administrativeSources) ? s.administrativeSources.filter(ref => ref?.title && ref.url) : [];
+          if (authorities.length) row(T('Administrative sources', '行政区分の史料'), br(authorities.map(ref => link(ref.url, T(ref.title, ref.titleJp || ref.title)))));
+        }
         if (r[2] != null) row(T('Unit', '単位'), String(r[2]) + (r[3] ? ' · ' + String(r[3]) : ''));
         if (side.gap && side.gap.reconstructed && s && s.url) dossier = { url: s.url, unit: r[2] };
       } else row(T('Source', '出典'), missingText(ixr, w, side));

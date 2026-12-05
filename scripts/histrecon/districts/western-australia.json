@@ -1,0 +1,650 @@
+{
+  "geometry": {
+    "wa-augusta": {
+      "path": "scripts/histrecon/districts/wa-augusta-1900.geojson",
+      "sha256": "2e585947016e3f4f0dd553c1fd6ba86cfd1ba0424e7be0fb80430c408db4a108",
+      "inputSha256": "25c4f55346b3722f68224267e34c9d36dc18cdb5cd8c9154911ea925af1e097b",
+      "attribution": {
+        "title": "Augusta historical road district, 1905 map and 1900 gazette",
+        "titleJp": "オーガスタ道路区の官製図と1900年官報",
+        "publisher": "IntMap, from Western Australian government records",
+        "url": "https://purl.slwa.wa.gov.au/slwa_b2158771_2",
+        "licence": "Public domain — historical Western Australian Government maps and gazettes",
+        "citation": "IntMap registered the gazetted boundaries and map traces from the Western Australian Government. Historic maps are held by the State Library of Western Australia.",
+        "citationJp": "IntMapが西オーストラリア州の官報と官製図を照合し座標へ転記しました。歴史資料の所蔵は西オーストラリア州立図書館です。",
+        "parts": [
+          {
+            "title": "Department of Lands and Surveys, Western Australia Road Board Districts as at 1 March 1905, State Library of Western Australia",
+            "titleJp": "西オーストラリア州土地測量局「道路区」1905年3月1日現在（州立図書館）",
+            "url": "https://purl.slwa.wa.gov.au/slwa_b2158771_2"
+          }
+        ]
+      }
+    },
+    "wa-cottesloe": {
+      "path": "scripts/histrecon/districts/wa-cottesloe-1900.geojson",
+      "sha256": "038351c90cfb63c150e30f2dec3fe461b885019424a5fc5c5042e7b3c355ce37",
+      "inputSha256": "c92f9b3747f95bae08da9739ff20b2684b62322ab56b5468eef7c29403fbb608",
+      "attribution": {
+        "title": "Cottesloe historical road district, Perth inset and 1900 gazette",
+        "titleJp": "コテスロー道路区のパース挿図と1900年官報",
+        "publisher": "IntMap, from Western Australian government records",
+        "url": "https://purl.slwa.wa.gov.au/slwa_b2158771_2",
+        "licence": "Public domain — historical Western Australian Government maps and gazettes",
+        "citation": "IntMap registered the gazetted boundaries and map traces from the Western Australian Government. Historic maps are held by the State Library of Western Australia.",
+        "citationJp": "IntMapが西オーストラリア州の官報と官製図を照合し座標へ転記しました。歴史資料の所蔵は西オーストラリア州立図書館です。",
+        "parts": [
+          {
+            "title": "Department of Lands and Surveys, Western Australia Road Board Districts as at 1 March 1905, State Library of Western Australia",
+            "titleJp": "西オーストラリア州土地測量局「道路区」1905年3月1日現在（州立図書館）",
+            "url": "https://purl.slwa.wa.gov.au/slwa_b2158771_2"
+          }
+        ]
+      }
+    },
+    "wa-minilya": {
+      "path": "scripts/histrecon/districts/wa-minilya-1900.geojson",
+      "sha256": "70d333fe88070a6c20eb8583777ac57ca6ddb9509edfb9a43b08c576dbdc4b36",
+      "inputSha256": "3e2446c1a5e92e16bb6bedb41247fa902fff79837cd00292e3e9ca618ed5d2df",
+      "attribution": {
+        "title": "Minilya historical road district, gazettes, recorded surveying landmarks and coastline",
+        "titleJp": "ミニリャ道路区の官報・測量地物・海岸",
+        "publisher": "IntMap, from Western Australian government records",
+        "url": "https://purl.slwa.wa.gov.au/slwa_b2158771_2",
+        "licence": "Creative Commons Attribution 4.0 International",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "citation": "IntMap registered the gazetted boundaries and map traces from the Western Australian Government. Historic maps are held by the State Library of Western Australia. Includes the Coastal Digital Earth Australia (Geoscience Australia) 1988 physical coastline, adapted under CC BY 4.0.",
+        "citationJp": "IntMapが西オーストラリア州の官報と官製図を照合し座標へ転記しました。歴史資料の所蔵は西オーストラリア州立図書館です。海岸は Geoscience Australia「Digital Earth Australia Coastlines」1988年版（CC BY 4.0）を使用。",
+        "parts": [
+          {
+            "title": "Department of Lands and Surveys, Western Australia Road Board Districts as at 1 March 1905, State Library of Western Australia",
+            "titleJp": "西オーストラリア州土地測量局「道路区」1905年3月1日現在（州立図書館）",
+            "url": "https://purl.slwa.wa.gov.au/slwa_b2158771_2"
+          },
+          {
+            "dataset": "Digital Earth Australia Coastlines (Geoscience Australia)",
+            "url": "https://www.dea.ga.gov.au/products/dea-coastlines",
+            "licence": "CC BY 4.0"
+          }
+        ]
+      },
+      "coastalProxy": {
+        "publisher": "Geoscience Australia",
+        "edition": 1988,
+        "sha256": "5f630abb5790997ecda80bd550325762cc9ae7be2a46ff343605012b78d6a600",
+        "licence": "CC BY 4.0"
+      }
+    },
+    "wa-south-perth": {
+      "path": "scripts/histrecon/districts/wa-south-perth-1900.geojson",
+      "sha256": "1c6d1ba154c613da99e40ee494434d86a161cb49068784078c45091ead88901e",
+      "inputSha256": "047d4b1e242dbc2e172f1b46db5a8e21fbc0e4e7cb21594ad9a08458d19a4ac4",
+      "attribution": {
+        "title": "South Perth, historic cadastral boundary and gazette schedules",
+        "titleJp": "サウスパースの旧地籍境界と官報",
+        "publisher": "IntMap, from Western Australian government records",
+        "url": "https://purl.slwa.wa.gov.au/slwa_b1631345_1.pdf?force=#page=43",
+        "licence": "IntMap reconstruction from historical cartographic facts",
+        "citation": "IntMap traced the former gazetted parcel limits printed on the State Library of Western Australia directory plate. The original map images remain with the library.",
+        "citationJp": "IntMapが州立図書館所蔵の地籍図に記された旧官報境界を転記しました。原画像は所蔵先で確認できます。",
+        "parts": [
+          {
+            "title": "Department of Lands and Surveys, Western Australia Road Board Districts as at 1 March 1905, State Library of Western Australia",
+            "titleJp": "西オーストラリア州土地測量局「道路区」1905年3月1日現在（州立図書館）",
+            "url": "https://purl.slwa.wa.gov.au/slwa_b2158771_2"
+          },
+          {
+            "title": "Handy street directory of Perth and suburbs, c.1918, printed p. 41",
+            "titleJp": "Handy street directory of Perth and suburbs、1918年頃、印刷41頁",
+            "url": "https://purl.slwa.wa.gov.au/slwa_b1631345_1.pdf?force=#page=43"
+          }
+        ]
+      },
+      "cadastralPlateSha256": "4f571ca6beebf31579e8c3a0a08019e57e27c536e8b144dcd18b386841f8bb46"
+    }
+  },
+  "districts": [
+    {
+      "id": "AUS:WA:augusta:road-district",
+      "names": {
+        "en": "Augusta Road District",
+        "ja": "オーガスタ道路区"
+      },
+      "country": "AUS",
+      "source": "district:AUS-wa-augusta",
+      "geometry": "wa-augusta",
+      "landEdges": [
+        {
+          "part": 0,
+          "ring": 0,
+          "runs": [
+            [
+              42,
+              71
+            ]
+          ]
+        }
+      ],
+      "note": "The government map was aligned to dated geographic controls; the external hold-out differences range from 0.45 to 3.20 km. The legal land boundary follows the Margaret and Blackwood Rivers and the surveyed links between them.",
+      "noteJp": "官製図を地物に合わせた概略です。独立照合点の差は0.45〜3.20 km。陸上の境界はマーガレット川、ブラックウッド川とその間の測量線です。",
+      "evidence": [
+        {
+          "title": "Roads Act 1888 (Western Australia), sections 4–5",
+          "titleJp": "西オーストラリア『道路法』1888年、第4・5条",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/filestore.nsf/FileURL/mrdoc_14792.pdf/%24FILE/Roads%20Act%201888%20-%20%5B00-00-01%5D.pdf?OpenElement=#page=3"
+        },
+        {
+          "title": "Western Australia Government Gazette, 1900-05-25, p. 1784",
+          "titleJp": "西オーストラリア官報 1900-05-25 1784頁",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1900_031a.pdf/%24FILE/Gg1900_031a.pdf?OpenElement=#page=16"
+        },
+        {
+          "title": "Electoral Boundaries WA, Municipality Boundary Amendments Register",
+          "titleJp": "西オーストラリア州・自治体境界変更台帳",
+          "url": "https://www.boundaries.wa.gov.au/sites/default/files/documents/2011/reports/2011_municipal_boundary_amendment_register_web.pdf"
+        },
+        {
+          "title": "Department of Lands and Surveys, Western Australia Road Board Districts as at 1 March 1905, State Library of Western Australia",
+          "titleJp": "西オーストラリア州土地測量局「道路区」1905年3月1日現在（州立図書館）",
+          "url": "https://purl.slwa.wa.gov.au/slwa_b2158771_2"
+        },
+        {
+          "title": "Commonwealth of Australia Constitution Act, section 3, and Royal Proclamation of commencement",
+          "titleJp": "オーストラリア連邦憲法法第3条および連邦発足の宣言",
+          "url": "https://www.legislation.gov.au/C2004Q00685/latest/text"
+        }
+      ],
+      "level": 4,
+      "from": "1900-05-25",
+      "to": "1901-01-01",
+      "endBasis": "At federation the same road district continued below the new State of Western Australia.",
+      "endBasisJp": "連邦発足後は西オーストラリア州の下で、同じ道路区が続きます。"
+    },
+    {
+      "id": "AUS:WA:augusta:road-district",
+      "names": {
+        "en": "Augusta Road District",
+        "ja": "オーガスタ道路区"
+      },
+      "country": "AUS",
+      "source": "district:AUS-wa-augusta",
+      "geometry": "wa-augusta",
+      "landEdges": [
+        {
+          "part": 0,
+          "ring": 0,
+          "runs": [
+            [
+              42,
+              71
+            ]
+          ]
+        }
+      ],
+      "note": "The government map was aligned to dated geographic controls; the external hold-out differences range from 0.45 to 3.20 km. The legal land boundary follows the Margaret and Blackwood Rivers and the surveyed links between them.",
+      "noteJp": "官製図を地物に合わせた概略です。独立照合点の差は0.45〜3.20 km。陸上の境界はマーガレット川、ブラックウッド川とその間の測量線です。",
+      "evidence": [
+        {
+          "title": "Roads Act 1888 (Western Australia), sections 4–5",
+          "titleJp": "西オーストラリア『道路法』1888年、第4・5条",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/filestore.nsf/FileURL/mrdoc_14792.pdf/%24FILE/Roads%20Act%201888%20-%20%5B00-00-01%5D.pdf?OpenElement=#page=3"
+        },
+        {
+          "title": "Western Australia Government Gazette, 1900-05-25, p. 1784",
+          "titleJp": "西オーストラリア官報 1900-05-25 1784頁",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1900_031a.pdf/%24FILE/Gg1900_031a.pdf?OpenElement=#page=16"
+        },
+        {
+          "title": "Electoral Boundaries WA, Municipality Boundary Amendments Register",
+          "titleJp": "西オーストラリア州・自治体境界変更台帳",
+          "url": "https://www.boundaries.wa.gov.au/sites/default/files/documents/2011/reports/2011_municipal_boundary_amendment_register_web.pdf"
+        },
+        {
+          "title": "Department of Lands and Surveys, Western Australia Road Board Districts as at 1 March 1905, State Library of Western Australia",
+          "titleJp": "西オーストラリア州土地測量局「道路区」1905年3月1日現在（州立図書館）",
+          "url": "https://purl.slwa.wa.gov.au/slwa_b2158771_2"
+        },
+        {
+          "title": "Commonwealth of Australia Constitution Act, section 3, and Royal Proclamation of commencement",
+          "titleJp": "オーストラリア連邦憲法法第3条および連邦発足の宣言",
+          "url": "https://www.legislation.gov.au/C2004Q00685/latest/text"
+        }
+      ],
+      "level": 6,
+      "from": "1901-01-01",
+      "to": "1915-01-08",
+      "startBasis": "Administrative tier dated to the entry of Western Australia into the Commonwealth of Australia.",
+      "startBasisJp": "オーストラリア連邦発足日に西オーストラリアの階層が州の下へ移ります。"
+    },
+    {
+      "id": "AUS:WA:cottesloe:road-district",
+      "names": {
+        "en": "Cottesloe Road District",
+        "ja": "コテスロー道路区"
+      },
+      "country": "AUS",
+      "source": "district:AUS-wa-cottesloe",
+      "geometry": "wa-cottesloe",
+      "landEdges": [
+        {
+          "part": 0,
+          "ring": 0,
+          "runs": [
+            [
+              12,
+              39
+            ]
+          ]
+        }
+      ],
+      "note": "A separately calibrated Perth inset gives an approximate outline. The 1904 addition of internal wards kept the outer boundary in force. Historic surveyed sides narrower than the printed ink are not measurable at this scale.",
+      "noteJp": "別に位置を合わせたパース挿図の概略です。1904年の区内3 wardの設置後も外周は有効です。印刷線より細い測量上の境界は、この図の縮尺では測れません。",
+      "evidence": [
+        {
+          "title": "Roads Act 1888 (Western Australia), sections 4–5",
+          "titleJp": "西オーストラリア『道路法』1888年、第4・5条",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/filestore.nsf/FileURL/mrdoc_14792.pdf/%24FILE/Roads%20Act%201888%20-%20%5B00-00-01%5D.pdf?OpenElement=#page=3"
+        },
+        {
+          "title": "Western Australia Government Gazette, 1900-05-25, p. 1784",
+          "titleJp": "西オーストラリア官報 1900-05-25 1784頁",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1900_031a.pdf/%24FILE/Gg1900_031a.pdf?OpenElement=#page=16"
+        },
+        {
+          "title": "Electoral Boundaries WA, Municipality Boundary Amendments Register",
+          "titleJp": "西オーストラリア州・自治体境界変更台帳",
+          "url": "https://www.boundaries.wa.gov.au/sites/default/files/documents/2011/reports/2011_municipal_boundary_amendment_register_web.pdf"
+        },
+        {
+          "title": "Department of Lands and Surveys, Western Australia Road Board Districts as at 1 March 1905, State Library of Western Australia",
+          "titleJp": "西オーストラリア州土地測量局「道路区」1905年3月1日現在（州立図書館）",
+          "url": "https://purl.slwa.wa.gov.au/slwa_b2158771_2"
+        },
+        {
+          "title": "Commonwealth of Australia Constitution Act, section 3, and Royal Proclamation of commencement",
+          "titleJp": "オーストラリア連邦憲法法第3条および連邦発足の宣言",
+          "url": "https://www.legislation.gov.au/C2004Q00685/latest/text"
+        }
+      ],
+      "level": 4,
+      "from": "1900-05-25",
+      "to": "1901-01-01",
+      "endBasis": "At federation the same road district continued below the new State of Western Australia.",
+      "endBasisJp": "連邦発足後は西オーストラリア州の下で、同じ道路区が続きます。"
+    },
+    {
+      "id": "AUS:WA:cottesloe:road-district",
+      "names": {
+        "en": "Cottesloe Road District",
+        "ja": "コテスロー道路区"
+      },
+      "country": "AUS",
+      "source": "district:AUS-wa-cottesloe",
+      "geometry": "wa-cottesloe",
+      "landEdges": [
+        {
+          "part": 0,
+          "ring": 0,
+          "runs": [
+            [
+              12,
+              39
+            ]
+          ]
+        }
+      ],
+      "note": "A separately calibrated Perth inset gives an approximate outline. The 1904 addition of internal wards kept the outer boundary in force. Historic surveyed sides narrower than the printed ink are not measurable at this scale.",
+      "noteJp": "別に位置を合わせたパース挿図の概略です。1904年の区内3 wardの設置後も外周は有効です。印刷線より細い測量上の境界は、この図の縮尺では測れません。",
+      "evidence": [
+        {
+          "title": "Roads Act 1888 (Western Australia), sections 4–5",
+          "titleJp": "西オーストラリア『道路法』1888年、第4・5条",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/filestore.nsf/FileURL/mrdoc_14792.pdf/%24FILE/Roads%20Act%201888%20-%20%5B00-00-01%5D.pdf?OpenElement=#page=3"
+        },
+        {
+          "title": "Western Australia Government Gazette, 1900-05-25, p. 1784",
+          "titleJp": "西オーストラリア官報 1900-05-25 1784頁",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1900_031a.pdf/%24FILE/Gg1900_031a.pdf?OpenElement=#page=16"
+        },
+        {
+          "title": "Electoral Boundaries WA, Municipality Boundary Amendments Register",
+          "titleJp": "西オーストラリア州・自治体境界変更台帳",
+          "url": "https://www.boundaries.wa.gov.au/sites/default/files/documents/2011/reports/2011_municipal_boundary_amendment_register_web.pdf"
+        },
+        {
+          "title": "Department of Lands and Surveys, Western Australia Road Board Districts as at 1 March 1905, State Library of Western Australia",
+          "titleJp": "西オーストラリア州土地測量局「道路区」1905年3月1日現在（州立図書館）",
+          "url": "https://purl.slwa.wa.gov.au/slwa_b2158771_2"
+        },
+        {
+          "title": "Commonwealth of Australia Constitution Act, section 3, and Royal Proclamation of commencement",
+          "titleJp": "オーストラリア連邦憲法法第3条および連邦発足の宣言",
+          "url": "https://www.legislation.gov.au/C2004Q00685/latest/text"
+        }
+      ],
+      "level": 6,
+      "from": "1901-01-01",
+      "to": "1907-02-22",
+      "startBasis": "Administrative tier dated to the entry of Western Australia into the Commonwealth of Australia.",
+      "startBasisJp": "オーストラリア連邦発足日に西オーストラリアの階層が州の下へ移ります。"
+    },
+    {
+      "id": "AUS:WA:minilya:road-district",
+      "names": {
+        "en": "Minilya Road District",
+        "ja": "ミニリャ道路区"
+      },
+      "country": "AUS",
+      "source": "district:AUS-wa-minilya",
+      "geometry": "wa-minilya",
+      "landEdges": [
+        {
+          "part": 0,
+          "ring": 0,
+          "runs": [
+            [
+              0,
+              8
+            ]
+          ]
+        }
+      ],
+      "note": "The external line uses the 1900 Gazette and the previous Reserve 610A north line. The map-derived K39 meridian and other inland tie points have an approximate chart tolerance, with differences of 8.0–15.1 km at two independent landmarks. For the physical shore the oldest accessible DEA mean-sea-level edition (1988) is a geographic proxy.",
+      "noteJp": "1900年官報と旧保留地610Aの北限を使いました。K39の経線は官製図から読んだ概略です。内陸の別照合点との差は8.0〜15.1 km。海岸には取得できた DEA の最古の平均海面版（1988年）を地理的な参考輪郭として使っています。",
+      "evidence": [
+        {
+          "title": "Roads Act 1888 (Western Australia), sections 4–5",
+          "titleJp": "西オーストラリア『道路法』1888年、第4・5条",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/filestore.nsf/FileURL/mrdoc_14792.pdf/%24FILE/Roads%20Act%201888%20-%20%5B00-00-01%5D.pdf?OpenElement=#page=3"
+        },
+        {
+          "title": "Western Australia Government Gazette, 1900-05-04, p. 1535",
+          "titleJp": "西オーストラリア官報 1900-05-04 1535頁",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1900_026a.pdf/%24FILE/Gg1900_026a.pdf?OpenElement=#page=21"
+        },
+        {
+          "title": "Electoral Boundaries WA, Municipality Boundary Amendments Register",
+          "titleJp": "西オーストラリア州・自治体境界変更台帳",
+          "url": "https://www.boundaries.wa.gov.au/sites/default/files/documents/2011/reports/2011_municipal_boundary_amendment_register_web.pdf"
+        },
+        {
+          "title": "Department of Lands and Surveys, Western Australia Road Board Districts as at 1 March 1905, State Library of Western Australia",
+          "titleJp": "西オーストラリア州土地測量局「道路区」1905年3月1日現在（州立図書館）",
+          "url": "https://purl.slwa.wa.gov.au/slwa_b2158771_2"
+        },
+        {
+          "title": "Commonwealth of Australia Constitution Act, section 3, and Royal Proclamation of commencement",
+          "titleJp": "オーストラリア連邦憲法法第3条および連邦発足の宣言",
+          "url": "https://www.legislation.gov.au/C2004Q00685/latest/text"
+        },
+        {
+          "title": "Government Gazette, 1883 official Reserve 610A external boundary",
+          "titleJp": "1883年官報、保留地610Aの外周",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1883_044.pdf/%24FILE/Gg1883_044.pdf?OpenElement=#page=9"
+        }
+      ],
+      "level": 4,
+      "from": "1900-05-04",
+      "to": "1901-01-01",
+      "endBasis": "At federation the same road district continued below the new State of Western Australia.",
+      "endBasisJp": "連邦発足後は西オーストラリア州の下で、同じ道路区が続きます。"
+    },
+    {
+      "id": "AUS:WA:minilya:road-district",
+      "names": {
+        "en": "Minilya Road District",
+        "ja": "ミニリャ道路区"
+      },
+      "country": "AUS",
+      "source": "district:AUS-wa-minilya",
+      "geometry": "wa-minilya",
+      "landEdges": [
+        {
+          "part": 0,
+          "ring": 0,
+          "runs": [
+            [
+              0,
+              8
+            ]
+          ]
+        }
+      ],
+      "note": "The external line uses the 1900 Gazette and the previous Reserve 610A north line. The map-derived K39 meridian and other inland tie points have an approximate chart tolerance, with differences of 8.0–15.1 km at two independent landmarks. For the physical shore the oldest accessible DEA mean-sea-level edition (1988) is a geographic proxy.",
+      "noteJp": "1900年官報と旧保留地610Aの北限を使いました。K39の経線は官製図から読んだ概略です。内陸の別照合点との差は8.0〜15.1 km。海岸には取得できた DEA の最古の平均海面版（1988年）を地理的な参考輪郭として使っています。",
+      "evidence": [
+        {
+          "title": "Roads Act 1888 (Western Australia), sections 4–5",
+          "titleJp": "西オーストラリア『道路法』1888年、第4・5条",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/filestore.nsf/FileURL/mrdoc_14792.pdf/%24FILE/Roads%20Act%201888%20-%20%5B00-00-01%5D.pdf?OpenElement=#page=3"
+        },
+        {
+          "title": "Western Australia Government Gazette, 1900-05-04, p. 1535",
+          "titleJp": "西オーストラリア官報 1900-05-04 1535頁",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1900_026a.pdf/%24FILE/Gg1900_026a.pdf?OpenElement=#page=21"
+        },
+        {
+          "title": "Electoral Boundaries WA, Municipality Boundary Amendments Register",
+          "titleJp": "西オーストラリア州・自治体境界変更台帳",
+          "url": "https://www.boundaries.wa.gov.au/sites/default/files/documents/2011/reports/2011_municipal_boundary_amendment_register_web.pdf"
+        },
+        {
+          "title": "Department of Lands and Surveys, Western Australia Road Board Districts as at 1 March 1905, State Library of Western Australia",
+          "titleJp": "西オーストラリア州土地測量局「道路区」1905年3月1日現在（州立図書館）",
+          "url": "https://purl.slwa.wa.gov.au/slwa_b2158771_2"
+        },
+        {
+          "title": "Commonwealth of Australia Constitution Act, section 3, and Royal Proclamation of commencement",
+          "titleJp": "オーストラリア連邦憲法法第3条および連邦発足の宣言",
+          "url": "https://www.legislation.gov.au/C2004Q00685/latest/text"
+        },
+        {
+          "title": "Government Gazette, 1883 official Reserve 610A external boundary",
+          "titleJp": "1883年官報、保留地610Aの外周",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1883_044.pdf/%24FILE/Gg1883_044.pdf?OpenElement=#page=9"
+        }
+      ],
+      "level": 6,
+      "from": "1901-01-01",
+      "to": "1905-03-31",
+      "startBasis": "Administrative tier dated to the entry of Western Australia into the Commonwealth of Australia.",
+      "startBasisJp": "オーストラリア連邦発足日に西オーストラリアの階層が州の下へ移ります。"
+    },
+    {
+      "id": "AUS:WA:south-perth:road-district",
+      "names": {
+        "en": "South Perth Road District",
+        "ja": "サウスパース道路区"
+      },
+      "country": "AUS",
+      "source": "district:AUS-wa-south-perth",
+      "geometry": "wa-south-perth",
+      "landEdges": [
+        {
+          "part": 0,
+          "ring": 0,
+          "runs": [
+            [
+              111,
+              128
+            ]
+          ]
+        }
+      ],
+      "note": "The 1900 district and 1902 municipality schedules describe the same external line. The later cadastral sheet explicitly preserves the old 1902 limit; the reconstructed shore is approximate in areas where the maps differ.",
+      "noteJp": "1900年の道路区と1902年の自治体の告示は同じ外周を指定します。後年の地籍図に旧1902年境が明記されています。原図の食い違う海岸部は概略です。",
+      "evidence": [
+        {
+          "title": "Roads Act 1888 (Western Australia), sections 4–5",
+          "titleJp": "西オーストラリア『道路法』1888年、第4・5条",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/filestore.nsf/FileURL/mrdoc_14792.pdf/%24FILE/Roads%20Act%201888%20-%20%5B00-00-01%5D.pdf?OpenElement=#page=3"
+        },
+        {
+          "title": "Western Australia Government Gazette, 1900-05-04, p. 1535",
+          "titleJp": "西オーストラリア官報 1900-05-04 1535頁",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1900_026a.pdf/%24FILE/Gg1900_026a.pdf?OpenElement=#page=21"
+        },
+        {
+          "title": "Electoral Boundaries WA, Municipality Boundary Amendments Register",
+          "titleJp": "西オーストラリア州・自治体境界変更台帳",
+          "url": "https://www.boundaries.wa.gov.au/sites/default/files/documents/2011/reports/2011_municipal_boundary_amendment_register_web.pdf"
+        },
+        {
+          "title": "Department of Lands and Surveys, Western Australia Road Board Districts as at 1 March 1905, State Library of Western Australia",
+          "titleJp": "西オーストラリア州土地測量局「道路区」1905年3月1日現在（州立図書館）",
+          "url": "https://purl.slwa.wa.gov.au/slwa_b2158771_2"
+        },
+        {
+          "title": "Commonwealth of Australia Constitution Act, section 3, and Royal Proclamation of commencement",
+          "titleJp": "オーストラリア連邦憲法法第3条および連邦発足の宣言",
+          "url": "https://www.legislation.gov.au/C2004Q00685/latest/text"
+        },
+        {
+          "title": "Government Gazette, 21 February 1902, South Perth municipality external boundary",
+          "titleJp": "1902年2月21日官報、サウスパース自治体外周",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1902_015a.pdf/%24FILE/Gg1902_015a.pdf?OpenElement=#page=2"
+        },
+        {
+          "title": "State Library of Western Australia, cadastral map atlas p.41, old boundary marked Gazette p.759",
+          "titleJp": "西オーストラリア州立図書館の地籍図41頁、1902年官報759頁の旧境を表示",
+          "url": "https://purl.slwa.wa.gov.au/slwa_b1631345_1.pdf?force=#page=43"
+        }
+      ],
+      "level": 4,
+      "from": "1900-05-04",
+      "to": "1901-01-01",
+      "endBasis": "At federation the same road district continued below the new State of Western Australia.",
+      "endBasisJp": "連邦発足後は西オーストラリア州の下で、同じ道路区が続きます。"
+    },
+    {
+      "id": "AUS:WA:south-perth:road-district",
+      "names": {
+        "en": "South Perth Road District",
+        "ja": "サウスパース道路区"
+      },
+      "country": "AUS",
+      "source": "district:AUS-wa-south-perth",
+      "geometry": "wa-south-perth",
+      "landEdges": [
+        {
+          "part": 0,
+          "ring": 0,
+          "runs": [
+            [
+              111,
+              128
+            ]
+          ]
+        }
+      ],
+      "note": "The 1900 district and 1902 municipality schedules describe the same external line. The later cadastral sheet explicitly preserves the old 1902 limit; the reconstructed shore is approximate in areas where the maps differ.",
+      "noteJp": "1900年の道路区と1902年の自治体の告示は同じ外周を指定します。後年の地籍図に旧1902年境が明記されています。原図の食い違う海岸部は概略です。",
+      "evidence": [
+        {
+          "title": "Roads Act 1888 (Western Australia), sections 4–5",
+          "titleJp": "西オーストラリア『道路法』1888年、第4・5条",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/filestore.nsf/FileURL/mrdoc_14792.pdf/%24FILE/Roads%20Act%201888%20-%20%5B00-00-01%5D.pdf?OpenElement=#page=3"
+        },
+        {
+          "title": "Western Australia Government Gazette, 1900-05-04, p. 1535",
+          "titleJp": "西オーストラリア官報 1900-05-04 1535頁",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1900_026a.pdf/%24FILE/Gg1900_026a.pdf?OpenElement=#page=21"
+        },
+        {
+          "title": "Electoral Boundaries WA, Municipality Boundary Amendments Register",
+          "titleJp": "西オーストラリア州・自治体境界変更台帳",
+          "url": "https://www.boundaries.wa.gov.au/sites/default/files/documents/2011/reports/2011_municipal_boundary_amendment_register_web.pdf"
+        },
+        {
+          "title": "Department of Lands and Surveys, Western Australia Road Board Districts as at 1 March 1905, State Library of Western Australia",
+          "titleJp": "西オーストラリア州土地測量局「道路区」1905年3月1日現在（州立図書館）",
+          "url": "https://purl.slwa.wa.gov.au/slwa_b2158771_2"
+        },
+        {
+          "title": "Commonwealth of Australia Constitution Act, section 3, and Royal Proclamation of commencement",
+          "titleJp": "オーストラリア連邦憲法法第3条および連邦発足の宣言",
+          "url": "https://www.legislation.gov.au/C2004Q00685/latest/text"
+        },
+        {
+          "title": "Government Gazette, 21 February 1902, South Perth municipality external boundary",
+          "titleJp": "1902年2月21日官報、サウスパース自治体外周",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1902_015a.pdf/%24FILE/Gg1902_015a.pdf?OpenElement=#page=2"
+        },
+        {
+          "title": "State Library of Western Australia, cadastral map atlas p.41, old boundary marked Gazette p.759",
+          "titleJp": "西オーストラリア州立図書館の地籍図41頁、1902年官報759頁の旧境を表示",
+          "url": "https://purl.slwa.wa.gov.au/slwa_b1631345_1.pdf?force=#page=43"
+        }
+      ],
+      "level": 6,
+      "from": "1901-01-01",
+      "to": "1902-02-21",
+      "startBasis": "Administrative tier dated to the entry of Western Australia into the Commonwealth of Australia.",
+      "startBasisJp": "オーストラリア連邦発足日に西オーストラリアの階層が州の下へ移ります。"
+    },
+    {
+      "id": "AUS:WA:south-perth:municipality",
+      "names": {
+        "en": "Municipality of South Perth",
+        "ja": "サウスパース自治体"
+      },
+      "country": "AUS",
+      "source": "district:AUS-wa-south-perth",
+      "geometry": "wa-south-perth",
+      "landEdges": [
+        {
+          "part": 0,
+          "ring": 0,
+          "runs": [
+            [
+              111,
+              128
+            ]
+          ]
+        }
+      ],
+      "note": "The 1900 district and 1902 municipality schedules describe the same external line. The later cadastral sheet explicitly preserves the old 1902 limit; the reconstructed shore is approximate in areas where the maps differ.",
+      "noteJp": "1900年の道路区と1902年の自治体の告示は同じ外周を指定します。後年の地籍図に旧1902年境が明記されています。原図の食い違う海岸部は概略です。",
+      "evidence": [
+        {
+          "title": "Roads Act 1888 (Western Australia), sections 4–5",
+          "titleJp": "西オーストラリア『道路法』1888年、第4・5条",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/filestore.nsf/FileURL/mrdoc_14792.pdf/%24FILE/Roads%20Act%201888%20-%20%5B00-00-01%5D.pdf?OpenElement=#page=3"
+        },
+        {
+          "title": "Western Australia Government Gazette, 1900-05-04, p. 1535",
+          "titleJp": "西オーストラリア官報 1900-05-04 1535頁",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1900_026a.pdf/%24FILE/Gg1900_026a.pdf?OpenElement=#page=21"
+        },
+        {
+          "title": "Electoral Boundaries WA, Municipality Boundary Amendments Register",
+          "titleJp": "西オーストラリア州・自治体境界変更台帳",
+          "url": "https://www.boundaries.wa.gov.au/sites/default/files/documents/2011/reports/2011_municipal_boundary_amendment_register_web.pdf"
+        },
+        {
+          "title": "Department of Lands and Surveys, Western Australia Road Board Districts as at 1 March 1905, State Library of Western Australia",
+          "titleJp": "西オーストラリア州土地測量局「道路区」1905年3月1日現在（州立図書館）",
+          "url": "https://purl.slwa.wa.gov.au/slwa_b2158771_2"
+        },
+        {
+          "title": "Commonwealth of Australia Constitution Act, section 3, and Royal Proclamation of commencement",
+          "titleJp": "オーストラリア連邦憲法法第3条および連邦発足の宣言",
+          "url": "https://www.legislation.gov.au/C2004Q00685/latest/text"
+        },
+        {
+          "title": "Government Gazette, 21 February 1902, South Perth municipality external boundary",
+          "titleJp": "1902年2月21日官報、サウスパース自治体外周",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1902_015a.pdf/%24FILE/Gg1902_015a.pdf?OpenElement=#page=2"
+        },
+        {
+          "title": "State Library of Western Australia, cadastral map atlas p.41, old boundary marked Gazette p.759",
+          "titleJp": "西オーストラリア州立図書館の地籍図41頁、1902年官報759頁の旧境を表示",
+          "url": "https://purl.slwa.wa.gov.au/slwa_b1631345_1.pdf?force=#page=43"
+        }
+      ],
+      "level": 6,
+      "from": "1902-02-21",
+      "to": "1914-01-09"
+    }
+  ]
+}

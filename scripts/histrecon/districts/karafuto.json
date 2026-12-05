@@ -1,0 +1,1362 @@
+{
+  "geometry": {
+    "official-karafuto-map-1924": {
+      "path": "scripts/histrecon/districts/karafuto-1924.geojson",
+      "sha256": "58ceae1aa5ad371a9f60adbbf1fbcd7f35f620e438e3f21a7aef3321d854ff0b",
+      "key": "name_jp",
+      "sourceArchive": {
+        "identifier": "ヨ292-0104",
+        "pdfSha256": "397e38c1d963807da4df70019c6e927d97d4a777d9f442a3acc89bf276cd38be",
+        "pages": [
+          231,
+          232
+        ],
+        "unalteredTraceSha256": "663908580fa24fe24772e28e5990bf097d8f5914f3b7df47b6756da5026e0118"
+      },
+      "geographicAudit": {
+        "coastalRmsMetres": 1732.4,
+        "maxCoastalResidualMetres": 6098.3,
+        "interiorSamples": 180,
+        "matchingCounty": 173,
+        "sharedAdminEdges": 27
+      },
+      "attribution": {
+        "title": "Karafuto Agency, administrative foldout in the 1925 yearbook",
+        "titleJp": "樺太庁『樺太要覧』大正14年版「樺太全圖」",
+        "publisher": "IntMap, from the National Archives of Japan and ODbL coastline sources",
+        "url": "https://www.digital.archives.go.jp/item/1228954",
+        "licence": "ODbL 1.0",
+        "licenceUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+        "citation": "IntMap digitized the Karafuto Agency’s historical county lines in the archived foldout and georeferenced their mainland coast. Moneron Island and Robben Island use modern physical coastlines from geoBoundaries and OpenStreetMap contributors under ODbL 1.0. The official historical map and legal sources establish jurisdiction.",
+        "citationJp": "国立公文書館の官製図から郡境と本島の海岸を転記し、現代座標へ合わせました。海馬島・海豹島の海岸には geoBoundaries と OpenStreetMap contributors の輪郭（ODbL 1.0）を使い、所属は当時の官製図と法規で確認しました。",
+        "parts": [
+          {
+            "dataset": "Karafuto Agency foldout 231–232, Taishō 14 Karafuto chōchi yōran, National Archives of Japan reference ヨ292-0104",
+            "url": "https://www.digital.archives.go.jp/item/1228954"
+          },
+          {
+            "dataset": "geoBoundaries RUS ADM2 (9469f09)",
+            "url": "https://github.com/wmgeolab/geoBoundaries/raw/9469f09/releaseData/gbOpen/RUS/ADM2/geoBoundaries-RUS-ADM2.geojson",
+            "licence": "ODbL 1.0"
+          },
+          {
+            "dataset": "OpenStreetMap contributors, Robben Island shore, version 10",
+            "url": "https://www.openstreetmap.org/way/101208479/history/10",
+            "licence": "ODbL 1.0"
+          }
+        ]
+      }
+    }
+  },
+  "districts": [
+    {
+      "country": "JPN",
+      "geometry": "official-karafuto-map-1924",
+      "from": "1924-04-01",
+      "to": "1924-12-25",
+      "startBasis": "The 1924 map incorporates the administrative revisions effective 1 April 1924.",
+      "startBasisJp": "1924年4月1日施行の行政区画改定を反映する官製図を使っています。",
+      "endBasis": "This version ends at the 25 December 1924 administrative reorganization. Some units and boundaries continued after the organizational change.",
+      "endBasisJp": "1924年12月25日の編制改定をこの地図の表示区間の終端にしています。改定後も存続した単位と境界があります。",
+      "id": "JPN:Karafuto:Toyohara:subprefecture",
+      "names": {
+        "en": "Toyohara Subprefecture",
+        "ja": "豊原支庁"
+      },
+      "level": 5,
+      "source": "district:JPN-karafuto-toyohara-subprefecture",
+      "features": [
+        "豊原郡",
+        "榮濱郡"
+      ],
+      "note": "Jurisdiction comprises Toyohara, Sakaehama. The mainland is a traced and georeferenced historical map, with an independent coastal RMS of 1.73 km and a maximum of 6.10 km.",
+      "noteJp": "豊原郡・榮濱郡を管轄します。本島は当時の官製図を転記し現代座標へ照合した概略です。独立海岸照合のRMSは1.73 km、最大差は6.10 kmです。",
+      "evidence": [
+        {
+          "title": "Karafuto Agency foldout 231–232, Taishō 14 Karafuto chōchi yōran, National Archives of Japan reference ヨ292-0104",
+          "titleJp": "樺太庁『樺太要覧』大正14年版、巻末「樺太全圖」北・南図、国立公文書館ヨ292-0104",
+          "url": "https://www.digital.archives.go.jp/item/1228954"
+        },
+        {
+          "title": "Karafuto Agency, 1923 administrative map and subprefecture jurisdiction register, Takushoku University",
+          "titleJp": "樺太庁『樺太廳治要覽』大正12年版、行政区画図と支庁管轄表（拓殖大学）",
+          "url": "https://opac.lib.takushoku-u.ac.jp/kyugaichi/htmls/pages/krf_map.html"
+        },
+        {
+          "title": "JACAR, organizational chronology of the Karafuto Agency",
+          "titleJp": "アジア歴史資料センター「樺太庁の組織変遷」",
+          "url": "https://www.jacar.go.jp/exhibition/glossary/gaichitonaichi/table/transition4-1.html"
+        },
+        {
+          "title": "Karafuto Agency notices 209–212, effective 25 December 1924, Official Gazette no. 3724, pp. 472–473",
+          "titleJp": "樺太庁告示第209–212号、1924年12月25日施行（官報第3724号、472–473頁）",
+          "url": "https://dl.ndl.go.jp/pid/2955872/1/3"
+        }
+      ]
+    },
+    {
+      "country": "JPN",
+      "geometry": "official-karafuto-map-1924",
+      "from": "1924-04-01",
+      "to": "1924-12-25",
+      "startBasis": "The 1924 map incorporates the administrative revisions effective 1 April 1924.",
+      "startBasisJp": "1924年4月1日施行の行政区画改定を反映する官製図を使っています。",
+      "endBasis": "This version ends at the 25 December 1924 administrative reorganization. Some units and boundaries continued after the organizational change.",
+      "endBasisJp": "1924年12月25日の編制改定をこの地図の表示区間の終端にしています。改定後も存続した単位と境界があります。",
+      "id": "JPN:Karafuto:Toyohara:county",
+      "names": {
+        "en": "Toyohara District",
+        "ja": "豊原郡"
+      },
+      "level": 6,
+      "source": "district:JPN-karafuto-toyohara-county",
+      "feature": "豊原郡",
+      "note": "Within the Toyohara Subprefecture. The mainland is a traced and georeferenced historical map, with an independent coastal RMS of 1.73 km and a maximum of 6.10 km.",
+      "noteJp": "豊原支庁の管内です。本島は当時の官製図を転記し現代座標へ照合した概略です。独立海岸照合のRMSは1.73 km、最大差は6.10 kmです。",
+      "evidence": [
+        {
+          "title": "Karafuto Agency foldout 231–232, Taishō 14 Karafuto chōchi yōran, National Archives of Japan reference ヨ292-0104",
+          "titleJp": "樺太庁『樺太要覧』大正14年版、巻末「樺太全圖」北・南図、国立公文書館ヨ292-0104",
+          "url": "https://www.digital.archives.go.jp/item/1228954"
+        },
+        {
+          "title": "Karafuto Agency Legal Compendium, county areas and the amendments to Gazette notice no. 31, pp. 1–2",
+          "titleJp": "樺太庁『樺太廳法規』中巻、郡の名称及区域と第31号の改定（1–2頁）",
+          "url": "https://dl.ndl.go.jp/pid/1445880/1/9"
+        },
+        {
+          "title": "Karafuto Agency Legal Compendium, county areas and municipal jurisdictions, p. 2",
+          "titleJp": "樺太庁『樺太廳法規』中巻、郡の区域と町村の名称及区域（2頁）",
+          "url": "https://dl.ndl.go.jp/pid/1445880/1/10"
+        },
+        {
+          "title": "Karafuto Agency, 1923 administrative map and subprefecture jurisdiction register, Takushoku University",
+          "titleJp": "樺太庁『樺太廳治要覽』大正12年版、行政区画図と支庁管轄表（拓殖大学）",
+          "url": "https://opac.lib.takushoku-u.ac.jp/kyugaichi/htmls/pages/krf_map.html"
+        },
+        {
+          "title": "Karafuto Agency notices 209–212, effective 25 December 1924, Official Gazette no. 3724, pp. 472–473",
+          "titleJp": "樺太庁告示第209–212号、1924年12月25日施行（官報第3724号、472–473頁）",
+          "url": "https://dl.ndl.go.jp/pid/2955872/1/3"
+        }
+      ]
+    },
+    {
+      "country": "JPN",
+      "geometry": "official-karafuto-map-1924",
+      "from": "1924-04-01",
+      "to": "1924-12-25",
+      "startBasis": "The 1924 map incorporates the administrative revisions effective 1 April 1924.",
+      "startBasisJp": "1924年4月1日施行の行政区画改定を反映する官製図を使っています。",
+      "endBasis": "This version ends at the 25 December 1924 administrative reorganization. Some units and boundaries continued after the organizational change.",
+      "endBasisJp": "1924年12月25日の編制改定をこの地図の表示区間の終端にしています。改定後も存続した単位と境界があります。",
+      "id": "JPN:Karafuto:Sakaehama:county",
+      "names": {
+        "en": "Sakaehama District",
+        "ja": "榮濱郡"
+      },
+      "level": 6,
+      "source": "district:JPN-karafuto-sakaehama-county",
+      "feature": "榮濱郡",
+      "note": "Within the Toyohara Subprefecture. The mainland is a traced and georeferenced historical map, with an independent coastal RMS of 1.73 km and a maximum of 6.10 km.",
+      "noteJp": "豊原支庁の管内です。本島は当時の官製図を転記し現代座標へ照合した概略です。独立海岸照合のRMSは1.73 km、最大差は6.10 kmです。",
+      "evidence": [
+        {
+          "title": "Karafuto Agency foldout 231–232, Taishō 14 Karafuto chōchi yōran, National Archives of Japan reference ヨ292-0104",
+          "titleJp": "樺太庁『樺太要覧』大正14年版、巻末「樺太全圖」北・南図、国立公文書館ヨ292-0104",
+          "url": "https://www.digital.archives.go.jp/item/1228954"
+        },
+        {
+          "title": "Karafuto Agency Legal Compendium, county areas and the amendments to Gazette notice no. 31, pp. 1–2",
+          "titleJp": "樺太庁『樺太廳法規』中巻、郡の名称及区域と第31号の改定（1–2頁）",
+          "url": "https://dl.ndl.go.jp/pid/1445880/1/9"
+        },
+        {
+          "title": "Karafuto Agency Legal Compendium, county areas and municipal jurisdictions, p. 2",
+          "titleJp": "樺太庁『樺太廳法規』中巻、郡の区域と町村の名称及区域（2頁）",
+          "url": "https://dl.ndl.go.jp/pid/1445880/1/10"
+        },
+        {
+          "title": "Karafuto Agency, 1923 administrative map and subprefecture jurisdiction register, Takushoku University",
+          "titleJp": "樺太庁『樺太廳治要覽』大正12年版、行政区画図と支庁管轄表（拓殖大学）",
+          "url": "https://opac.lib.takushoku-u.ac.jp/kyugaichi/htmls/pages/krf_map.html"
+        },
+        {
+          "title": "Karafuto Agency notices 209–212, effective 25 December 1924, Official Gazette no. 3724, pp. 472–473",
+          "titleJp": "樺太庁告示第209–212号、1924年12月25日施行（官報第3724号、472–473頁）",
+          "url": "https://dl.ndl.go.jp/pid/2955872/1/3"
+        }
+      ]
+    },
+    {
+      "country": "JPN",
+      "geometry": "official-karafuto-map-1924",
+      "from": "1924-04-01",
+      "to": "1924-12-25",
+      "startBasis": "The 1924 map incorporates the administrative revisions effective 1 April 1924.",
+      "startBasisJp": "1924年4月1日施行の行政区画改定を反映する官製図を使っています。",
+      "endBasis": "This version ends at the 25 December 1924 administrative reorganization. Some units and boundaries continued after the organizational change.",
+      "endBasisJp": "1924年12月25日の編制改定をこの地図の表示区間の終端にしています。改定後も存続した単位と境界があります。",
+      "id": "JPN:Karafuto:Odomari:subprefecture",
+      "names": {
+        "en": "Odomari Subprefecture",
+        "ja": "大泊支庁"
+      },
+      "level": 5,
+      "source": "district:JPN-karafuto-odomari-subprefecture",
+      "features": [
+        "大泊郡",
+        "富內郡",
+        "長濱郡"
+      ],
+      "note": "Jurisdiction comprises Odomari, Tomunai, Nagahama. The mainland is a traced and georeferenced historical map, with an independent coastal RMS of 1.73 km and a maximum of 6.10 km.",
+      "noteJp": "大泊郡・富內郡・長濱郡を管轄します。本島は当時の官製図を転記し現代座標へ照合した概略です。独立海岸照合のRMSは1.73 km、最大差は6.10 kmです。",
+      "evidence": [
+        {
+          "title": "Karafuto Agency foldout 231–232, Taishō 14 Karafuto chōchi yōran, National Archives of Japan reference ヨ292-0104",
+          "titleJp": "樺太庁『樺太要覧』大正14年版、巻末「樺太全圖」北・南図、国立公文書館ヨ292-0104",
+          "url": "https://www.digital.archives.go.jp/item/1228954"
+        },
+        {
+          "title": "Karafuto Agency, 1923 administrative map and subprefecture jurisdiction register, Takushoku University",
+          "titleJp": "樺太庁『樺太廳治要覽』大正12年版、行政区画図と支庁管轄表（拓殖大学）",
+          "url": "https://opac.lib.takushoku-u.ac.jp/kyugaichi/htmls/pages/krf_map.html"
+        },
+        {
+          "title": "JACAR, organizational chronology of the Karafuto Agency",
+          "titleJp": "アジア歴史資料センター「樺太庁の組織変遷」",
+          "url": "https://www.jacar.go.jp/exhibition/glossary/gaichitonaichi/table/transition4-1.html"
+        },
+        {
+          "title": "Karafuto Agency notices 209–212, effective 25 December 1924, Official Gazette no. 3724, pp. 472–473",
+          "titleJp": "樺太庁告示第209–212号、1924年12月25日施行（官報第3724号、472–473頁）",
+          "url": "https://dl.ndl.go.jp/pid/2955872/1/3"
+        }
+      ]
+    },
+    {
+      "country": "JPN",
+      "geometry": "official-karafuto-map-1924",
+      "from": "1924-04-01",
+      "to": "1924-12-25",
+      "startBasis": "The 1924 map incorporates the administrative revisions effective 1 April 1924.",
+      "startBasisJp": "1924年4月1日施行の行政区画改定を反映する官製図を使っています。",
+      "endBasis": "This version ends at the 25 December 1924 administrative reorganization. Some units and boundaries continued after the organizational change.",
+      "endBasisJp": "1924年12月25日の編制改定をこの地図の表示区間の終端にしています。改定後も存続した単位と境界があります。",
+      "id": "JPN:Karafuto:Odomari:county",
+      "names": {
+        "en": "Odomari District",
+        "ja": "大泊郡"
+      },
+      "level": 6,
+      "source": "district:JPN-karafuto-odomari-county",
+      "feature": "大泊郡",
+      "note": "Within the Odomari Subprefecture. The mainland is a traced and georeferenced historical map, with an independent coastal RMS of 1.73 km and a maximum of 6.10 km.",
+      "noteJp": "大泊支庁の管内です。本島は当時の官製図を転記し現代座標へ照合した概略です。独立海岸照合のRMSは1.73 km、最大差は6.10 kmです。",
+      "evidence": [
+        {
+          "title": "Karafuto Agency foldout 231–232, Taishō 14 Karafuto chōchi yōran, National Archives of Japan reference ヨ292-0104",
+          "titleJp": "樺太庁『樺太要覧』大正14年版、巻末「樺太全圖」北・南図、国立公文書館ヨ292-0104",
+          "url": "https://www.digital.archives.go.jp/item/1228954"
+        },
+        {
+          "title": "Karafuto Agency Legal Compendium, county areas and the amendments to Gazette notice no. 31, pp. 1–2",
+          "titleJp": "樺太庁『樺太廳法規』中巻、郡の名称及区域と第31号の改定（1–2頁）",
+          "url": "https://dl.ndl.go.jp/pid/1445880/1/9"
+        },
+        {
+          "title": "Karafuto Agency Legal Compendium, county areas and municipal jurisdictions, p. 2",
+          "titleJp": "樺太庁『樺太廳法規』中巻、郡の区域と町村の名称及区域（2頁）",
+          "url": "https://dl.ndl.go.jp/pid/1445880/1/10"
+        },
+        {
+          "title": "Karafuto Agency, 1923 administrative map and subprefecture jurisdiction register, Takushoku University",
+          "titleJp": "樺太庁『樺太廳治要覽』大正12年版、行政区画図と支庁管轄表（拓殖大学）",
+          "url": "https://opac.lib.takushoku-u.ac.jp/kyugaichi/htmls/pages/krf_map.html"
+        },
+        {
+          "title": "Karafuto Agency notices 209–212, effective 25 December 1924, Official Gazette no. 3724, pp. 472–473",
+          "titleJp": "樺太庁告示第209–212号、1924年12月25日施行（官報第3724号、472–473頁）",
+          "url": "https://dl.ndl.go.jp/pid/2955872/1/3"
+        }
+      ]
+    },
+    {
+      "country": "JPN",
+      "geometry": "official-karafuto-map-1924",
+      "from": "1924-04-01",
+      "to": "1924-12-25",
+      "startBasis": "The 1924 map incorporates the administrative revisions effective 1 April 1924.",
+      "startBasisJp": "1924年4月1日施行の行政区画改定を反映する官製図を使っています。",
+      "endBasis": "This version ends at the 25 December 1924 administrative reorganization. Some units and boundaries continued after the organizational change.",
+      "endBasisJp": "1924年12月25日の編制改定をこの地図の表示区間の終端にしています。改定後も存続した単位と境界があります。",
+      "id": "JPN:Karafuto:Tomunai:county",
+      "names": {
+        "en": "Tomunai District",
+        "ja": "富內郡"
+      },
+      "level": 6,
+      "source": "district:JPN-karafuto-tomunai-county",
+      "feature": "富內郡",
+      "note": "Within the Odomari Subprefecture. The mainland is a traced and georeferenced historical map, with an independent coastal RMS of 1.73 km and a maximum of 6.10 km.",
+      "noteJp": "大泊支庁の管内です。本島は当時の官製図を転記し現代座標へ照合した概略です。独立海岸照合のRMSは1.73 km、最大差は6.10 kmです。",
+      "evidence": [
+        {
+          "title": "Karafuto Agency foldout 231–232, Taishō 14 Karafuto chōchi yōran, National Archives of Japan reference ヨ292-0104",
+          "titleJp": "樺太庁『樺太要覧』大正14年版、巻末「樺太全圖」北・南図、国立公文書館ヨ292-0104",
+          "url": "https://www.digital.archives.go.jp/item/1228954"
+        },
+        {
+          "title": "Karafuto Agency Legal Compendium, county areas and the amendments to Gazette notice no. 31, pp. 1–2",
+          "titleJp": "樺太庁『樺太廳法規』中巻、郡の名称及区域と第31号の改定（1–2頁）",
+          "url": "https://dl.ndl.go.jp/pid/1445880/1/9"
+        },
+        {
+          "title": "Karafuto Agency Legal Compendium, county areas and municipal jurisdictions, p. 2",
+          "titleJp": "樺太庁『樺太廳法規』中巻、郡の区域と町村の名称及区域（2頁）",
+          "url": "https://dl.ndl.go.jp/pid/1445880/1/10"
+        },
+        {
+          "title": "Karafuto Agency, 1923 administrative map and subprefecture jurisdiction register, Takushoku University",
+          "titleJp": "樺太庁『樺太廳治要覽』大正12年版、行政区画図と支庁管轄表（拓殖大学）",
+          "url": "https://opac.lib.takushoku-u.ac.jp/kyugaichi/htmls/pages/krf_map.html"
+        },
+        {
+          "title": "Karafuto Agency notices 209–212, effective 25 December 1924, Official Gazette no. 3724, pp. 472–473",
+          "titleJp": "樺太庁告示第209–212号、1924年12月25日施行（官報第3724号、472–473頁）",
+          "url": "https://dl.ndl.go.jp/pid/2955872/1/3"
+        }
+      ]
+    },
+    {
+      "country": "JPN",
+      "geometry": "official-karafuto-map-1924",
+      "from": "1924-04-01",
+      "to": "1924-12-25",
+      "startBasis": "The 1924 map incorporates the administrative revisions effective 1 April 1924.",
+      "startBasisJp": "1924年4月1日施行の行政区画改定を反映する官製図を使っています。",
+      "endBasis": "This version ends at the 25 December 1924 administrative reorganization. Some units and boundaries continued after the organizational change.",
+      "endBasisJp": "1924年12月25日の編制改定をこの地図の表示区間の終端にしています。改定後も存続した単位と境界があります。",
+      "id": "JPN:Karafuto:Nagahama:county",
+      "names": {
+        "en": "Nagahama District",
+        "ja": "長濱郡"
+      },
+      "level": 6,
+      "source": "district:JPN-karafuto-nagahama-county",
+      "feature": "長濱郡",
+      "note": "Within the Odomari Subprefecture. The mainland is a traced and georeferenced historical map, with an independent coastal RMS of 1.73 km and a maximum of 6.10 km.",
+      "noteJp": "大泊支庁の管内です。本島は当時の官製図を転記し現代座標へ照合した概略です。独立海岸照合のRMSは1.73 km、最大差は6.10 kmです。",
+      "evidence": [
+        {
+          "title": "Karafuto Agency foldout 231–232, Taishō 14 Karafuto chōchi yōran, National Archives of Japan reference ヨ292-0104",
+          "titleJp": "樺太庁『樺太要覧』大正14年版、巻末「樺太全圖」北・南図、国立公文書館ヨ292-0104",
+          "url": "https://www.digital.archives.go.jp/item/1228954"
+        },
+        {
+          "title": "Karafuto Agency Legal Compendium, county areas and the amendments to Gazette notice no. 31, pp. 1–2",
+          "titleJp": "樺太庁『樺太廳法規』中巻、郡の名称及区域と第31号の改定（1–2頁）",
+          "url": "https://dl.ndl.go.jp/pid/1445880/1/9"
+        },
+        {
+          "title": "Karafuto Agency Legal Compendium, county areas and municipal jurisdictions, p. 2",
+          "titleJp": "樺太庁『樺太廳法規』中巻、郡の区域と町村の名称及区域（2頁）",
+          "url": "https://dl.ndl.go.jp/pid/1445880/1/10"
+        },
+        {
+          "title": "Karafuto Agency, 1923 administrative map and subprefecture jurisdiction register, Takushoku University",
+          "titleJp": "樺太庁『樺太廳治要覽』大正12年版、行政区画図と支庁管轄表（拓殖大学）",
+          "url": "https://opac.lib.takushoku-u.ac.jp/kyugaichi/htmls/pages/krf_map.html"
+        },
+        {
+          "title": "Karafuto Agency notices 209–212, effective 25 December 1924, Official Gazette no. 3724, pp. 472–473",
+          "titleJp": "樺太庁告示第209–212号、1924年12月25日施行（官報第3724号、472–473頁）",
+          "url": "https://dl.ndl.go.jp/pid/2955872/1/3"
+        }
+      ]
+    },
+    {
+      "country": "JPN",
+      "geometry": "official-karafuto-map-1924",
+      "from": "1924-04-01",
+      "to": "1924-12-25",
+      "startBasis": "The 1924 map incorporates the administrative revisions effective 1 April 1924.",
+      "startBasisJp": "1924年4月1日施行の行政区画改定を反映する官製図を使っています。",
+      "endBasis": "This version ends at the 25 December 1924 administrative reorganization. Some units and boundaries continued after the organizational change.",
+      "endBasisJp": "1924年12月25日の編制改定をこの地図の表示区間の終端にしています。改定後も存続した単位と境界があります。",
+      "id": "JPN:Karafuto:Rutaka:subprefecture",
+      "names": {
+        "en": "Rutaka Subprefecture",
+        "ja": "留多加支庁"
+      },
+      "level": 5,
+      "source": "district:JPN-karafuto-rutaka-subprefecture",
+      "features": [
+        "留多加郡"
+      ],
+      "note": "Jurisdiction comprises Rutaka. The mainland is a traced and georeferenced historical map, with an independent coastal RMS of 1.73 km and a maximum of 6.10 km.",
+      "noteJp": "留多加郡を管轄します。本島は当時の官製図を転記し現代座標へ照合した概略です。独立海岸照合のRMSは1.73 km、最大差は6.10 kmです。",
+      "evidence": [
+        {
+          "title": "Karafuto Agency foldout 231–232, Taishō 14 Karafuto chōchi yōran, National Archives of Japan reference ヨ292-0104",
+          "titleJp": "樺太庁『樺太要覧』大正14年版、巻末「樺太全圖」北・南図、国立公文書館ヨ292-0104",
+          "url": "https://www.digital.archives.go.jp/item/1228954"
+        },
+        {
+          "title": "Karafuto Agency, 1923 administrative map and subprefecture jurisdiction register, Takushoku University",
+          "titleJp": "樺太庁『樺太廳治要覽』大正12年版、行政区画図と支庁管轄表（拓殖大学）",
+          "url": "https://opac.lib.takushoku-u.ac.jp/kyugaichi/htmls/pages/krf_map.html"
+        },
+        {
+          "title": "JACAR, organizational chronology of the Karafuto Agency",
+          "titleJp": "アジア歴史資料センター「樺太庁の組織変遷」",
+          "url": "https://www.jacar.go.jp/exhibition/glossary/gaichitonaichi/table/transition4-1.html"
+        },
+        {
+          "title": "Karafuto Agency notices 209–212, effective 25 December 1924, Official Gazette no. 3724, pp. 472–473",
+          "titleJp": "樺太庁告示第209–212号、1924年12月25日施行（官報第3724号、472–473頁）",
+          "url": "https://dl.ndl.go.jp/pid/2955872/1/3"
+        }
+      ]
+    },
+    {
+      "country": "JPN",
+      "geometry": "official-karafuto-map-1924",
+      "from": "1924-04-01",
+      "to": "1924-12-25",
+      "startBasis": "The 1924 map incorporates the administrative revisions effective 1 April 1924.",
+      "startBasisJp": "1924年4月1日施行の行政区画改定を反映する官製図を使っています。",
+      "endBasis": "This version ends at the 25 December 1924 administrative reorganization. Some units and boundaries continued after the organizational change.",
+      "endBasisJp": "1924年12月25日の編制改定をこの地図の表示区間の終端にしています。改定後も存続した単位と境界があります。",
+      "id": "JPN:Karafuto:Rutaka:county",
+      "names": {
+        "en": "Rutaka District",
+        "ja": "留多加郡"
+      },
+      "level": 6,
+      "source": "district:JPN-karafuto-rutaka-county",
+      "feature": "留多加郡",
+      "note": "Within the Rutaka Subprefecture. The mainland is a traced and georeferenced historical map, with an independent coastal RMS of 1.73 km and a maximum of 6.10 km.",
+      "noteJp": "留多加支庁の管内です。本島は当時の官製図を転記し現代座標へ照合した概略です。独立海岸照合のRMSは1.73 km、最大差は6.10 kmです。",
+      "evidence": [
+        {
+          "title": "Karafuto Agency foldout 231–232, Taishō 14 Karafuto chōchi yōran, National Archives of Japan reference ヨ292-0104",
+          "titleJp": "樺太庁『樺太要覧』大正14年版、巻末「樺太全圖」北・南図、国立公文書館ヨ292-0104",
+          "url": "https://www.digital.archives.go.jp/item/1228954"
+        },
+        {
+          "title": "Karafuto Agency Legal Compendium, county areas and the amendments to Gazette notice no. 31, pp. 1–2",
+          "titleJp": "樺太庁『樺太廳法規』中巻、郡の名称及区域と第31号の改定（1–2頁）",
+          "url": "https://dl.ndl.go.jp/pid/1445880/1/9"
+        },
+        {
+          "title": "Karafuto Agency Legal Compendium, county areas and municipal jurisdictions, p. 2",
+          "titleJp": "樺太庁『樺太廳法規』中巻、郡の区域と町村の名称及区域（2頁）",
+          "url": "https://dl.ndl.go.jp/pid/1445880/1/10"
+        },
+        {
+          "title": "Karafuto Agency, 1923 administrative map and subprefecture jurisdiction register, Takushoku University",
+          "titleJp": "樺太庁『樺太廳治要覽』大正12年版、行政区画図と支庁管轄表（拓殖大学）",
+          "url": "https://opac.lib.takushoku-u.ac.jp/kyugaichi/htmls/pages/krf_map.html"
+        },
+        {
+          "title": "Karafuto Agency notices 209–212, effective 25 December 1924, Official Gazette no. 3724, pp. 472–473",
+          "titleJp": "樺太庁告示第209–212号、1924年12月25日施行（官報第3724号、472–473頁）",
+          "url": "https://dl.ndl.go.jp/pid/2955872/1/3"
+        }
+      ]
+    },
+    {
+      "country": "JPN",
+      "geometry": "official-karafuto-map-1924",
+      "from": "1924-04-01",
+      "to": "1924-12-25",
+      "startBasis": "The 1924 map incorporates the administrative revisions effective 1 April 1924.",
+      "startBasisJp": "1924年4月1日施行の行政区画改定を反映する官製図を使っています。",
+      "endBasis": "This version ends at the 25 December 1924 administrative reorganization. Some units and boundaries continued after the organizational change.",
+      "endBasisJp": "1924年12月25日の編制改定をこの地図の表示区間の終端にしています。改定後も存続した単位と境界があります。",
+      "id": "JPN:Karafuto:Honto:subprefecture",
+      "names": {
+        "en": "Honto Subprefecture",
+        "ja": "本斗支庁"
+      },
+      "level": 5,
+      "source": "district:JPN-karafuto-honto-subprefecture",
+      "features": [
+        "本斗郡"
+      ],
+      "note": "Jurisdiction comprises Honto. The mainland is a traced and georeferenced historical map, with an independent coastal RMS of 1.73 km and a maximum of 6.10 km.",
+      "noteJp": "本斗郡を管轄します。本島は当時の官製図を転記し現代座標へ照合した概略です。独立海岸照合のRMSは1.73 km、最大差は6.10 kmです。",
+      "evidence": [
+        {
+          "title": "Karafuto Agency foldout 231–232, Taishō 14 Karafuto chōchi yōran, National Archives of Japan reference ヨ292-0104",
+          "titleJp": "樺太庁『樺太要覧』大正14年版、巻末「樺太全圖」北・南図、国立公文書館ヨ292-0104",
+          "url": "https://www.digital.archives.go.jp/item/1228954"
+        },
+        {
+          "title": "Karafuto Agency, 1923 administrative map and subprefecture jurisdiction register, Takushoku University",
+          "titleJp": "樺太庁『樺太廳治要覽』大正12年版、行政区画図と支庁管轄表（拓殖大学）",
+          "url": "https://opac.lib.takushoku-u.ac.jp/kyugaichi/htmls/pages/krf_map.html"
+        },
+        {
+          "title": "JACAR, organizational chronology of the Karafuto Agency",
+          "titleJp": "アジア歴史資料センター「樺太庁の組織変遷」",
+          "url": "https://www.jacar.go.jp/exhibition/glossary/gaichitonaichi/table/transition4-1.html"
+        },
+        {
+          "title": "Karafuto Agency notices 209–212, effective 25 December 1924, Official Gazette no. 3724, pp. 472–473",
+          "titleJp": "樺太庁告示第209–212号、1924年12月25日施行（官報第3724号、472–473頁）",
+          "url": "https://dl.ndl.go.jp/pid/2955872/1/3"
+        }
+      ]
+    },
+    {
+      "country": "JPN",
+      "geometry": "official-karafuto-map-1924",
+      "from": "1924-04-01",
+      "to": "1924-12-25",
+      "startBasis": "The 1924 map incorporates the administrative revisions effective 1 April 1924.",
+      "startBasisJp": "1924年4月1日施行の行政区画改定を反映する官製図を使っています。",
+      "endBasis": "This version ends at the 25 December 1924 administrative reorganization. Some units and boundaries continued after the organizational change.",
+      "endBasisJp": "1924年12月25日の編制改定をこの地図の表示区間の終端にしています。改定後も存続した単位と境界があります。",
+      "id": "JPN:Karafuto:Honto:county",
+      "names": {
+        "en": "Honto District",
+        "ja": "本斗郡"
+      },
+      "level": 6,
+      "source": "district:JPN-karafuto-honto-county",
+      "feature": "本斗郡",
+      "note": "Within the Honto Subprefecture. The county includes Moneron Island (Kaiba-tō). The mainland is a traced and georeferenced historical map, with an independent coastal RMS of 1.73 km and a maximum of 6.10 km.",
+      "noteJp": "本斗支庁の管内です。海馬島を含みます。本島は当時の官製図を転記し現代座標へ照合した概略です。独立海岸照合のRMSは1.73 km、最大差は6.10 kmです。",
+      "evidence": [
+        {
+          "title": "Karafuto Agency foldout 231–232, Taishō 14 Karafuto chōchi yōran, National Archives of Japan reference ヨ292-0104",
+          "titleJp": "樺太庁『樺太要覧』大正14年版、巻末「樺太全圖」北・南図、国立公文書館ヨ292-0104",
+          "url": "https://www.digital.archives.go.jp/item/1228954"
+        },
+        {
+          "title": "Karafuto Agency Legal Compendium, county areas and the amendments to Gazette notice no. 31, pp. 1–2",
+          "titleJp": "樺太庁『樺太廳法規』中巻、郡の名称及区域と第31号の改定（1–2頁）",
+          "url": "https://dl.ndl.go.jp/pid/1445880/1/9"
+        },
+        {
+          "title": "Karafuto Agency Legal Compendium, county areas and municipal jurisdictions, p. 2",
+          "titleJp": "樺太庁『樺太廳法規』中巻、郡の区域と町村の名称及区域（2頁）",
+          "url": "https://dl.ndl.go.jp/pid/1445880/1/10"
+        },
+        {
+          "title": "Karafuto Agency, 1923 administrative map and subprefecture jurisdiction register, Takushoku University",
+          "titleJp": "樺太庁『樺太廳治要覽』大正12年版、行政区画図と支庁管轄表（拓殖大学）",
+          "url": "https://opac.lib.takushoku-u.ac.jp/kyugaichi/htmls/pages/krf_map.html"
+        },
+        {
+          "title": "Karafuto Agency notices 209–212, effective 25 December 1924, Official Gazette no. 3724, pp. 472–473",
+          "titleJp": "樺太庁告示第209–212号、1924年12月25日施行（官報第3724号、472–473頁）",
+          "url": "https://dl.ndl.go.jp/pid/2955872/1/3"
+        }
+      ]
+    },
+    {
+      "country": "JPN",
+      "geometry": "official-karafuto-map-1924",
+      "from": "1924-04-01",
+      "to": "1924-12-25",
+      "startBasis": "The 1924 map incorporates the administrative revisions effective 1 April 1924.",
+      "startBasisJp": "1924年4月1日施行の行政区画改定を反映する官製図を使っています。",
+      "endBasis": "This version ends at the 25 December 1924 administrative reorganization. Some units and boundaries continued after the organizational change.",
+      "endBasisJp": "1924年12月25日の編制改定をこの地図の表示区間の終端にしています。改定後も存続した単位と境界があります。",
+      "id": "JPN:Karafuto:Maoka:subprefecture",
+      "names": {
+        "en": "Maoka Subprefecture",
+        "ja": "真岡支庁"
+      },
+      "level": 5,
+      "source": "district:JPN-karafuto-maoka-subprefecture",
+      "features": [
+        "真岡郡",
+        "野田郡"
+      ],
+      "note": "Jurisdiction comprises Maoka, Noda. The mainland is a traced and georeferenced historical map, with an independent coastal RMS of 1.73 km and a maximum of 6.10 km.",
+      "noteJp": "真岡郡・野田郡を管轄します。本島は当時の官製図を転記し現代座標へ照合した概略です。独立海岸照合のRMSは1.73 km、最大差は6.10 kmです。",
+      "evidence": [
+        {
+          "title": "Karafuto Agency foldout 231–232, Taishō 14 Karafuto chōchi yōran, National Archives of Japan reference ヨ292-0104",
+          "titleJp": "樺太庁『樺太要覧』大正14年版、巻末「樺太全圖」北・南図、国立公文書館ヨ292-0104",
+          "url": "https://www.digital.archives.go.jp/item/1228954"
+        },
+        {
+          "title": "Karafuto Agency, 1923 administrative map and subprefecture jurisdiction register, Takushoku University",
+          "titleJp": "樺太庁『樺太廳治要覽』大正12年版、行政区画図と支庁管轄表（拓殖大学）",
+          "url": "https://opac.lib.takushoku-u.ac.jp/kyugaichi/htmls/pages/krf_map.html"
+        },
+        {
+          "title": "JACAR, organizational chronology of the Karafuto Agency",
+          "titleJp": "アジア歴史資料センター「樺太庁の組織変遷」",
+          "url": "https://www.jacar.go.jp/exhibition/glossary/gaichitonaichi/table/transition4-1.html"
+        },
+        {
+          "title": "Karafuto Agency notices 209–212, effective 25 December 1924, Official Gazette no. 3724, pp. 472–473",
+          "titleJp": "樺太庁告示第209–212号、1924年12月25日施行（官報第3724号、472–473頁）",
+          "url": "https://dl.ndl.go.jp/pid/2955872/1/3"
+        }
+      ]
+    },
+    {
+      "country": "JPN",
+      "geometry": "official-karafuto-map-1924",
+      "from": "1924-04-01",
+      "to": "1924-12-25",
+      "startBasis": "The 1924 map incorporates the administrative revisions effective 1 April 1924.",
+      "startBasisJp": "1924年4月1日施行の行政区画改定を反映する官製図を使っています。",
+      "endBasis": "This version ends at the 25 December 1924 administrative reorganization. Some units and boundaries continued after the organizational change.",
+      "endBasisJp": "1924年12月25日の編制改定をこの地図の表示区間の終端にしています。改定後も存続した単位と境界があります。",
+      "id": "JPN:Karafuto:Maoka:county",
+      "names": {
+        "en": "Maoka District",
+        "ja": "真岡郡"
+      },
+      "level": 6,
+      "source": "district:JPN-karafuto-maoka-county",
+      "feature": "真岡郡",
+      "note": "Within the Maoka Subprefecture. The mainland is a traced and georeferenced historical map, with an independent coastal RMS of 1.73 km and a maximum of 6.10 km.",
+      "noteJp": "真岡支庁の管内です。本島は当時の官製図を転記し現代座標へ照合した概略です。独立海岸照合のRMSは1.73 km、最大差は6.10 kmです。",
+      "evidence": [
+        {
+          "title": "Karafuto Agency foldout 231–232, Taishō 14 Karafuto chōchi yōran, National Archives of Japan reference ヨ292-0104",
+          "titleJp": "樺太庁『樺太要覧』大正14年版、巻末「樺太全圖」北・南図、国立公文書館ヨ292-0104",
+          "url": "https://www.digital.archives.go.jp/item/1228954"
+        },
+        {
+          "title": "Karafuto Agency Legal Compendium, county areas and the amendments to Gazette notice no. 31, pp. 1–2",
+          "titleJp": "樺太庁『樺太廳法規』中巻、郡の名称及区域と第31号の改定（1–2頁）",
+          "url": "https://dl.ndl.go.jp/pid/1445880/1/9"
+        },
+        {
+          "title": "Karafuto Agency Legal Compendium, county areas and municipal jurisdictions, p. 2",
+          "titleJp": "樺太庁『樺太廳法規』中巻、郡の区域と町村の名称及区域（2頁）",
+          "url": "https://dl.ndl.go.jp/pid/1445880/1/10"
+        },
+        {
+          "title": "Karafuto Agency, 1923 administrative map and subprefecture jurisdiction register, Takushoku University",
+          "titleJp": "樺太庁『樺太廳治要覽』大正12年版、行政区画図と支庁管轄表（拓殖大学）",
+          "url": "https://opac.lib.takushoku-u.ac.jp/kyugaichi/htmls/pages/krf_map.html"
+        },
+        {
+          "title": "Karafuto Agency notices 209–212, effective 25 December 1924, Official Gazette no. 3724, pp. 472–473",
+          "titleJp": "樺太庁告示第209–212号、1924年12月25日施行（官報第3724号、472–473頁）",
+          "url": "https://dl.ndl.go.jp/pid/2955872/1/3"
+        },
+        {
+          "title": "Karafuto Agency, Maoka Subprefecture, 1928, 1:200,000, Hokkaido University",
+          "titleJp": "樺太庁「真岡支庁管内図」1928年、20万分1（北海道大学）",
+          "url": "https://www.lib.hokudai.ac.jp/cgi-bin/hoppodb/record.cgi?id=0D027340000000000"
+        }
+      ]
+    },
+    {
+      "country": "JPN",
+      "geometry": "official-karafuto-map-1924",
+      "from": "1924-04-01",
+      "to": "1924-12-25",
+      "startBasis": "The 1924 map incorporates the administrative revisions effective 1 April 1924.",
+      "startBasisJp": "1924年4月1日施行の行政区画改定を反映する官製図を使っています。",
+      "endBasis": "This version ends at the 25 December 1924 administrative reorganization. Some units and boundaries continued after the organizational change.",
+      "endBasisJp": "1924年12月25日の編制改定をこの地図の表示区間の終端にしています。改定後も存続した単位と境界があります。",
+      "id": "JPN:Karafuto:Noda:county",
+      "names": {
+        "en": "Noda District",
+        "ja": "野田郡"
+      },
+      "level": 6,
+      "source": "district:JPN-karafuto-noda-county",
+      "feature": "野田郡",
+      "note": "Within the Maoka Subprefecture. The mainland is a traced and georeferenced historical map, with an independent coastal RMS of 1.73 km and a maximum of 6.10 km.",
+      "noteJp": "真岡支庁の管内です。本島は当時の官製図を転記し現代座標へ照合した概略です。独立海岸照合のRMSは1.73 km、最大差は6.10 kmです。",
+      "evidence": [
+        {
+          "title": "Karafuto Agency foldout 231–232, Taishō 14 Karafuto chōchi yōran, National Archives of Japan reference ヨ292-0104",
+          "titleJp": "樺太庁『樺太要覧』大正14年版、巻末「樺太全圖」北・南図、国立公文書館ヨ292-0104",
+          "url": "https://www.digital.archives.go.jp/item/1228954"
+        },
+        {
+          "title": "Karafuto Agency Legal Compendium, county areas and the amendments to Gazette notice no. 31, pp. 1–2",
+          "titleJp": "樺太庁『樺太廳法規』中巻、郡の名称及区域と第31号の改定（1–2頁）",
+          "url": "https://dl.ndl.go.jp/pid/1445880/1/9"
+        },
+        {
+          "title": "Karafuto Agency Legal Compendium, county areas and municipal jurisdictions, p. 2",
+          "titleJp": "樺太庁『樺太廳法規』中巻、郡の区域と町村の名称及区域（2頁）",
+          "url": "https://dl.ndl.go.jp/pid/1445880/1/10"
+        },
+        {
+          "title": "Karafuto Agency, 1923 administrative map and subprefecture jurisdiction register, Takushoku University",
+          "titleJp": "樺太庁『樺太廳治要覽』大正12年版、行政区画図と支庁管轄表（拓殖大学）",
+          "url": "https://opac.lib.takushoku-u.ac.jp/kyugaichi/htmls/pages/krf_map.html"
+        },
+        {
+          "title": "Karafuto Agency notices 209–212, effective 25 December 1924, Official Gazette no. 3724, pp. 472–473",
+          "titleJp": "樺太庁告示第209–212号、1924年12月25日施行（官報第3724号、472–473頁）",
+          "url": "https://dl.ndl.go.jp/pid/2955872/1/3"
+        },
+        {
+          "title": "Karafuto Agency, Maoka Subprefecture, 1928, 1:200,000, Hokkaido University",
+          "titleJp": "樺太庁「真岡支庁管内図」1928年、20万分1（北海道大学）",
+          "url": "https://www.lib.hokudai.ac.jp/cgi-bin/hoppodb/record.cgi?id=0D027340000000000"
+        }
+      ]
+    },
+    {
+      "country": "JPN",
+      "geometry": "official-karafuto-map-1924",
+      "from": "1924-04-01",
+      "to": "1924-12-25",
+      "startBasis": "The 1924 map incorporates the administrative revisions effective 1 April 1924.",
+      "startBasisJp": "1924年4月1日施行の行政区画改定を反映する官製図を使っています。",
+      "endBasis": "This version ends at the 25 December 1924 administrative reorganization. Some units and boundaries continued after the organizational change.",
+      "endBasisJp": "1924年12月25日の編制改定をこの地図の表示区間の終端にしています。改定後も存続した単位と境界があります。",
+      "id": "JPN:Karafuto:Tomarioru:subprefecture",
+      "names": {
+        "en": "Tomarioru Subprefecture",
+        "ja": "泊居支庁"
+      },
+      "level": 5,
+      "source": "district:JPN-karafuto-tomarioru-subprefecture",
+      "features": [
+        "泊居郡",
+        "久春内郡"
+      ],
+      "note": "Jurisdiction comprises Tomarioru, Kushunnai. The mainland is a traced and georeferenced historical map, with an independent coastal RMS of 1.73 km and a maximum of 6.10 km.",
+      "noteJp": "泊居郡・久春内郡を管轄します。本島は当時の官製図を転記し現代座標へ照合した概略です。独立海岸照合のRMSは1.73 km、最大差は6.10 kmです。",
+      "evidence": [
+        {
+          "title": "Karafuto Agency foldout 231–232, Taishō 14 Karafuto chōchi yōran, National Archives of Japan reference ヨ292-0104",
+          "titleJp": "樺太庁『樺太要覧』大正14年版、巻末「樺太全圖」北・南図、国立公文書館ヨ292-0104",
+          "url": "https://www.digital.archives.go.jp/item/1228954"
+        },
+        {
+          "title": "Karafuto Agency, 1923 administrative map and subprefecture jurisdiction register, Takushoku University",
+          "titleJp": "樺太庁『樺太廳治要覽』大正12年版、行政区画図と支庁管轄表（拓殖大学）",
+          "url": "https://opac.lib.takushoku-u.ac.jp/kyugaichi/htmls/pages/krf_map.html"
+        },
+        {
+          "title": "JACAR, organizational chronology of the Karafuto Agency",
+          "titleJp": "アジア歴史資料センター「樺太庁の組織変遷」",
+          "url": "https://www.jacar.go.jp/exhibition/glossary/gaichitonaichi/table/transition4-1.html"
+        },
+        {
+          "title": "Karafuto Agency notices 209–212, effective 25 December 1924, Official Gazette no. 3724, pp. 472–473",
+          "titleJp": "樺太庁告示第209–212号、1924年12月25日施行（官報第3724号、472–473頁）",
+          "url": "https://dl.ndl.go.jp/pid/2955872/1/3"
+        }
+      ]
+    },
+    {
+      "country": "JPN",
+      "geometry": "official-karafuto-map-1924",
+      "from": "1924-04-01",
+      "to": "1924-12-25",
+      "startBasis": "The 1924 map incorporates the administrative revisions effective 1 April 1924.",
+      "startBasisJp": "1924年4月1日施行の行政区画改定を反映する官製図を使っています。",
+      "endBasis": "This version ends at the 25 December 1924 administrative reorganization. Some units and boundaries continued after the organizational change.",
+      "endBasisJp": "1924年12月25日の編制改定をこの地図の表示区間の終端にしています。改定後も存続した単位と境界があります。",
+      "id": "JPN:Karafuto:Tomarioru:county",
+      "names": {
+        "en": "Tomarioru District",
+        "ja": "泊居郡"
+      },
+      "level": 6,
+      "source": "district:JPN-karafuto-tomarioru-county",
+      "feature": "泊居郡",
+      "note": "Within the Tomarioru Subprefecture. The mainland is a traced and georeferenced historical map, with an independent coastal RMS of 1.73 km and a maximum of 6.10 km.",
+      "noteJp": "泊居支庁の管内です。本島は当時の官製図を転記し現代座標へ照合した概略です。独立海岸照合のRMSは1.73 km、最大差は6.10 kmです。",
+      "evidence": [
+        {
+          "title": "Karafuto Agency foldout 231–232, Taishō 14 Karafuto chōchi yōran, National Archives of Japan reference ヨ292-0104",
+          "titleJp": "樺太庁『樺太要覧』大正14年版、巻末「樺太全圖」北・南図、国立公文書館ヨ292-0104",
+          "url": "https://www.digital.archives.go.jp/item/1228954"
+        },
+        {
+          "title": "Karafuto Agency Legal Compendium, county areas and the amendments to Gazette notice no. 31, pp. 1–2",
+          "titleJp": "樺太庁『樺太廳法規』中巻、郡の名称及区域と第31号の改定（1–2頁）",
+          "url": "https://dl.ndl.go.jp/pid/1445880/1/9"
+        },
+        {
+          "title": "Karafuto Agency Legal Compendium, county areas and municipal jurisdictions, p. 2",
+          "titleJp": "樺太庁『樺太廳法規』中巻、郡の区域と町村の名称及区域（2頁）",
+          "url": "https://dl.ndl.go.jp/pid/1445880/1/10"
+        },
+        {
+          "title": "Karafuto Agency, 1923 administrative map and subprefecture jurisdiction register, Takushoku University",
+          "titleJp": "樺太庁『樺太廳治要覽』大正12年版、行政区画図と支庁管轄表（拓殖大学）",
+          "url": "https://opac.lib.takushoku-u.ac.jp/kyugaichi/htmls/pages/krf_map.html"
+        },
+        {
+          "title": "Karafuto Agency notices 209–212, effective 25 December 1924, Official Gazette no. 3724, pp. 472–473",
+          "titleJp": "樺太庁告示第209–212号、1924年12月25日施行（官報第3724号、472–473頁）",
+          "url": "https://dl.ndl.go.jp/pid/2955872/1/3"
+        }
+      ]
+    },
+    {
+      "country": "JPN",
+      "geometry": "official-karafuto-map-1924",
+      "from": "1924-04-01",
+      "to": "1924-12-25",
+      "startBasis": "The 1924 map incorporates the administrative revisions effective 1 April 1924.",
+      "startBasisJp": "1924年4月1日施行の行政区画改定を反映する官製図を使っています。",
+      "endBasis": "This version ends at the 25 December 1924 administrative reorganization. Some units and boundaries continued after the organizational change.",
+      "endBasisJp": "1924年12月25日の編制改定をこの地図の表示区間の終端にしています。改定後も存続した単位と境界があります。",
+      "id": "JPN:Karafuto:Kushunnai:county",
+      "names": {
+        "en": "Kushunnai District",
+        "ja": "久春内郡"
+      },
+      "level": 6,
+      "source": "district:JPN-karafuto-kushunnai-county",
+      "feature": "久春内郡",
+      "note": "Within the Tomarioru Subprefecture. The mainland is a traced and georeferenced historical map, with an independent coastal RMS of 1.73 km and a maximum of 6.10 km.",
+      "noteJp": "泊居支庁の管内です。本島は当時の官製図を転記し現代座標へ照合した概略です。独立海岸照合のRMSは1.73 km、最大差は6.10 kmです。",
+      "evidence": [
+        {
+          "title": "Karafuto Agency foldout 231–232, Taishō 14 Karafuto chōchi yōran, National Archives of Japan reference ヨ292-0104",
+          "titleJp": "樺太庁『樺太要覧』大正14年版、巻末「樺太全圖」北・南図、国立公文書館ヨ292-0104",
+          "url": "https://www.digital.archives.go.jp/item/1228954"
+        },
+        {
+          "title": "Karafuto Agency Legal Compendium, county areas and the amendments to Gazette notice no. 31, pp. 1–2",
+          "titleJp": "樺太庁『樺太廳法規』中巻、郡の名称及区域と第31号の改定（1–2頁）",
+          "url": "https://dl.ndl.go.jp/pid/1445880/1/9"
+        },
+        {
+          "title": "Karafuto Agency Legal Compendium, county areas and municipal jurisdictions, p. 2",
+          "titleJp": "樺太庁『樺太廳法規』中巻、郡の区域と町村の名称及区域（2頁）",
+          "url": "https://dl.ndl.go.jp/pid/1445880/1/10"
+        },
+        {
+          "title": "Karafuto Agency, 1923 administrative map and subprefecture jurisdiction register, Takushoku University",
+          "titleJp": "樺太庁『樺太廳治要覽』大正12年版、行政区画図と支庁管轄表（拓殖大学）",
+          "url": "https://opac.lib.takushoku-u.ac.jp/kyugaichi/htmls/pages/krf_map.html"
+        },
+        {
+          "title": "Karafuto Agency notices 209–212, effective 25 December 1924, Official Gazette no. 3724, pp. 472–473",
+          "titleJp": "樺太庁告示第209–212号、1924年12月25日施行（官報第3724号、472–473頁）",
+          "url": "https://dl.ndl.go.jp/pid/2955872/1/3"
+        }
+      ]
+    },
+    {
+      "country": "JPN",
+      "geometry": "official-karafuto-map-1924",
+      "from": "1924-04-01",
+      "to": "1924-12-25",
+      "startBasis": "The 1924 map incorporates the administrative revisions effective 1 April 1924.",
+      "startBasisJp": "1924年4月1日施行の行政区画改定を反映する官製図を使っています。",
+      "endBasis": "This version ends at the 25 December 1924 administrative reorganization. Some units and boundaries continued after the organizational change.",
+      "endBasisJp": "1924年12月25日の編制改定をこの地図の表示区間の終端にしています。改定後も存続した単位と境界があります。",
+      "id": "JPN:Karafuto:Ushiro:subprefecture",
+      "names": {
+        "en": "Ushiro Subprefecture",
+        "ja": "鵜城支庁"
+      },
+      "level": 5,
+      "source": "district:JPN-karafuto-ushiro-subprefecture",
+      "features": [
+        "鵜城郡",
+        "名好郡"
+      ],
+      "note": "Jurisdiction comprises Ushiro, Nayoshi. The mainland is a traced and georeferenced historical map, with an independent coastal RMS of 1.73 km and a maximum of 6.10 km.",
+      "noteJp": "鵜城郡・名好郡を管轄します。本島は当時の官製図を転記し現代座標へ照合した概略です。独立海岸照合のRMSは1.73 km、最大差は6.10 kmです。",
+      "evidence": [
+        {
+          "title": "Karafuto Agency foldout 231–232, Taishō 14 Karafuto chōchi yōran, National Archives of Japan reference ヨ292-0104",
+          "titleJp": "樺太庁『樺太要覧』大正14年版、巻末「樺太全圖」北・南図、国立公文書館ヨ292-0104",
+          "url": "https://www.digital.archives.go.jp/item/1228954"
+        },
+        {
+          "title": "Karafuto Agency, 1923 administrative map and subprefecture jurisdiction register, Takushoku University",
+          "titleJp": "樺太庁『樺太廳治要覽』大正12年版、行政区画図と支庁管轄表（拓殖大学）",
+          "url": "https://opac.lib.takushoku-u.ac.jp/kyugaichi/htmls/pages/krf_map.html"
+        },
+        {
+          "title": "JACAR, organizational chronology of the Karafuto Agency",
+          "titleJp": "アジア歴史資料センター「樺太庁の組織変遷」",
+          "url": "https://www.jacar.go.jp/exhibition/glossary/gaichitonaichi/table/transition4-1.html"
+        },
+        {
+          "title": "Karafuto Agency notices 209–212, effective 25 December 1924, Official Gazette no. 3724, pp. 472–473",
+          "titleJp": "樺太庁告示第209–212号、1924年12月25日施行（官報第3724号、472–473頁）",
+          "url": "https://dl.ndl.go.jp/pid/2955872/1/3"
+        }
+      ]
+    },
+    {
+      "country": "JPN",
+      "geometry": "official-karafuto-map-1924",
+      "from": "1924-04-01",
+      "to": "1924-12-25",
+      "startBasis": "The 1924 map incorporates the administrative revisions effective 1 April 1924.",
+      "startBasisJp": "1924年4月1日施行の行政区画改定を反映する官製図を使っています。",
+      "endBasis": "This version ends at the 25 December 1924 administrative reorganization. Some units and boundaries continued after the organizational change.",
+      "endBasisJp": "1924年12月25日の編制改定をこの地図の表示区間の終端にしています。改定後も存続した単位と境界があります。",
+      "id": "JPN:Karafuto:Ushiro:county",
+      "names": {
+        "en": "Ushiro District",
+        "ja": "鵜城郡"
+      },
+      "level": 6,
+      "source": "district:JPN-karafuto-ushiro-county",
+      "feature": "鵜城郡",
+      "note": "Within the Ushiro Subprefecture. The mainland is a traced and georeferenced historical map, with an independent coastal RMS of 1.73 km and a maximum of 6.10 km.",
+      "noteJp": "鵜城支庁の管内です。本島は当時の官製図を転記し現代座標へ照合した概略です。独立海岸照合のRMSは1.73 km、最大差は6.10 kmです。",
+      "evidence": [
+        {
+          "title": "Karafuto Agency foldout 231–232, Taishō 14 Karafuto chōchi yōran, National Archives of Japan reference ヨ292-0104",
+          "titleJp": "樺太庁『樺太要覧』大正14年版、巻末「樺太全圖」北・南図、国立公文書館ヨ292-0104",
+          "url": "https://www.digital.archives.go.jp/item/1228954"
+        },
+        {
+          "title": "Karafuto Agency Legal Compendium, county areas and the amendments to Gazette notice no. 31, pp. 1–2",
+          "titleJp": "樺太庁『樺太廳法規』中巻、郡の名称及区域と第31号の改定（1–2頁）",
+          "url": "https://dl.ndl.go.jp/pid/1445880/1/9"
+        },
+        {
+          "title": "Karafuto Agency Legal Compendium, county areas and municipal jurisdictions, p. 2",
+          "titleJp": "樺太庁『樺太廳法規』中巻、郡の区域と町村の名称及区域（2頁）",
+          "url": "https://dl.ndl.go.jp/pid/1445880/1/10"
+        },
+        {
+          "title": "Karafuto Agency, 1923 administrative map and subprefecture jurisdiction register, Takushoku University",
+          "titleJp": "樺太庁『樺太廳治要覽』大正12年版、行政区画図と支庁管轄表（拓殖大学）",
+          "url": "https://opac.lib.takushoku-u.ac.jp/kyugaichi/htmls/pages/krf_map.html"
+        },
+        {
+          "title": "Karafuto Agency notices 209–212, effective 25 December 1924, Official Gazette no. 3724, pp. 472–473",
+          "titleJp": "樺太庁告示第209–212号、1924年12月25日施行（官報第3724号、472–473頁）",
+          "url": "https://dl.ndl.go.jp/pid/2955872/1/3"
+        }
+      ]
+    },
+    {
+      "country": "JPN",
+      "geometry": "official-karafuto-map-1924",
+      "from": "1924-04-01",
+      "to": "1924-12-25",
+      "startBasis": "The 1924 map incorporates the administrative revisions effective 1 April 1924.",
+      "startBasisJp": "1924年4月1日施行の行政区画改定を反映する官製図を使っています。",
+      "endBasis": "This version ends at the 25 December 1924 administrative reorganization. Some units and boundaries continued after the organizational change.",
+      "endBasisJp": "1924年12月25日の編制改定をこの地図の表示区間の終端にしています。改定後も存続した単位と境界があります。",
+      "id": "JPN:Karafuto:Nayoshi:county",
+      "names": {
+        "en": "Nayoshi District",
+        "ja": "名好郡"
+      },
+      "level": 6,
+      "source": "district:JPN-karafuto-nayoshi-county",
+      "feature": "名好郡",
+      "note": "Within the Ushiro Subprefecture. The mainland is a traced and georeferenced historical map, with an independent coastal RMS of 1.73 km and a maximum of 6.10 km.",
+      "noteJp": "鵜城支庁の管内です。本島は当時の官製図を転記し現代座標へ照合した概略です。独立海岸照合のRMSは1.73 km、最大差は6.10 kmです。",
+      "evidence": [
+        {
+          "title": "Karafuto Agency foldout 231–232, Taishō 14 Karafuto chōchi yōran, National Archives of Japan reference ヨ292-0104",
+          "titleJp": "樺太庁『樺太要覧』大正14年版、巻末「樺太全圖」北・南図、国立公文書館ヨ292-0104",
+          "url": "https://www.digital.archives.go.jp/item/1228954"
+        },
+        {
+          "title": "Karafuto Agency Legal Compendium, county areas and the amendments to Gazette notice no. 31, pp. 1–2",
+          "titleJp": "樺太庁『樺太廳法規』中巻、郡の名称及区域と第31号の改定（1–2頁）",
+          "url": "https://dl.ndl.go.jp/pid/1445880/1/9"
+        },
+        {
+          "title": "Karafuto Agency Legal Compendium, county areas and municipal jurisdictions, p. 2",
+          "titleJp": "樺太庁『樺太廳法規』中巻、郡の区域と町村の名称及区域（2頁）",
+          "url": "https://dl.ndl.go.jp/pid/1445880/1/10"
+        },
+        {
+          "title": "Karafuto Agency, 1923 administrative map and subprefecture jurisdiction register, Takushoku University",
+          "titleJp": "樺太庁『樺太廳治要覽』大正12年版、行政区画図と支庁管轄表（拓殖大学）",
+          "url": "https://opac.lib.takushoku-u.ac.jp/kyugaichi/htmls/pages/krf_map.html"
+        },
+        {
+          "title": "Karafuto Agency notices 209–212, effective 25 December 1924, Official Gazette no. 3724, pp. 472–473",
+          "titleJp": "樺太庁告示第209–212号、1924年12月25日施行（官報第3724号、472–473頁）",
+          "url": "https://dl.ndl.go.jp/pid/2955872/1/3"
+        }
+      ]
+    },
+    {
+      "country": "JPN",
+      "geometry": "official-karafuto-map-1924",
+      "from": "1924-04-01",
+      "to": "1924-12-25",
+      "startBasis": "The 1924 map incorporates the administrative revisions effective 1 April 1924.",
+      "startBasisJp": "1924年4月1日施行の行政区画改定を反映する官製図を使っています。",
+      "endBasis": "This version ends at the 25 December 1924 administrative reorganization. Some units and boundaries continued after the organizational change.",
+      "endBasisJp": "1924年12月25日の編制改定をこの地図の表示区間の終端にしています。改定後も存続した単位と境界があります。",
+      "id": "JPN:Karafuto:Motodomari:subprefecture",
+      "names": {
+        "en": "Motodomari Subprefecture",
+        "ja": "元泊支庁"
+      },
+      "level": 5,
+      "source": "district:JPN-karafuto-motodomari-subprefecture",
+      "features": [
+        "元泊郡"
+      ],
+      "note": "Jurisdiction comprises Motodomari. The mainland is a traced and georeferenced historical map, with an independent coastal RMS of 1.73 km and a maximum of 6.10 km.",
+      "noteJp": "元泊郡を管轄します。本島は当時の官製図を転記し現代座標へ照合した概略です。独立海岸照合のRMSは1.73 km、最大差は6.10 kmです。",
+      "evidence": [
+        {
+          "title": "Karafuto Agency foldout 231–232, Taishō 14 Karafuto chōchi yōran, National Archives of Japan reference ヨ292-0104",
+          "titleJp": "樺太庁『樺太要覧』大正14年版、巻末「樺太全圖」北・南図、国立公文書館ヨ292-0104",
+          "url": "https://www.digital.archives.go.jp/item/1228954"
+        },
+        {
+          "title": "Karafuto Agency, 1923 administrative map and subprefecture jurisdiction register, Takushoku University",
+          "titleJp": "樺太庁『樺太廳治要覽』大正12年版、行政区画図と支庁管轄表（拓殖大学）",
+          "url": "https://opac.lib.takushoku-u.ac.jp/kyugaichi/htmls/pages/krf_map.html"
+        },
+        {
+          "title": "JACAR, organizational chronology of the Karafuto Agency",
+          "titleJp": "アジア歴史資料センター「樺太庁の組織変遷」",
+          "url": "https://www.jacar.go.jp/exhibition/glossary/gaichitonaichi/table/transition4-1.html"
+        },
+        {
+          "title": "Karafuto Agency notices 209–212, effective 25 December 1924, Official Gazette no. 3724, pp. 472–473",
+          "titleJp": "樺太庁告示第209–212号、1924年12月25日施行（官報第3724号、472–473頁）",
+          "url": "https://dl.ndl.go.jp/pid/2955872/1/3"
+        }
+      ]
+    },
+    {
+      "country": "JPN",
+      "geometry": "official-karafuto-map-1924",
+      "from": "1924-04-01",
+      "to": "1924-12-25",
+      "startBasis": "The 1924 map incorporates the administrative revisions effective 1 April 1924.",
+      "startBasisJp": "1924年4月1日施行の行政区画改定を反映する官製図を使っています。",
+      "endBasis": "This version ends at the 25 December 1924 administrative reorganization. Some units and boundaries continued after the organizational change.",
+      "endBasisJp": "1924年12月25日の編制改定をこの地図の表示区間の終端にしています。改定後も存続した単位と境界があります。",
+      "id": "JPN:Karafuto:Motodomari:county",
+      "names": {
+        "en": "Motodomari District",
+        "ja": "元泊郡"
+      },
+      "level": 6,
+      "source": "district:JPN-karafuto-motodomari-county",
+      "feature": "元泊郡",
+      "note": "Within the Motodomari Subprefecture. The mainland is a traced and georeferenced historical map, with an independent coastal RMS of 1.73 km and a maximum of 6.10 km.",
+      "noteJp": "元泊支庁の管内です。本島は当時の官製図を転記し現代座標へ照合した概略です。独立海岸照合のRMSは1.73 km、最大差は6.10 kmです。",
+      "evidence": [
+        {
+          "title": "Karafuto Agency foldout 231–232, Taishō 14 Karafuto chōchi yōran, National Archives of Japan reference ヨ292-0104",
+          "titleJp": "樺太庁『樺太要覧』大正14年版、巻末「樺太全圖」北・南図、国立公文書館ヨ292-0104",
+          "url": "https://www.digital.archives.go.jp/item/1228954"
+        },
+        {
+          "title": "Karafuto Agency Legal Compendium, county areas and the amendments to Gazette notice no. 31, pp. 1–2",
+          "titleJp": "樺太庁『樺太廳法規』中巻、郡の名称及区域と第31号の改定（1–2頁）",
+          "url": "https://dl.ndl.go.jp/pid/1445880/1/9"
+        },
+        {
+          "title": "Karafuto Agency Legal Compendium, county areas and municipal jurisdictions, p. 2",
+          "titleJp": "樺太庁『樺太廳法規』中巻、郡の区域と町村の名称及区域（2頁）",
+          "url": "https://dl.ndl.go.jp/pid/1445880/1/10"
+        },
+        {
+          "title": "Karafuto Agency, 1923 administrative map and subprefecture jurisdiction register, Takushoku University",
+          "titleJp": "樺太庁『樺太廳治要覽』大正12年版、行政区画図と支庁管轄表（拓殖大学）",
+          "url": "https://opac.lib.takushoku-u.ac.jp/kyugaichi/htmls/pages/krf_map.html"
+        },
+        {
+          "title": "Karafuto Agency notices 209–212, effective 25 December 1924, Official Gazette no. 3724, pp. 472–473",
+          "titleJp": "樺太庁告示第209–212号、1924年12月25日施行（官報第3724号、472–473頁）",
+          "url": "https://dl.ndl.go.jp/pid/2955872/1/3"
+        }
+      ]
+    },
+    {
+      "country": "JPN",
+      "geometry": "official-karafuto-map-1924",
+      "from": "1924-04-01",
+      "to": "1924-12-25",
+      "startBasis": "The 1924 map incorporates the administrative revisions effective 1 April 1924.",
+      "startBasisJp": "1924年4月1日施行の行政区画改定を反映する官製図を使っています。",
+      "endBasis": "This version ends at the 25 December 1924 administrative reorganization. Some units and boundaries continued after the organizational change.",
+      "endBasisJp": "1924年12月25日の編制改定をこの地図の表示区間の終端にしています。改定後も存続した単位と境界があります。",
+      "id": "JPN:Karafuto:Shisuka:subprefecture",
+      "names": {
+        "en": "Shisuka Subprefecture",
+        "ja": "敷香支庁"
+      },
+      "level": 5,
+      "source": "district:JPN-karafuto-shisuka-subprefecture",
+      "features": [
+        "敷香郡",
+        "散江郡"
+      ],
+      "note": "Jurisdiction comprises Shisuka, Chirie. The mainland is a traced and georeferenced historical map, with an independent coastal RMS of 1.73 km and a maximum of 6.10 km.",
+      "noteJp": "敷香郡・散江郡を管轄します。本島は当時の官製図を転記し現代座標へ照合した概略です。独立海岸照合のRMSは1.73 km、最大差は6.10 kmです。",
+      "evidence": [
+        {
+          "title": "Karafuto Agency foldout 231–232, Taishō 14 Karafuto chōchi yōran, National Archives of Japan reference ヨ292-0104",
+          "titleJp": "樺太庁『樺太要覧』大正14年版、巻末「樺太全圖」北・南図、国立公文書館ヨ292-0104",
+          "url": "https://www.digital.archives.go.jp/item/1228954"
+        },
+        {
+          "title": "Karafuto Agency, 1923 administrative map and subprefecture jurisdiction register, Takushoku University",
+          "titleJp": "樺太庁『樺太廳治要覽』大正12年版、行政区画図と支庁管轄表（拓殖大学）",
+          "url": "https://opac.lib.takushoku-u.ac.jp/kyugaichi/htmls/pages/krf_map.html"
+        },
+        {
+          "title": "JACAR, organizational chronology of the Karafuto Agency",
+          "titleJp": "アジア歴史資料センター「樺太庁の組織変遷」",
+          "url": "https://www.jacar.go.jp/exhibition/glossary/gaichitonaichi/table/transition4-1.html"
+        },
+        {
+          "title": "Karafuto Agency notices 209–212, effective 25 December 1924, Official Gazette no. 3724, pp. 472–473",
+          "titleJp": "樺太庁告示第209–212号、1924年12月25日施行（官報第3724号、472–473頁）",
+          "url": "https://dl.ndl.go.jp/pid/2955872/1/3"
+        }
+      ]
+    },
+    {
+      "country": "JPN",
+      "geometry": "official-karafuto-map-1924",
+      "from": "1924-04-01",
+      "to": "1924-12-25",
+      "startBasis": "The 1924 map incorporates the administrative revisions effective 1 April 1924.",
+      "startBasisJp": "1924年4月1日施行の行政区画改定を反映する官製図を使っています。",
+      "endBasis": "This version ends at the 25 December 1924 administrative reorganization. Some units and boundaries continued after the organizational change.",
+      "endBasisJp": "1924年12月25日の編制改定をこの地図の表示区間の終端にしています。改定後も存続した単位と境界があります。",
+      "id": "JPN:Karafuto:Shisuka:county",
+      "names": {
+        "en": "Shisuka District",
+        "ja": "敷香郡"
+      },
+      "level": 6,
+      "source": "district:JPN-karafuto-shisuka-county",
+      "feature": "敷香郡",
+      "note": "Within the Shisuka Subprefecture. The mainland is a traced and georeferenced historical map, with an independent coastal RMS of 1.73 km and a maximum of 6.10 km.",
+      "noteJp": "敷香支庁の管内です。本島は当時の官製図を転記し現代座標へ照合した概略です。独立海岸照合のRMSは1.73 km、最大差は6.10 kmです。",
+      "evidence": [
+        {
+          "title": "Karafuto Agency foldout 231–232, Taishō 14 Karafuto chōchi yōran, National Archives of Japan reference ヨ292-0104",
+          "titleJp": "樺太庁『樺太要覧』大正14年版、巻末「樺太全圖」北・南図、国立公文書館ヨ292-0104",
+          "url": "https://www.digital.archives.go.jp/item/1228954"
+        },
+        {
+          "title": "Karafuto Agency Legal Compendium, county areas and the amendments to Gazette notice no. 31, pp. 1–2",
+          "titleJp": "樺太庁『樺太廳法規』中巻、郡の名称及区域と第31号の改定（1–2頁）",
+          "url": "https://dl.ndl.go.jp/pid/1445880/1/9"
+        },
+        {
+          "title": "Karafuto Agency Legal Compendium, county areas and municipal jurisdictions, p. 2",
+          "titleJp": "樺太庁『樺太廳法規』中巻、郡の区域と町村の名称及区域（2頁）",
+          "url": "https://dl.ndl.go.jp/pid/1445880/1/10"
+        },
+        {
+          "title": "Karafuto Agency, 1923 administrative map and subprefecture jurisdiction register, Takushoku University",
+          "titleJp": "樺太庁『樺太廳治要覽』大正12年版、行政区画図と支庁管轄表（拓殖大学）",
+          "url": "https://opac.lib.takushoku-u.ac.jp/kyugaichi/htmls/pages/krf_map.html"
+        },
+        {
+          "title": "Karafuto Agency notices 209–212, effective 25 December 1924, Official Gazette no. 3724, pp. 472–473",
+          "titleJp": "樺太庁告示第209–212号、1924年12月25日施行（官報第3724号、472–473頁）",
+          "url": "https://dl.ndl.go.jp/pid/2955872/1/3"
+        }
+      ]
+    },
+    {
+      "country": "JPN",
+      "geometry": "official-karafuto-map-1924",
+      "from": "1924-04-01",
+      "to": "1924-12-25",
+      "startBasis": "The 1924 map incorporates the administrative revisions effective 1 April 1924.",
+      "startBasisJp": "1924年4月1日施行の行政区画改定を反映する官製図を使っています。",
+      "endBasis": "This version ends at the 25 December 1924 administrative reorganization. Some units and boundaries continued after the organizational change.",
+      "endBasisJp": "1924年12月25日の編制改定をこの地図の表示区間の終端にしています。改定後も存続した単位と境界があります。",
+      "id": "JPN:Karafuto:Chirie:county",
+      "names": {
+        "en": "Chirie District",
+        "ja": "散江郡"
+      },
+      "level": 6,
+      "source": "district:JPN-karafuto-chirie-county",
+      "feature": "散江郡",
+      "note": "Within the Shisuka Subprefecture. The county includes Robben Island (Kaihyō-tō). The mainland is a traced and georeferenced historical map, with an independent coastal RMS of 1.73 km and a maximum of 6.10 km.",
+      "noteJp": "敷香支庁の管内です。海豹島を含みます。本島は当時の官製図を転記し現代座標へ照合した概略です。独立海岸照合のRMSは1.73 km、最大差は6.10 kmです。",
+      "evidence": [
+        {
+          "title": "Karafuto Agency foldout 231–232, Taishō 14 Karafuto chōchi yōran, National Archives of Japan reference ヨ292-0104",
+          "titleJp": "樺太庁『樺太要覧』大正14年版、巻末「樺太全圖」北・南図、国立公文書館ヨ292-0104",
+          "url": "https://www.digital.archives.go.jp/item/1228954"
+        },
+        {
+          "title": "Karafuto Agency Legal Compendium, county areas and the amendments to Gazette notice no. 31, pp. 1–2",
+          "titleJp": "樺太庁『樺太廳法規』中巻、郡の名称及区域と第31号の改定（1–2頁）",
+          "url": "https://dl.ndl.go.jp/pid/1445880/1/9"
+        },
+        {
+          "title": "Karafuto Agency Legal Compendium, county areas and municipal jurisdictions, p. 2",
+          "titleJp": "樺太庁『樺太廳法規』中巻、郡の区域と町村の名称及区域（2頁）",
+          "url": "https://dl.ndl.go.jp/pid/1445880/1/10"
+        },
+        {
+          "title": "Karafuto Agency, 1923 administrative map and subprefecture jurisdiction register, Takushoku University",
+          "titleJp": "樺太庁『樺太廳治要覽』大正12年版、行政区画図と支庁管轄表（拓殖大学）",
+          "url": "https://opac.lib.takushoku-u.ac.jp/kyugaichi/htmls/pages/krf_map.html"
+        },
+        {
+          "title": "Karafuto Agency notices 209–212, effective 25 December 1924, Official Gazette no. 3724, pp. 472–473",
+          "titleJp": "樺太庁告示第209–212号、1924年12月25日施行（官報第3724号、472–473頁）",
+          "url": "https://dl.ndl.go.jp/pid/2955872/1/3"
+        }
+      ]
+    },
+    {
+      "country": "JPN",
+      "geometry": "official-karafuto-map-1924",
+      "from": "1924-04-01",
+      "to": "1924-12-25",
+      "startBasis": "The 1924 map incorporates the administrative revisions effective 1 April 1924.",
+      "startBasisJp": "1924年4月1日施行の行政区画改定を反映する官製図を使っています。",
+      "endBasis": "This version ends at the 25 December 1924 administrative reorganization. Some units and boundaries continued after the organizational change.",
+      "endBasisJp": "1924年12月25日の編制改定をこの地図の表示区間の終端にしています。改定後も存続した単位と境界があります。",
+      "id": "JPN:Karafuto:Tomunai:village",
+      "names": {
+        "en": "Tomunai Village",
+        "ja": "富内村"
+      },
+      "level": 7,
+      "source": "district:JPN-karafuto-tomunai-village",
+      "feature": "富內郡",
+      "boundaryFrom": "JPN:Karafuto:Tomunai:county",
+      "note": "The municipal proclamation assigns the whole county to this village. The mainland is a traced and georeferenced historical map, with an independent coastal RMS of 1.73 km and a maximum of 6.10 km.",
+      "noteJp": "町村区域の告示で、富內郡一円をこの村の区域に定めています。本島は当時の官製図を転記し現代座標へ照合した概略です。独立海岸照合のRMSは1.73 km、最大差は6.10 kmです。",
+      "evidence": [
+        {
+          "title": "Karafuto Agency, notice no. 38, name and extent of each municipality, 30 March 1923",
+          "titleJp": "樺太庁告示第38号「町村ノ名稱及區域」大正12年3月30日（『樺太廳法規』中巻）",
+          "url": "https://dl.ndl.go.jp/api/iiif/1445880/R0000010/pct:55,50,33,37/1700,/0/default.jpg"
+        },
+        {
+          "title": "Karafuto Agency, Taishō 15 official yearbook, municipal government",
+          "titleJp": "樺太庁『樺太要覧』大正15年版「自治行政」、町村制の全管内施行",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/0/01/NDL935806_%E6%A8%BA%E5%A4%AA%E8%A6%A7_%E5%A4%A7%E6%AD%A315%E5%B9%B4_part1.pdf#page=69"
+        },
+        {
+          "title": "Karafuto Agency foldout 231–232, Taishō 14 Karafuto chōchi yōran, National Archives of Japan reference ヨ292-0104",
+          "titleJp": "樺太庁『樺太要覧』大正14年版、巻末「樺太全圖」北・南図、国立公文書館ヨ292-0104",
+          "url": "https://www.digital.archives.go.jp/item/1228954"
+        },
+        {
+          "title": "Karafuto Agency Legal Compendium, county areas and municipal jurisdictions, p. 2",
+          "titleJp": "樺太庁『樺太廳法規』中巻、郡の区域と町村の名称及区域（2頁）",
+          "url": "https://dl.ndl.go.jp/pid/1445880/1/10"
+        },
+        {
+          "title": "Karafuto Agency notices 209–212, effective 25 December 1924, Official Gazette no. 3724, pp. 472–473",
+          "titleJp": "樺太庁告示第209–212号、1924年12月25日施行（官報第3724号、472–473頁）",
+          "url": "https://dl.ndl.go.jp/pid/2955872/1/3"
+        }
+      ]
+    },
+    {
+      "country": "JPN",
+      "geometry": "official-karafuto-map-1924",
+      "from": "1924-04-01",
+      "to": "1924-12-25",
+      "startBasis": "The 1924 map incorporates the administrative revisions effective 1 April 1924.",
+      "startBasisJp": "1924年4月1日施行の行政区画改定を反映する官製図を使っています。",
+      "endBasis": "This version ends at the 25 December 1924 administrative reorganization. Some units and boundaries continued after the organizational change.",
+      "endBasisJp": "1924年12月25日の編制改定をこの地図の表示区間の終端にしています。改定後も存続した単位と境界があります。",
+      "id": "JPN:Karafuto:Ushiro:village",
+      "names": {
+        "en": "Ushiro Village",
+        "ja": "鵜城村"
+      },
+      "level": 7,
+      "source": "district:JPN-karafuto-ushiro-village",
+      "feature": "鵜城郡",
+      "boundaryFrom": "JPN:Karafuto:Ushiro:county",
+      "note": "The municipal proclamation assigns the whole county to this village. The mainland is a traced and georeferenced historical map, with an independent coastal RMS of 1.73 km and a maximum of 6.10 km.",
+      "noteJp": "町村区域の告示で、鵜城郡一円をこの村の区域に定めています。本島は当時の官製図を転記し現代座標へ照合した概略です。独立海岸照合のRMSは1.73 km、最大差は6.10 kmです。",
+      "evidence": [
+        {
+          "title": "Karafuto Agency, notice no. 38, name and extent of each municipality, 30 March 1923",
+          "titleJp": "樺太庁告示第38号「町村ノ名稱及區域」大正12年3月30日（『樺太廳法規』中巻）",
+          "url": "https://dl.ndl.go.jp/api/iiif/1445880/R0000010/pct:16,50,34,39/1700,/0/default.jpg"
+        },
+        {
+          "title": "Karafuto Agency, Taishō 15 official yearbook, municipal government",
+          "titleJp": "樺太庁『樺太要覧』大正15年版「自治行政」、町村制の全管内施行",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/0/01/NDL935806_%E6%A8%BA%E5%A4%AA%E8%A6%A7_%E5%A4%A7%E6%AD%A315%E5%B9%B4_part1.pdf#page=69"
+        },
+        {
+          "title": "Karafuto Agency foldout 231–232, Taishō 14 Karafuto chōchi yōran, National Archives of Japan reference ヨ292-0104",
+          "titleJp": "樺太庁『樺太要覧』大正14年版、巻末「樺太全圖」北・南図、国立公文書館ヨ292-0104",
+          "url": "https://www.digital.archives.go.jp/item/1228954"
+        },
+        {
+          "title": "Karafuto Agency Legal Compendium, county areas and municipal jurisdictions, p. 2",
+          "titleJp": "樺太庁『樺太廳法規』中巻、郡の区域と町村の名称及区域（2頁）",
+          "url": "https://dl.ndl.go.jp/pid/1445880/1/10"
+        },
+        {
+          "title": "Karafuto Agency notices 209–212, effective 25 December 1924, Official Gazette no. 3724, pp. 472–473",
+          "titleJp": "樺太庁告示第209–212号、1924年12月25日施行（官報第3724号、472–473頁）",
+          "url": "https://dl.ndl.go.jp/pid/2955872/1/3"
+        }
+      ]
+    },
+    {
+      "country": "JPN",
+      "geometry": "official-karafuto-map-1924",
+      "from": "1924-04-01",
+      "to": "1924-12-25",
+      "startBasis": "The 1924 map incorporates the administrative revisions effective 1 April 1924.",
+      "startBasisJp": "1924年4月1日施行の行政区画改定を反映する官製図を使っています。",
+      "endBasis": "This version ends at the 25 December 1924 administrative reorganization. Some units and boundaries continued after the organizational change.",
+      "endBasisJp": "1924年12月25日の編制改定をこの地図の表示区間の終端にしています。改定後も存続した単位と境界があります。",
+      "id": "JPN:Karafuto:Chirie:village",
+      "names": {
+        "en": "Chirie Village",
+        "ja": "散江村"
+      },
+      "level": 7,
+      "source": "district:JPN-karafuto-chirie-village",
+      "feature": "散江郡",
+      "boundaryFrom": "JPN:Karafuto:Chirie:county",
+      "note": "The municipal proclamation assigns the whole county to this village. The mainland is a traced and georeferenced historical map, with an independent coastal RMS of 1.73 km and a maximum of 6.10 km.",
+      "noteJp": "町村区域の告示で、散江郡一円をこの村の区域に定めています。本島は当時の官製図を転記し現代座標へ照合した概略です。独立海岸照合のRMSは1.73 km、最大差は6.10 kmです。",
+      "evidence": [
+        {
+          "title": "Karafuto Agency, notice no. 38, name and extent of each municipality, 30 March 1923",
+          "titleJp": "樺太庁告示第38号「町村ノ名稱及區域」大正12年3月30日（『樺太廳法規』中巻）",
+          "url": "https://dl.ndl.go.jp/api/iiif/1445880/R0000011/pct:55,14,35,38/1700,/0/default.jpg"
+        },
+        {
+          "title": "Karafuto Agency, Taishō 15 official yearbook, municipal government",
+          "titleJp": "樺太庁『樺太要覧』大正15年版「自治行政」、町村制の全管内施行",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/0/01/NDL935806_%E6%A8%BA%E5%A4%AA%E8%A6%A7_%E5%A4%A7%E6%AD%A315%E5%B9%B4_part1.pdf#page=69"
+        },
+        {
+          "title": "Karafuto Agency foldout 231–232, Taishō 14 Karafuto chōchi yōran, National Archives of Japan reference ヨ292-0104",
+          "titleJp": "樺太庁『樺太要覧』大正14年版、巻末「樺太全圖」北・南図、国立公文書館ヨ292-0104",
+          "url": "https://www.digital.archives.go.jp/item/1228954"
+        },
+        {
+          "title": "Karafuto Agency Legal Compendium, county areas and municipal jurisdictions, p. 2",
+          "titleJp": "樺太庁『樺太廳法規』中巻、郡の区域と町村の名称及区域（2頁）",
+          "url": "https://dl.ndl.go.jp/pid/1445880/1/10"
+        },
+        {
+          "title": "Karafuto Agency notices 209–212, effective 25 December 1924, Official Gazette no. 3724, pp. 472–473",
+          "titleJp": "樺太庁告示第209–212号、1924年12月25日施行（官報第3724号、472–473頁）",
+          "url": "https://dl.ndl.go.jp/pid/2955872/1/3"
+        }
+      ]
+    }
+  ]
+}

@@ -2943,7 +2943,7 @@ export function labelPopup(HOST){
       for(const edge of ['start','end']){ const d=dates&&dates[edge];
         if(d&&d.derived&&typeof d.basis==='string'&&d.basis.trim()) basis.push(IntMapLang.t(HOST.lang,
           (edge==='start'?'start':'end')+' derived: '+d.basis,
-          (edge==='start'?'始まり':'終わり')+'は導出: '+d.basis)); }
+          (edge==='start'?'始まり':'終わり')+'は導出: '+(d.basisJp||d.basis))); }
       /* (meiji-lunisolar-dates) A REVIEWED CORRECTION IS SAID BESIDE THE SOURCE'S OWN DATE. The map draws the edge
          from the reviewed day (data/hist-admin-edges.json) while «Source dates» above prints upstream's words — 滋賀県's
          1872-09-28 is the lunisolar 明治5年9月28日, drawn from 1872-10-30 — so the popup says which day it draws. */

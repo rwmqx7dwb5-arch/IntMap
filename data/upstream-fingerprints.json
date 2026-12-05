@@ -1,6 +1,6 @@
 {
  "note": "The last fingerprint of each upstream URL the builders declare (scripts/upstream-change.mjs). Validators are what the SERVER stated; nothing here is a hash of a body or an inferred value. `unobserved` means no run has yet been able to look. A recorded row is the answer of the last time somebody looked, not a claim about today.",
- "generatedAt": "2026-12-04T18:04:43.344Z",
+ "generatedAt": "2026-12-04T20:09:20.100Z",
  "declaredBy": "scripts/upstream-change.mjs",
  "upstreams": {
   "http://tdc-www.harvard.edu/catalogs/bsc5.dat.gz": {
@@ -250,6 +250,43 @@
     "data/transit-no-trondheim.json"
    ]
   },
+  "https://dl.ndl.go.jp/pid/1445880/1/10": {
+   "state": "observed",
+   "etag": "W/\"d1fabb577e61f84a83d3f13ef850ad29\"",
+   "lastModified": "Tue, 20 Oct 2026 01:07:39 GMT",
+   "contentLength": null,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T20:09:20.100Z",
+   "subjects": [
+    "data/hist-admin-recon-karafuto-a2.js",
+    "data/hist-admin-recon-karafuto-a3.js"
+   ]
+  },
+  "https://dl.ndl.go.jp/pid/2955319/1/8": {
+   "state": "observed",
+   "etag": "W/\"d1fabb577e61f84a83d3f13ef850ad29\"",
+   "lastModified": "Tue, 20 Oct 2026 01:07:39 GMT",
+   "contentLength": null,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T20:09:20.100Z",
+   "subjects": [
+    "data/hist-admin-recon-east-asia-a3.js"
+   ]
+  },
+  "https://dl.ndl.go.jp/pid/787956/1/53": {
+   "state": "observed",
+   "etag": "W/\"d1fabb577e61f84a83d3f13ef850ad29\"",
+   "lastModified": "Tue, 20 Oct 2026 01:07:39 GMT",
+   "contentLength": null,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T20:09:20.100Z",
+   "subjects": [
+    "data/hist-admin-recon-east-asia-a2.js"
+   ]
+  },
   "https://doi.org/10.1038/sdata.2016.34": {
    "state": "observed",
    "etag": null,
@@ -464,6 +501,18 @@
     "data/geoid-egm2008.bin.gz"
    ]
   },
+  "https://geoshape.ex.nii.ac.jp/city/": {
+   "state": "observed",
+   "etag": null,
+   "lastModified": "Sun, 30 Aug 2026 09:39:25 GMT",
+   "contentLength": 11415,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T20:09:20.100Z",
+   "subjects": [
+    "data/hist-admin-recon-east-asia-a3.js"
+   ]
+  },
   "https://ghoapi.azureedge.net/api/": {
    "state": "unprobeable",
    "why": "server-states-no-validator",
@@ -493,6 +542,14 @@
    "observedAt": "2026-11-24T05:57:40.764Z",
    "subjects": [
     "data/gibs-range.json"
+   ]
+  },
+  "https://giswin.geo.tsukuba.ac.jp/teacher/murayama/data_map.html": {
+   "state": "unobserved",
+   "why": "no-answer",
+   "observedAt": null,
+   "subjects": [
+    "data/hist-admin-recon-east-asia-a3.js"
    ]
   },
   "https://github.com/Seshat-Global-History-Databank/cliopatria": {
@@ -678,6 +735,20 @@
    "observedAt": "2026-11-24T05:57:40.764Z",
    "subjects": [
     "data/us-elections.json"
+   ]
+  },
+  "https://github.com/wmgeolab/geoBoundaries/raw/9469f09/releaseData/gbOpen/RUS/ADM2/geoBoundaries-RUS-ADM2.geojson": {
+   "state": "observed",
+   "etag": "\"74012237384e53061aa63b6e20b9be24f94facfe615b52bbe72e62a81fa68ff0\"",
+   "lastModified": "Fri, 04 Dec 2026 20:09:21 GMT",
+   "contentLength": 120489189,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T20:09:20.100Z",
+   "subjects": [
+    "data/hist-admin-recon-east-asia-a2.js",
+    "data/hist-admin-recon-karafuto-a2.js",
+    "data/hist-admin-recon-karafuto-a3.js"
    ]
   },
   "https://glottolog.org/": {
@@ -924,6 +995,29 @@
     "data/hist-admin-recon-east-asia.js",
     "data/hist-admin-recon-sasia-oceania.js",
     "data/hist-admin-recon.js"
+   ]
+  },
+  "https://purl.slwa.wa.gov.au/slwa_b1631345_1.pdf?force=#page=43": {
+   "state": "observed",
+   "etag": "19ae3466f332af2222341f51a40f65cf",
+   "lastModified": "Fri, 04 12 2026 16:45:45 GMT",
+   "contentLength": 11491806,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T20:09:20.100Z",
+   "subjects": [
+    "data/hist-admin-recon-western-australia-a1.js",
+    "data/hist-admin-recon-western-australia-a2.js"
+   ]
+  },
+  "https://purl.slwa.wa.gov.au/slwa_b2158771_2": {
+   "state": "unprobeable",
+   "why": "server-states-no-validator",
+   "status": 200,
+   "observedAt": "2026-12-04T20:09:20.100Z",
+   "subjects": [
+    "data/hist-admin-recon-western-australia-a1.js",
+    "data/hist-admin-recon-western-australia-a2.js"
    ]
   },
   "https://purl.stanford.edu/jd523yw3613": {
@@ -1195,6 +1289,19 @@
     "data/cshapes-continuity.json"
    ]
   },
+  "https://www.boundaries.wa.gov.au/sites/default/files/documents/2011/reports/2011_municipal_boundary_amendment_register_web.pdf": {
+   "state": "observed",
+   "etag": "\"6af08d87-10cf13\"",
+   "lastModified": "Sun, 08 Nov 2026 14:56:07 GMT",
+   "contentLength": 1101587,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T20:09:20.100Z",
+   "subjects": [
+    "data/hist-admin-recon-western-australia-a1.js",
+    "data/hist-admin-recon-western-australia-a2.js"
+   ]
+  },
   "https://www.cia.gov/the-world-factbook/": {
    "state": "observed",
    "etag": "\"25f0dc717ed20b304895002d676bc191:1795119918.538822\"",
@@ -1305,6 +1412,26 @@
     "data/transit-fr-rennes.json"
    ]
   },
+  "https://www.dea.ga.gov.au/products/dea-coastlines": {
+   "state": "unprobeable",
+   "why": "server-states-no-validator",
+   "status": 200,
+   "observedAt": "2026-12-04T20:09:20.100Z",
+   "subjects": [
+    "data/hist-admin-recon-western-australia-a1.js",
+    "data/hist-admin-recon-western-australia-a2.js"
+   ]
+  },
+  "https://www.digital.archives.go.jp/item/1228954": {
+   "state": "unprobeable",
+   "why": "server-states-no-validator",
+   "status": 200,
+   "observedAt": "2026-12-04T20:09:20.100Z",
+   "subjects": [
+    "data/hist-admin-recon-karafuto-a2.js",
+    "data/hist-admin-recon-karafuto-a3.js"
+   ]
+  },
   "https://www.e-stat.go.jp/gis": {
    "state": "unprobeable",
    "why": "server-states-no-validator",
@@ -1375,6 +1502,45 @@
    "observedAt": "2026-11-23T16:48:33.861Z",
    "subjects": [
     "data/siting-jp.json"
+   ]
+  },
+  "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1900_026a.pdf/%24FILE/Gg1900_026a.pdf?OpenElement=#page=21": {
+   "state": "observed",
+   "etag": "W/\"MTAtMDAwMi0wLTQ4MjU4NjFBMDA1REI1NUUtRTFGNEIxRjNBRUQxOUMzOTQ4MjU4NjFBMDAzMEZERDQ=\"",
+   "lastModified": "Sun, 08 Nov 2020 17:03:33 GMT",
+   "contentLength": 4753942,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T20:09:20.100Z",
+   "subjects": [
+    "data/hist-admin-recon-western-australia-a1.js",
+    "data/hist-admin-recon-western-australia-a2.js"
+   ]
+  },
+  "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1900_031a.pdf/%24FILE/Gg1900_031a.pdf?OpenElement=#page=16": {
+   "state": "observed",
+   "etag": "W/\"MTAtMDAwMi0wLTQ4MjU4NjFBMDA1QzU5QTItNjc0NjJFNzY1RTA2NzQ3MjQ4MjU4NjFBMDAzMTA0M0Y=\"",
+   "lastModified": "Sun, 08 Nov 2020 16:48:43 GMT",
+   "contentLength": 1506837,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T20:09:20.100Z",
+   "subjects": [
+    "data/hist-admin-recon-western-australia-a1.js",
+    "data/hist-admin-recon-western-australia-a2.js"
+   ]
+  },
+  "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1902_015a.pdf/%24FILE/Gg1902_015a.pdf?OpenElement=#page=2": {
+   "state": "observed",
+   "etag": "W/\"MTAtMDAwMi0wLTQ4MjU4NjFBMDA1Q0U5NEQtOUNENTBERDRERDcxNjIxNjQ4MjU4NjFBMDAzMTU0RDQ=\"",
+   "lastModified": "Sun, 08 Nov 2020 16:54:51 GMT",
+   "contentLength": 6158211,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T20:09:20.100Z",
+   "subjects": [
+    "data/hist-admin-recon-western-australia-a1.js",
+    "data/hist-admin-recon-western-australia-a2.js"
    ]
   },
   "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/roudoukijun/minimumichiran/": {
