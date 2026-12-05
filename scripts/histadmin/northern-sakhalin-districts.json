@@ -15,7 +15,11 @@
     "gridIntersections": [[452,259,110,54],[788,263,112,54],[445,832,110,52],[797,834,112,52],[431,1415,110,50],[805,1423,112,50]],
     "districtLinePixels": [[849,149],[847,195],[848,250],[845,340],[845,420],[843,520],[843,610],[841,700],[840,800],[839,880],[838,950],[838,988],[837,1025],[836,1060],[835,1100],[836,1135],[835,1180],[834,1220],[833,1280],[833,1350],[833,1419]],
     "extensionsPixels": [[850,72],[832,1460]],
-    "verification": "The Japanese legend identifies the dash-dot line as a subdivision boundary. Two archive controls, Cape Yelizavety and Pogibi, compare within 4.6 km and 7.7 km of modern coastal references. The extensions are discarded outside the independently sourced parent footprint."
+    "verification": "The Japanese legend identifies the dash-dot line as a subdivision boundary. The geographic controls at Cape Yelizavety and Pogibi differ by 4.7 km and 6.5 km from the modern coastal references. The extensions are discarded outside the independently sourced parent footprint.",
+    "controlPoints": [
+      {"name":"Cape Yelizavety","pixel":[837,140],"coordinates":[142.7,54.4166666667],"offsetKm":4.7,"source":"https://msi.nga.mil/api/publications/download?key=16694491%2FSFH00000%2FPub155bk.pdf#page=128"},
+      {"name":"Cape Pogibi","pixel":[666,756],"coordinates":[141.64407,52.22399],"offsetKm":6.5,"source":"https://mapcarta.com/16589648"}
+    ]
   },
   "districts": [
     {"id":"Northern-Sakhalin:Aleksandrovsk-military-district","names":{"en":"Aleksandrovsk Military Administration District","ja":"亜港軍政署管区","local":"亜港軍政署管区"},"side":"west"},
