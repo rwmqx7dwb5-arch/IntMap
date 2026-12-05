@@ -279,6 +279,27 @@ jobs:
           printf 'recoverable=true\n' >> "$GITHUB_OUTPUT"
           set -o pipefail
           node scripts/doc-facts.mjs --rule=bordercoast-rings | tee "$out/border-coast-docs.log"
+      - name: Build the pinned 2001 Estonia edition and exact reconstruction handoff
+        if: inputs.job == 'hist-district-estonia-2001' && github.ref == 'refs/heads/feat/hist-chishima-district-cloud'
+        timeout-minutes: 35
+        env:
+          REQUEST: ${{ inputs.request }}
+          REVISION: ${{ inputs.revision }}
+          INTMAP_HISTRECON_CACHE: ${{ runner.temp }}/intmap-recon-sources
+        run: |
+          [[ "$REQUEST" =~ ^[0-9a-f]{24}$ && "$REVISION" =~ ^[0-9a-f]{40}$ && "$(git rev-parse HEAD)" == "$REVISION" ]]
+          out="$RUNNER_TEMP/intmap-dev-job"
+          mkdir -p "$out"
+          source=data/hist-admin-surveys-estonia-2001.js
+          node scripts/build-hist-admin-surveys.mjs --fetch --only estonia-2001
+          node scripts/build-hist-admin-surveys.mjs --check
+          cp "$source" "$out/estonia-2001-survey.js"
+          node scripts/build-hist-admin-recon.mjs --top-shard hist-recon-country-EST --shard-file "$out/estonia-reconstruction.json"
+          (cd "$out"; sha256sum estonia-2001-survey.js estonia-reconstruction.json > hashes.txt)
+          jq -n --arg request "$REQUEST" --arg revision "$REVISION" \
+            --arg manifest "$(sha256sum data-assets.json | cut -d' ' -f1)" \
+            --arg lock "$(sha256sum package-lock.json | cut -d' ' -f1)" \
+            '{request:$request,revision:$revision,manifestSha256:$manifest,lockSha256:$lock}' > "$out/receipt.json"
       - name: Compare baseline and candidate historical coverage on the same cells
         if: inputs.job == 'hist-fill-coverage' && github.ref == 'refs/heads/feat/hist-chishima-district-cloud'
         timeout-minutes: 20
