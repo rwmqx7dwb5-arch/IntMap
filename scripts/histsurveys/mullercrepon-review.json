@@ -472,6 +472,7 @@
    ]
   },
   "COD 1895": {
+   "comparedWith": "congo",
    "level": "district",
    "term": {
     "en": "district",
@@ -479,8 +480,8 @@
    },
    "polity": "Congo Free State (CShapes DRC)",
    "inForceFrom": {
-    "date": "1895",
-    "precision": "year"
+    "date": "1895-07-17",
+    "precision": "day"
    },
    "inForceTo": null,
    "asOf": "yes",
@@ -491,6 +492,12 @@
    "why": "In 1895 the Free State's districts were increased to fifteen (Aruwimi-Uele split); the 15 units match. Districts were the first level under the Governor-General. End: by 1907 only 14 districts are listed — exact date of the change not found.",
    "sources": [
     {
+     "url": "https://www.kaowarsom.be/documents/BOC/BOEIC1895.pdf#page=239",
+     "title": "Bulletin officiel de l’État indépendant du Congo, decree of 17 July 1895",
+     "says": "Lists the fifteen statutory districts. The depicted arrangement cannot be used before that decree.",
+     "accessed": "2026-12-05"
+    },
+    {
      "url": "https://en.wikipedia.org/wiki/Districts_of_the_Congo_Free_State",
      "title": "Districts of the Congo Free State — Wikipedia",
      "says": "11 districts by decree of 1 Aug 1888; Kwango oriental added 1890; in 1895 the number increased to fifteen (Aruwimi-Uele split into Uele and Aruwimi); 14 districts listed in 1907; 15 at annexation in 1908.",
@@ -500,6 +507,7 @@
    "sovereign": "CONGO-FREE-STATE"
   },
   "COD 1910": {
+   "comparedWith": "congo",
    "level": "district",
    "term": {
     "en": "district (Katanga: vice-government general)",
@@ -507,8 +515,8 @@
    },
    "polity": "Belgian Congo (CShapes DRC)",
    "inForceFrom": {
-    "date": "1910",
-    "precision": "year"
+    "date": "1910-03-23",
+    "precision": "day"
    },
    "inForceTo": {
     "date": "1912-03-28",
@@ -522,6 +530,12 @@
    "why": "The 12 units are exactly the 1910 set (Bas-Congo formed from Banana, Boma, Matadi, Cataractes; Katanga a vice-government general). Superseded by the arrêté royal of 1912-03-28 (22 districts). The l'Uele unit still includes the Lado Enclave, transferred to Sudan in June 1910 (~2.3% of the frame lies outside CShapes).",
    "sources": [
     {
+     "url": "https://www.kaowarsom.be/documents/BOC/BOC1910.pdf",
+     "title": "Bulletin officiel du Congo belge, 23 March 1910, pp. 249–257",
+     "says": "Publishes the 7 March royal order establishing the twelve districts. Article 8 of the Colonial Charter requires publication before a royal order can bind.",
+     "accessed": "2026-12-05"
+    },
+    {
      "url": "https://en.wikipedia.org/wiki/Districts_of_the_Belgian_Congo",
      "title": "Districts of the Belgian Congo — Wikipedia",
      "says": "1910: 12 districts (Bas-Congo, Moyen-Congo, Lac Léopold II, Équateur, Bangala, Ubangi, Uele, Aruwimi, Stanleyville, Katanga [a vice-government general], Kasai, Kwango); arrêté royal 28 March 1912: 22 districts; arrêté royal 28 July 1914 grouped them into four provinces (Congo-Kasaï, Équateur, Orientale, Katanga); 1933: six provinces named after capitals.",
@@ -531,6 +545,7 @@
    "sovereign": "BEL"
   },
   "COD 1912": {
+   "comparedWith": "congo",
    "level": "district",
    "term": {
     "en": "district",

@@ -6,12 +6,15 @@ import clipping from 'polygon-clipping';
 import { harvest, territory } from '../scripts/histsurveys/congo.mjs';
 import { archivalEdgeKey, archivalEdges, archivalFrontiers, archivalStroke } from '../js/hist-archival-territory.js';
 import { borderAdminSeam } from '../scripts/hist-line-precision.mjs';
+import { groundClaims } from '../scripts/hist-fidelity.mjs';
 
 const { units } = await harvest();
 const { epochs } = territory();
 const inForce = day => units.filter(unit => unit.start <= day && day < unit.end);
 const areaOf = coordinates => area({ type: 'MultiPolygon', coordinates });
 const ymd = day => Number(day.replaceAll('-', ''));
+const file = name => fs.readFileSync(new URL('../data/' + name, import.meta.url), 'utf8');
+const bundle = name => { const raw = file(name); return JSON.parse(raw.slice(raw.indexOf('=') + 1, -2)); };
 const segments = polys => polys.flatMap(poly => poly.flatMap(ring =>
   ring.slice(1).map((end, i) => [ring[i].join(','), end.join(',')].sort().join('|'))));
 
@@ -80,8 +83,7 @@ test('the readable 1926 province shares the documented national outline', () => 
 });
 
 test('uncertain 1910 closure edges are omitted in both compiled line records', () => {
-  const file = name => fs.readFileSync(new URL('../data/' + name, import.meta.url), 'utf8');
-  const survey = JSON.parse(file('hist-admin-surveys-congo.js').slice('window.__HISTADMSURVEYCONGO='.length,-2));
+  const survey = bundle('hist-admin-surveys-congo.js');
   const country = JSON.parse(file('hist-congo-territory.json')).epochs.find(e => e.from === 19100323);
   const withheld = new Set(country.withheld.map(([a,b]) => archivalEdgeKey(a,b)));
   const admin = new Set(Object.entries(survey.unstroked).flatMap(([ring, indices]) => indices.map(i =>
@@ -94,6 +96,16 @@ test('uncertain 1910 closure edges are omitted in both compiled line records', (
   assert.equal(withheld.size, 29);
   assert.deepEqual(admin, withheld);
   assert.ok([...withheld].every(edge => !drawn.has(edge)));
+});
+
+test('the colonial snapshot and the primary Congo survey draw distinct intervals on the same ground', () => {
+  const primary = 'hist-admin-surveys-congo.js', secondary = 'hist-admin-surveys-nc.js';
+  const archive = bundle(secondary);
+  const feats = archive.feats.filter(f => f[11]?.startsWith('mullercrepon:COD '));
+  assert.ok(feats.some(f => f[11] === 'mullercrepon:COD 1912:Bas-Congo'));
+  assert.ok(feats.every(f => !f[11].startsWith('mullercrepon:COD 1895:')));
+  const claims = groundClaims([{ file: primary, b: bundle(primary) }, { file: secondary, b: { ...archive, feats } }]);
+  assert.deepEqual(claims.filter(p => p.a.file !== p.b.file), []);
 });
 
 test('the archival outline replaces a corroborated copy on the neighboring side', () => {

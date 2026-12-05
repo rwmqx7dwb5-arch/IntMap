@@ -39,6 +39,7 @@
  *          node scripts/build-hist-admin-surveys.mjs --check    # verify the COMMITTED bundle, offline
  * ==========================================================================*/
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -250,16 +251,16 @@ export const GOVERNANCE = {
       }
     ],
     priority: { rank: 'computed from the records',
-      over: 'harvesters are ordered at build by the share of units with day-precision starts (sharp(), ties by SOURCE.key); a later publisher yields to every row an earlier one placed; every publisher first yields to the OpenHistoricalMap-derived data/hist-admin1.js' },
+      over: 'harvesters are ordered at build by the share of units with day-precision starts (sharp(), ties by SOURCE.key); a later publisher yields to every row an earlier one placed; every publisher first yields to the OpenHistoricalMap-derived data/hist-admin1.js; colonial snapshots also yield on reviewed periods covered by a dated primary survey' },
     cadence: 'static',
     cadenceBasis: { kind: 'measured', observed: 'finished historical atlases; on 2026-10-05 the newest revision among them is Virtual Shanghai (2026-06-19), the oldest AHCB (2011)', expires: 'when a publisher announces a new edition', canon: 'scripts/histsurveys/<publisher>.mjs SOURCE' },
     builtBy: 'scripts/build-hist-admin-surveys.mjs',
   },
   'data/hist-admin-surveys-nc.js': {
     /* (describes.*) The same method as data/hist-admin-surveys.js for the two publishers whose terms are non-commercial;
-       the committed bundle measured (444 rows). */
+       the committed bundle measured (429 rows). */
     period: { start: '1701', end: '1963' },
-    extent: '444 first-level unit rows from two publishers (Spanish America, HGIS de las Indias 138; Sub-Saharan Africa colonial units, Mueller-Crepon 306); the earliest row starts in 1701 and the latest ends in 1963 (measured on the bundle)',
+    extent: '429 first-level unit rows from two publishers (Spanish America, HGIS de las Indias 138; Sub-Saharan Africa colonial units, Mueller-Crepon 291); the earliest row starts in 1701 and the latest ends in 1963 (measured on the bundle)',
     method: 'Each publisher\'s own survey of first-level units, with the publisher\'s dates and their stated precision carried beside every row; nothing is interpolated; every row yields to OpenHistoricalMap wherever an in-force OpenHistoricalMap unit already covers a quarter of its ground',
     resolution: 'unit outlines simplified to a 0.004 degree tolerance with four decimals; dates as the publisher gave them, with exclusive ends',
     completeness: 'Only the regions and eras these two publishers surveyed, and only where OpenHistoricalMap holds no unit; absence is not a statement that a region had no first-level units',
@@ -286,7 +287,7 @@ export const GOVERNANCE = {
     licence: 'CC BY-NC-SA 4.0',
     licenceUrl: 'https://creativecommons.org/licenses/by-nc-sa/4.0/',
     priority: { rank: 'computed from the records',
-      over: 'harvesters are ordered at build by the share of units with day-precision starts (sharp(), ties by SOURCE.key); a later publisher yields to every row an earlier one placed; every publisher first yields to the OpenHistoricalMap-derived data/hist-admin1.js' },
+      over: 'harvesters are ordered at build by the share of units with day-precision starts (sharp(), ties by SOURCE.key); a later publisher yields to every row an earlier one placed; every publisher first yields to the OpenHistoricalMap-derived data/hist-admin1.js; colonial snapshots also yield on reviewed periods covered by a dated primary survey' },
     cadence: 'static',
     cadenceBasis: { kind: 'measured', observed: 'on 2026-10-05 the HGIS de las Indias gazetteer is at V4 (2023-10-26); on 2026-11-17 the Müller-Crepon replication data is at V1.0', expires: 'when either publisher releases a new version', canon: 'scripts/histsurveys/hgisindias.mjs and scripts/histsurveys/mullercrepon.mjs SOURCE' },
     builtBy: 'scripts/build-hist-admin-surveys.mjs',
@@ -383,9 +384,9 @@ export const GOVERNANCE = {
 /* ⚠ AND THE SAMPLE AND THE POINT-IN-POLYGON PASS ARE THAT FILE'S TOO — one lattice, one scanline
    (`hitMask` asks a polygon about all of a unit's points in one pass; a ray per point did not finish
    on the first trial build of this file, measured 2026-10-05: no output after 10 minutes). */
-import { samplePoints, answeredSpans } from './build-hist-admin-fill.mjs';
+import { samplePoints, answeredSpans, recordUnits as compiledUnits } from './build-hist-admin-fill.mjs';
 import { heavyEntry } from './heavy-lock.mjs';
-await heavyEntry(import.meta.url);   /* queue with every other session's heavy work (scripts/heavy-lock.mjs) */
+if (!args.includes('--reconcile-peers')) await heavyEntry(import.meta.url);
 
 const ymd = (y, m, d) => y * 10000 + m * 100 + d;
 const parseIso = (s) => { const m = /^(-?\d{1,6})-(\d\d)-(\d\d)$/.exec(String(s || '')); return m ? ymd(+m[1], +m[2], +m[3]) : null; };
@@ -589,7 +590,92 @@ async function main() {
     write(G, mine, S, G.fullGeometry ? (publisher?.geometryTolerance ?? 0) : TOL, DEC,
       !!(G.fullGeometry && publisher?.sourceCoordinates));
   }
+  if (!args.includes('--only')) reconcileReviewedPeers();
   if (Object.keys(dropped).length) console.error('  not first-level / dropped: ' + JSON.stringify(dropped));
+}
+
+// Earlier snapshots yield only where the dated primary survey covers the
+// same ground. This can also run against the unchanged published peer bundle.
+export function reconcilePeerSurveys(archive, review, peers) {
+  const intervals = (f, date) => {
+    const key = f[11]?.split(':')[1];
+    const snapshot = f[10] === 'mullercrepon' && review[key];
+    const comparison = peers.get(snapshot?.comparedWith);
+    if (!comparison) return null;
+    const [s, e] = [ymd(...f.slice(2, 5)), ymd(...f.slice(5, 8))];
+    const stated = parseIso(snapshot.inForceFrom.date);
+    const from = stated == null ? s : Math.max(stated, s);
+    if (from >= e) return [];
+    const polys = f[8].map(p => p.map(i => archive.rings[i]));
+    const { spans } = answeredSpans(samplePoints(polys), bboxOf(polys), comparison.rows, from, e);
+    const remainder = spans.reduce(subtract, [[from, e]]);
+    if (remainder.length === 1 && remainder[0][0] === s && remainder[0][1] === e) return null;
+    const edge = (day, original, role) => {
+      if (day === original) return date[role];
+      if (day === stated && role === 'start') return { raw: snapshot.inForceFrom.date, precision: snapshot.inForceFrom.precision };
+      const record = comparison.edges.get(day);
+      if (!record) throw new Error('No source date for reviewed survey transition ' + day);
+      return { raw: record.raw, precision: record.precision, derived: true, basis: 'the dated primary survey changes coverage here' };
+    };
+    return remainder.map(([a,b]) => {
+      const row = f.slice();
+      row.splice(2, 6, ...split(a), ...split(b));
+      return [row, { ...date, start: edge(a, s, 'start'), end: edge(b, e, 'end') }];
+    });
+  };
+  const changed = [];
+  const retained = archive.feats.flatMap((f, i) => {
+    const pieces = intervals(f, archive.dates[i]);
+    if (!pieces) return [[f, archive.dates[i]]];
+    changed.push(f[11]);
+    return pieces;
+  });
+  const used = new Set(retained.flatMap(([f]) => f[8].flat()));
+  const remap = new Map();
+  const rings = archive.rings.filter((_, i) => {
+    if (used.has(i)) remap.set(i, remap.size);
+    return used.has(i);
+  });
+  const dates = {};
+  const feats = retained.map(([f, date], i) => {
+    dates[i] = date;
+    const out = f.slice();
+    out[8] = f[8].map(p => p.map(r => remap.get(r)));
+    return out;
+  });
+  return { result: { ...archive, dates, rings, feats }, changed };
+}
+
+function reconcileReviewedPeers(only) {
+  const review = JSON.parse(fs.readFileSync(new URL('./histsurveys/mullercrepon-review.json', import.meta.url), 'utf8')).snapshots;
+  const groups = new Set(Object.values(review).map(snapshot => snapshot.comparedWith).filter(Boolean));
+  if (only && !groups.has(only)) throw new Error('No reviewed survey comparison for ' + only);
+  const peers = new Map();
+  for (const group of only ? [only] : groups) {
+    const gap = HIST_ADMIN_GAPS.find(g => g.surveyPublisher === group);
+    const d = loadBundle(gap.file);
+    const edges = new Map();
+    for (const [i, f] of d.feats.entries()) {
+      for (const [position, key] of [[2, 'start'], [5, 'end']]) {
+        const day = ymd(...f.slice(position, position + 3)), date = d.dates[i][key];
+        if (!edges.has(day) || date.precision === 'day') edges.set(day, date);
+      }
+    }
+    peers.set(group, { rows: compiledUnits([gap.file]), edges });
+  }
+  const gap = HIST_ADMIN_GAPS.find(g => g.nonCommercial && g.derived === false);
+  const archive = loadBundle(gap.file);
+  const { result, changed } = reconcilePeerSurveys(archive, review, peers);
+  const retained = bundle => bundle.feats.flatMap((f,i) => {
+    const key = f[10] === 'mullercrepon' && review[f[11]?.split(':')[1]]?.comparedWith;
+    if (peers.has(key)) return [];
+    return [[...f.slice(0,8), f[8].map(p => p.map(r => bundle.rings[r])), ...f.slice(9), bundle.dates[i]]];
+  });
+  const digest = rows => createHash('sha256').update(JSON.stringify(rows)).digest('hex');
+  const before = digest(retained(archive));
+  if (digest(retained(result)) !== before) throw new Error('Peer reconciliation changed unaffected features, dates or geometry');
+  if (changed.length) fs.writeFileSync(path.join(ROOT, gap.file), 'window.' + gap.global + '=' + JSON.stringify(result) + ';\n');
+  console.log(gap.file + ': ' + changed.length + ' dated peer rows adjusted; retained features SHA-256 ' + before);
 }
 
 export function surveyAnswers(unit, points, box, pool, start, end) {
@@ -728,5 +814,6 @@ function checkOne(G, fail) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   if (args.includes('--check')) check().catch((e) => { console.error('FAILED', e); process.exit(1); });
+  else if (args[0] === '--reconcile-peers') reconcileReviewedPeers(args[1]);
   else main().catch((e) => { console.error('FAILED', e); process.exit(1); });
 }
