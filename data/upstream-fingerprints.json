@@ -1,6 +1,6 @@
 {
  "note": "The last fingerprint of each upstream URL the builders declare (scripts/upstream-change.mjs). Validators are what the SERVER stated; nothing here is a hash of a body or an inferred value. `unobserved` means no run has yet been able to look. A recorded row is the answer of the last time somebody looked, not a claim about today.",
- "generatedAt": "2026-12-04T20:09:20.100Z",
+ "generatedAt": "2026-12-05T11:18:16.869Z",
  "declaredBy": "scripts/upstream-change.mjs",
  "upstreams": {
   "http://tdc-www.harvard.edu/catalogs/bsc5.dat.gz": {
@@ -499,6 +499,18 @@
    "observedAt": "2026-11-24T05:57:40.764Z",
    "subjects": [
     "data/geoid-egm2008.bin.gz"
+   ]
+  },
+  "https://geoportaal.maaruum.ee/est/ruumiandmed/haldus-ja-asustusjaotus/ajalooline-haldusjaotus-p827.html": {
+   "state": "observed",
+   "etag": null,
+   "lastModified": "Mon, 09 Nov 2026 12:06:58 GMT",
+   "contentLength": null,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-05T11:18:16.869Z",
+   "subjects": [
+    "data/hist-admin-surveys-estonia-2001.js"
    ]
   },
   "https://geoshape.ex.nii.ac.jp/city/": {

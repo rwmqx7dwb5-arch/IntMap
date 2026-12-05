@@ -132,6 +132,8 @@ Berkeley/China Data Center、UN SALB。
 「旧高旧領取調帳」データベース（利用規程が営利目的を禁じる）と、その領主の列を転載した Kyudaka_agrivillage（作者の
 CC BY-SA は上流の禁止を外さない。村の位置と農業集落の対応は作者の作業なので使える）。
 
+エストニアの2001年は、Maa- ja Ruumiametが2001年1月1日時点として公開した15県の配置を同じ年版で用いる。調書の再構成はこの年の公式測量記録に譲る。隣接県の共有辺は同じ原データに従う。資料に記された表記は「Haldus- ja asustusjaotus: Maa- ja Ruumiamet 01.01.2001」。 [当局の資料目録と利用条件](https://geoportaal.maaruum.ee/est/ruumiandmed/haldus-ja-asustusjaotus/ajalooline-haldusjaotus-p827.html)
+
 **部品として使えないと実測した geoBoundaries のデータセット**（名前と形が一致しない・線が公表値と大きく食い違う。
 各調書の `unresolved` が測った数字を持つ）: BFA ADM3（2007、「Ouagadougou」の形が約 150 km 離れた所にある）、
 COG ADM2（名前と形が入れ違い、Brazzaville が約 6,000 km²）、GNB（Bissau 自治区が公表面積の 2.4 倍）、
