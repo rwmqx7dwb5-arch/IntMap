@@ -52,7 +52,7 @@ export function licenceOf(iso, level) {
    cleaned geometry `geometries` builds from it, for the whole build. The callers each read a country once per purpose
    (`catalogue` keeps its own small rows, `geometries` its polygons); a second read parses the cached file again, which
    costs seconds where holding it cost gigabytes (2026-12-03, measured in dev-notes/2026-12-03-heavy-build-guard.md). */
-async function collection(iso, level) {
+export async function collection(iso, level) {
   const key = iso + '-' + level;
   const d = datasetOf(iso, level);
   if (!d) return null;
