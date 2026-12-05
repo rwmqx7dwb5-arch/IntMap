@@ -1749,7 +1749,8 @@ export function atlasQuery(HOST) {
        how many of them are cities from how many the conditions were actually asked about. Those
        separate the moment a non-city is removed or a country scope is applied, and the reader is
        entitled to see where each drop happened. The chain degrades to the old single figure for a
-       table that publishes no `universe` — saying less is allowed, saying it wrongly is not. */
+       table without a count in `universe`. GIS coverage records the acquisition scope there;
+       the number the query actually received is `offered`. */
     const u = res.universe;
     const steps = [];
     if (u && u.classified) {
@@ -1758,7 +1759,7 @@ export function atlasQuery(HOST) {
       steps.push(esc(u.eligible.toLocaleString() + ' '
         + L('are a place in its own right', '件がそれ自体で1つの場所', 'sind ein eigenständiger Ort', 'являются самостоятельным местом', 'son un lugar por sí mismo')));
     } else {
-      steps.push(esc(tableName(TABLES[res.table]) + ' ' + (u ? u.loaded : res.offered).toLocaleString() + ' '
+      steps.push(esc(tableName(TABLES[res.table]) + ' ' + (u?.loaded ?? res.offered).toLocaleString() + ' '
         + L('source records', '件の元レコード', 'Quelldatensätze', 'исходных записей', 'registros de origen')));
     }
     steps.push(esc(res.scanned.toLocaleString() + ' '

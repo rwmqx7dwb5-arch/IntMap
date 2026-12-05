@@ -110,7 +110,8 @@ export function timeBorders(HOST){
   /* (hist-border-same-look) every layer this module draws the era with — ONE list, read by `clear()` below
      and by js/app-body.js `_applyBorders` (via `layerIds`), which each kept a hand-typed copy; a casing
      added to one copy and not the other would have stayed on screen after the clock returned to Now. */
-  const _DRAWN_LAYERS=['imtb-fill','imtb-casing','imtb-line','imtb-now-casing','imtb-now-line','imtb-approx-label','imtb-lbl','imtb-lbl2'];
+  const _STROKE_LAYERS=['imtb-casing','imtb-line','imtb-now-casing','imtb-now-line','imtb-approx-label'];
+  const _DRAWN_LAYERS=['imtb-fill',..._STROKE_LAYERS,'imtb-lbl','imtb-lbl2'];
   return (function(){
     if(!GE().hasRenderer()||!GE().hasRenderer()||!IntMapTime) return {};
     /* (#R349) 1815 and 1880 are new. The clock's floor moved to 1850 (js/chronos.js) and CShapes —
@@ -166,44 +167,47 @@ export function timeBorders(HOST){
     let _provWhen=null;   /* (border-provenance) the instant go() was last asked for — the date the card reads the shapes at */
     let _drawnWhen=null;   /* (sales-pro-audiences) the instant the collection ON SCREEN answers — set only when it is applied, so a reader of the shapes (js/border-extract.js) is never handed the next instant while its collection is still loading */
 
-    // A shared frontier can use only the strokes this layer has handed to its renderer
-    // for the same day. A requested day may still be waiting for its country outlines.
+    // Share the accepted dated geometry independently of its paint visibility.
+    // Toggling a tier cannot change the other tier's course.
     const frontierObservers=new Set();
-    let paintedEraStroke=null, paintedModernStroke=null, frontierRevision=0, stopFrontierVisibility=null;
-    function watchFrontierVisibility(day){
-      const review=day!=null&&[...frontierObservers].some(({applies})=>applies(day));
-      if(review&&!stopFrontierVisibility) stopFrontierVisibility=GE().layers.onVisibility?.((id,shown,was)=>{
-        if(shown!==was&&(id==='imtb-line'||id==='imtb-now-line')&&paintedEraStroke)
-          announceFrontierStroke(paintedEraStroke.day);
-      });
-      else if(!review&&stopFrontierVisibility){ stopFrontierVisibility(); stopFrontierVisibility=null; }
-    }
+    let paintedEraStroke=null, paintedModernStroke=null, frontierRevision=0, sharedFrontierCourse=null;
     function announceFrontierStroke(previous){
       const day=paintedEraStroke?.day ?? null;
       if(!frontierObservers.size) return;
-      watchFrontierVisibility(day);
       frontierRevision++;
       for(const {applies,listener} of frontierObservers){
         if((day!=null&&applies(day))||(previous!=null&&applies(previous))) {
-          try{ listener(day,previous); }catch(_){}
+          try{ listener(day,previous); }catch(_) {}
         }
       }
     }
     function clearFrontierStroke(){
       const previous=paintedEraStroke?.day;
-      paintedEraStroke=paintedModernStroke=null;
+      paintedEraStroke=paintedModernStroke=sharedFrontierCourse=null;
       if(previous!=null) announceFrontierStroke(previous);
     }
     function setEraStroke(fc,stroke=_strokeFor(fc)){
       const previous=paintedEraStroke;
+      const day=_drawnWhen==null?null:_whenYmd(_drawnWhen), reference=stroke.features;
+      if(sharedFrontierCourse?.reference===reference && sharedFrontierCourse.day===day)
+        stroke={...stroke,features:sharedFrontierCourse.features};
       try{ GE().layers.setSourceData('imtb-ln-src',stroke); }
       catch(error){ clearFrontierStroke(); throw error; }
-      const day=_drawnWhen==null?null:_whenYmd(_drawnWhen);
       if(day==null){ clearFrontierStroke(); return; }
       const modern=paintedModernStroke?.fc===fc&&paintedModernStroke.day===day?paintedModernStroke.features:null;
       if(previous?.day===day&&previous.fc===fc&&previous.era===stroke.features&&previous.modern===modern) return;
-      paintedEraStroke={fc,day,era:stroke.features,modern};
+      paintedEraStroke={fc,day,reference,era:stroke.features,modern};
       announceFrontierStroke(previous?.day);
+    }
+    function acceptSharedFrontierCourse(day,reference,features){
+      const current=paintedEraStroke;
+      if(!current||current.day!==day||current.reference!==reference||current.era===features) return;
+      const ink=_BC().strokedOnce({type:'FeatureCollection',features});
+      sharedFrontierCourse={day,reference,features:ink.features};
+      repaintFrontierReference(current);
+    }
+    function repaintFrontierReference({fc,reference}){
+      setEraStroke(fc,{type:'FeatureCollection',features:reference});
     }
     function acceptFrontierDay(when){
       const day=_whenYmd(when), previous=paintedEraStroke;
@@ -211,22 +215,24 @@ export function timeBorders(HOST){
       if(paintedModernStroke?.fc===shownFC&&paintedModernStroke.day===previous.day)
         paintedModernStroke={...paintedModernStroke,day};
       paintedEraStroke={...previous,day};
-      announceFrontierStroke(previous.day);
+      if(sharedFrontierCourse?.day===previous.day) {
+        sharedFrontierCourse=null;
+        repaintFrontierReference(previous);
+      } else announceFrontierStroke(previous.day);
     }
     function frontierStrokesAt(day){
       const rendered=paintedEraStroke;
       const L=GE().layers;
       if(!active||!rendered||rendered.day!==day||rendered.fc!==shownFC||
-        !L.hasSource('imtb-ln-src')||!L.has('imtb-line')||L.isVisible?.('imtb-line')===false) return null;
-      const modern=rendered.modern&&L.hasSource('imtb-now-src')&&L.has('imtb-now-line')&&
-        L.isVisible?.('imtb-now-line')!==false;
+        !L.hasSource('imtb-ln-src')||!L.has('imtb-line')) return null;
+      const modern=rendered.modern?.length&&L.hasSource('imtb-now-src')&&L.has('imtb-now-line');
       return {polities:new Set(rendered.fc.features.map(f=>f.properties?._gw??f.properties?._qid).filter(id=>id!=null)),
-        strokes:modern?rendered.era.concat(rendered.modern):rendered.era,revision:frontierRevision};
+        strokes:modern?rendered.era.concat(rendered.modern):rendered.era,reference:rendered.reference,
+        witness:modern&&_prTiles?.fc===rendered.fc?_prTiles.witness:rendered.reference,revision:frontierRevision};
     }
     function onFrontierStrokes(applies,listener){
       const observer={applies,listener}; frontierObservers.add(observer);
-      watchFrontierVisibility(paintedEraStroke?.day);
-      return ()=>{ frontierObservers.delete(observer); watchFrontierVisibility(paintedEraStroke?.day); };
+      return ()=>frontierObservers.delete(observer);
     }
     /* (chronos-prefetch) the receipt (js/chronos.js `drawn`) is an OBSERVATION of the hand-over, so it can never cost the hand-over: a clock that does not take receipts (an older build, a test's partial clock) leaves the borders drawn exactly as before. */
     function _receipt(when){ try{ if(typeof IntMapTime.drawn==='function') IntMapTime.drawn('borders',when); }catch(_){} }
@@ -672,10 +678,11 @@ export function timeBorders(HOST){
          the finest step worth comparing (js/border-same-place.js `stepKm`). */
       const rest=proven?clipLines(pieces,(x,y,p,a,b)=>!proven(x,y,p,a,b),cuts):pieces;
       const zoom=GE().camera?.get?.()?.zoom;
-      const same=samePlace&&region&&rest.length?samePlace(_strokeFor0(shownFC).features,rest,{epsKm:PRESENT_EPS_KM,stepKm:isFinite(zoom)?40075/(512*2**zoom):0,
+      const witness=now.length||(samePlace&&region&&rest.length)?_strokeFor0(shownFC).features:null;
+      const same=samePlace&&region&&rest.length?samePlace(witness,rest,{epsKm:PRESENT_EPS_KM,stepKm:isFinite(zoom)?40075/(512*2**zoom):0,
         excluded:_sameExcluded(region),eligible:f=>SAME_PLACE_RECORDS.has(f.properties?._rec)}):null;
       const used=same?.matchedKm?same:null, drawn=used?.modern.length?now.concat(used.modern):now;
-      _prTiles={fc:shownFC,ledger:continuity,matcher:samePlace,pieces,features:drawn,same:used,near:drawn.length?detailedLineCoverage(drawn):null};
+      _prTiles={fc:shownFC,ledger:continuity,matcher:samePlace,pieces,features:drawn,same:used,near:drawn.length?detailedLineCoverage(drawn):null,witness:drawn.length?witness:null};
       L.setSourceData('imtb-now-src',{type:'FeatureCollection',features:drawn});
       paintedModernStroke={fc:shownFC,day:_drawnWhen==null?null:_whenYmd(_drawnWhen),features:drawn};
       if(L.hasSource('imtb-ln-src')) setEraStroke(shownFC);
@@ -3793,6 +3800,13 @@ export function timeBorders(HOST){
         const line=features.find(f=>f.layer?.id==='imtb-line');
         const precision=+(line?.properties?.BORDERPRECISION??line?.properties?.borderprecision);
         const course=line?.properties?.course;
+        const survey=line?.properties?.frontierSurvey;
+        if(survey) return {supply:'era',continuity:{kind:'era',precision:'surveyed',source:line.properties.frontierAuthority,survey}};
+        const frontierWay=+line?.properties?.frontierWay;
+        if(Number.isSafeInteger(frontierWay)&&frontierWay>0) return {supply:'era',continuity:{
+          kind:'era',source:e?.source||ERA_BORDER_CREDIT,review:{
+            title:'OpenHistoricalMap',url:'https://www.openhistoricalmap.org/way/'+frontierWay,
+          }}};
         const proof=course&&(e?.review?.id===course?e:
           _localOf.get(_drawnFC())?.applied.find(({c})=>c.id===course)?.proof);
         if(proof) return {supply:'era',continuity:{...proof,precision:line.properties.precision||proof.precision}};
@@ -3831,7 +3845,15 @@ export function timeBorders(HOST){
        already answer?» had no answer — the shape #R575 and #R673 each paid for. It is published
        here so tests/history-era-names-checks.test.mjs (#R686) can hold the bundled table and this one
        apart: a name answered by both would be one judgement in two places (#R536). */
-    return { layerIds:_DRAWN_LAYERS.slice(), settled:()=>_turnP, frontierStrokesAt, onFrontierStrokes, _go:go, _clear:clear, collectionAt, modernAt, boundaryEvidenceAt, current:()=>shownY, active:()=>active, presentCountries, countryNames, coverage, note, typeNote, blankNote, refresh:()=>{ try{ window._applyBorders(); }catch(_){} }, currentFC:()=>_drawnFC(), shapesHolding:(lngLat)=>{ const fc=active?_drawnFC():null; return (fc&&fc.features)?shapesAt(fc.features,lngLat,0):[]; },   /* (exploration-flows) the drawn era shapes holding a point — js/border-provenance.js `shapesAt`, handed out by the layer that draws them so the place card asks the owner of the drawing (js/place-dossier.js `eraPolityAt`). ⚠ Its own name: this object already has `drawnAt` (the instant drawn, for js/map-cite.js), and a second key of that name was overwritten by it. */
+    function showLayers(traveling, bordersOn){
+      const L=GE().layers;
+      for(const id of _DRAWN_LAYERS){
+        if(!L.has(id)) continue;
+        const visible=traveling&&(bordersOn||!_STROKE_LAYERS.includes(id));
+        L.setLayout(id,'visibility',visible?'visible':'none');
+      }
+    }
+    return { layerIds:_DRAWN_LAYERS.slice(), showLayers, settled:()=>_turnP, frontierStrokesAt, onFrontierStrokes, acceptSharedFrontierCourse, _go:go, _clear:clear, collectionAt, modernAt, boundaryEvidenceAt, current:()=>shownY, active:()=>active, presentCountries, countryNames, coverage, note, typeNote, blankNote, refresh:()=>{ try{ window._applyBorders(); }catch(_){} }, currentFC:()=>_drawnFC(), shapesHolding:(lngLat)=>{ const fc=active?_drawnFC():null; return (fc&&fc.features)?shapesAt(fc.features,lngLat,0):[]; },   /* (exploration-flows) the drawn era shapes holding a point — js/border-provenance.js `shapesAt`, handed out by the layer that draws them so the place card asks the owner of the drawing (js/place-dossier.js `eraPolityAt`). ⚠ Its own name: this object already has `drawnAt` (the instant drawn, for js/map-cite.js), and a second key of that name was overwritten by it. */
       geomFor, geomForCode, resolveHist, featureAt, _nearest:nearest, _pickSheet:(y,sheets)=>{ const p=pickSheet(y,sheets,CS_MIN); return p?p.y:null; }, eraLocName:_eraLocName, histNames:histNames, histNameFor:hnFor, histNameForGloss:hnEraGloss, loadHistNames:hnLoad,
              /* (hist-era-span-fidelity) a sheet as the reader's year draws it, and the reviewed spans it is
                 drawn under — a real question about the record («which names does 1600 withhold?»), the same
