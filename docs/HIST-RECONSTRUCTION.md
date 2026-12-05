@@ -69,6 +69,8 @@
 
 ## 3. 調書（dossier）の形式
 
+`names.en` と `names.ja` には名前そのものを記す。所属・適用年・分割前後は既存の所属・日付・根拠に記録し、同名の単位は `id` で区別する。`check:histrecon` はこの用途で付けた括弧書きを検査する。出典側の `names.local` は原文のまま運ぶ。名称の原則は [歴史地図の恒久指示](../.agents/rules/historical-verification.md#4d-地名にはその時代の地名を載せる) が正本。
+
 `scripts/histrecon/dossiers/<ISO3>[-<地域>].json`。1 国（またはロシア帝国の 1 地域）1 ファイル。
 
 ```json

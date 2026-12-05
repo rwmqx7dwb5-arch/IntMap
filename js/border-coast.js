@@ -250,20 +250,22 @@ export const IntMapBorderCoast = (function () {
   // when the source's collinear vertices become available.
   const nodeTables=new WeakMap();
   const Y=33554432;
-  function vertexKey([lon, lat]) {
-    const x = Math.round(lon * 1e5), y = Math.round(lat * 1e5);
-    return lon === x / 1e5 && lat === y / 1e5 ? (x + 36000000) * Y + y + 9000000 : lon + ',' + lat;
-  }
+  const vertexHash=p=>Math.round((p[0]+360)*1e5)*Y+Math.round((p[1]+90)*1e5);
+  const sameVertex=(a,b)=>a[0]===b[0]&&a[1]===b[1];
+  const ordered=(a,b,ak,bk)=>ak<bk||(ak===bk&&(a[0]<b[0]||(a[0]===b[0]&&a[1]<=b[1])));
   function strokeNodes(rows){
     let table=nodeTables.get(rows);
     if(table) return table;
     const edges=new Map();
     let extra=0;
-    for(const [a,b,...cuts] of rows){
-      const key=vertexKey(a);
+    for(const [from,to,...cuts] of rows){
+      const aHash=vertexHash(from), bHash=vertexHash(to);
+      const forward=ordered(from,to,aHash,bHash);
+      const [a,b,key,end]=forward?[from,to,aHash,bHash]:[to,from,bHash,aHash];
       let ends=edges.get(key);
       if(!ends) edges.set(key,ends=new Map());
-      ends.set(vertexKey(b),cuts);
+      if(!ends.has(end)) ends.set(end,[]);
+      ends.get(end).push({a,b,cuts:forward?cuts:cuts.reverse()});
       extra+=cuts.length;
     }
     table={edges,extra,results:new WeakMap()};
@@ -275,10 +277,9 @@ export const IntMapBorderCoast = (function () {
     const table=nodes?.length?strokeNodes(nodes):null;
     const cache=table?table.results:_once;
     const hit=cache.get(fc); if(hit) return hit;
-    /* Grid vertices pack into one exact integer below 2^52. Vertices at finer source precision
-       (surveys and cut points) get exact keys above that range. An undirected edge is the
-       ordered pair of its two vertex keys, held in an open-addressed table of two Float64Arrays sized to
-       twice the segment count.
+    /* Grid vertices pack into exact integers below 2^52. Surveyed vertices and cut points
+       with finer precision get their own integer IDs; distinct points in one grid cell
+       must not become the same point. The fast edge table holds two integers per segment.
        ⚠ (deep-tier-reds) MEASURED 2026-10-08 (Node 24, this machine) on the first-level subdivisions in force at
        1916-07-01 (data/hist-admin1.js with its gap records, 3,857 rings, 387,993 segments — the reconstruction
        data/hist-admin-recon.js had grown from 6.8 MB to 17.9 MB): the previous walk (a Map from vertex to a
@@ -286,13 +287,16 @@ export const IntMapBorderCoast = (function () {
        thread that paints, per tier per instant; this walk takes 50 ms and returns the identical collection
        (tests/deep-tier-reds-checks.test.mjs ④). Under a 3× CPU throttle the old walk alone was ~1.6 s of the
        window in which the 1916 era country borders were waiting to be drawn (tests/r410-late.spec.js). */
-    const precise = new Map();
-    function vertexId(key) {
-      if (typeof key === 'number') return key;
-      let id = precise.get(key);
-      if (id === undefined) {
-        id = 2 ** 52 + precise.size;
-        precise.set(key, id);
+    const offGrid = new Map(), preciseBase = 4503599627370496;
+    function vertexId(p) {
+      const lon=p[0], lat=p[1];
+      const x=Math.round((lon+360)*1e5), y=Math.round((lat+90)*1e5);
+      if(lon===(x-36000000)/1e5 && lat===(y-9000000)/1e5) return x*Y+y;
+      const key=lon+','+lat;
+      let id=offGrid.get(key);
+      if(id===undefined) {
+        id=preciseBase+offGrid.size;
+        offGrid.set(key,id);
       }
       return id;
     }
@@ -321,18 +325,19 @@ export const IntMapBorderCoast = (function () {
       const out = [];
       for (const c of lines) {
         const m = c ? c.length : 0; if (m < 2) continue;
-        let run = null, key = vertexKey(c[0]), pk = vertexId(key);
+        let run = null, pk = vertexId(c[0]);
         for (let i = 0; i + 1 < m; i++) {
-          const p = c[i], q = c[i + 1], to = vertexKey(q), qk = vertexId(to);
+          const p = c[i], q = c[i + 1], qk = vertexId(q);
           if (pk === qk) continue;
-          const direct = table?.edges.get(key)?.get(to);
-          const cuts = direct ?? table?.edges.get(to)?.get(key);
-          key = to;
+          const ph=table&&pk>=preciseBase?vertexHash(p):pk, qh=table&&qk>=preciseBase?vertexHash(q):qk;
+          const candidates=table?.edges.get(Math.min(ph,qh))?.get(Math.max(ph,qh));
+          const forward=candidates && ordered(p,q,ph,qh);
+          const cuts=candidates?.find(({a,b})=>sameVertex(a,forward?p:q)&&sameVertex(b,forward?q:p))?.cuts;
           if(cuts){
             let last=p;
             for(let j=0;j<=cuts.length;j++){
-              const next=j===cuts.length?q:cuts[direct?j:cuts.length-1-j];
-              const nk=j===cuts.length?qk:vertexId(vertexKey(next));
+              const next=j===cuts.length?q:cuts[forward?j:cuts.length-1-j];
+              const nk=j===cuts.length?qk:vertexId(next);
               if (pk === nk) continue;
               if(fresh(pk,nk)){
                 if(!run) run=[last];
