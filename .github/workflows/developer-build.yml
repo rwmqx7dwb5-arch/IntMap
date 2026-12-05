@@ -223,6 +223,9 @@ jobs:
           baseline_dir="$RUNNER_TEMP/intmap-coverage-baseline"
           git worktree add --detach "$baseline_dir" "$BASELINE"
           ln -s "$PWD/node_modules" "$baseline_dir/node_modules"
+          node --input-type=module -e 'import fs from "node:fs"; import assert from "node:assert/strict"; const asset = root => JSON.parse(fs.readFileSync(root + "/data-assets.json")).sets["hist-eras"]; assert.deepEqual(asset("."), asset(process.argv[1]));' "$baseline_dir"
+          INTMAP_DATA_STORE="$RUNNER_TEMP/intmap-data" node scripts/data-assets.mjs pull --set hist-eras
+          ln -s "$(realpath data/hist-eras.js)" "$baseline_dir/data/hist-eras.js"
           git show "$WORKFLOW_REVISION:cloud-input/compare-fill-coverage.mjs" > "$RUNNER_TEMP/compare-fill-coverage.mjs"
           mkdir -p "$RUNNER_TEMP/intmap-dev-job"
           node "$RUNNER_TEMP/compare-fill-coverage.mjs" "$baseline_dir" "$PWD" "$RUNNER_TEMP/intmap-dev-job/coverage.json"
