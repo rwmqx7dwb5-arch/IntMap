@@ -458,12 +458,12 @@ map していて、**`DECL` に足して `ORDER` に足し忘れた op は run()
 | `join` | 2（対象・**表**） | 何でも／何でも | 対象と同じ | `leftField`・`rightField`（必須）・`fields`・`prefix`・`unmatched`・`duplicates`・`when`/`at`/`from`/`to`/`ends`（§1.5.2） |
 | `compute` | 1 | 何でも | 入力と同じ | `outName`・`expr`（必須）・`replace` |
 | `voronoi` | 2（地点・窓） | `Point`／`Polygon` | `Polygon` | 無し（§2.9） |
-| `network` | 1（線） | `LineString` | `Point`（ノード）／`LineString`（辺・経路） | `analysis`・`weightField`・`capacityField`・`snapKm`・`nodesAt`・`from`／`to`・`k`・`output`・`maxSources`（§2.11） |
-| `networkDisrupt` | 2（網・区域） | `LineString`／`Polygon` | `Point`／`LineString` | `weightField`・`capacityField`・`snapKm`・`from`／`to`・`output`・`maxSources`（§2.11） |
+| `network` | 1（線） | `LineString` | `Point`（ノード）／`LineString`（辺・経路） | `analysis`・`weightField`・`capacityField`・`snapKm`・`nodesAt`・`fromNodeField`／`toNodeField`・`snapGroupField`・`from`／`to`・`k`・`output`・`maxSources`（§2.11） |
+| `networkDisrupt` | 2（網・区域） | `LineString`／`Polygon` | `Point`／`LineString` | `weightField`・`capacityField`・`snapKm`・`fromNodeField`／`toNodeField`・`snapGroupField`・`from`／`to`・`output`・`maxSources`（§2.11） |
 | `centroid` | 1 | 何でも | `Point` | 無し（球面の重心。面積・長さで重み付け。§2.5.6） |
 | `pointOnSurface` | 1 | 何でも | `Point` | 無し（必ず面の内側・線の上に来る点。§2.5.6） |
 | `convexHull` | 1 | 何でも | `Polygon` | `by`（列名。省略＝全部で 1 群。§2.5.6） |
-| `simplify` | 1 | 何でも | 入力と同じ | `toleranceKm`（必須。§2.5.6） |
+| `simplify` | 1 | 何でも | 入力と同じ | `toleranceKm`（必須）・`preserveCoverage`・`cover`（§2.5.6） |
 | `grid` | 1（範囲） | 何でも | `Polygon` | `shape`（`square`/`hexagon`）・`cellKm`（必須）・`clip`・`bbox`（§2.10） |
 | `sample` | 2（点・**格子**） | `Point`／— | 入力と同じ | `band`・`method`・`outName` |
 | `resample` | 2（**格子**・**格子**） | — | **格子** | `method`（必須）・`rule`（§1.4b） |
@@ -480,7 +480,7 @@ map していて、**`DECL` に足して `ORDER` に足し忘れた op は run()
 | `convert` | 1 | 何でも | 入力と同じ | `field`・`to`（必須）・`from`・`outName`・`replace`・`difference`（§3.2） |
 | `coverage` | 1 | `Polygon` | 入力と同じ | `overlaps`・`gaps`・`edges`・`gapToleranceKm`・`edgeToleranceKm`・`limit`（§5.9.2） |
 | `profile` | 2（面・相手） | `Polygon`／何でも | 入力と同じ | `band`・`field`・`quantity`・`reading`・`asOf`・`boundary`・`weightBy`・`total`・`outName`（§2.8） |
-| `compareZones` | 2（面・面） | `Polygon`／`Polygon` | `Polygon` | `field`・`quantity`・`outName`（§2.8） |
+| `compareZones` | 2（面・面） | `Polygon`／`Polygon` | `Polygon` | `field`・`quantity`・`outName`・位相の条件（§2.8、§5.9.2） |
 | `reach` | 2（到達圏・相手） | `Polygon`／何でも | 入力と同じ | `profile` と同じ（§2.8） |
 
 ⚠ **この表の op の集合は `ops()` と同じでなければならない**——`tests/gis-foundation-refine-ops-checks.test.mjs` ⑧ が
@@ -592,10 +592,12 @@ geometry で、格子はそれを持たない——この鍵が無ければ、**
     `unwrapRing`（この app の唯一の巻き直し）に通す。ちょうど 360° の辺は全幅の帯が意図して書いた
     閉じ辺なので触らない。⚠ これは**表現についての規則**であって事例ごとの特例ではない——この地図が
     読むどのデータにも半周より長い**辺**は無い（`SEAM_STEP` が同じことを述べている）。
-- **距離は測地線** — `distanceKm` は点と点は haversine、点と線分は**問い合わせ点を中心にした
-  局所の等距円筒面で「どの点が最も近いか」だけを選び、距離そのものは本物の測地線で測る**。
-  投影は返す数に現れない。180°をまたぐ辺は継ぎ目で分けた場合と同じ線分を測る。
-  `nearestJoin` と `nearer-than` も同じ距離を使う。
+- **距離は球面上の最短距離**。点対点には haversine、線にはバッファと同じ大円弧、面の境界には述語と同じ
+  経度をほどいた直線を使う。面境界上の最近点は球面距離そのものを最小にする位置であり、辺に中間頂点を
+  加えても形と距離が保たれる。距離索引は線の極値と継ぎ目も含めた外接範囲から候補を集める。
+  `nearestJoin` と `nearer-than` は同じ距離を使い、`stats.distanceAccuracy` に地表面・線・面境界のモデルを載せる。
+  座標直線を含む離れた辺同士の内部探索の許容は 1 mm。これは出典の位置精度や球面と楕円体の差とは別である。
+  WGS 84 楕円体上の点対点距離の規則は §5.10 にある。
 
 #### 2.4.1 ⚠⚠⚠ (#R764) 球はどこまで信用してよいのか — 推測ではなく実測
 
@@ -826,14 +828,15 @@ Douglas–Peucker 3。ほぼ全部が生の度で、±180 を跨ぐ形の箱は�
 | `centroid(g)` | **球面上**で、存在する最高次元で: 面は面積で重み付けた単位ベクトルの平均（カーネルの平面＝経緯度の直線の辺が囲む領域、dA = cos φ dλ dφ を Green の定理で辺ごとに閉じた形で積分。穴は引く）、線は大円の辺の長さで重み付け（弧 a→b の寄与は (a+b)·tan(θ/2)）、点は単位ベクトルの平均。球へ戻した点 | ベクトルが打ち消す（対蹠の 2 点・赤道に対称な帯）: `centroid-undefined`。空: `geometry-empty`。対蹠の辺: `edge-antipodal` |
 | `pointOnSurface(g)` | **必ず形の中にある点**。面は面積最大の部分を走査線で切り、内側の最も広い区間の中点——返す前に `pointInGeometry` で**確かめる**（C 字・穴・継ぎ目・極冠でも）。線は内側の頂点のうち重心に最も近いもの（2 点の線なら端点）。点は重心に最も近い member | `geometry-empty` |
 | `convexHull(g)` | **球面の凸包**（単位ベクトルの錐の凸包）。辺は大円で、経緯度の弦として書くときは弧から半弧長の 0.56 %（球と楕円体の差、§2.4.1・`js/gis-voronoi.js` の `SPHERE_REL_ERR`）以内になるまで刻む。極を囲めば極に沿って閉じる。1 点なら Point、1 本の大円の半周未満に並ぶなら両端の LineString | 開いた半球に収まらない（Gordan の定理により凸包が無い）: `hull-not-in-hemisphere` |
-| `simplify(g, toleranceKm)` | 線と環ごとの Douglas–Peucker で、許容は **km**（点と弦の距離は `pointToSegmentKm` の測地線）。位置は動かさず、元の位置を残す。環は少なくとも 4 位置。`{ geometry, toleranceKm, positionsBefore, positionsAfter, ringsBackedOff, topology: 'per-feature' }` | 入力が不正: `geometry-invalid`。許容が数でない・負: `bad-tolerance` |
+| `simplify(g, toleranceKm)` | 線と環ごとの Douglas–Peucker で、許容は **km**（球面距離を入力に対応する辺モデルで測る）。位置は動かさず、元の位置を残す。環は少なくとも 4 位置。`{ geometry, toleranceKm, positionsBefore, positionsAfter, ringsBackedOff, topology: 'per-feature' }` | 入力が不正: `geometry-invalid`。許容が数でない・負: `bad-tolerance` |
 
 - ⚠ **`simplify` の答えは必ず `validate()` を通る**（§5.9 の 3 段すべて）。自己交差・外環から出た穴・重なった
   パートは、その環（またはパート）だけを許容の半分でやり直し、必要なら元の位置まで戻す。戻した環の数が
   `ringsBackedOff`。
-- ⚠ **`simplify` は地物ごと**（`topology: 'per-feature'`）。隣り合う 2 つの区域を別々に単純化すると、共有辺の
-  上でそれぞれ別の頂点が残り、共有辺は 1 本でなくなる（細い隙間と重なりができる）。共有辺を保つには被覆全体を
-  一度に扱う必要があり、この扉はそれを取らない。
+- **`simplify` の既定は地物ごと**（`topology: 'per-feature'`）。隣接区域を一体として扱うなら
+  `preserveCoverage:true` を指定する。この経路は排他的で共有辺の頂点が揃った区域群を受け取り、共有鎖を一度だけ
+  簡略化する。外周・日付変更線の固定点・接合点を保持し、出力の妥当性、共有辺、重複、元の被覆範囲を検査する。
+  `cover` に GeoJSON の Polygon または MultiPolygon を渡すと要求範囲も検査する。
 - `bbox` / `centroid` / `pointOnSurface` / `convexHull` は位置と単位ベクトルの算術だけなので別スレッドへ運べる
   （`needs: []`）。`simplify` は km をアプリの半径で測るので `geodesy` を要する。
 
@@ -964,8 +967,8 @@ Douglas–Peucker 3。ほぼ全部が生の度で、±180 を跨ぐ形の箱は�
 この層が持てるものではない。割合は渡すので、論はそこから読者が立てる。
 ⚠ **時点は述べられていれば運び、述べられていなければ「述べられていない」と載る。**
 片方の日付をもう片方に代入しない。
-⚠ それぞれの側が本当に分割になっているかは §5.9.2 の `coverage` が測り、条件は `report`——
-**重複は誤りではない**。係争・重複・記録の継ぎ目を、機械は分けられない。
+それぞれの側が区分になっているかは §5.9.2 の `coverage` が測る。既定では重複・隙間を報告する。
+排他性や被覆範囲が分析の前提なら、その条件を呼び出し側から指定できる。
 
 #### `reach(2: Polygon, any)` — 到達圏を、他のデータと同じ土俵に乗せる
 
@@ -1091,11 +1094,17 @@ Douglas–Peucker 3。ほぼ全部が生の度で、±180 を跨ぐ形の箱は�
   （`edgesDroppedNoWeight`）——長さで代用すると、時間の列に km が混ざる。容量は `capacityField`、無ければ
   1 本 1（そのとき `capacityBasis:'unit'`＝流量は**辺を共有しない経路の本数**）。名指した容量が欠けた辺は 0 で
   数える（`capacityMissing`）。1 つの線が複数の片になるとき（MultiLineString・`nodesAt:'vertices'` での分割）は
-  費用を**長さの比で分ける**（`costSplit`）——時間と長さには正確で、通行料には正確でない。
-- **ノードはどこか。** 既定は線の**端点**。`snapKm` 以内の点は 1 つのノード（3 次元単位ベクトルの格子で探すので
-  日付変更線も極も特別でない）。`nodesAt:'vertices'` は道路・鉄道のように**途中の頂点を共有して交わる**網で、
-  共有された頂点でも切る。`nameFromField`／`nameToField` は線の始点・終点のノード名で、`from`／`to` はその
-  **名前**か `"lng,lat"`（最寄りノード。距離は `fromSnapKm`／`toSnapKm` に出る）。`edgeLabelField` は要約での航路の名前。
+  費用を**元地物全体に対する長さの比で分ける**（`costSplit`）。距離に比例する総時間・総費用に使う。
+- **ノードはどこか。** 既定は線の端点で、`snapKm:0` では同じ座標の端点をつなぐ。上流の接続 ID を
+  `fromNodeField`／`toNodeField` で指定すると、同じ ID が接続を決める。値のない端点は座標で接続する。
+  MultiLineString の接続 ID は有効な先頭・末尾パートの外側の端点に付く。`snapGroupField` を指定すると、
+  座標による接続を同じ値の線に限るため、橋や立体交差の層を分けられる。
+  正の `snapKm` では同じグループ内の固定代表点に直接近い座標を統合する。近接の連鎖で統合が広がることと、
+  辺の異なる両端が一つにつぶれることを防ぐ。
+  `nodesAt:'vertices'` は共有する途中の頂点でも線を切る。
+  `nameFromField`／`nameToField` は表示と経路指定に使うノード名。`from`／`to` は名前か
+  `"lng,lat"` で、最寄りノードまでの距離は `fromSnapKm`／`toSnapKm` に出る。
+  `edgeLabelField` は要約での航路の名前。
 - **標本は述べる。** 媒介と障害の対の数は、各起点から最短路木を 1 本歩く。起点が `maxSources`（既定 512）以下なら
   **全数**（`exact:true`）、超えると**固定シードの標本**を拡大して使い `exact:false`・`sourcesUsed` が述べる。512 は
   時間の予算（観測: 海底ケーブル 2,689 ノード・3,317 辺で最短路木 1 本が約 1 ms、障害の全体が約 1 秒）であって
@@ -2069,6 +2078,8 @@ Atlas の永続ジョブで渡す FeatureCollection は、GeoJSON 外部メン�
 分割された二項演算では、実行中のリース内で検証済みの右入力を一度登録し、作成した索引を各左部分で再利用する。終了・一時停止・失敗時には登録と索引を解放する。右入力が先行ジョブの成果物であれば、その識別子と版を実行記録に残す。
 
 範囲の形が成果物に不要で、測る意味が地物同士の距離なら、`relate` や `spatialJoin` の `nearer-than` で直接候補を絞れる。
+距離条件は閾値を含む。バッファの内外を使う結果と比較するときは、距離の辺モデル、境界の包含、結合の件数規則を揃える。
+バッファの弦で生じる近似幅（§2.5）の範囲で図形の内外と直接距離の判定が分かれることがある。
 表示用の範囲や区域の面積を求める場合は形状が必要になる。計画時に GIS のデータセット情報から行数、保持されている座標数、
 範囲読み取りの可否、格子セル数と帯数を参照できる。
 
@@ -2134,6 +2145,11 @@ Atlas の永続ジョブで渡す FeatureCollection は、GeoJSON 外部メン�
 
 ### 5.9.2 ⚠⚠⚠ 4 段目は「この幾何は幾何か」ではなく「この区域群は区分か」（#R819）
 
+公開 `coverage` には検査対象範囲 `cover` を渡せる。`compareZones` は比較の前に両側を検査する。
+重複・空隙・境界のポリシーは `forbid`／`report`／`allow`。違反は位置と面積を持つ所見として返る。
+`gapToleranceKm`、`edgeToleranceKm` と GeoJSON の `cover` を渡せば、分析の許容幅と被覆範囲を明示できる。
+
+
 `validate()` の 3 段（位置・1 パートの環・MultiPolygon のパート同士）は**1 つの幾何**についての問いで、
 自分の註で 4 段目を**別の主題**として名指していた——地物どうしの重複・区域間の隙間・共有境界の不一致。
 **それぞれ単体で完全に妥当な 2 つの市区町村**が 1 ha 重なっていれば、両方に結合した人口はその 1 ha の
@@ -2198,14 +2214,14 @@ Atlas の永続ジョブで渡す FeatureCollection は、GeoJSON 外部メン�
   （面積は (λ, sinφ) の台形、長さは大円）——60°N で 1,000km 辺の三角形は **3.3%**、5,000km 辺で
   **5.1%** 食い違う。⇒ 辺の規則は**面ごとではなく測る量ごと**に持たせた。
 - `certify(surface, data, opts)` が `bound`（投影の Tissot × 台の比）/ `checked`（独立参照との実測）/
-  `within` / `worst` / `blocked` / `verified` を返す。参照は WGS 84 の閉形式と Vincenty 逆解で、
+  `within` / `worst` / `blocked` / `verified` を返す。参照は WGS 84 の閉形式と GeographicLib の Karney 逆解で、
   **測る対象の外にある**（テスト側の Gauss–Legendre 重積分と子午線弧の求積が反証できることも測った）。
 - ⚠ **`tolerance` は呼び出し元が述べる要求**で、満たせないときは**数を出さず**
   `crs-accuracy-outside-tolerance` と**満たせる面の一覧**を返す。⚠ これは上限ではなく**経路**である
   （`CONSTITUTION.md` §5）。述べなければ何も拒まない。
 - 数を作らない条件: 日付変更線を跨ぐ環（`crs-plane-seam-crossed`。外接矩形では見えないので**データの
-  辺**に訊く）／ほぼ対蹠の区間（Vincenty が収束しない＝`crs-reference-unavailable`。「確認できなかった」を
-  「一致した」にしない）／面積の図形が無い点（理由の無い false を作らない）。
+  辺**に訊く）／面積の図形が無い点（理由の無い false を作らない）。WGS 84 の点対点距離は対蹠点でも
+  最短距離を返す。その経路が複数ある場合は GeographicLib が選んだ経路の前方方位を返す。
 - ⚠ **`bound` は保守的な区間積**なので、実際より厳しく拒むことがある（767km の UTM で実誤差 4e-5 に
   対し bound 1.2e-3）。同位置での同時評価は次の回の仕事。
 ## 5.11 アプリの外のデータを探す — `js/gis-remote.js` (`window.IntMapGisRemote`)
@@ -2425,7 +2441,7 @@ worldNodes(result)                  world_graph_nodes（`ids.gers`）と識別�
   ⚠ **チャンクのレコードは `features()` を持つが、`MATERIALIZE_MAX_POSITIONS`（1,600 万位置）を超えると
   `too-large-to-materialize` で拒む**（OOM の代わりに名前のある拒否）。`chunks()` が 1 塊ずつの配列を返す。
   ⚠ **チャンクを入力にできる op**: `filter` / `compute` / `timeWindow` / `sample` / `spatialJoin` / `nearestJoin`（左の行が互いに独立なので、
-  群ごとに走らせて連結すれば全体の答えと同じ＝行ごとに一致を測る）。出力もチャンク。それ以外は、収まる間は
+  群ごとに走らせて連結すれば全体の答えと同じ＝行ごとに一致を測る）。両側の結合と `dissolve` は後述。出力もチャンク。それ以外は、収まる間は
   退避から非同期で読み戻して走らせ、超えれば `input-too-large-for-op`。書き出しは
   `IntMapGisExport.writeAsync` で GeoJSON と CSV を Blob に 1 塊ずつ組む。
 - **チャンクの地物を地図に描く**。通常の `map.drawDataset`・GIS 操作卓から、現在の表示範囲に重なるチャンクを
@@ -2480,45 +2496,11 @@ worldNodes(result)                  world_graph_nodes（`ids.gers`）と識別�
   （拡張の初回読込 11 s）／DuckDB native 1.1 s（`memory_limit=128MB` でも 1.4 s）。**同値性は測った**（`scripts/gis-engine-equivalence.mjs`・DuckDB Spatial 対 `relateBlock`・intersects / within / contains）: 内部の点・辺や頂点の上の点・辺を共有する面・穴・線・長い辺は**全ペア同じ行**で、
   違ったのは日付変更線（180 をまたぐ面・±180 上の座標）と極（緯度 90 の点）だけ。⇒ 平面の世界（経度 ±180・緯度 ±90 を含まず、辺が反経線をまたがない）に入る入力だけを `js/gis-engine-domain.js` の `planarEquivalent` が許し、
   外れたら既存 GIS に戻って理由を `stats.engineDeclined` に書く。**外部の DuckDB-Wasm と Spatial 拡張の配信は未実装**。無言にもしない: 選択は `stats.engine`・`provenance.computedBy` に記録され、辞退・例外は同じ step を既存 GIS へ戻して `stats.engineDeclined` に理由を残す。
-- ⚠ **近傍依存（近傍検索・和集合の縫い直し）は未着手**で、分けたのは
-  「出力画素ごとに独立な位置計算」と「1 呼びで完結する幾何演算」だけ。
-  ⚠ **出力格子を丸ごと確保するのはやめた**（§1.4b-1 の受け皿）——`to4326` / `resample` の契約は
-  そのままで、`opts.sink` を渡した呼びだけが窓で受け取る。
-- ⚠ **`available()`（能力）と `probe()`（実測）は別の問い**: CSP が `blob:` を拒むことは throw では
-  なく error イベントで出るので、同期では原理的に答えられない。
-- **分割読み込みは格子にはあり、地物にはまだ無い。** GeoTIFF は **`{size, read(offset,length)}` と
-  いう 1 つの契約**でバイトを取り、HTTP Range の供給元と全バイトの供給元が同じ画素を返す（§1.4a）。
-  窓を覆う tile／strip だけを読み、overviews から**要求を満たす最も粗い段**を選べる。⚠ 一方
-  `features()` は今も**保持している配列を返す**（扉が 1 つ、という意味であってストリーミングでは
-  ない）。⇒ 地物の大きさは、いまも「メモリに載るか」で決まる。
-- **格子の再標本化は 6 方式**（§1.4b）。nearest・bilinear・cubic が**点**を訊き、average・sum・mode は
-  出力画素が**覆う範囲**を集約する。⚠ その違いは `kind:'point'|'areal'` として**宣言されて**おり、
-  areal の方式は footprint を要求する（無ければ `sample-cell-not-stated` で断る）。⚠ `sum` は
-  **総量を保つ**ので average とは別の実装である（人口を平均すると人が消える）。一覧は
-  `IntMapGisRaster.sampleMethods()` が母集合。
-- **解析用の座標系は選べる。ただし選ぶのは読者で、格納は動かない。** データセットの `crs` は
-  **今も常に `EPSG:4326`**（下流の全部が lng/lat 度を前提にしているので、ここは動かさない）。動いた
-  のは**測る面**のほう: `measure` op が `crs` を取り、`js/gis-crs.js` の `projection()` が作る面
-  （UTM 60 帯・Web メルカトル・Mollweide・正距方位）の上で面積と長さを測る。⚠ **歪みが同じ行に
-  載る**（`…ScaleMin` / `…ScaleMax`）——60°N の Web メルカトルの面積は真値の 4 倍で、註の無いその数は
-  この記録が繰り返し捕まえている形そのものだから。⚠ **自動では選ばない**: `suggest()` は並べるだけで、
-  `assess()` は「何度はみ出したか」を返す。
-- **GeoTIFF は #R756 で BigTIFF・PlanarConfiguration 2・predictor 3 を読むようになった。**
-  ⚠ **分岐を足したのではない**——BigTIFF は offset 幅・IFD の項目数・項目長が違うだけなので、
-  その 4 つを読み取り器の引数にした（同じ 1 本の walk が両方の容器を読む）。predictor 3 は
-  **バイト平面を分けてから差分を取る**ので、整数の predictor 2 の一般化ではなく別の算法である。
-  **読まないものは今も名前を付けて断る**: JPEG-in-TIFF・**8 バイト以外の offset 幅を述べる BigTIFF**・
-  登録名つきのその他の圧縮・8 の倍数でない bit 深度・**地理参照の無い TIFF**（§1.4a）。
-  ⚠ JPEG-in-TIFF が残るのは手抜きではない: 量子化表とハフマン表がタグ 347 に分離され、
-  プラットフォームの復号器は 8bit sRGB を返す——**この扉が運ぶ標本ではない**。⚠ 範囲取得に
-  対応していないサーバも同じ——黙って全体を落とさず `range-unsupported` で断り、全体取得でよいと
-  読者が述べたときだけそうする（そのときは答えが `wholeFile` と述べる）。
-- **供給元の `completeness` が `all` になるのは、その行が自分でそう述べたときだけ**（§5.5・§5.6）。
-  #R756 で `heritage` と `volcanoes` が述べるようになり、**取り込んだファイル以外で初めて `all` が
-  到達可能**になった。⚠ **(#R763) それが「点けてから」でなくなった**——`load()` を述べる 3 行
-  （`heritage`・`volcanoes`・`pharma`）は**一度も描かれていなくても**読める。残りの行が今も読めない
-  のは宣言が足りないからではなく、**上流の実態がカメラ矩形や件数上限を持つから**である（#R759 の実測）。
-### ⚠⚠⚠ (#R783) 「宣言を足せば取れる」ではない — 航空を実測した
+- **分割した空間結合と和集合**。右全体が配列なら `spatialJoin` と `nearestJoin` は左の各群で一つの索引を
+  使う。右もチャンクなら右の元行順で候補を読み、未読群も検査して採否を決める。索引のスロットと元の行番号を
+  区別する。最近傍は同じ左行に対して距離計算済みの右行を再評価しない。
+  空間結合は候補・転送・出力の見積もりを使って仕事を分け、全件出力は packed へ順に確定する。
+  `dissolve` は群ごとに部分和集合を作り、最終段でも統合する。各掃引の間に中止を確認する。
 
 `aircraft` は #R783 で**窓を指定した取得口**を持った（`acquire(req)` は `req.bbox` を使い、
 **カメラを 1 度も読まない**）。本番の `aviation-feed` を 4 窓で叩いた実測:

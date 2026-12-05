@@ -20,15 +20,27 @@ test('crossing and explicitly cut antimeridian edges give the same distance and 
   const line = coordinates => ({ type: 'LineString', coordinates });
   const cut = (a, seam, b) => ({ type: 'MultiLineString',
     coordinates: [[a, seam], [[-seam[0], seam[1]], b]] });
-  for (const [a, seam, b, p] of [
-    [[179, 0], [180, 0], [-179, 0], [180, 1]], // Reported example.
-    [[-174, 51], [-180, 48], [172, 44], [-177.6, 46]], // Oblique edge, opposite direction.
-    [[177.5, -27], [180, -24], [-177.5, -21], [-179.8, -24.9]],
+  // An antimeridian point has vector [-cos(lat), 0, sin(lat)]. Set its dot product
+  // with the normal of the endpoints' great circle to zero to obtain its latitude.
+  const radians = Math.PI / 180;
+  const unit = ([lon, lat]) => [Math.cos(lat * radians) * Math.cos(lon * radians),
+    Math.cos(lat * radians) * Math.sin(lon * radians), Math.sin(lat * radians)];
+  for (const [a, seamLon, b, p, planarLat] of [
+    [[179, 0], 180, [-179, 0], [180, 1], 0], // Reported example.
+    [[-174, 51], -180, [172, 44], [-177.6, 46], 48], // Oblique edge, opposite direction.
+    [[177.5, -27], 180, [-177.5, -21], [-179.8, -24.9], -24],
   ]) {
+    const [ax, ay, az] = unit(a), [bx, by, bz] = unit(b);
+    const normalX = ay * bz - az * by, normalZ = ax * by - ay * bx;
+    const seam = [seamLon, Math.atan(normalX / normalZ) / radians];
     const d = gis.distanceKm(point(p), line([a, b]));
     const subdivided = gis.distanceKm(point(p), cut(a, seam, b));
     assert.ok(Math.abs(d - subdivided) < 1e-9, [d, subdivided]);
-    const unwrapped = [b[0] + 2 * seam[0], b[1]];
+    if (planarLat !== 0) {
+      const corner = gis.distanceKm(point(p), cut(a, [seamLon, planarLat], b));
+      assert.ok(Math.abs(d - corner) > 1, [d, corner]);
+    }
+    const unwrapped = [b[0] + 2 * seamLon, b[1]];
     assert.ok(Math.abs(d - gis.distanceKm(point(p), line([a, unwrapped]))) < 1e-9);
     const closerEndpoint = Math.min(gis.distanceKm(point(p), point(a)), gis.distanceKm(point(p), point(b)));
     assert.ok(d < closerEndpoint);

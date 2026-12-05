@@ -1,11 +1,19 @@
+import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { test, expect } from '@playwright/test';
 
 async function openStorageFixture(page) {
-  await page.route('https://gis-recovery.test/**', route => {
+  await page.route('https://gis-recovery.test/**', async route => {
     const {pathname} = new URL(route.request().url());
     if (pathname.startsWith('/js/')) return route.fulfill({path:fileURLToPath(new URL('..' + pathname, import.meta.url))});
-    return route.fulfill({contentType:'text/html', body:'<!doctype html><meta charset="utf-8">'});
+    if (pathname === '/geodesic.mjs') {
+      // The isolated storage fixture loads source modules without Vite's CommonJS wrapper.
+      const source = await readFile(new URL(import.meta.resolve('geographiclib-geodesic')), 'utf8');
+      return route.fulfill({contentType:'text/javascript',
+        body:`const module = {exports:{}};\n${source}\nexport default module.exports;`});
+    }
+    return route.fulfill({contentType:'text/html', body:`<!doctype html><meta charset="utf-8">
+      <script type="importmap">{"imports":{"geographiclib-geodesic":"/geodesic.mjs"}}</script>`});
   });
   await page.goto('https://gis-recovery.test/');
 }

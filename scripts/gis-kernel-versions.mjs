@@ -153,7 +153,8 @@ export const KERNELS = {
   /* (duckdb-equivalence) ops-14 HASH ONLY: the API also exposes `engineDomain` (js/gis-engine-domain.js) for a registered engine's `accepts` to ask; nothing is registered by default, so every run, row and refusal is unchanged. */
   /* (atlas-completion-verdict) ops-14 HASH ONLY: run() states the inputs it read (`datasetsRead`: id, version, op, ok) beside the result it already returned — no value of the result changes */
   /* (atlas-gis-coordinate-integrity) Mosaic chooses a wrapped union and preserves aligned values by direct placement, with sampled integrity on registered results. */
-  'js/gis-ops.js': { version: 'ops-19', sha256: 'f9dc94030b3b6c625e275c6e6a743ca9ea13a57813d259f9e32b99aaf38559e8' },
+  /* ops-19 preserves attribute filtering, quantities, time and column lineage and reuses the right input of staged relate/aggregate. ops-20 adds original join rows, partitioned spatial operations and coverage conditions. */
+  'js/gis-ops.js': { version: 'ops-20', sha256: 'afdf465bb639c713533b640bdcd68bc970796802a5ceb36e1d9b956a225fa215' },
   /* `geom-1` likewise: validate() and repair() are new doors, and the boolean engine behind union,
      intersection and difference was measured unchanged over 800,000 pairs. */
     /* (#R783) geom-1 -> geom-2: MultiPolygon validity grew its THIRD stage (parts-overlap /
@@ -188,7 +189,8 @@ export const KERNELS = {
      quarter-turn of longitude. pointInGeometry is unchanged except at a pole. bbox / centroid / pointOnSurface /
      convexHull / simplify are new doors. Measured in tests/gis-foundation-refine-geometry-checks.test.mjs. */
   /* (gis-worker-columnar) geom-4 HASH ONLY: `relateBlock` asks a block of pairs through the predicates that already exist; no predicate, tolerance or refusal changed. */
-  'js/gis-geometry.js': { version: 'geom-5', sha256: 'b9875e80b62b8a1e53bfc4e66e6e91ca1f83578770b1d247a4266e3c60a76ac4' },
+  /* geom-6: consistent distance edges, scale-aware predicates, bounded dissolve and shared coverage topology. */
+  'js/gis-geometry.js': { version: 'geom-6', sha256: '899a141cf2ff9cb8764eeb0ee58e8bae28cee3c0285f519acaddad4f19711e69' },
   /* The five below are FIRST declarations, not bumps — they are the kernels #R749 built and never
      recorded, plus the two that were older than the record and outside it. There is nothing to
      compare them against in a project saved before today, which is why a load of such a project
@@ -312,8 +314,10 @@ export const KERNELS = {
      betweenness, harmonic closeness, Dinic max flow with the min cut, Yen's k loop-free routes and the intact-versus-damaged
      comparison of a disruption. Raise it when a replayed `network` / `networkDisrupt` step would name a different node,
      a different cut, a different route or a different loss. */
-  'js/gis-network.js': { version: 'network-1', sha256: '116dc959977eaca475dbeb31652d5429a9b6d99b9d298dc7154c1327d167946d' },
-  'js/gis-crs.js': { version: 'crs-3', sha256: 'f3a8a70462b3eba1449be8f86dc27278fb835af2861593c6bda58dbc87c715cc' },
+  /* Explicit connector IDs or exact coordinates by default, bounded opt-in snapping, and feature-wide cost allocation. */
+  'js/gis-network.js': { version: 'network-2', sha256: '623191322c266e191d0982abc62c25684aded14e88c77b9774a776b97526f823' },
+  /* Karney inverse provides WGS 84 geodesic distances and azimuths for near-antipodes. */
+  'js/gis-crs.js': { version: 'crs-4', sha256: 'e8047f4248c16a3e231bfbfd60555de589eff53b6bfef901d486733a378f9ecd' },
   /* Source-map document decoding, affine calibration and extraction are independently versioned in the dataset recipe. */
   'js/gis-map-source.js': { version: 'map-source-8', sha256: '5ec77378530585b964116c94874fb41970c32a80e9007e413c83db155a8fceab' },
   'js/gis-map-registration.js': { version: 'map-registration-7', sha256: '9eb99022dd535c77cd6d84409adcb98acde62510e1e1a1ba83a3a6e37d8581ab' },

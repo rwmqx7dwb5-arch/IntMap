@@ -108,7 +108,7 @@
  *  planes are drawn on a SPHERE while the ground is an ellipsoid — so a Mollweide area came back
  *  `exact: true` with an unmeasured 0.4–0.9% under it, and a length was the sum of chords in the
  *  plane with nothing saying so. The section marked ① ② ③ below is the answer: WGS 84 itself as the
- *  reference (a closed form for a quadrangle's area, Vincenty for a geodesic — neither going through
+ *  reference (a closed form for a quadrangle's area, Karney for a geodesic — neither going through
  *  forward(), because a reference built out of the thing it measures cannot fail), a bound DERIVED
  *  from the surface as projection × datum, and a road — not a cap — where a caller's stated tolerance
  *  cannot be met: areaOnGround / lengthOnGround measure on the ground with no plane in the way.
@@ -118,6 +118,8 @@
  *  a named refusal instead of throwing. looksProjected() needs no library at all — it is
  *  arithmetic on the numbers in the file — so it answers before and after ready() alike.
  * ==========================================================================*/
+
+import GeographicLib from 'geographiclib-geodesic';
 
 export function makeGisCrs() {
   return (function () {
@@ -1396,11 +1398,11 @@ export function makeGisCrs() {
            can see it. Which is why the resampling rule is declared here, beside the numbers.
 
        ① THE REFERENCE IS NOT ONE OF THE FOUR PLANES. WGS 84 itself: the exact closed form for the
-          area of a graticule quadrangle, and Vincenty's inverse for a geodesic. Neither goes through
+          area of a graticule quadrangle, and Karney's inverse for a geodesic. Neither goes through
           forward(), which is the whole point — [[intmap-co-designed-reader-cannot-falsify]]: a
           reference built out of the thing it measures cannot fail. ⚠ AND THE REFERENCE IS ITSELF
           FALSIFIED FROM OUTSIDE THIS FILE: tests/geo-gis-measure-checks.test.mjs (#R783) integrates M(φ)·N(φ)·cos φ by Gauss-Legendre
-          over the same box and puts the closed form against it, and puts Vincenty against an
+          over the same box and puts the closed form against it, and puts the inverse against an
           equatorial arc (a·Δλ, exact by the definition of the ellipsoid) and against its own
           quadrature of the meridian.
        ② THE BOUND IS DERIVED FROM THE SURFACE, NOT WRITTEN DOWN PER SURFACE. Two measured factors,
@@ -1459,46 +1461,17 @@ export function makeGisCrs() {
       return ELL_A * ELL_A * Math.abs(dLonDeg) * D2R * (authalicQ(nLat) - authalicQ(sLat)) / 2;
     }
 
-    /* Vincenty's inverse (T. Vincenty, Survey Review XXIII 176, 1975) — the other reference: the
-       geodesic between two positions on WGS 84, iterated to 1e-12 rad in λ (≈ 6e-6 m on the ground).
-       ⚠ IT DOES NOT CONVERGE FOR NEARLY ANTIPODAL PAIRS, and that is answered as a reference that
-       could not be obtained rather than papered over with a nearby number: 「確認できなかった」 と
-       「一致しなかった」 に同じ答えを返してはならない (.agents/rules/one-pass-or-a-reason.md §5).
-       ⚠ VIN_MAX is the antipodal case's exit and not a budget — measured over a 37×37 lattice of
-       non-antipodal pairs the count never exceeded 6, so a pair that needs 200 is not a pair that
-       would have converged on the 201st step. It expires if the formulation changes. */
-    const VIN_TOL = 1e-12, VIN_MAX = 200;
+    /* WGS 84 inverse geodesic from Karney (J. Geodesy 87, 2013).
+       The distance is defined for antipodes too, even where the shortest path is not unique.
+       GeographicLib returns one of those paths' azimuths, measured clockwise from north. */
+    const GEODESIC_METHOD = 'karney-inverse';
     function geodesicM(lng1, lat1, lng2, lat2) {
       if (!finite(lng1) || !finite(lat1) || !finite(lng2) || !finite(lat2)) return null;
       if (Math.abs(lat1) > LAT_MAX || Math.abs(lat2) > LAT_MAX) return null;
-      const a = ELL_A, f = ELL_F, b = a * (1 - f);
-      const L = wrapLon(lng2 - lng1) * D2R;
-      const U1 = Math.atan((1 - f) * Math.tan(lat1 * D2R)), U2 = Math.atan((1 - f) * Math.tan(lat2 * D2R));
-      const sU1 = Math.sin(U1), cU1 = Math.cos(U1), sU2 = Math.sin(U2), cU2 = Math.cos(U2);
-      let lam = L, prev = 0, it = 0;
-      let sS = 0, cS = 0, sig = 0, c2A = 1, c2Sm = 0;
-      do {
-        const sl = Math.sin(lam), cl = Math.cos(lam);
-        sS = Math.hypot(cU2 * sl, cU1 * sU2 - sU1 * cU2 * cl);
-        if (sS === 0) return { m: 0, iterations: it };                  /* coincident */
-        cS = sU1 * sU2 + cU1 * cU2 * cl;
-        sig = Math.atan2(sS, cS);
-        const sA = cU1 * cU2 * sl / sS;
-        c2A = 1 - sA * sA;
-        c2Sm = (c2A === 0) ? 0 : (cS - 2 * sU1 * sU2 / c2A);            /* 0 on an equatorial line */
-        const C = f / 16 * c2A * (4 + f * (4 - 3 * c2A));
-        prev = lam;
-        lam = L + (1 - C) * f * sA * (sig + C * sS * (c2Sm + C * cS * (-1 + 2 * c2Sm * c2Sm)));
-        it++;
-      } while (Math.abs(lam - prev) > VIN_TOL && it < VIN_MAX);
-      if (it >= VIN_MAX) return null;                                   /* nearly antipodal */
-      const u2 = c2A * (a * a - b * b) / (b * b);
-      const A = 1 + u2 / 16384 * (4096 + u2 * (-768 + u2 * (320 - 175 * u2)));
-      const B = u2 / 1024 * (256 + u2 * (-128 + u2 * (74 - 47 * u2)));
-      const dS = B * sS * (c2Sm + B / 4 * (cS * (-1 + 2 * c2Sm * c2Sm)
-        - B / 6 * c2Sm * (-3 + 4 * sS * sS) * (-3 + 4 * c2Sm * c2Sm)));
-      const s = b * A * (sig - dS);
-      return isFinite(s) ? { m: s, iterations: it } : null;
+      const result = GeographicLib.Geodesic.WGS84.Inverse(lat1, lng1, lat2, lng2);
+      return Number.isFinite(result.s12) ? {
+        m: result.s12, initialAzimuth: result.azi1, finalAzimuth: result.azi2,
+      } : null;
     }
 
     /* ⚠ THE EDGE SPAN RULE IS js/gis-ops.js's (#R774) RATHER THAN A SECOND OPINION: an edge of more
@@ -1593,9 +1566,8 @@ export function makeGisCrs() {
         relative: 1e-11,
         edge: 'linear-in-degrees',
       }),
-      /* Vincenty at VIN_TOL, RELATIVE, measured against an equatorial arc (exact: a·Δλ) and against
-         an independent Gauss-Legendre quadrature of the meridian arc — worst 1.5e-12 over arcs from
-         110 km to 20,000 km. Expires with VIN_TOL. */
+      /* Karney WGS 84 inverse, checked against equatorial arcs and independent meridional
+         quadrature, including the exact antipode. The envelope is relative. */
       length: Object.freeze({ relative: 1e-11, edge: 'geodesic' }),
     });
 
@@ -1976,7 +1948,7 @@ export function makeGisCrs() {
         /* WHICH GROUND these ratios are against, by name and by the constants that define it */
         reference: {
           datum: 'WGS84', a: ELL_A, invFlattening: 1 / ELL_F,
-          area: 'authalic-closed-form', length: 'vincenty-inverse', accuracy: GROUND_ACCURACY,
+          area: 'authalic-closed-form', length: GEODESIC_METHOD, accuracy: GROUND_ACCURACY,
         },
         /* the datum the surface itself is drawn on, and whether that datum IS the ground */
         datum: {
@@ -2040,7 +2012,7 @@ export function makeGisCrs() {
         /* ⚠ `certifiable: false` for the ground is not a gap: it is the reference, and certifying it
            against itself is the co-designed reader this whole section exists to avoid. What stands
            in for it is `accuracy`, which tests/geo-gis-measure-checks.test.mjs (#R783) measures from outside. */
-        { name: SURFACE.ground, edge: EDGE_RULE.ellipsoid, datum: 'WGS84', isGround: true, certifiable: false, measures: ['area', 'length'], how: { area: 'authalic-integral', length: 'vincenty-inverse' }, accuracy: GROUND_ACCURACY, call: { area: 'areaOnGround', length: 'lengthOnGround' } },
+        { name: SURFACE.ground, edge: EDGE_RULE.ellipsoid, datum: 'WGS84', isGround: true, certifiable: false, measures: ['area', 'length'], how: { area: 'authalic-integral', length: GEODESIC_METHOD }, accuracy: GROUND_ACCURACY, call: { area: 'areaOnGround', length: 'lengthOnGround' } },
         { name: SURFACE.sphere, edge: EDGE_RULE.sphere, datum: 'sphere', isGround: false, certifiable: true, measures: ['area', 'length'], how: { area: 'spherical-excess', length: 'great-circle' }, accuracy: null, call: { area: 'ops.measure', length: 'ops.measure' } },
         { name: SURFACE.plane, edge: EDGE_RULE[SURFACE.plane], datum: 'per-plane', isGround: false, certifiable: true, measures: ['area', 'length'], how: { area: 'shoelace', length: 'straight-line' }, accuracy: null, call: { area: 'areaOn', length: 'lengthOn' } },
       ];
@@ -2105,7 +2077,8 @@ export function makeGisCrs() {
        `tolerance` replays to a REFUSAL where crs-2 would have produced a number, and one that states
        none now replays with a `declared` block beside it. A refusal that used to be an answer is the
        same kind of move #R756 raised the version for, read in the other direction. */
-    const KERNEL_VERSION = 'crs-3';
+    /* crs-4 gives a shortest distance even for nearly antipodal endpoints. */
+    const KERNEL_VERSION = 'crs-4';
     const API = {
       /* which implementation answered — see KERNEL_VERSION above */
       version: () => KERNEL_VERSION,

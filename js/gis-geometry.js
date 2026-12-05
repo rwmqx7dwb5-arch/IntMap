@@ -79,12 +79,10 @@
  *  onePlane). Until wave4-refine it was folded into a line or refused.
  *
  *  ══ DISTANCE AND THE PREDICATES ═══════════════════════════════════════════════════════════════
- *  distanceKm is the minimum over the pieces: point↔point is haversine on _R_EARTH_KM; point↔segment
- *  projects into a local equirectangular frame CENTRED ON THE QUERY POINT to find the nearest
- *  parameter and then measures the real geodesic to it, so the projection only chooses WHICH point
- *  and never reports the distance; segment↔segment is 0 when they cross and the min of the four
- *  point↔segment otherwise. Areal shapes contribute 0 when they intersect, and their boundaries
- *  otherwise. ⚠ 「道路そのものからの距離」 is this, and it is the thing an ops/Atlas path that had
+ *  distanceKm measures on _R_EARTH_KM, using great-circle line edges and coordinate-linear ring
+ *  boundaries. Intersection gives zero. Disjoint pieces use vertex-to-edge minima and bounded
+ *  edge-interior refinement where a pair involves a coordinate-linear ring edge.
+ *  ⚠ This is 「道路そのものからの距離」; an ops/Atlas path that had
  *  replaced a line by its bounding-box centre could not answer at all.
  *
  *  ⚠ EVERYTHING IS INSIDE THE FACTORY (tests/layer-boot-graph-checks.test.mjs #R175 ③) and window.* is read at CALL time, so this
@@ -555,6 +553,37 @@ export function makeGisGeometry() {
       return OK(fromMulti(splitBack(res)));
     }
 
+    /* A dissolve yields between local sweeps without splitting the topology: every level
+       unions the actual output of the preceding level in the same longitude window. */
+    async function dissolveAsync(geoms, tick) {
+      if (!available()) return NO('clipper-unavailable');
+      const list = (Array.isArray(geoms) ? geoms : [geoms]).filter(Boolean);
+      let level = [];
+      try {
+        for (let i = 0; i < list.length; i++) {
+          if (tick && (i % UNION_FAN_IN === 0) && !(await tick())) return NO('cancelled');
+          const m = toMulti(list[i]);
+          if (m === null) return NO('geometry-wraps-world', { operand: i });
+          if (m.length) level.push(m);
+        }
+        level = onePlane(level).filter(m => m.length);
+        if (!level.length) return OK(null);
+        do {
+          const next = [];
+          for (let i = 0; i < level.length; i += UNION_FAN_IN) {
+            if (tick && !(await tick())) return NO('cancelled');
+            const group = level.slice(i, i + UNION_FAN_IN);
+            const result = PC.union(...group);
+            if (result.length) next.push(result);
+          }
+          level = next;
+        } while (level.length > 1);
+        return OK(level.length ? fromMulti(splitBack(level[0])) : null);
+      } catch (e) {
+        return NO('clipper-failed', { op: 'dissolve', message: (e && e.message) || String(e) });
+      }
+    }
+
     function boolOp(kind, a, b) { return boolOpR(kind, a, b).geometry; }
     function union(geoms) { return unionR(geoms).geometry; }
     function intersection(a, b) { return boolOp('intersection', a, b); }
@@ -613,14 +642,58 @@ export function makeGisGeometry() {
        whole line lat = ±90, so the plain crossing test can never put it inside anything (nothing is
        north of 90); nudged, it is inside every cap that holds it, and inside the ONE sector of a
        pie of sectors that holds its own longitude — still a partition. */
+    const EDGE_TREE_LEAF = 16;
+    const RING_EDGES = new WeakMap();
+
+    function buildEdgeTree(items) {
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const e of items) {
+        x0 = Math.min(x0, e.x0); y0 = Math.min(y0, e.y0);
+        x1 = Math.max(x1, e.x1); y1 = Math.max(y1, e.y1);
+      }
+      if (items.length <= EDGE_TREE_LEAF) return { x0, y0, x1, y1, items };
+      items.sort(x1 - x0 >= y1 - y0 ? (a, b) => (a.x0 + a.x1) - (b.x0 + b.x1) : (a, b) => (a.y0 + a.y1) - (b.y0 + b.y1));
+      const mid = items.length >> 1;
+      return { x0, y0, x1, y1, left: buildEdgeTree(items.slice(0, mid)), right: buildEdgeTree(items.slice(mid)) };
+    }
+
+    function edgeTree(ring) {
+      if (RING_EDGES.has(ring)) return RING_EDGES.get(ring);
+      const items = ring.map((a, i) => {
+        const b = ring[(i + 1) % ring.length];
+        return { a, b, x0: Math.min(a[0], b[0]), y0: Math.min(a[1], b[1]), x1: Math.max(a[0], b[0]), y1: Math.max(a[1], b[1]) };
+      });
+      const tree = buildEdgeTree(items);
+      RING_EDGES.set(ring, tree);
+      return tree;
+    }
+
+    /* Bounding boxes are inclusive, and a caller may stop as soon as one edge decides a predicate. */
+    function eachRingEdge(ring, x0, y0, x1, y1, visit) {
+      const meets = (e) => e.x0 <= x1 && e.x1 >= x0 && e.y0 <= y1 && e.y1 >= y0;
+      const walk = (node) => {
+        if (!meets(node)) return true;
+        if (!node.items) return walk(node.left) && walk(node.right);
+        for (const e of node.items) if (meets(e) && visit(e.a, e.b) === false) return false;
+        return true;
+      };
+      if (ring.length > EDGE_TREE_LEAF * 2) return walk(edgeTree(ring));
+      for (let i = 0; i < ring.length; i++) {
+        const a = ring[i], b = ring[(i + 1) % ring.length];
+        if (Math.min(a[0], b[0]) > x1 || Math.max(a[0], b[0]) < x0 || Math.min(a[1], b[1]) > y1 || Math.max(a[1], b[1]) < y0) continue;
+        if (visit(a, b) === false) return false;
+      }
+      return true;
+    }
+
     function pointInRing(x, y, pts) {
       const north = (y >= 90);
       let inside = false;
-      for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
-        const xi = pts[i][0], yi = pts[i][1], xj = pts[j][0], yj = pts[j][1];
+      eachRingEdge(pts, x, y, Infinity, y, (b, a) => {
+        const [xi, yi] = a, [xj, yj] = b;
         const straddles = north ? ((yi >= 90) !== (yj >= 90)) : ((yi > y) !== (yj > y));
         if (straddles && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) inside = !inside;
-      }
+      });
       return inside;
     }
 
@@ -640,9 +713,7 @@ export function makeGisGeometry() {
     function pointInGeometry(pos, g) {
       const multi = toMulti(g);
       if (!multi || !multi.length || !isPos(pos)) return false;
-      const at = [[[pos[0], pos[1]]]];
-      for (const rings of multi) if (inParts(pos[0], pos[1], [alignTo(rings, at)])) return true;
-      return false;
+      return inParts(pos[0], pos[1], windowCopies(multi, [[pos]]));
     }
 
     /* ── distance ─────────────────────────────────────────────────────────────────────────────── */
@@ -653,100 +724,99 @@ export function makeGisGeometry() {
       const la1 = a[1] * D2R, la2 = b[1] * D2R;
       const dLa = la2 - la1, dLo = (b[0] - a[0]) * D2R;
       const h = Math.sin(dLa / 2) ** 2 + Math.cos(la1) * Math.cos(la2) * Math.sin(dLo / 2) ** 2;
-      return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+      return h < 0.5 ? 2 * R * Math.asin(Math.sqrt(h)) : R * vangle(vecOf(a), vecOf(b));
     }
 
-    /* The nearest point of segment ab to p, CHOSEN in a local equirectangular frame centred on p
-       (x scaled by cos φ, so a degree of longitude is worth what it is worth there) and then
-       MEASURED as a real geodesic. The projection never appears in the number returned; it only
-       picks the parameter, and picking it a metre off changes the distance by far less than that. */
-    function pointToSegmentKm(p, a, b) {
-      if (!isPos(p) || !isPos(a)) return null;
-      if (!isPos(b)) return haversineKm(p, a);
-      const rawStep = b[0] - a[0];
-      const fullTurn = fullTurnStep(a[0], b[0]);
-      if (!fullTurn && (Math.abs(a[0]) > 180 || Math.abs(b[0]) > 180)) {
-        const wrap = q => Math.abs(q[0]) <= 180 ? q : [((q[0] + 180) % 360 + 360) % 360 - 180, q[1]];
-        return pointToSegmentKm(p, wrap(a), wrap(b));
+    /* Minimise spherical distance along a coordinate-linear ring edge. Its closest point
+       maximises the dot product with p. The derivative and curvature are analytic, and the
+       global bound on the third derivative isolates every possible maximum before root solving.
+       Use haversine at the resulting positions so small distances retain their precision. */
+    function pointToLinearKm(p, a, b) {
+      const dx = b[0] - a[0], dy = b[1] - a[1], x = dx * D2R, y = dy * D2R;
+      const distance = (t) => haversineKm(p, [a[0] + dx * t, a[1] + dy * t]);
+      let best = Math.min(distance(0), distance(1));
+      if (!best) return best;
+      const ph = p[1] * D2R, la = a[1] * D2R;
+      const dl = ((a[0] - p[0]) % 360) * D2R;
+      const c = Math.abs(p[1]) === 90 ? 0 : Math.cos(ph), h = Math.sin(ph);
+      if (!y) {
+        const step = dl + 2 * Math.PI * Math.round(-(dl + x / 2) / (2 * Math.PI));
+        const t = -step / x;
+        return t > 0 && t < 1 ? Math.min(best, distance(t)) : best;
       }
-      if (Math.abs(rawStep) > SEAM_STEP && !fullTurn) {
-        const [, end] = unwrapWalk([a, b], false);
-        const seam = end[0] > a[0] ? 180 : -180;
-        const t = (seam - a[0]) / (end[0] - a[0]);
-        const lat = a[1] + (b[1] - a[1]) * t;
-        return Math.min(pointToSegmentKm(p, a, [seam, lat]), pointToSegmentKm(p, [-seam, lat], b));
+      if (!x || !c) {
+        const t = (Math.atan2(h, c * Math.cos(dl)) - la) / y;
+        return t > 0 && t < 1 ? Math.min(best, distance(t)) : best;
       }
-      const step = fullTurn && a[1] !== b[1] ? 0 : rawStep;
-      const k = Math.cos(p[1] * D2R);
-      const dx = step * k, dy = b[1] - a[1];
-      const len2 = dx * dx + dy * dy;
-      const middle = a[0] + step / 2;
-      const x = p[0] + 360 * Math.round((middle - p[0]) / 360);
-      const distance = (lon) => {
-        const t = len2 ? Math.max(0, Math.min(1, ((lon - a[0]) * k * dx + (p[1] - a[1]) * dy) / len2)) : 0;
-        return haversineKm(p, [a[0] + step * t, a[1] + dy * t]);
+      const slope = (t) => {
+        const lat = la + y * t, lon = dl + x * t;
+        return y * (Math.sin(ph - lat) + 2 * c * Math.sin(lat) * Math.sin(lon / 2) ** 2)
+          - x * c * Math.cos(lat) * Math.sin(lon);
       };
-      const d = distance(x);
-      if (Math.abs(x - middle) + Math.abs(step) / 2 <= SEAM_STEP) return d;
-      // The query's opposite meridian cuts this segment. Evaluate both relevant copies.
-      return Math.min(d, distance(x + (x < middle ? 360 : -360)));
+      const curvature = (t) => {
+        const lat = la + y * t, lon = dl + x * t;
+        return -h * y * y * Math.sin(lat) + c * (2 * x * y * Math.sin(lat) * Math.sin(lon)
+          - (x * x + y * y) * Math.cos(lat) * Math.cos(lon));
+      };
+      // cos(lat) cos(lon) is the mean of cos(lat + lon) and cos(lat - lon).
+      const third = Math.abs(h * y ** 3) + Math.abs(c) * (Math.abs(y + x) ** 3 + Math.abs(y - x) ** 3) / 2;
+      const roundoff = 16 * Number.EPSILON * (Math.abs(y) + Math.abs(x * c));
+      const tTol = AXIS_EPS / Math.hypot(x, y);
+      const stack = [[0, 1, slope(0), slope(1)]];
+      while (stack.length) {
+        let [lo, hi, left, right] = stack.pop();
+        const mid = (lo + hi) / 2, radius = mid - lo;
+        const k = curvature(mid), spread = third * radius;
+        if (k > spread) continue; // convex: only a minimum is possible
+        if (k < -spread) {
+          if (left <= 0 || right >= 0) continue;
+          while (hi - lo > tTol && (lo + hi) / 2 !== lo && (lo + hi) / 2 !== hi) {
+            const t = (lo + hi) / 2;
+            if (slope(t) > 0) lo = t; else hi = t;
+          }
+          best = Math.min(best, distance((lo + hi) / 2));
+          continue;
+        }
+        const d = slope(mid);
+        const variation = (Math.abs(k) + spread / 2) * radius;
+        if (Math.abs(d) > variation + roundoff) continue;
+        if (radius <= tTol || variation + Math.abs(d) <= roundoff) {
+          best = Math.min(best, distance(mid));
+          continue;
+        }
+        best = Math.min(best, distance(mid));
+        stack.push([lo, mid, left, d], [mid, hi, d, right]);
+      }
+      return best;
     }
 
-    function orient(a, b, c) { return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); }
+    /* The determinant is in squared degrees. Scale the boundary width by the edge length,
+       and include the rounding on the two products before subtracting. Keep this one side
+       test for boundary, crossing and collinearity so a position can't be both on and off. */
+    function segmentSide(a, b, c) {
+      const dx = b[0] - a[0], dy = b[1] - a[1];
+      const u = dx * (c[1] - a[1]), v = dy * (c[0] - a[0]), det = u - v;
+      const tolerance = SAME_EPS * Math.hypot(dx, dy) + 4 * Number.EPSILON * (Math.abs(u) + Math.abs(v));
+      return det > tolerance ? 1 : det < -tolerance ? -1 : 0;
+    }
 
-    /* Does c lie ON segment ab. ⚠ LIFTED OUT OF segmentsCross UNCHANGED (#R752) rather than written
-       a second time for the validity walk below: 「この点はこの辺の上か」 is one question, and the
-       two readers that ask it must not be able to answer it differently. */
     function onSegment(a, b, c) {
-      return Math.abs(orient(a, b, c)) <= SAME_EPS
-        && c[0] >= Math.min(a[0], b[0]) - SAME_EPS && c[0] <= Math.max(a[0], b[0]) + SAME_EPS
-        && c[1] >= Math.min(a[1], b[1]) - SAME_EPS && c[1] <= Math.max(a[1], b[1]) + SAME_EPS;
+      return c[0] >= Math.min(a[0], b[0]) - SAME_EPS && c[0] <= Math.max(a[0], b[0]) + SAME_EPS
+        && c[1] >= Math.min(a[1], b[1]) - SAME_EPS && c[1] <= Math.max(a[1], b[1]) + SAME_EPS
+        && segmentSide(a, b, c) === 0;
     }
 
     function segmentsCross(p1, p2, p3, p4) {
-      const d1 = orient(p3, p4, p1), d2 = orient(p3, p4, p2), d3 = orient(p1, p2, p3), d4 = orient(p1, p2, p4);
-      if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))) return true;
-      return onSegment(p3, p4, p1) || onSegment(p3, p4, p2) || onSegment(p1, p2, p3) || onSegment(p1, p2, p4);
+      return crossesTransversally(p1, p2, p3, p4)
+        || onSegment(p3, p4, p1) || onSegment(p3, p4, p2) || onSegment(p1, p2, p3) || onSegment(p1, p2, p4);
     }
 
-    /* Does ab PASS THROUGH cd — each segment's endpoints on strictly opposite sides of the other's
-       line, by more than the width at which two positions are already the same position.
-       ⚠ THIS IS A DIFFERENT QUESTION FROM segmentsCross ABOVE, not a stricter setting of it, and
-       both answers are needed. 「この二つの境界は触れているか」 is what intersects / contains /
-       distance ask, so segmentsCross is generous ON PURPOSE: a shared vertex, a collinear overlap
-       and a T-junction are all meetings. 「一方の境界が他方の内部を通り抜けたか」 is what an OVERLAP
-       between two parts of one MultiPolygon is, and there a tangency must NOT count — two islands
-       meeting at a point, and the two halves of one part cut at the antimeridian which share the
-       seam edge, have meeting boundaries and DISJOINT INTERIORS, and calling those invalid would
-       condemn most of the shipped record.
-       ⚠ The sign test is guarded at SAME_EPS, WHICH IS THE SAME TOLERANCE onSegment USES, and that
-       is the property that matters rather than the number: a position onSegment accepts as lying on
-       an edge (|orient| ≤ SAME_EPS) can never be read here as a passage through it, so the two
-       classifications cannot disagree about one meeting. Measured: an endpoint lying exactly on the
-       other edge computes to ±1e-17 rather than to 0, and an unguarded `d > 0` reads that noise as a
-       crossing — every touching island would have been reported as an overlap. */
+    /* A tangency intersects, but it does not pass through the other segment's interior. */
     function crossesTransversally(p1, p2, p3, p4) {
-      const side = (v) => ((v > SAME_EPS) ? 1 : ((v < -SAME_EPS) ? -1 : 0));
-      return side(orient(p3, p4, p1)) * side(orient(p3, p4, p2)) < 0
-        && side(orient(p1, p2, p3)) * side(orient(p1, p2, p4)) < 0;
+      return segmentSide(p3, p4, p1) * segmentSide(p3, p4, p2) < 0
+        && segmentSide(p1, p2, p3) * segmentSide(p1, p2, p4) < 0;
     }
 
-    /* Every line string a geometry contributes to a distance or a crossing test: its own lines, and
-       the rings of its areal parts. A polygon's distance to something outside it IS its boundary's. */
-    function strandsOf(g) {
-      const out = [];
-      for (const l of linesOf(g)) {
-        const positions = l.filter(isPos);
-        if (positions.length >= 2) out.push(unwrapWalk(positions, false));
-      }
-      for (const r of ringsOf(g)) out.push(r);
-      return out;
-    }
-
-    /* 0 when the two shapes touch or overlap; otherwise the least geodesic distance between any part
-       of one and any part of the other. ⚠ This is the answer 「道路そのものからの距離」 needs, and
-       it is exactly what a bounding-box centre cannot give: the centre of a prefecture's box can sit
-       in the sea, and the distance to it is not the distance to the prefecture. */
     function distanceKmR(a, b) {
       if (!a || !b) return NO('missing-geometry');
       if (earthKm() == null) return NO('geodesy-unavailable');
@@ -754,28 +824,149 @@ export function makeGisGeometry() {
       if (!r.ok) return r;
       if (r.value) return OKV(0);
       const d = distanceApart(a, b);
-      /* Neither shape had a position to measure from — an empty geometry, not a distance of ∞. */
-      return (d == null) ? NO('no-comparable-parts') : OKV(d);
+      return (d == null) ? NO('no-comparable-parts') : { ...OKV(d.km), edgeInteriorToleranceKm: d.toleranceKm };
     }
 
     function distanceKm(a, b) {
-      if (!a || !b) return null;
-      if (intersects(a, b)) return 0;
-      return distanceApart(a, b);
+      const r = distanceKmR(a, b);
+      return r.ok ? r.value : null;
     }
 
-    /* The minimum over the pieces, for two shapes already known not to meet. */
+    /* The minimum over the pieces of two shapes already known not to meet. The
+       spherical index is distinct from the lon/lat ring index: its 3D bounds also
+       contain arc bulges, wrap around the date line and apply near the poles. */
     function distanceApart(a, b) {
-      let best = Infinity;
-      const ptsA = pointsOf(a), ptsB = pointsOf(b);
-      const strA = strandsOf(a), strB = strandsOf(b);
-      const take = (v) => { if (v != null && v < best) best = v; };
-      for (const p of ptsA) for (const q of ptsB) take(haversineKm(p, q));
-      for (const p of ptsA) for (const l of strB) for (let i = 1; i < l.length; i++) take(pointToSegmentKm(p, l[i - 1], l[i]));
-      for (const q of ptsB) for (const l of strA) for (let i = 1; i < l.length; i++) take(pointToSegmentKm(q, l[i - 1], l[i]));
-      for (const la of strA) for (let i = 0; i < la.length; i++) for (const lb of strB) for (let j = 1; j < lb.length; j++) take(pointToSegmentKm(la[i], lb[j - 1], lb[j]));
-      for (const lb of strB) for (let j = 0; j < lb.length; j++) for (const la of strA) for (let i = 1; i < la.length; i++) take(pointToSegmentKm(lb[j], la[i - 1], la[i]));
-      return isFinite(best) ? best : null;
+      const A = distanceParts(a), B = distanceParts(b);
+      if (!A.tree || !B.tree) return null;
+      const R = earthKm(), tolerance = EDGE_PAIR_TOL_KM / R;
+      const mixedEdges = (A.hasLinear && B.pieces.length > 0) || (B.hasLinear && A.pieces.length > 0);
+      const toleranceKm = mixedEdges ? EDGE_PAIR_TOL_KM : 0;
+      let best = vangle(A.first, B.first);
+      const stack = [[A.tree, B.tree, 0]];
+      while (stack.length && best > 0) {
+        const [pa, pb, lower] = stack.pop();
+        if (lower >= 2 * Math.sin(best / 2)) continue;
+        if (pa.piece && pb.piece) {
+          best = piecePairMinimum(pa.piece, pb.piece, best, tolerance);
+          continue;
+        }
+        const splitA = !pa.piece && (pb.piece || pa.width >= pb.width);
+        const pairs = splitA ? [[pa.left, pb], [pa.right, pb]] : [[pa, pb.left], [pa, pb.right]];
+        for (const pair of pairs) pair.push(sphereBoxGap(pair[0], pair[1]));
+        if (pairs[0][2] < pairs[1][2]) pairs.reverse();
+        stack.push(...pairs);
+      }
+      return { km: best * R, toleranceKm };
+    }
+
+    function sphereBoxGap(a, b) {
+      const d = (i) => Math.max(0, a.lo[i] - b.hi[i], b.lo[i] - a.hi[i]);
+      return Math.max(0, Math.hypot(d(0), d(1), d(2)) - 16 * Number.EPSILON);
+    }
+
+    function sphereTree(nodes) {
+      if (nodes.length === 1) return nodes[0];
+      const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+      for (const n of nodes) for (let i = 0; i < 3; i++) {
+        lo[i] = Math.min(lo[i], n.lo[i]);
+        hi[i] = Math.max(hi[i], n.hi[i]);
+      }
+      let axis = 0;
+      for (let i = 1; i < 3; i++) if (hi[i] - lo[i] > hi[axis] - lo[axis]) axis = i;
+      nodes.sort((a, b) => (a.lo[axis] + a.hi[axis]) - (b.lo[axis] + b.hi[axis]));
+      const mid = nodes.length >> 1;
+      return { lo, hi, width: hi[axis] - lo[axis], left: sphereTree(nodes.slice(0, mid)), right: sphereTree(nodes.slice(mid)) };
+    }
+
+    function pointAgainstPiece(p, u, piece, R) {
+      if (!piece.curve) return vangle(u, piece.start);
+      if (piece.curve.geodesic) return vectorToArcKm(u, piece.curve) / R;
+      return pointToLinearKm(p, piece.a, piece.b) / R;
+    }
+
+    function piecePairMinimum(a, b, best, tolerance) {
+      const R = earthKm();
+      best = Math.min(best, pointAgainstPiece(a.a, a.start, b, R));
+      if (!a.curve && !b.curve) return best;
+      if (a.curve) best = Math.min(best, pointAgainstPiece(a.b, a.end, b, R));
+      if (b.curve) best = Math.min(best, pointAgainstPiece(b.a, b.start, a, R), pointAgainstPiece(b.b, b.end, a, R));
+      if (!a.curve || !b.curve || (a.curve.geodesic && b.curve.geodesic) || (a.curve.parallel && b.curve.parallel)) return best;
+      return refineEdgePair(a, b, best, tolerance);
+    }
+
+    /* Absolute numeric target for disjoint edge interiors, independent of the precision of
+       the data and the error of the sphere. Endpoint/ring minimisation uses the analytic
+       derivative above. */
+    const EDGE_PAIR_TOL_KM = 1e-6;
+    const DISTANCE_ACCURACY = Object.freeze({
+      datum: 'sphere', line: 'great-circle', polygonBoundary: 'linear-in-degrees',
+      edgeInteriorToleranceKm: EDGE_PAIR_TOL_KM,
+    });
+
+    function curvePiece(curve, lo, hi, start, end) {
+      const width = hi - lo;
+      return { curve, lo, hi, start, end, error: curve.acceleration * width * width / 8 };
+    }
+
+    function chordAngle(chord) { return 2 * Math.asin(Math.min(1, Math.max(0, chord / 2))); }
+
+    /* Exact closest points on the two Euclidean chords. The constrained quadratic has
+       its minimum on one of the four sides or at its one interior stationary point. */
+    function chordPair(a, b) {
+      const u = vlin(a.end, 1, a.start, -1), v = vlin(b.end, 1, b.start, -1);
+      const r = vlin(a.start, 1, b.start, -1);
+      const uu = vdot(u, u), vv = vdot(v, v), uv = vdot(u, v), ur = vdot(u, r), vr = vdot(v, r);
+      const clamp = (n, d) => d ? Math.max(0, Math.min(1, n / d)) : 0;
+      let best = Infinity, x = 0, y = 0;
+      const visit = (s, t) => {
+        const d = vlen(vlin(r, 1, vlin(u, s, v, -t), 1));
+        if (d < best) { best = d; x = s; y = t; }
+      };
+      visit(0, clamp(vr, vv)); visit(1, clamp(vr + uv, vv));
+      visit(clamp(-ur, uu), 0); visit(clamp(uv - ur, uu), 1);
+      const axis = vcross(u, v), den = vdot(axis, axis);
+      if (den > 0) {
+        const x0 = vdot(vcross(v, r), axis) / den, y0 = vdot(vcross(u, r), axis) / den;
+        if (x0 > 0 && x0 < 1 && y0 > 0 && y0 < 1) visit(x0, y0);
+      }
+      return { chord: best, x, y };
+    }
+
+    function edgePairLower(a, b, chord) {
+      const error = a.error + b.error + 16 * Number.EPSILON;
+      const ordinary = chordAngle(chord - error);
+      if (chord <= Math.SQRT2) return ordinary;
+      // Near antipodes the ordinary chord is indistinguishable from 2. The complementary
+      // chord remains well conditioned. Its maximum along the two interpolants is at a corner.
+      const sum = (u, v) => Math.hypot(u[0] + v[0], u[1] + v[1], u[2] + v[2]);
+      const opposite = Math.max(sum(a.start, b.start), sum(a.start, b.end), sum(a.end, b.start), sum(a.end, b.end));
+      return Math.max(ordinary, Math.PI - chordAngle(opposite + error));
+    }
+
+    /* A twice-differentiable unit-vector curve and its linear endpoint interpolant
+       differ by at most max(|v''|)·width²/8. The chord/chord distance minus both
+       deviations is thus a lower bound; evaluating the corresponding real points
+       supplies an upper bound. Only boxes that can improve that bound subdivide. */
+    function refineEdgePair(first, second, best, tolerance) {
+      const stack = [[first, second]];
+      while (stack.length && best > tolerance) {
+        const [a, b] = stack.pop(), c = chordPair(a, b);
+        const lower = edgePairLower(a, b, c.chord);
+        if (lower >= best - tolerance) continue;
+        const va = a.curve.at(a.lo + (a.hi - a.lo) * c.x).v;
+        const vb = b.curve.at(b.lo + (b.hi - b.lo) * c.y).v;
+        best = Math.min(best, vangle(va, vb));
+        if (lower >= best - tolerance) continue;
+        const p = a.error >= b.error ? a : b;
+        const mid = (p.lo + p.hi) / 2;
+        if (mid === p.lo || mid === p.hi) continue;
+        const m = p.curve.at(mid).v;
+        const left = curvePiece(p.curve, p.lo, mid, p.start, m);
+        const right = curvePiece(p.curve, mid, p.hi, m, p.end);
+        if (p === a) stack.push([right, b], [left, b]);
+        else stack.push([a, right], [a, left]);
+      }
+      return best;
     }
 
     /* ── the predicates ───────────────────────────────────────────────────────────────────────── */
@@ -808,21 +999,16 @@ export function makeGisGeometry() {
       return { ok: true, areal: !!m.length };
     }
 
-    /* The points and lines of g as open strands with CONTINUOUS longitudes (unwrapWalk's seam rule);
-       a point is a strand of one position. ⚠ A position ON A POLE is written as the pole's whole
-       line: in the plane the pole is that line, and [0,90] and [120,90] are one point. */
-    function bareStrands(g) {
-      const out = [];
-      for (const p of pointsOf(g)) out.push((p[1] >= 90 || p[1] <= -90) ? [[-180, p[1]], [180, p[1]]] : [[p[0], p[1]]]);
-      for (const l of linesOf(g)) { const pts = l.filter(isPos); if (pts.length) out.push(unwrapWalk(pts, false)); }
-      return out;
-    }
-
     /* The boundary of g's areal parts: every ring, unwrapped as toMulti reads it, closed. */
+    const RING_STRANDS = new WeakMap();
+
     function ringStrands(g) {
-      const out = [];
       const m = toMulti(g);
-      if (m) for (const part of m) for (const r of part) out.push(closeRing(r));
+      if (!m) return [];
+      if (RING_STRANDS.has(m)) return RING_STRANDS.get(m);
+      const out = [];
+      for (const part of m) for (const r of part) out.push(closeRing(r));
+      RING_STRANDS.set(m, out);
       return out;
     }
 
@@ -861,12 +1047,33 @@ export function makeGisGeometry() {
        180 has to see both. alignTo leaves any narrower part within half a turn of `ref`, where a copy
        a turn away cannot reach it. Whole-turn copies of one part are disjoint in the plane, so parity
        is unchanged. */
+    const PART_WINDOWS = new WeakMap();
+
+    function partWindow(part) {
+      let data = PART_WINDOWS.get(part);
+      if (!data) {
+        const span = lonRange(part);
+        data = { span, copies: new Map([[0, part]]) };
+        PART_WINDOWS.set(part, data);
+      }
+      return data;
+    }
+
     function windowCopies(multi, ref) {
-      const out = [];
+      const out = [], r = lonRange(ref);
+      if (!r) return out;
       for (const part of multi) {
-        const al = alignTo(part, ref), r = lonRange(al);
-        out.push(al);
-        if (r && r[1] - r[0] > SEAM_STEP) out.push(shiftLng(al, 360), shiftLng(al, -360));
+        const { span, copies } = partWindow(part);
+        if (!span) continue;
+        const center = (r[0] + r[1] - span[0] - span[1]) / 2;
+        const k = Math.round(center / 360);
+        const copy = (turn) => {
+          if (Math.abs(turn) > 1) return shiftLng(part, turn * 360);
+          if (!copies.has(turn)) copies.set(turn, shiftLng(part, turn * 360));
+          return copies.get(turn);
+        };
+        out.push(copy(k));
+        if (span[1] - span[0] > SEAM_STEP) out.push(copy(k + 1), copy(k - 1));
       }
       return out;
     }
@@ -875,12 +1082,10 @@ export function makeGisGeometry() {
        pole). The direct walk, for the commonest question (a point against a zone); locate() answers
        whether such an edge is cancelled by ground on its other side. */
     function onAreaEdge(p, multi) {
-      for (const part of windowCopies(multi, [[[p[0], p[1]]]])) for (const ring of part) {
-        for (let i = 0, n = ring.length; i < n; i++) {
-          const a = ring[i], b = ring[(i + 1) % n];
-          if (Math.abs(a[1]) >= 90 && Math.abs(b[1]) >= 90) continue;
-          if (onSegment(a, b, p)) return true;
-        }
+      const [x, y] = p, t = SAME_EPS;
+      const awayFromEdge = (a, b) => (Math.abs(a[1]) >= 90 && Math.abs(b[1]) >= 90) || !onSegment(a, b, p);
+      for (const part of windowCopies(multi, [[[x, y]]])) for (const ring of part) {
+        if (!eachRingEdge(ring, x - t, y - t, x + t, y + t, awayFromEdge)) return true;
       }
       return false;
     }
@@ -906,16 +1111,16 @@ export function makeGisGeometry() {
       const parts = windowCopies(multi, [[[p[0], p[1]]]]);
       const dirs = [];
       let reach = Infinity;
+      const [x, y] = p, t = SAME_EPS;
       for (const part of parts) for (const ring of part) {
-        for (let i = 0, n = ring.length; i < n; i++) {
-          const a = ring[i], b = ring[(i + 1) % n];
-          if (same(a, b) || !onSegment(a, b, p)) continue;
+        eachRingEdge(ring, x - t, y - t, x + t, y + t, (a, b) => {
+          if (same(a, b) || !onSegment(a, b, p)) return;
           for (const e of [a, b]) {
             if (same(e, p)) continue;
             dirs.push(Math.atan2(e[1] - p[1], e[0] - p[0]));
             reach = Math.min(reach, Math.hypot(e[0] - p[0], e[1] - p[1]));
           }
-        }
+        });
       }
       /* on no edge: the parity is exact (whole-turn copies are disjoint, so this is pointInGeometry) */
       if (!dirs.length) return inParts(p[0], p[1], parts) ? 'interior' : 'exterior';
@@ -964,50 +1169,6 @@ export function makeGisGeometry() {
       return (sectors && inside === sectors) ? 'interior' : 'boundary';
     }
 
-    /* Segment p→q (continuous longitudes) against an areal geometry: 'exterior' if any stretch of it
-       is outside, else 'interior' if any stretch is inside, else 'boundary' (it lies along the
-       boundary throughout). The segment is cut at every place it meets an edge — crossings, touches
-       and the ends of collinear overlaps — so between two cuts it is wholly inside, wholly outside or
-       wholly ON one edge; the last is known from the overlap itself, not from re-testing a computed
-       midpoint against a tolerance. */
-    function segmentAgainst(p, q, g) {
-      if (same(p, q)) return locate(p, g);
-      const multi = toMulti(g);
-      if (!multi || !multi.length) return 'exterior';
-      const rx = q[0] - p[0], ry = q[1] - p[1], rr = rx * rx + ry * ry;
-      const proj = (e) => ((e[0] - p[0]) * rx + (e[1] - p[1]) * ry) / rr;
-      const cuts = [0, 1], along = [];
-      for (const part of windowCopies(multi, [[p, q]])) for (const ring of part) {
-        for (let i = 0, n = ring.length; i < n; i++) {
-          const e1 = ring[i], e2 = ring[(i + 1) % n];
-          if (same(e1, e2)) continue;
-          if (Math.abs(orient(p, q, e1)) <= SAME_EPS && Math.abs(orient(p, q, e2)) <= SAME_EPS) {
-            const t1 = proj(e1), t2 = proj(e2), lo = Math.max(0, Math.min(t1, t2)), hi = Math.min(1, Math.max(t1, t2));
-            if (hi >= lo) { cuts.push(lo, hi); if (hi > lo) along.push([lo, hi]); }
-            continue;
-          }
-          if (onSegment(p, q, e1)) cuts.push(proj(e1));
-          if (onSegment(p, q, e2)) cuts.push(proj(e2));
-          const sx = e2[0] - e1[0], sy = e2[1] - e1[1], den = rx * sy - ry * sx;
-          if (den === 0) continue;
-          const wx = e1[0] - p[0], wy = e1[1] - p[1];
-          const t = (wx * sy - wy * sx) / den, u = (wx * ry - wy * rx) / den;
-          if (t >= 0 && t <= 1 && u >= 0 && u <= 1) cuts.push(t);
-        }
-      }
-      const ts = cuts.map((t) => Math.max(0, Math.min(1, t))).sort((x, y) => x - y);
-      const minGap = SAME_EPS / Math.sqrt(rr);
-      let inside = false;
-      for (let i = 1; i < ts.length; i++) {
-        if (!(ts[i] - ts[i - 1] > minGap)) continue;
-        const tm = (ts[i] + ts[i - 1]) / 2;
-        if (along.some((iv) => tm >= iv[0] && tm <= iv[1])) continue;
-        if (!pointInGeometry([p[0] + rx * tm, p[1] + ry * tm], g)) return 'exterior';
-        inside = true;
-      }
-      return inside ? 'interior' : 'boundary';
-    }
-
     /* ══ (gis-scale) THE FACE A SHAPE'S BOX LIES IN — a decision the sweep line need not be asked ═══════
        contains / within / intersects of a shape against an AREA are answered by polygon-clipping (a difference
        or an intersection), which costs about a millisecond per pair however plain the pair is. MEASURED
@@ -1037,8 +1198,18 @@ export function makeGisGeometry() {
       return f;
     }
     /* the box of g's raw positions, or null when g is not plain positions inside the safe range */
+    const PLAIN_BOX = new WeakMap();
+
     function plainBox(g) {
-      if (!g || typeof g !== 'object' || !Array.isArray(g.coordinates)) return null;
+      if (!g || typeof g !== 'object') return null;
+      if (PLAIN_BOX.has(g)) return PLAIN_BOX.get(g);
+      const b = plainBoxRaw(g);
+      PLAIN_BOX.set(g, b);
+      return b;
+    }
+
+    function plainBoxRaw(g) {
+      if (!Array.isArray(g.coordinates)) return null;
       let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, first = null, bad = false;
       const samples = [];
       const take = (pos) => {
@@ -1060,6 +1231,11 @@ export function makeGisGeometry() {
       };
       walk(g.coordinates);
       if (bad || !first) return null;
+      if (g.type === 'LineString' || g.type === 'MultiLineString') {
+        const b = bbox(g);
+        if (!b || b[0] > b[2]) return null;
+        [x0, y0, x1, y1] = b;
+      }
       if (!(x0 >= -180 + FACE_MARGIN && x1 <= 180 - FACE_MARGIN && y0 >= -90 + FACE_MARGIN && y1 <= 90 - FACE_MARGIN && x1 - x0 < 180)) return null;
       return { x0: x0, x1: x1, y0: y0, y1: y1, at: first, samples: samples };
     }
@@ -1083,10 +1259,8 @@ export function makeGisGeometry() {
       const r = { x0: gb.x0 - FACE_MARGIN, x1: gb.x1 + FACE_MARGIN, y0: gb.y0 - FACE_MARGIN, y1: gb.y1 + FACE_MARGIN };
       if (r.x1 < zb.x0 || r.x0 > zb.x1 || r.y1 < zb.y0 || r.y0 > zb.y1) return 'exterior';
       for (const part of multi) for (const ring of part) {
-        for (let i = 0, n = ring.length; i < n; i++) {
-          const e1 = ring[i], e2 = ring[(i + 1) % n];
-          if (segTouchesBox(e1[0], e1[1], e2[0], e2[1], r)) return reach(multi, gb);
-        }
+        if (!eachRingEdge(ring, r.x0, r.y0, r.x1, r.y1,
+          (a, b) => !segTouchesBox(a[0], a[1], b[0], b[1], r))) return reach(multi, gb);
       }
       return inParts(gb.at[0], gb.at[1], multi) ? 'interior' : 'exterior';
     }
@@ -1095,25 +1269,16 @@ export function makeGisGeometry() {
        rule, exactly. 'some' says which of the two were found, so the caller takes only what its predicate can use:
        contains(area, g) is false if any point of g is exterior; intersects is true if any point of g is interior.
        ⚠ A position within the margin of an edge is skipped, never classified. */
-    const REACH_MAX_EDGES = 4096;
     function reach(multi, gb) {
-      let edges = 0; for (const part of multi) for (const ring of part) edges += ring.length;
-      if (edges > REACH_MAX_EDGES) return null;
-      const m2 = FACE_MARGIN * FACE_MARGIN;
       let inside = false, outside = false;
       for (const q of gb.samples) {
         const px = q[0], py = q[1];
+        const m = FACE_MARGIN;
+        const away = (a, b) => segDistDeg(q, a, b) > m;
         let near = false;
-        for (const part of multi) { for (const ring of part) {
-          for (let i = 0, n = ring.length; i < n; i++) {
-            const e1 = ring[i], e2 = ring[(i + 1) % n];
-            const dx = e2[0] - e1[0], dy = e2[1] - e1[1], l2 = dx * dx + dy * dy;
-            let t = l2 > 0 ? ((px - e1[0]) * dx + (py - e1[1]) * dy) / l2 : 0; t = t < 0 ? 0 : (t > 1 ? 1 : t);
-            const ex = e1[0] + t * dx - px, ey = e1[1] + t * dy - py;
-            if (ex * ex + ey * ey <= m2) { near = true; break; }
-          }
-          if (near) break; }
-          if (near) break; }
+        for (const part of multi) for (const ring of part) {
+          if (!eachRingEdge(ring, px - m, py - m, px + m, py + m, away)) { near = true; break; }
+        }
         if (near) continue;
         if (inParts(px, py, multi)) inside = true; else outside = true;
         if (inside && outside) break;
@@ -1127,6 +1292,8 @@ export function makeGisGeometry() {
       if (!a || !b) return NO('missing-geometry');
       const ra = arealR(a); if (!ra.ok) return ra;
       const rb = arealR(b); if (!rb.ok) return rb;
+      const A = lineEdges(a), B = lineEdges(b);
+      if (!A || !B) return NO('edge-antipodal');
       if (faceOn() && available()) {
         const fa = ra.areal ? faceOf(a, b) : null;
         if (fa === 'interior' || (fa && fa.inside)) return OKV(true);
@@ -1135,19 +1302,14 @@ export function makeGisGeometry() {
         if (fb === 'interior' || (fb && fb.inside)) return OKV(true);
         if (fb === 'exterior') return OKV(false);
       }
-      const SA = bareStrands(a), SB = bareStrands(b);
-      if (SA.length && SB.length && strandsMeet(SA, SB)) return OKV(true);
-      /* A point or a line against an area: inside by the assignment rule is inside the closure; what
-         that rule leaves out of the closure is the boundary, which the strands meeting the rings find. */
-      const touchesArea = (S, g) => {
-        for (const s of S) for (const p of s) if (pointInGeometry(p, g)) return true;
-        const lines = S.filter((s) => s.length > 1 && !(Math.abs(s[0][1]) >= 90 && s.every((p) => p[1] === s[0][1])));
-        const single = S.filter((s) => lines.indexOf(s) < 0);
-        if (single.length) { const m = toMulti(g); for (const s of single) if (s[0][1] >= 90 || s[0][1] <= -90 ? locate(s[0], g) !== 'exterior' : onAreaEdge(s[0], m)) return true; }
-        return !!lines.length && strandsMeet(lines, ringStrands(g));
-      };
-      if (rb.areal && SA.length && touchesArea(SA, b)) return OKV(true);
-      if (ra.areal && SB.length && touchesArea(SB, a)) return OKV(true);
+      for (const p of A.isolated) {
+        for (const q of B.isolated) if (sameDirection(vecOf(p), vecOf(q))) return OKV(true);
+        for (const arc of B.arcs) if (vectorOnArc(vecOf(p), arc)) return OKV(true);
+      }
+      for (const q of B.isolated) for (const arc of A.arcs) if (vectorOnArc(vecOf(q), arc)) return OKV(true);
+      for (const arca of A.arcs) for (const arcb of B.arcs) if (arcsMeet(arca, arcb)) return OKV(true);
+      if (rb.areal && partsTouchArea(A, b)) return OKV(true);
+      if (ra.areal && partsTouchArea(B, a)) return OKV(true);
       if (ra.areal && rb.areal) {
         /* The sweep line answers 「do the interiors (or one inside the other) share ground」; an edge
            or a corner shared with no area between is the boundaries meeting, which it returns empty. */
@@ -1163,6 +1325,8 @@ export function makeGisGeometry() {
       if (!a || !b) return NO('missing-geometry');
       const ra = arealR(a); if (!ra.ok) return ra;
       if (!ra.areal) return OKV(false);
+      const B = lineEdges(b);
+      if (!B) return NO('edge-antipodal');
       /* (gis-scale) before arealR(b): a shape the fast path accepts is a half-turn wide in plain range, which cannot wrap the world, so the refusal arealR(b) would give cannot apply */
       if (faceOn() && available()) {
         const fc = faceOf(a, b);
@@ -1179,20 +1343,15 @@ export function makeGisGeometry() {
         if (r.geometry) return OKV(false);
         shared = true;
       }
-      for (const p of pointsOf(b)) {
+      for (const p of B.isolated) {
         const at = locate(p, a);
         if (at === 'exterior') return OKV(false);
         if (at === 'interior') shared = true;
       }
-      for (const l of linesOf(b)) {
-        const pts = l.filter(isPos);
-        if (pts.length === 1) { const at = locate(pts[0], a); if (at === 'exterior') return OKV(false); if (at === 'interior') shared = true; continue; }
-        const u = unwrapWalk(pts, false);
-        for (let i = 1; i < u.length; i++) {
-          const at = segmentAgainst(u[i - 1], u[i], a);
-          if (at === 'exterior') return OKV(false);
-          if (at === 'interior') shared = true;
-        }
+      for (const arc of B.arcs) {
+        const at = arcAgainstArea(arc, a);
+        if (at === 'exterior') return OKV(false);
+        if (at === 'interior') shared = true;
       }
       return OKV(shared);
     }
@@ -1231,6 +1390,192 @@ export function makeGisGeometry() {
       return [lon, Math.atan2(v[2], h) / D2R];
     }
     /* The angle from v to the nearer pole. */
+    function arcParameter(v, arc) {
+      return Math.atan2(vdot(v, arc.tangent), vdot(v, arc.origin));
+    }
+
+    function onArc(t, arc) { return t >= -AXIS_EPS && t <= arc.angle + AXIS_EPS; }
+
+    function pointToArcKm(p, arc) { return vectorToArcKm(vecOf(p), arc); }
+
+    function vectorToArcKm(u, arc) {
+      const t = arcParameter(u, arc), R = earthKm();
+      if (onArc(t, arc)) {
+        const v = arc.at(Math.max(0, Math.min(1, t / arc.angle))).v;
+        return R * vangle(u, v);
+      }
+      return R * Math.min(vangle(u, arc.origin), vangle(u, arc.end));
+    }
+
+    const LINE_EDGES = new WeakMap();
+
+    function lineEdges(g) {
+      if (LINE_EDGES.has(g)) return LINE_EDGES.get(g);
+      const edges = buildLineEdges(g);
+      if (g && typeof g === 'object') LINE_EDGES.set(g, edges);
+      return edges;
+    }
+
+    function buildLineEdges(g) {
+      const arcs = [], isolated = pointsOf(g).slice();
+      for (const line of linesOf(g)) {
+        let hasArc = false;
+        for (let i = 1; i < line.length; i++) {
+          const arc = edgeCurve(line[i - 1], line[i], 'gc');
+          if (arc.antipodal) return null;
+          if (arc.degenerate) continue;
+          arcs.push(arc); hasArc = true;
+        }
+        if (!hasArc && line.length) isolated.push(line[0]);
+      }
+      return { arcs, isolated };
+    }
+
+    function sameDirection(a, b) { return vangle(a, b) <= AXIS_EPS; }
+
+    function vectorOnArc(v, arc) {
+      return Math.abs(vdot(v, arc.normal)) <= AXIS_EPS && onArc(arcParameter(v, arc), arc);
+    }
+
+    function arcsMeet(a, b) {
+      const axis = vcross(a.normal, b.normal);
+      if (vlen(axis) <= AXIS_EPS) {
+        return vectorOnArc(a.origin, b) || vectorOnArc(a.end, b)
+          || vectorOnArc(b.origin, a) || vectorOnArc(b.end, a);
+      }
+      const opposite = axis.map(x => -x);
+      return (onArc(arcParameter(axis, a), a) && onArc(arcParameter(axis, b), b))
+        || (onArc(arcParameter(opposite, a), a) && onArc(arcParameter(opposite, b), b));
+    }
+
+    /* The intersection of a great-circle arc and a coordinate-linear ring edge is a zero
+       of n·v(t), where n is the arc's normal. Bound the second derivative to isolate
+       every zero, including tangencies, and intersect with the finite arc only at the end. */
+    function arcRingCuts(arc, a, b, take) {
+      const nx = arc.normal[0], ny = arc.normal[1], nz = arc.normal[2];
+      const h = Math.hypot(nx, ny), z = a[1] * D2R, d = a[0] * D2R - Math.atan2(ny, nx);
+      const x = (b[0] - a[0]) * D2R, y = (b[1] - a[1]) * D2R;
+      const value = (t) => nz * Math.sin(z + y * t) + h * Math.cos(z + y * t) * Math.cos(d + x * t);
+      const slope = (t) => {
+        const lat = z + y * t, lon = d + x * t;
+        return y * (nz * Math.cos(lat) - h * Math.sin(lat) * Math.cos(lon)) - x * h * Math.cos(lat) * Math.sin(lon);
+      };
+      const root = (t) => {
+        const v = vecOf([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+        const at = arcParameter(v, arc);
+        return !onArc(at, arc) || take(Math.max(0, Math.min(1, at / arc.angle))) !== false;
+      };
+      // An edge entirely on the arc's circle can only follow a parallel (the equator or
+      // a point at a pole) or a meridian. Include the overlap endpoints in either direction.
+      const equator = !y && h <= AXIS_EPS && Math.abs(z) <= AXIS_EPS;
+      const pole = !y && Math.abs(Math.cos(z)) <= AXIS_EPS && Math.abs(nz) <= AXIS_EPS;
+      const meridian = !x && Math.abs(nz) <= AXIS_EPS && Math.abs(Math.cos(d)) <= AXIS_EPS;
+      if (equator || pole || meridian) {
+        if (!root(0) || !root(1)) return false;
+        const mid = (a[0] + b[0]) / 2;
+        if (onSegment(a, b, posOf(arc.origin, mid)) && take(0) === false) return false;
+        if (onSegment(a, b, posOf(arc.end, mid)) && take(1) === false) return false;
+        return true;
+      }
+      const second = Math.abs(nz) * y * y + h * (x * x + y * y);
+      const tTol = AXIS_EPS / Math.hypot(x, y);
+      const stack = [[0, 1, value(0), value(1)]];
+      while (stack.length) {
+        let [lo, hi, left, right] = stack.pop();
+        const mid = (lo + hi) / 2, radius = mid - lo;
+        const gradient = slope(mid), spread = second * radius;
+        if (Math.abs(gradient) > spread) {
+          if (Math.abs(left) <= AXIS_EPS && !root(lo)) return false;
+          if (Math.abs(right) <= AXIS_EPS && !root(hi)) return false;
+          if (Math.sign(left) === Math.sign(right)) continue;
+          while (hi - lo > tTol && (lo + hi) / 2 !== lo && (lo + hi) / 2 !== hi) {
+            const t = (lo + hi) / 2, v = value(t);
+            if (Math.sign(v) === Math.sign(left)) { lo = t; left = v; } else hi = t;
+          }
+          if (!root((lo + hi) / 2)) return false;
+          continue;
+        }
+        const val = value(mid), change = (Math.abs(gradient) + spread / 2) * radius;
+        if (Math.abs(val) > change + AXIS_EPS) continue;
+        if (radius <= tTol || change <= AXIS_EPS) {
+          if (!root(mid)) return false;
+        } else stack.push([lo, mid, left, val], [mid, hi, val, right]);
+      }
+      return true;
+    }
+
+    function scanArcBoundary(arc, g, take) {
+      for (const ring of ringStrands(g)) for (let i = 1; i < ring.length; i++) {
+        const a = ring[i - 1], b = ring[i];
+        if (!same(a, b) && !arcRingCuts(arc, a, b, take)) return false;
+      }
+      return true;
+    }
+
+    function partsTouchArea(parts, g) {
+      const m = toMulti(g);
+      const touches = (p) => {
+        if (pointInGeometry(p, g)) return true;
+        return Math.abs(p[1]) >= 90 ? locate(p, g) !== 'exterior' : onAreaEdge(p, m);
+      };
+      for (const p of parts.isolated) if (touches(p)) return true;
+      for (const arc of parts.arcs) {
+        if (touches(arc.a) || touches(arc.b) || !scanArcBoundary(arc, g, () => false)) return true;
+      }
+      return false;
+    }
+
+    function arcAgainstArea(arc, g) {
+      let shared = false;
+      for (const p of [arc.a, arc.b]) {
+        const at = locate(p, g);
+        if (at === 'exterior') return 'exterior';
+      }
+      const ts = [0, 1];
+      scanArcBoundary(arc, g, (t) => ts.push(t));
+      ts.sort((a, b) => a - b);
+      for (let i = 1; i < ts.length; i++) {
+        if ((ts[i] - ts[i - 1]) * arc.angle <= AXIS_EPS) continue;
+        const at = locate(posOf(arc.at((ts[i] + ts[i - 1]) / 2).v), g);
+        if (at === 'exterior') return at;
+        if (at === 'interior') shared = true;
+      }
+      return shared ? 'interior' : 'boundary';
+    }
+
+    const DISTANCE_PARTS = new WeakMap();
+
+    function distanceParts(g) {
+      if (DISTANCE_PARTS.has(g)) return DISTANCE_PARTS.get(g);
+      const { arcs, isolated } = lineEdges(g);
+      const pieces = arcs.map(arc => ({ ...curvePiece(arc, 0, 1, arc.origin, arc.end), a: arc.a, b: arc.b }));
+      let hasLinear = false;
+      for (const ring of ringStrands(g)) for (let i = 1; i < ring.length; i++) {
+        const a = ring[i - 1], b = ring[i];
+        const isGeodesic = a[0] === b[0] || (a[1] === 0 && b[1] === 0 && Math.abs(b[0] - a[0]) <= 180);
+        const gc = isGeodesic ? edgeCurve(a, b, 'gc') : null;
+        if (gc && gc.degenerate) continue;
+        const curve = gc && !gc.antipodal ? gc : edgeCurve(a, b, 'linear');
+        if (curve.degenerate) continue;
+        if (!curve.geodesic) hasLinear = true;
+        pieces.push({ ...curvePiece(curve, 0, 1, vecOf(a), vecOf(b)), a, b });
+      }
+      const node = (piece) => ({
+        lo: piece.start.map((v, i) => Math.min(v, piece.end[i]) - piece.error),
+        hi: piece.start.map((v, i) => Math.max(v, piece.end[i]) + piece.error),
+        piece,
+      });
+      const nodes = pieces.map(node);
+      for (const p of isolated) {
+        const v = vecOf(p);
+        nodes.push(node({ a: p, start: v, end: v, error: 0 }));
+      }
+      const first = nodes.length ? nodes[0].piece.start : null;
+      const parts = { pieces, first, hasLinear, tree: nodes.length ? sphereTree(nodes) : null };
+      if (g && typeof g === 'object') DISTANCE_PARTS.set(g, parts);
+      return parts;
+    }
+
     function poleAngle(v) { return Math.atan2(Math.hypot(v[0], v[1]), Math.abs(v[2])); }
 
     /* ── the buffer ───────────────────────────────────────────────────────────────────────────── */
@@ -1266,12 +1611,14 @@ export function makeGisGeometry() {
         const nrm = vunit(vcross(va, vb));
         if (!nrm || Math.PI - w <= AXIS_EPS) return { antipodal: true };
         const ua = vcross(nrm, va);
-        return { at: (t) => ({ v: vlin(va, Math.cos(t * w), ua, Math.sin(t * w)), left: nrm }), span: (t0, t1) => (t1 - t0) * w };
+        return { a, b, origin: va, end: vb, tangent: ua, normal: nrm, angle: w, geodesic: true, acceleration: w * w,
+          at: (t) => ({ v: vlin(va, Math.cos(t * w), ua, Math.sin(t * w)), left: nrm }), span: (t0, t1) => (t1 - t0) * w };
       }
       const dl = (b[0] - a[0]) * D2R, dp = (b[1] - a[1]) * D2R;
       if (Math.abs(dl) <= AXIS_EPS && Math.abs(dp) <= AXIS_EPS) return { degenerate: true };
       const latAt = (t) => (a[1] + (b[1] - a[1]) * t) * D2R;
       return {
+        acceleration: (Math.abs(dl) + Math.abs(dp)) ** 2, parallel: dp === 0,
         at: (t) => {
           const lo = (a[0] + (b[0] - a[0]) * t) * D2R, la = latAt(t);
           const cl = Math.cos(la), sl = Math.sin(la), co = Math.cos(lo), so = Math.sin(lo);
@@ -1507,7 +1854,7 @@ export function makeGisGeometry() {
       for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[0][0], pts[i][1] - pts[0][1]); if (d > fd) { fd = d; fi = i; } }
       if (!(fd > 0)) return true;                       /* every vertex is the same position */
       const a = pts[0], b = pts[fi];
-      for (const p of pts) if (Math.abs(orient(a, b, p)) > SAME_EPS * fd) return false;
+      for (const p of pts) if (segmentSide(a, b, p) !== 0) return false;
       return true;
     }
 
@@ -2403,7 +2750,7 @@ export function makeGisGeometry() {
      *      finding — and it widens in the other: two boundaries that run along each other within it
      *      without matching are a disagreement, which is how a sliver pinched at both ends (above)
      *      is found at all. At 0 it means what it says: only an exactly shared line is compared.
-     *      ⚠ Measured as GEODESIC distances (haversineKm, pointToSegmentKm), never as degrees: a
+     *      ⚠ Measured as GEODESIC distances (haversineKm, pointToLinearKm), never as degrees: a
      *      tolerance in degrees is a different distance at 60°N than at the equator, and the
      *      boundary files this reads are written at both.
      *
@@ -2518,7 +2865,7 @@ export function makeGisGeometry() {
        ST_CoverageInvalidEdges names. Returns the overlapping stretch (as it runs on `s`) or null.
        ⚠ The parameter along `s` is computed in the lon/lat plane and CHOOSES points only; every
        distance compared against the tolerance is geodesic, which is the same division of labour
-       pointToSegmentKm's own note describes. */
+       pointToLinearKm's own note describes. */
     function edgesDisagree(s, t0, tol) {
       const t = shiftSeg(t0, s);
       if ((haversineKm(s.a, t.a) <= tol && haversineKm(s.b, t.b) <= tol)
@@ -2539,8 +2886,8 @@ export function makeGisGeometry() {
       /* Both ends of the common stretch lie ON the other edge: asked of the stretch rather than of
          the endpoints, because a short edge lying inside a long one has endpoints nowhere near it
          and a test on those would answer about the wrong pair. */
-      if (pointToSegmentKm(p0, t.a, t.b) > tol) return null;
-      if (pointToSegmentKm(p1, t.a, t.b) > tol) return null;
+      if (pointToLinearKm(p0, t.a, t.b) > tol) return null;
+      if (pointToLinearKm(p1, t.a, t.b) > tol) return null;
       return [p0, p1];
     }
 
@@ -2651,14 +2998,20 @@ export function makeGisGeometry() {
 
       const limit = (o.limit != null) ? Math.max(0, o.limit | 0) : 200;
       const findings = [], tolerated = [];
+      const counts = { features: list.length, areal: 0, overlap: 0, gap: 0, uncovered: 0, edge: 0, tolerated: 0 };
+      const bucket = { 'overlap': 'overlap', 'gap': 'gap', 'uncovered': 'uncovered', 'edge-mismatch': 'edge' };
       let truncated = false;
-      /* `keep` is the caller's word for this condition, so one adder serves all four kinds and
-         'report' cannot accidentally make a set non-conforming. */
+      /* Cap retained geometries only. A report-only finding must never hide a forbidden one
+         or stop the check; keep forbidden findings first when the two compete for space. */
       function add(keep, kind, feats, geometry, detail) {
-        if (limit && (findings.length + tolerated.length) >= limit) { truncated = true; return false; }
-        const where = (keep === 'forbid') ? findings : tolerated;
-        where.push({ kind: kind, features: feats || [], geometry: geometry || null, detail: detail || null });
-        return true;
+        const forbidden = keep === 'forbid';
+        counts[forbidden ? bucket[kind] : 'tolerated']++;
+        if (limit && (findings.length + tolerated.length) >= limit) {
+          truncated = true;
+          if (forbidden && tolerated.length) tolerated.pop();
+          else return;
+        }
+        (forbidden ? findings : tolerated).push({ kind, features: feats || [], geometry: geometry || null, detail: detail || null });
       }
 
       /* Every input converted ONCE, through the same door the ops use. A feature with no interior
@@ -2676,6 +3029,7 @@ export function makeGisGeometry() {
         feats.push({ i: i, geom: g, multi: m, boxes: boxes });
       }
 
+      counts.areal = feats.length;
       /* ① overlaps — the pairwise intersection, through the same sweep-line every op asks. */
       if (wantOverlaps !== 'allow' && feats.length > 1) {
         let refusal = null;
@@ -2683,7 +3037,7 @@ export function makeGisGeometry() {
           const r = boolOpR('intersection', a.geom, b.geom);
           if (!r.ok) { refusal = r; return false; }
           if (!r.geometry) return true;                    /* disjoint, or touching: no common interior */
-          for (const piece of partsAsPolygons(r.geometry)) if (!add(wantOverlaps, 'overlap', [a.i, b.i], piece, null)) return false;
+          for (const piece of partsAsPolygons(r.geometry)) add(wantOverlaps, 'overlap', [a.i, b.i], piece, null);
           return true;
         });
         if (refusal) return refusal;
@@ -2715,18 +3069,16 @@ export function makeGisGeometry() {
          ⚠ The space BETWEEN two disconnected groups is not a hole either, and that one is what
          `cover` is for. */
       if (wantGaps !== 'allow' && united) {
-        let stop = false;
         for (const part of partsAsPolygons(united)) {
-          if (stop) break;
           const rings = part.coordinates || [];
-          for (let r = 1; r < rings.length && !stop; r++) {
+          for (let r = 1; r < rings.length; r++) {
             const ring = ringPositions(rings[r]);
             if (ring.length < 3) continue;
             const hole = { type: 'Polygon', coordinates: [closeRing(ring)] };
             const narrow = narrowerThan(hole, gapTol);
             const detail = { toleranceKm: gapTol, erosion: narrow.erosion };
             if (narrow.why) detail.why = narrow.why;
-            if (!add(narrow.tolerated ? 'report' : wantGaps, 'gap', ringNeighbours(ring, feats), hole, detail)) stop = true;
+            add(narrow.tolerated ? 'report' : wantGaps, 'gap', ringNeighbours(ring, feats), hole, detail);
           }
         }
       }
@@ -2740,7 +3092,7 @@ export function makeGisGeometry() {
             const narrow = narrowerThan(piece, gapTol);
             const detail = { toleranceKm: gapTol, erosion: narrow.erosion };
             if (narrow.why) detail.why = narrow.why;
-            if (!add(narrow.tolerated ? 'report' : 'forbid', 'uncovered', [], piece, detail)) break;
+            add(narrow.tolerated ? 'report' : 'forbid', 'uncovered', [], piece, detail);
           }
         }
       }
@@ -2768,17 +3120,14 @@ export function makeGisGeometry() {
         const order = Array.from(perFeature.keys()).sort((x, y) => x - y);
         for (const fi of order) {
           const lines = perFeature.get(fi);
-          if (!add(wantEdges, 'edge-mismatch', [fi], linesGeometry(lines), { edges: lines.length, toleranceKm: edgeTol })) break;
+          add(wantEdges, 'edge-mismatch', [fi], linesGeometry(lines), { edges: lines.length, toleranceKm: edgeTol });
         }
       }
 
-      const counts = { features: list.length, areal: feats.length, overlap: 0, gap: 0, uncovered: 0, edge: 0, tolerated: tolerated.length };
-      const bucket = { 'overlap': 'overlap', 'gap': 'gap', 'uncovered': 'uncovered', 'edge-mismatch': 'edge' };
-      for (const f of findings) counts[bucket[f.kind]]++;
       return {
         ok: true,
         value: {
-          conforms: findings.length === 0,
+          conforms: counts.overlap + counts.gap + counts.uncovered + counts.edge === 0,
           asked: { overlaps: wantOverlaps, gaps: wantGaps, edges: wantEdges, cover: !!cover, gapToleranceKm: gapTol, edgeToleranceKm: edgeTol },
           counts: counts,
           findings: findings,
@@ -2797,22 +3146,35 @@ export function makeGisGeometry() {
        Each one is a door in the readable shape (`attempt`) and a plain name that answers its value or
        null. */
 
-    /* [w, s, e, n] — RFC 7946 §5: w > e when the box crosses the antimeridian (§5.2), and
-       [−180, s, 180, n] only when the longitudes really go all the way round (a band, a cap, a
-       shape round a pole). ⚠ The longitudes are the SMALLEST arc holding every part, found as the
-       complement of the widest gap on the circle — each part's own extent read after unwrapping it
-       (the seam rule every other door uses), never the min and max of raw degrees, which make Fiji
-       a box of the world. ⚠ The extent is the positions' (edges straight in lon/lat, §2.4): a
-       great-circle reading of a line that passes near a pole reaches further north than its box. */
+    /* [w, s, e, n]. Longitude is the complement of the widest gap across all
+       pieces. Coordinate-linear rings take their vertex extent and great-circle
+       line segments include their latitude extrema. At an arc's pole every
+       longitude describes the same point, so retain the full longitude range. */
     function bboxR(g) {
       if (!g || typeof g !== 'object') return NO('missing-geometry');
       const multi = toMulti(g);
       if (multi === null) return NO('geometry-wraps-world');
+      const lines = lineEdges(g);
+      if (!lines) return NO('edge-antipodal');
       const spans = [];
       let s = Infinity, n = -Infinity;
-      const take = (pts) => { const r = lonRange(pts); if (!r) return; spans.push(r); for (const p of pts) { if (p[1] < s) s = p[1]; if (p[1] > n) n = p[1]; } };
-      for (const p of pointsOf(g)) take([p]);
-      for (const l of linesOf(g)) { const pts = l.filter(isPos); if (pts.length) take(unwrapWalk(pts, false)); }
+      const take = (pts) => {
+        const r = lonRange(pts);
+        if (!r) return;
+        spans.push(r);
+        for (const p of pts) { s = Math.min(s, p[1]); n = Math.max(n, p[1]); }
+      };
+      for (const p of lines.isolated) take([p]);
+      for (const arc of lines.arcs) {
+        take(unwrapWalk([arc.a, arc.b], false));
+        const zMax = Math.atan2(arc.tangent[2], arc.origin[2]);
+        const zMin = zMax > 0 ? zMax - Math.PI : zMax + Math.PI;
+        for (const t of [zMax, zMin]) if (onArc(t, arc)) {
+          const lat = posOf(arc.at(Math.max(0, Math.min(1, t / arc.angle))).v)[1];
+          if (Math.abs(lat) >= 90) spans.push([-180, 180]);
+          s = Math.min(s, lat); n = Math.max(n, lat);
+        }
+      }
       for (const part of multi) for (const ring of part) take(ring);
       if (!spans.length) return OKV(null);
       const ivs = [];
@@ -3113,15 +3475,27 @@ export function makeGisGeometry() {
     /* ── simplification ───────────────────────────────────────────────────────────────────────── */
 
     /* Douglas–Peucker on one open polyline with continuous longitudes: keep[i] for each position. The
-       distance from a position to a chord is pointToSegmentKm — the kernel's own, measured on the
+       distance from a position to a chord is pointToLinearKm — the kernel's own, measured on the
        real geodesic — so the tolerance is kilometres everywhere, not degrees that shrink with cos φ. */
-    function dpKeep(pts, tolKm, from, to, keep) {
+    function dpKeep(pts, tolKm, from, to, keep, greatCircle = false) {
       const stack = [[from, to]];
       while (stack.length) {
         const [i, j] = stack.pop();
         if (j - i < 2) continue;
         let best = -1, at = -1;
-        for (let k = i + 1; k < j; k++) { const d = pointToSegmentKm(pts[k], pts[i], pts[j]); if (d != null && d > best) { best = d; at = k; } }
+        const arc = greatCircle ? edgeCurve(pts[i], pts[j], 'gc') : null;
+        if (arc && arc.antipodal) {
+          const mid = Math.floor((i + j) / 2);
+          keep[mid] = true;
+          stack.push([i, mid], [mid, j]);
+          continue;
+        }
+        for (let k = i + 1; k < j; k++) {
+          const d = !arc ? pointToLinearKm(pts[k], pts[i], pts[j])
+            : arc.degenerate ? haversineKm(pts[k], pts[i]) : pointToArcKm(pts[k], arc);
+          if (d == null || d <= best) continue;
+          best = d; at = k;
+        }
         if (at < 0 || best <= tolKm) continue;
         keep[at] = true;
         stack.push([i, at], [at, j]);
@@ -3145,7 +3519,7 @@ export function makeGisGeometry() {
       dpKeep(loop, tolKm, far, n, keep);
       if (keep.slice(0, n).filter(Boolean).length < 3) {
         let third = -1, td = -1;
-        for (let k = 1; k < n; k++) { if (k === far) continue; const d = pointToSegmentKm(u[k], u[0], u[far]); if (d != null && d > td) { td = d; third = k; } }
+        for (let k = 1; k < n; k++) { if (k === far) continue; const d = pointToLinearKm(u[k], u[0], u[far]); if (d != null && d > td) { td = d; third = k; } }
         if (third >= 0) keep[third] = true;
       }
       const out = [];
@@ -3158,7 +3532,7 @@ export function makeGisGeometry() {
       if (pts.length < 3 || !(tolKm > 0)) return pts;
       const u = unwrapWalk(pts, false), keep = new Array(u.length).fill(false);
       keep[0] = keep[u.length - 1] = true;
-      dpKeep(u, tolKm, 0, u.length - 1, keep);
+      dpKeep(u, tolKm, 0, u.length - 1, keep, true);
       return pts.filter((_, k) => keep[k]);
     }
 
@@ -3243,6 +3617,140 @@ export function makeGisGeometry() {
         ringsBackedOff: backed, topology: 'per-feature',
       };
     }
+    /* Simplify each noded boundary shared by two members once. Only vertices inside
+       a shared arc can move out of the topology. Exterior edges and junctions are kept. */
+    function sharedBoundaryGraph(geometries) {
+      const points = new Map(), edges = new Map(), rings = [];
+      const keyOf = ([x, y]) => String(Math.abs(x) >= 180 ? ((x % 360) + 540) % 360 - 180 : x) + ':' + y;
+      const recordRing = (raw, feature) => {
+        const ring = { raw, feature, keys: raw.slice(0, -1).map(keyOf) };
+        rings.push(ring);
+        for (let i = 0; i < ring.keys.length; i++) {
+          const a = ring.keys[i], b = ring.keys[(i + 1) % ring.keys.length];
+          const edgeKey = a < b ? a + '/' + b : b + '/' + a;
+          let edge = edges.get(edgeKey);
+          if (!edge) { edge = { a, b, rings: [] }; edges.set(edgeKey, edge); }
+          edge.rings.push(ring);
+          if (!points.has(a)) points.set(a, { pos: raw[i], edges: [], exterior: false });
+        }
+        return ring;
+      };
+      const parts = geometries.map((g, i) => (g.type === 'Polygon' ? [g.coordinates] : g.coordinates)
+        .map(p => p.map(ring => recordRing(ring, i))));
+      for (const edge of edges.values()) {
+        const a = points.get(edge.a), b = points.get(edge.b);
+        // A full-width edge or a seam vertex may belong to the planar cut. Preserve it.
+        const seam = Math.abs(a.pos[0]) >= 180 || Math.abs(b.pos[0]) >= 180;
+        if (seam || edge.rings.length !== 2 || edge.rings[0].feature === edge.rings[1].feature) {
+          a.exterior = b.exterior = true;
+        } else { a.edges.push(edge); b.edges.push(edge); }
+      }
+      const canContinue = (k) => {
+        const p = points.get(k);
+        return !p.exterior && p.edges.length === 2 && p.edges[0].rings.every(r => p.edges[1].rings.includes(r));
+      };
+      const visited = new Set(), chains = [];
+      const walk = (edge, key) => {
+        const keys = [key], owners = edge.rings;
+        let next = edge;
+        while (next && !visited.has(next)) {
+          visited.add(next);
+          key = next.a === key ? next.b : next.a;
+          keys.push(key);
+          next = canContinue(key) ? points.get(key).edges.find(e => e !== next) : null;
+        }
+        if (keys.length > 2) chains.push({ keys, owners });
+      };
+      for (const [key, p] of points) if (!canContinue(key)) for (const edge of p.edges) walk(edge, key);
+      for (const [key, p] of points) for (const edge of p.edges) if (!visited.has(edge)) walk(edge, key);
+      return { points, rings, parts, chains };
+    }
+
+    function simplifySharedChains(graph, geometries, toleranceKm) {
+      const removed = new Map();
+      for (const { keys, owners } of graph.chains) {
+        const pts = keys.map(key => graph.points.get(key).pos);
+        const keep = new Array(keys.length).fill(false);
+        if (keys[0] === keys[keys.length - 1]) {
+          const kept = new Set(simplifyRing(pts, toleranceKm).map(p => String(p[0]) + ':' + p[1]));
+          for (let i = 0; i < pts.length; i++) keep[i] = kept.has(String(pts[i][0]) + ':' + pts[i][1]);
+        } else {
+          keep[0] = keep[keep.length - 1] = true;
+          dpKeep(unwrapWalk(pts, false), toleranceKm, 0, keep.length - 1, keep);
+        }
+        for (const owner of owners) {
+          if (!removed.has(owner)) removed.set(owner, new Set());
+          const drop = removed.get(owner);
+          for (let i = 1; i < keys.length - 1; i++) if (!keep[i]) drop.add(keys[i]);
+        }
+      }
+      let positionsAfter = 0;
+      const simplified = graph.parts.map((polygons, i) => {
+        const coords = polygons.map(p => p.map(ring => {
+          const drop = removed.get(ring);
+          if (!drop || !drop.size) { positionsAfter += ring.raw.length; return ring.raw; }
+          const kept = ring.raw.slice(0, -1).filter((_, j) => !drop.has(ring.keys[j]));
+          if (kept.length) kept.push(kept[0].slice());
+          positionsAfter += kept.length;
+          return kept;
+        }));
+        return { ...geometries[i], coordinates: geometries[i].type === 'Polygon' ? coords[0] : coords };
+      });
+      return { geometries: simplified, positionsAfter };
+    }
+
+    function simplifyCoverage(geometries, toleranceKm, opts) {
+      if (!Array.isArray(geometries) || !geometries.length) return NO('missing-geometry');
+      if (!Number.isFinite(toleranceKm) || toleranceKm < 0) return NO('bad-tolerance', { toleranceKm });
+      const validateEach = (list) => {
+        for (let i = 0; i < list.length; i++) {
+          const g = list[i];
+          if (!g || (g.type !== 'Polygon' && g.type !== 'MultiPolygon')) return NO('geometry-invalid', { operand: i });
+          const v = validate(g, { limit: 20 });
+          if (!v.ok) return v;
+          if (!v.value.valid) return NO('geometry-invalid', { operand: i, problems: v.value.problems });
+        }
+        return OKV(true);
+      };
+      const conditions = { overlaps: 'forbid', edges: 'forbid', cover: opts && opts.cover, limit: 20 };
+      const valid = validateEach(geometries);
+      if (!valid.ok) return valid;
+      const before = coverage(geometries, conditions);
+      if (!before.ok) return before;
+      if (!before.value.conforms) return NO('geometry-invalid', { coverage: before.value });
+      const graph = sharedBoundaryGraph(geometries);
+      const positionsBefore = graph.rings.reduce((n, ring) => n + ring.raw.length, 0);
+      const stats = { ok: true, topology: 'shared-coverage', toleranceKm, positionsBefore };
+      let toleranceUsedKm = toleranceKm, backedOff = 0;
+      let footprint = null;
+      while (toleranceUsedKm > 0 && graph.chains.length) {
+        const result = simplifySharedChains(graph, geometries, toleranceUsedKm);
+        if (result.positionsAfter === positionsBefore) break;
+        const afterValid = validateEach(result.geometries);
+        if (!afterValid.ok && afterValid.why !== 'geometry-invalid') return afterValid;
+        if (afterValid.ok) {
+          const after = coverage(result.geometries, conditions);
+          if (!after.ok) return after;
+          if (after.value.conforms) {
+            if (!footprint) footprint = unionR(geometries);
+            if (!footprint.ok) return footprint;
+            const next = unionR(result.geometries);
+            if (!next.ok) return next;
+            const gap = boolOpR('difference', footprint.geometry, next.geometry);
+            if (!gap.ok) return gap;
+            const spill = boolOpR('difference', next.geometry, footprint.geometry);
+            if (!spill.ok) return spill;
+            if (!gap.geometry && !spill.geometry) return { ...stats, ...result, toleranceUsedKm, backedOff };
+          }
+        }
+        toleranceUsedKm /= 2;
+        backedOff++;
+        // Below the coordinate equality width the coverage is already at its original precision.
+        if (toleranceUsedKm <= epsKm()) break;
+      }
+      return { ...stats, geometries: geometries.slice(), positionsAfter: positionsBefore, toleranceUsedKm: 0, backedOff };
+    }
+
     function simplify(g, toleranceKm) { return simplifyR(g, toleranceKm).geometry; }
 
     /* ── what this kernel can be ASKED FOR BY NAME, and what each asking needs (#R819) ──────────
@@ -3364,6 +3872,7 @@ export function makeGisGeometry() {
       available,
       union, intersection, difference, dissolve, bufferKm,
       intersects, contains, within, disjoint, distanceKm,
+      distanceAccuracy: () => DISTANCE_ACCURACY,
       pointInGeometry,
       relateBlock,
       /* (gis-foundation-refine) see the block above bboxR — plain names answer the value or null. */
@@ -3394,10 +3903,10 @@ export function makeGisGeometry() {
          as 「該当なし」. docs/GIS-CORE.md §1.2 holds the vocabulary. */
       attempt: {
         union: unionR, intersection: (a, b) => boolOpR('intersection', a, b), difference: (a, b) => boolOpR('difference', a, b),
-        dissolve: unionR, bufferKm: bufferKmR,
+        dissolve: unionR, dissolveAsync, bufferKm: bufferKmR,
         intersects: intersectsR, contains: containsR, within: withinR, disjoint: disjointR,
         distanceKm: distanceKmR, areal: arealR,
-        bbox: bboxR, centroid: centroidR, pointOnSurface: pointOnSurfaceR, convexHull: convexHullR, simplify: simplifyR,
+        bbox: bboxR, centroid: centroidR, pointOnSurface: pointOnSurfaceR, convexHull: convexHullR, simplify: simplifyR, simplifyCoverage,
       },
       /* exposed because js/gis-ops.js converts the same way and the checks measure the same
          conversion — two readers of one rule, not two rules */
@@ -3547,10 +4056,12 @@ export function makeGisGeometry() {
        where a position is now inside the cap that holds it. New doors (bbox, centroid,
        pointOnSurface, convexHull, simplify) are new capability, not a changed answer. */
     // geom-5 measures the same antimeridian edge with or without explicit seam vertices.
-    const KERNEL_VERSION = 'geom-5';
+    // geom-6 uses the spherical distance to each edge model and a length-scaled boundary test.
+    const KERNEL_VERSION = 'geom-6';
     const API = Object.assign(delegated(PORTABLE, []), {
       /* (#R749) see KERNEL_VERSION above — js/gis-project.js records which engine answered. */
       version: () => KERNEL_VERSION,
+      distanceAccuracy: () => K().distanceAccuracy(),
       /* The dynamic import of the sweep line, which is this side's business and not the kernel's. */
       ready,
       /* (#R819) the other thread. `install` provides the kernel itself; `ops` is what a dep-less

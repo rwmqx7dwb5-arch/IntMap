@@ -166,6 +166,13 @@ test('⑤ a cited host is a chip with a card; the basemap credit is not a source
   const card = await page.locator('.atl-scard').boundingBox();
   expect(card.x).toBeGreaterThanOrEqual(0);
   expect(card.x + card.width).toBeLessThanOrEqual(390);
+});
+
+test('the cited turn and a spilled route recover together after reload', async () => {
+  // The full route write and reload consumed over 50 s in the runner trace on their own.
+  // Give recovery its own budget, while retaining every assertion on the cited turn.
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 390, height: 780 });
   await recoverCitedTurn(page);
 });
 
