@@ -185,6 +185,78 @@
      "dateNote": "1964 reorganisation (only the year is established; the new legislature first met 1964-07-26). The county's outer line is taken to be the 1964 line: no later act touching it is listed by statoids, the Liberian Codes Revised (Title 20) or Wikipedia. Ends when the Senate created Gbarpolu (2000-09-14); the following window is unresolved."
     },
     {
+     "from": "2000-09-14",
+     "precision": "day",
+     "to": "2001",
+     "atoms": [
+      "LBR-ADM2-62588387B13670701840793",
+      "LBR-ADM2-62588387B17909685690178",
+      "LBR-ADM2-62588387B18809430914172",
+      "LBR-ADM2-62588387B25205457381815",
+      "LBR-ADM2-62588387B29328841835384",
+      "LBR-ADM2-62588387B39118473724395",
+      "LBR-ADM2-62588387B55137864763124",
+      "LBR-ADM2-62588387B58325877345443",
+      "LBR-ADM2-62588387B81783560061544",
+      "LBR-ADM2-62588387B82153656109433",
+      "LBR-ADM2-62588387B9251982733395",
+      "LBR-ADM2-62588387B94232483093280",
+      "LBR-ADM2-62588387B94896309973685"
+     ],
+     "sources": [
+      {
+       "url": "https://www.statoids.com/ulr.html",
+       "title": "Statoids — Counties of Liberia",
+       "says": "Kru Coast (1984 pop. 35,267) and Sasstown (11,524) territories joined to form Grand Kru about 1984; 1984 figures re-based to 2008 lines imply about 16,000 people Maryland→Grand Kru; Gbarpolu created by the Senate 2000-09-14, effective 2001.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1375891907",
+       "title": "Wikipedia — Gbarpolu County (oldid 1375891907)",
+       "says": "Gbarpolu County was created in 2001 from part of Lofa County.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Lofa whole while the Gbarpolu act of 2000-09-14 had not yet taken effect.",
+     "line": {
+      "certainty": "approximate",
+      "note": "The Senate act of 2000-09-14 took effect in 2001 (Statoids, Wikipedia; one Statoids source says 2003) and no day is known, so Gbarpolu is drawn from the start of 2001"
+     }
+    },
+    {
+     "from": "2001",
+     "precision": "year",
+     "to": "2004-01-01",
+     "atoms": [
+      "LBR-ADM2-62588387B13670701840793",
+      "LBR-ADM2-62588387B17909685690178",
+      "LBR-ADM2-62588387B25205457381815",
+      "LBR-ADM2-62588387B29328841835384",
+      "LBR-ADM2-62588387B39118473724395",
+      "LBR-ADM2-62588387B81783560061544",
+      "LBR-ADM2-62588387B94896309973685"
+     ],
+     "sources": [
+      {
+       "url": "https://www.statoids.com/ulr.html",
+       "title": "Statoids — Counties of Liberia",
+       "says": "Kru Coast (1984 pop. 35,267) and Sasstown (11,524) territories joined to form Grand Kru about 1984; 1984 figures re-based to 2008 lines imply about 16,000 people Maryland→Grand Kru; Gbarpolu created by the Senate 2000-09-14, effective 2001.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1375891907",
+       "title": "Wikipedia — Gbarpolu County (oldid 1375891907)",
+       "says": "Gbarpolu County was created in 2001 from part of Lofa County.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Lofa without Gbarpolu from 2001.",
+     "line": {
+      "certainty": "approximate",
+      "note": "The Senate act of 2000-09-14 took effect in 2001 (Statoids, Wikipedia; one Statoids source says 2003) and no day is known, so Gbarpolu is drawn from the start of 2001"
+     }
+    },
+    {
      "from": "2004-01-01",
      "precision": "day",
      "to": null,
@@ -224,6 +296,38 @@
    },
    "wikidata": "Q592251",
    "spans": [
+    {
+     "from": "2001",
+     "precision": "year",
+     "to": "2004-01-01",
+     "atoms": [
+      "LBR-ADM2-62588387B18809430914172",
+      "LBR-ADM2-62588387B55137864763124",
+      "LBR-ADM2-62588387B58325877345443",
+      "LBR-ADM2-62588387B82153656109433",
+      "LBR-ADM2-62588387B9251982733395",
+      "LBR-ADM2-62588387B94232483093280"
+     ],
+     "sources": [
+      {
+       "url": "https://www.statoids.com/ulr.html",
+       "title": "Statoids — Counties of Liberia",
+       "says": "Kru Coast (1984 pop. 35,267) and Sasstown (11,524) territories joined to form Grand Kru about 1984; 1984 figures re-based to 2008 lines imply about 16,000 people Maryland→Grand Kru; Gbarpolu created by the Senate 2000-09-14, effective 2001.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1375891907",
+       "title": "Wikipedia — Gbarpolu County (oldid 1375891907)",
+       "says": "Gbarpolu County was created in 2001 from part of Lofa County.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Created from Lofa by the Senate 2000-09-14, effective 2001.",
+     "line": {
+      "certainty": "approximate",
+      "note": "The Senate act of 2000-09-14 took effect in 2001 (Statoids, Wikipedia; one Statoids source says 2003) and no day is known, so Gbarpolu is drawn from the start of 2001"
+     }
+    },
     {
      "from": "2004-01-01",
      "precision": "day",
@@ -737,6 +841,62 @@
    "wikidata": "Q870138",
    "spans": [
     {
+     "from": "1964",
+     "precision": "year",
+     "to": "1984-07-19",
+     "atoms": [
+      "LBR-ADM2-62588387B21181915979204",
+      "LBR-ADM2-62588387B3504103493017",
+      "LBR-ADM2-62588387B36010153941862",
+      "LBR-ADM2-62588387B59551016114373",
+      "LBR-ADM2-62588387B65193305891299",
+      "LBR-ADM2-62588387B79277340487156",
+      "LBR-ADM2-62588387B88590052314441",
+      "LBR-ADM2-62588387B28167569470031",
+      "LBR-ADM2-62588387B34130334496008",
+      "LBR-ADM2-62588387B53229219679368",
+      "LBR-ADM2-62588387B63754413826366",
+      "LBR-ADM2-62588387B93469506869608",
+      "LBR-ADM2-62588387B84481919127843",
+      "LBR-ADM2-62588387B93003043713282",
+      "LBR-ADM2-62588387B64851496201268",
+      "LBR-ADM2-62588387B63880548555579",
+      "LBR-ADM2-62588387B83711466952292",
+      "LBR-ADM2-62588387B41100614633328"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Grand_Kru_County&oldid=1375953826",
+       "title": "Wikipedia — Grand Kru County (oldid 1375953826)",
+       "says": "Created 1984 (PRC Decree 87) from Sasstown and Kru Coast territories; Kru Coast had been part of Maryland, Sasstown part of Sinoe. 1984 census population on 2008 lines 62,791.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://senate.gov.lr/grand-kru-county/",
+       "title": "Liberian Senate — Grand Kru County",
+       "says": "Grand Kru created 1984/85 from the territories of Sasstown and Kru Coast; Kru Coast came from Maryland, Sasstown from Sinoe.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.statoids.com/ulr.html",
+       "title": "Statoids — Counties of Liberia",
+       "says": "Kru Coast (1984 pop. 35,267) and Sasstown (11,524) territories joined to form Grand Kru about 1984; 1984 figures re-based to 2008 lines imply about 16,000 people Maryland→Grand Kru; Gbarpolu created by the Senate 2000-09-14, effective 2001.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.wto.org/english/thewto_e/acc_e/lbr_e/wtacclbr15_leg_15.pdf",
+       "title": "Liberian Codes Revised vol. IV, Title 20 Local Government Law, ch. 2–3 (pp. 395–403; WTO accession document)",
+       "says": "PRC Decree 87, issued 1984-07-19 and effective on signature, makes the Sasstown and Kru Coast territories and the Statutory District of Buah Grand Kru County.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "dateNote": "Maryland with the Kru Coast territory and the Buah statutory district until PRC Decree 87 (1984-07-19) made them part of Grand Kru. Wikipedia and the Senate put Kru Coast in Maryland; the re-based 1984 census moves about 16,000 people (Buah) from Maryland to Grand Kru.",
+     "line": {
+      "certainty": "approximate",
+      "note": "No source maps the Sasstown and Kru Coast territories or Buah in census districts; the Grand Kru districts around Sasstown (west of about 8.27°W) are drawn in Sinoe and the rest in Maryland"
+     }
+    },
+    {
      "from": "1984-07-19",
      "precision": "day",
      "to": null,
@@ -845,6 +1005,68 @@
    },
    "wikidata": "Q1043644",
    "spans": [
+    {
+     "from": "1964",
+     "precision": "year",
+     "to": "1984-07-19",
+     "atoms": [
+      "LBR-ADM2-62588387B10493983903288",
+      "LBR-ADM2-62588387B27805419534049",
+      "LBR-ADM2-62588387B29712288551419",
+      "LBR-ADM2-62588387B37465422358714",
+      "LBR-ADM2-62588387B38040387852125",
+      "LBR-ADM2-62588387B44747363578735",
+      "LBR-ADM2-62588387B4912984440097",
+      "LBR-ADM2-62588387B5166019461138",
+      "LBR-ADM2-62588387B58471335034652",
+      "LBR-ADM2-62588387B59492535947478",
+      "LBR-ADM2-62588387B68895676065239",
+      "LBR-ADM2-62588387B74933582499482",
+      "LBR-ADM2-62588387B77612051850083",
+      "LBR-ADM2-62588387B80156561530658",
+      "LBR-ADM2-62588387B87591253137556",
+      "LBR-ADM2-62588387B89490647958390",
+      "LBR-ADM2-62588387B9002390323622",
+      "LBR-ADM2-62588387B65725534392235",
+      "LBR-ADM2-62588387B79313023095428",
+      "LBR-ADM2-62588387B92809240343923",
+      "LBR-ADM2-62588387B86571798658395",
+      "LBR-ADM2-62588387B87662048762198",
+      "LBR-ADM2-62588387B98873845016712",
+      "LBR-ADM2-62588387B97917112158690"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Grand_Kru_County&oldid=1375953826",
+       "title": "Wikipedia — Grand Kru County (oldid 1375953826)",
+       "says": "Created 1984 (PRC Decree 87) from Sasstown and Kru Coast territories; Kru Coast had been part of Maryland, Sasstown part of Sinoe. 1984 census population on 2008 lines 62,791.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://senate.gov.lr/grand-kru-county/",
+       "title": "Liberian Senate — Grand Kru County",
+       "says": "Grand Kru created 1984/85 from the territories of Sasstown and Kru Coast; Kru Coast came from Maryland, Sasstown from Sinoe.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.statoids.com/ulr.html",
+       "title": "Statoids — Counties of Liberia",
+       "says": "Kru Coast (1984 pop. 35,267) and Sasstown (11,524) territories joined to form Grand Kru about 1984; 1984 figures re-based to 2008 lines imply about 16,000 people Maryland→Grand Kru; Gbarpolu created by the Senate 2000-09-14, effective 2001.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.wto.org/english/thewto_e/acc_e/lbr_e/wtacclbr15_leg_15.pdf",
+       "title": "Liberian Codes Revised vol. IV, Title 20 Local Government Law, ch. 2–3 (pp. 395–403; WTO accession document)",
+       "says": "PRC Decree 87, issued 1984-07-19 and effective on signature, makes the Sasstown and Kru Coast territories and the Statutory District of Buah Grand Kru County.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "dateNote": "Sinoe with the Sasstown territory until 1984-07-19. Wikipedia and the Liberian Senate place Sasstown in Sinoe; Statoids places it under Maryland; the two agreeing sources are followed.",
+     "line": {
+      "certainty": "approximate",
+      "note": "No source maps the Sasstown and Kru Coast territories or Buah in census districts; the Grand Kru districts around Sasstown (west of about 8.27°W) are drawn in Sinoe and the rest in Maryland; Statoids instead places Sasstown under Maryland"
+     }
+    },
     {
      "from": "1984-07-19",
      "precision": "day",
@@ -1062,126 +1284,28 @@
  "atomsOutside": [],
  "unresolved": [
   {
-   "what": "Maryland, Sinoe and the Grand Kru area 1964 – 1984-07-19",
-   "unit": "LBR:Maryland@1964",
-   "atoms": [
-    "LBR-ADM2-62588387B10493983903288",
-    "LBR-ADM2-62588387B21181915979204",
-    "LBR-ADM2-62588387B27805419534049",
-    "LBR-ADM2-62588387B28167569470031",
-    "LBR-ADM2-62588387B29712288551419",
-    "LBR-ADM2-62588387B34130334496008",
-    "LBR-ADM2-62588387B3504103493017",
-    "LBR-ADM2-62588387B36010153941862",
-    "LBR-ADM2-62588387B37465422358714",
-    "LBR-ADM2-62588387B38040387852125",
-    "LBR-ADM2-62588387B41100614633328",
-    "LBR-ADM2-62588387B44747363578735",
-    "LBR-ADM2-62588387B4912984440097",
-    "LBR-ADM2-62588387B5166019461138",
-    "LBR-ADM2-62588387B53229219679368",
-    "LBR-ADM2-62588387B58471335034652",
-    "LBR-ADM2-62588387B59492535947478",
-    "LBR-ADM2-62588387B59551016114373",
-    "LBR-ADM2-62588387B63754413826366",
-    "LBR-ADM2-62588387B63880548555579",
-    "LBR-ADM2-62588387B64851496201268",
-    "LBR-ADM2-62588387B65193305891299",
-    "LBR-ADM2-62588387B65725534392235",
-    "LBR-ADM2-62588387B68895676065239",
-    "LBR-ADM2-62588387B74933582499482",
-    "LBR-ADM2-62588387B77612051850083",
-    "LBR-ADM2-62588387B79277340487156",
-    "LBR-ADM2-62588387B79313023095428",
-    "LBR-ADM2-62588387B80156561530658",
-    "LBR-ADM2-62588387B83711466952292",
-    "LBR-ADM2-62588387B84481919127843",
-    "LBR-ADM2-62588387B86571798658395",
-    "LBR-ADM2-62588387B87591253137556",
-    "LBR-ADM2-62588387B87662048762198",
-    "LBR-ADM2-62588387B88590052314441",
-    "LBR-ADM2-62588387B89490647958390",
-    "LBR-ADM2-62588387B9002390323622",
-    "LBR-ADM2-62588387B92809240343923",
-    "LBR-ADM2-62588387B93003043713282",
-    "LBR-ADM2-62588387B93469506869608",
-    "LBR-ADM2-62588387B97917112158690",
-    "LBR-ADM2-62588387B98873845016712"
-   ],
-   "from": "1964",
-   "to": "1984-07-19",
-   "why": "Sasstown Territory (now in Grand Kru) is placed under Maryland by statoids but under Sinoe by Wikipedia and the Liberian Senate; none cites a law. Which census districts formed Sasstown Territory, Kru Coast Territory and the Statutory District of Buah is not established either, so neither county's outer line can be drawn.",
-   "checked": [
-    "statoids ulr.html",
-    "Liberian Codes Revised Title 20 (PRC Decree 87; repealed §§42–43 that created the Sasstown and Kroo Coast territories, text not reproduced)",
-    "Wikipedia Grand Kru County oldid 1375953826, Maryland County oldid 1377294365",
-    "senate.gov.lr Grand Kru County",
-    "liberiadata.com Grand Kru and Sinoe district pages (unsourced)",
-    "LISGIS 1974 CICRED population report (1962 census redistributed to the 1964 counties and territories)"
-   ],
-   "needs": "the acts creating Sasstown Territory and Kru Coast Territory (L. 1957-58 ch. XL) with their boundary clauses, and their extent in census districts"
-  },
-  {
-   "what": "Sinoe County 1964 – 1984-07-19",
-   "unit": "LBR:Sinoe@1964",
-   "from": "1964",
-   "to": "1984-07-19",
-   "why": "Atoms withheld in the Maryland entry (parentage of Sasstown Territory).",
-   "checked": [
-    "as in the Maryland entry"
-   ],
-   "needs": "as above"
-  },
-  {
-   "what": "Lofa / Gbarpolu while Gbarpolu was being created",
-   "unit": "LBR:Lofa@1964",
-   "atoms": [
-    "LBR-ADM2-62588387B13670701840793",
-    "LBR-ADM2-62588387B17909685690178",
-    "LBR-ADM2-62588387B18809430914172",
-    "LBR-ADM2-62588387B25205457381815",
-    "LBR-ADM2-62588387B29328841835384",
-    "LBR-ADM2-62588387B39118473724395",
-    "LBR-ADM2-62588387B55137864763124",
-    "LBR-ADM2-62588387B58325877345443",
-    "LBR-ADM2-62588387B81783560061544",
-    "LBR-ADM2-62588387B82153656109433",
-    "LBR-ADM2-62588387B9251982733395",
-    "LBR-ADM2-62588387B94232483093280",
-    "LBR-ADM2-62588387B94896309973685"
-   ],
-   "from": "2000-09-14",
-   "to": "2004-01-01",
-   "why": "Senate created Gbarpolu 2000-09-14 with effect in 2001 (statoids, Wikipedia); statoids' source [5] (County Development Agenda 2008) says 2003. No dated act or anniversary found.",
-   "checked": [
-    "statoids ulr.html",
-    "Wikipedia Gbarpolu County oldid 1375891907",
-    "senate.gov.lr Gbarpolu County (2001 only)",
-    "web search for the act / anniversary date"
-   ],
-   "needs": "dated act (publication in handbill)"
-  },
-  {
-   "what": "Gbarpolu County 2001–2003",
-   "unit": "LBR:Gbarpolu@2001",
-   "from": "2001",
-   "to": "2004-01-01",
-   "why": "Atoms withheld in the Lofa entry.",
-   "checked": [
-    "Wikipedia Gbarpolu County oldid 1375891907"
-   ],
-   "needs": "dated act"
-  },
-  {
    "what": "Counties and interior provinces before 1964",
    "from": "1911",
    "to": "1964",
-   "why": "Before scope: five coastal counties and the Central, Eastern and Western provinces, whose lines were moved in 1964 (coastal counties extended inland). The 2008 districts were drawn inside the 1964 counties and are not shown to follow the earlier county/province line; no map of that line in district terms was found.",
+   "why": "Before scope: five coastal counties and the Central, Eastern and Western provinces until the 1964 reorganisation, which extended the coastal counties into the interior. No source read gives where the county/province line ran before 1964 (how far inland each county reached), so the 2008 districts of the interior strip cannot be placed in a county or a province.",
    "checked": [
     "statoids ulr.html",
     "LISGIS 1974 CICRED report (1962 census re-tabulated to the 1964 divisions only)"
    ],
-   "needs": "a map of the 1911–1964 county/province lines (e.g. von Gnielinski, Liberia in Maps, 1972) and atoms that carry them"
+   "needs": "a map of the 1911–1964 county/province lines (e.g. von Gnielinski, Liberia in Maps, 1972)",
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "Statoids — Counties of Liberia",
+     "url": "https://www.statoids.com/ulr.html",
+     "lacks": "Lists the counties, provinces and province districts 1911–1964 and says the 1964 reform extended the coastal counties inland, but gives no inland depth or line; cites von Gnielinski 1972 for maps."
+    },
+    {
+     "source": "Wikipedia — Counties of Liberia",
+     "url": "https://en.wikipedia.org/wiki/Counties_of_Liberia",
+     "lacks": "Names the original counties and the provinces the 1964 counties came from, but not where the county/province boundary ran."
+    }
+   ]
   }
  ]
 }

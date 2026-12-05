@@ -62,6 +62,18 @@
     "data/cshapes.js"
    ]
   },
+  "https://catalog.archives.gov/id/159082231": {
+   "state": "observed",
+   "etag": "\"a1f1f77af6e8eb8398bcc09bfd4321b8\"",
+   "lastModified": "Thu, 19 Nov 2026 01:47:20 GMT",
+   "contentLength": 5454,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T21:40:35.722Z",
+   "subjects": [
+    "data/hist-admin-archival-regions.js"
+   ]
+  },
   "https://cdn.jsdelivr.net/gh/mledoze/countries@master/countries.json": {
    "state": "observed",
    "etag": "W/\"1555ca-d086013f144b79b2\"",
@@ -459,6 +471,14 @@
    "observedAt": "2026-11-24T05:57:40.764Z",
    "subjects": [
     "data/weekly-earth.json"
+   ]
+  },
+  "https://gallica.bnf.fr/ark:/12148/btv1b530668346": {
+   "state": "unobserved",
+   "why": "status-403",
+   "observedAt": null,
+   "subjects": [
+    "data/hist-admin-archival-regions.js"
    ]
   },
   "https://geographiclib.sourceforge.io/C++/doc/geoid.html": {
@@ -1415,6 +1435,18 @@
     "data/world-flows.json"
    ]
   },
+  "https://www.naturalearthdata.com/about/terms-of-use/": {
+   "state": "observed",
+   "etag": null,
+   "lastModified": "Fri, 04 Dec 2026 18:26:35 GMT",
+   "contentLength": 9608,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T18:30:27.888Z",
+   "subjects": [
+    "data/hist-admin-archival-regions.js"
+   ]
+  },
   "https://www.nstac.go.jp/use/literacy/ssdse/": {
    "state": "unprobeable",
    "why": "server-states-no-validator",
@@ -1451,6 +1483,15 @@
     "data/border-crossings.json",
     "data/hist-coast-snap.js",
     "data/hist-courses.js"
+   ]
+  },
+  "https://www.rfnum.org/ark:/12148/bpt6k64953890/f7.item": {
+   "state": "unprobeable",
+   "why": "server-states-no-validator",
+   "status": 200,
+   "observedAt": "2026-12-04T18:30:28.845Z",
+   "subjects": [
+    "data/hist-admin-districts.js"
    ]
   },
   "https://www.sciencebase.gov/catalog/": {

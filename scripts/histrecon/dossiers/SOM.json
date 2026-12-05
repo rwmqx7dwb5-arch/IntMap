@@ -2,7 +2,7 @@
   "country": "SOM",
   "atomSet": "gb-adm1@2026-10-06",
   "scope": {
-    "from": "1984-06",
+    "from": "1960-07-01",
     "to": "2019-12-31"
   },
   "polityNote": "Somali Democratic Republic / Federal Republic of Somalia, de jure including Somaliland (its own regions are the same five). Atoms are the 18 regions of geoBoundaries SOM ADM1 (2015, OpenStreetMap via Wambacher, ODbL), which carries the north-western five separately (Natural Earth merges them into one Somaliland feature).",
@@ -16,6 +16,33 @@
       },
       "wikidata": "Q1046329",
       "spans": [
+        {
+          "from": "1982",
+          "precision": "year",
+          "to": "1984-06",
+          "atoms": [
+            "SOM-ADM1-83879307B66585548815331",
+            "SOM-ADM1-83879307B65026001570916"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uso.html",
+              "title": "Statoids — Regions of Somalia (Gwillim Law)",
+              "says": "1960-07-01: six British districts (Berbera, Borama, Burao, Erigavo, Hargeisa, Las Anod), six Italian provinces; ~1964 Burao province (Burao, Erigavo, Las Anod) and Hargeisa province (Berbera, Borama, Hargeisa); ~1982 sixteen regions.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Administrative_divisions_of_Somalia&oldid=1369122785",
+              "title": "Wikipedia: Administrative divisions of Somalia (rev 1369122785)",
+              "says": "12 districts kept at independence (1960); 1964 Burao, Erigavo and Las Anod formed the Northeastern (Burao) Province, and Hargeisa province formed; eight provinces in 1967; 16 regions in 1982; June 1984 Awdal and Sool split.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 16-region reform is dated 1982 by statoids and Wikipedia (Wikipedia also gives 1974–75 for the southern regions), so the first year is approximate; drawn with the 1984 regional line. Statoids notes FIPS recoded Togdheer in 1984, so part of Togdheer may also have gone to Sool; Togdheer is drawn whole."
+          }
+        },
         {
           "from": "1984-06",
           "precision": "month",
@@ -37,7 +64,7 @@
               "accessed": "2026-10-06"
             }
           ],
-          "dateNote": "Span opens when the 18-region layout is attested (June 1984). The region itself is older (1974–75 per Mukhtar via Wikipedia, ~1982 per statoids); not claimed earlier. De jure through 2019 (the federal government still lists the 18 regions). Nugaal lost Sool in June 1984; Not claimed before June 1984."
+          "dateNote": "Span opens when the 18-region layout is attested (June 1984). The region itself is older (1974–75 per Mukhtar via Wikipedia, ~1982 per statoids); drawn from 1982 by the span before. De jure through 2019 (the federal government still lists the 18 regions). Nugaal lost Sool in June 1984; The 1982 span before holds the earlier layout."
         }
       ]
     },
@@ -50,6 +77,32 @@
       },
       "wikidata": "Q877034",
       "spans": [
+        {
+          "from": "1982",
+          "precision": "year",
+          "to": "1984-06",
+          "atoms": [
+            "SOM-ADM1-83879307B26517451678825"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uso.html",
+              "title": "Statoids — Regions of Somalia (Gwillim Law)",
+              "says": "1960-07-01: six British districts (Berbera, Borama, Burao, Erigavo, Hargeisa, Las Anod), six Italian provinces; ~1964 Burao province (Burao, Erigavo, Las Anod) and Hargeisa province (Berbera, Borama, Hargeisa); ~1982 sixteen regions.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Administrative_divisions_of_Somalia&oldid=1369122785",
+              "title": "Wikipedia: Administrative divisions of Somalia (rev 1369122785)",
+              "says": "12 districts kept at independence (1960); 1964 Burao, Erigavo and Las Anod formed the Northeastern (Burao) Province, and Hargeisa province formed; eight provinces in 1967; 16 regions in 1982; June 1984 Awdal and Sool split.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 16-region reform is dated 1982 by statoids and Wikipedia (Wikipedia also gives 1974–75 for the southern regions), so the first year is approximate; drawn with the 1984 regional line."
+          }
+        },
         {
           "from": "1984-06",
           "precision": "month",
@@ -71,7 +124,7 @@
               "accessed": "2026-10-06"
             }
           ],
-          "dateNote": "Span opens when the 18-region layout is attested (June 1984). The region itself is older (1974–75 per Mukhtar via Wikipedia, ~1982 per statoids); not claimed earlier. De jure through 2019 (the federal government still lists the 18 regions)."
+          "dateNote": "Span opens when the 18-region layout is attested (June 1984). The region itself is older (1974–75 per Mukhtar via Wikipedia, ~1982 per statoids); drawn from 1982 by the span before. De jure through 2019 (the federal government still lists the 18 regions)."
         }
       ]
     },
@@ -84,6 +137,32 @@
       },
       "wikidata": "Q876772",
       "spans": [
+        {
+          "from": "1982",
+          "precision": "year",
+          "to": "1984-06",
+          "atoms": [
+            "SOM-ADM1-83879307B20044253365087"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uso.html",
+              "title": "Statoids — Regions of Somalia (Gwillim Law)",
+              "says": "1960-07-01: six British districts (Berbera, Borama, Burao, Erigavo, Hargeisa, Las Anod), six Italian provinces; ~1964 Burao province (Burao, Erigavo, Las Anod) and Hargeisa province (Berbera, Borama, Hargeisa); ~1982 sixteen regions.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Administrative_divisions_of_Somalia&oldid=1369122785",
+              "title": "Wikipedia: Administrative divisions of Somalia (rev 1369122785)",
+              "says": "12 districts kept at independence (1960); 1964 Burao, Erigavo and Las Anod formed the Northeastern (Burao) Province, and Hargeisa province formed; eight provinces in 1967; 16 regions in 1982; June 1984 Awdal and Sool split.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 16-region reform is dated 1982 by statoids and Wikipedia (Wikipedia also gives 1974–75 for the southern regions), so the first year is approximate; drawn with the 1984 regional line."
+          }
+        },
         {
           "from": "1984-06",
           "precision": "month",
@@ -105,7 +184,7 @@
               "accessed": "2026-10-06"
             }
           ],
-          "dateNote": "Span opens when the 18-region layout is attested (June 1984). The region itself is older (1974–75 per Mukhtar via Wikipedia, ~1982 per statoids); not claimed earlier. De jure through 2019 (the federal government still lists the 18 regions)."
+          "dateNote": "Span opens when the 18-region layout is attested (June 1984). The region itself is older (1974–75 per Mukhtar via Wikipedia, ~1982 per statoids); drawn from 1982 by the span before. De jure through 2019 (the federal government still lists the 18 regions)."
         }
       ]
     },
@@ -118,6 +197,32 @@
       },
       "wikidata": "Q660040",
       "spans": [
+        {
+          "from": "1982",
+          "precision": "year",
+          "to": "1984-06",
+          "atoms": [
+            "SOM-ADM1-83879307B66756469447496"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uso.html",
+              "title": "Statoids — Regions of Somalia (Gwillim Law)",
+              "says": "1960-07-01: six British districts (Berbera, Borama, Burao, Erigavo, Hargeisa, Las Anod), six Italian provinces; ~1964 Burao province (Burao, Erigavo, Las Anod) and Hargeisa province (Berbera, Borama, Hargeisa); ~1982 sixteen regions.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Administrative_divisions_of_Somalia&oldid=1369122785",
+              "title": "Wikipedia: Administrative divisions of Somalia (rev 1369122785)",
+              "says": "12 districts kept at independence (1960); 1964 Burao, Erigavo and Las Anod formed the Northeastern (Burao) Province, and Hargeisa province formed; eight provinces in 1967; 16 regions in 1982; June 1984 Awdal and Sool split.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 16-region reform is dated 1982 by statoids and Wikipedia (Wikipedia also gives 1974–75 for the southern regions), so the first year is approximate; drawn with the 1984 regional line."
+          }
+        },
         {
           "from": "1984-06",
           "precision": "month",
@@ -139,7 +244,7 @@
               "accessed": "2026-10-06"
             }
           ],
-          "dateNote": "Span opens when the 18-region layout is attested (June 1984). The region itself is older (1974–75 per Mukhtar via Wikipedia, ~1982 per statoids); not claimed earlier. De jure through 2019 (the federal government still lists the 18 regions)."
+          "dateNote": "Span opens when the 18-region layout is attested (June 1984). The region itself is older (1974–75 per Mukhtar via Wikipedia, ~1982 per statoids); drawn from 1982 by the span before. De jure through 2019 (the federal government still lists the 18 regions)."
         }
       ]
     },
@@ -152,6 +257,32 @@
       },
       "wikidata": "Q282471",
       "spans": [
+        {
+          "from": "1982",
+          "precision": "year",
+          "to": "1984-06",
+          "atoms": [
+            "SOM-ADM1-83879307B58207540839705"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uso.html",
+              "title": "Statoids — Regions of Somalia (Gwillim Law)",
+              "says": "1960-07-01: six British districts (Berbera, Borama, Burao, Erigavo, Hargeisa, Las Anod), six Italian provinces; ~1964 Burao province (Burao, Erigavo, Las Anod) and Hargeisa province (Berbera, Borama, Hargeisa); ~1982 sixteen regions.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Administrative_divisions_of_Somalia&oldid=1369122785",
+              "title": "Wikipedia: Administrative divisions of Somalia (rev 1369122785)",
+              "says": "12 districts kept at independence (1960); 1964 Burao, Erigavo and Las Anod formed the Northeastern (Burao) Province, and Hargeisa province formed; eight provinces in 1967; 16 regions in 1982; June 1984 Awdal and Sool split.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 16-region reform is dated 1982 by statoids and Wikipedia (Wikipedia also gives 1974–75 for the southern regions), so the first year is approximate; drawn with the 1984 regional line."
+          }
+        },
         {
           "from": "1984-06",
           "precision": "month",
@@ -173,7 +304,7 @@
               "accessed": "2026-10-06"
             }
           ],
-          "dateNote": "Span opens when the 18-region layout is attested (June 1984). The region itself is older (1974–75 per Mukhtar via Wikipedia, ~1982 per statoids); not claimed earlier. De jure through 2019 (the federal government still lists the 18 regions)."
+          "dateNote": "Span opens when the 18-region layout is attested (June 1984). The region itself is older (1974–75 per Mukhtar via Wikipedia, ~1982 per statoids); drawn from 1982 by the span before. De jure through 2019 (the federal government still lists the 18 regions)."
         }
       ]
     },
@@ -186,6 +317,32 @@
       },
       "wikidata": "Q856719",
       "spans": [
+        {
+          "from": "1982",
+          "precision": "year",
+          "to": "1984-06",
+          "atoms": [
+            "SOM-ADM1-83879307B34714219035659"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uso.html",
+              "title": "Statoids — Regions of Somalia (Gwillim Law)",
+              "says": "1960-07-01: six British districts (Berbera, Borama, Burao, Erigavo, Hargeisa, Las Anod), six Italian provinces; ~1964 Burao province (Burao, Erigavo, Las Anod) and Hargeisa province (Berbera, Borama, Hargeisa); ~1982 sixteen regions.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Administrative_divisions_of_Somalia&oldid=1369122785",
+              "title": "Wikipedia: Administrative divisions of Somalia (rev 1369122785)",
+              "says": "12 districts kept at independence (1960); 1964 Burao, Erigavo and Las Anod formed the Northeastern (Burao) Province, and Hargeisa province formed; eight provinces in 1967; 16 regions in 1982; June 1984 Awdal and Sool split.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 16-region reform is dated 1982 by statoids and Wikipedia (Wikipedia also gives 1974–75 for the southern regions), so the first year is approximate; drawn with the 1984 regional line."
+          }
+        },
         {
           "from": "1984-06",
           "precision": "month",
@@ -207,7 +364,7 @@
               "accessed": "2026-10-06"
             }
           ],
-          "dateNote": "Span opens when the 18-region layout is attested (June 1984). The region itself is older (1974–75 per Mukhtar via Wikipedia, ~1982 per statoids); not claimed earlier. De jure through 2019 (the federal government still lists the 18 regions)."
+          "dateNote": "Span opens when the 18-region layout is attested (June 1984). The region itself is older (1974–75 per Mukhtar via Wikipedia, ~1982 per statoids); drawn from 1982 by the span before. De jure through 2019 (the federal government still lists the 18 regions)."
         }
       ]
     },
@@ -220,6 +377,32 @@
       },
       "wikidata": "Q729170",
       "spans": [
+        {
+          "from": "1982",
+          "precision": "year",
+          "to": "1984-06",
+          "atoms": [
+            "SOM-ADM1-83879307B19000204873860"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uso.html",
+              "title": "Statoids — Regions of Somalia (Gwillim Law)",
+              "says": "1960-07-01: six British districts (Berbera, Borama, Burao, Erigavo, Hargeisa, Las Anod), six Italian provinces; ~1964 Burao province (Burao, Erigavo, Las Anod) and Hargeisa province (Berbera, Borama, Hargeisa); ~1982 sixteen regions.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Administrative_divisions_of_Somalia&oldid=1369122785",
+              "title": "Wikipedia: Administrative divisions of Somalia (rev 1369122785)",
+              "says": "12 districts kept at independence (1960); 1964 Burao, Erigavo and Las Anod formed the Northeastern (Burao) Province, and Hargeisa province formed; eight provinces in 1967; 16 regions in 1982; June 1984 Awdal and Sool split.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 16-region reform is dated 1982 by statoids and Wikipedia (Wikipedia also gives 1974–75 for the southern regions), so the first year is approximate; drawn with the 1984 regional line."
+          }
+        },
         {
           "from": "1984-06",
           "precision": "month",
@@ -241,7 +424,7 @@
               "accessed": "2026-10-06"
             }
           ],
-          "dateNote": "Span opens when the 18-region layout is attested (June 1984). The region itself is older (1974–75 per Mukhtar via Wikipedia, ~1982 per statoids); not claimed earlier. De jure through 2019 (the federal government still lists the 18 regions)."
+          "dateNote": "Span opens when the 18-region layout is attested (June 1984). The region itself is older (1974–75 per Mukhtar via Wikipedia, ~1982 per statoids); drawn from 1982 by the span before. De jure through 2019 (the federal government still lists the 18 regions)."
         }
       ]
     },
@@ -254,6 +437,32 @@
       },
       "wikidata": "Q877042",
       "spans": [
+        {
+          "from": "1982",
+          "precision": "year",
+          "to": "1984-06",
+          "atoms": [
+            "SOM-ADM1-83879307B35818532110087"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uso.html",
+              "title": "Statoids — Regions of Somalia (Gwillim Law)",
+              "says": "1960-07-01: six British districts (Berbera, Borama, Burao, Erigavo, Hargeisa, Las Anod), six Italian provinces; ~1964 Burao province (Burao, Erigavo, Las Anod) and Hargeisa province (Berbera, Borama, Hargeisa); ~1982 sixteen regions.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Administrative_divisions_of_Somalia&oldid=1369122785",
+              "title": "Wikipedia: Administrative divisions of Somalia (rev 1369122785)",
+              "says": "12 districts kept at independence (1960); 1964 Burao, Erigavo and Las Anod formed the Northeastern (Burao) Province, and Hargeisa province formed; eight provinces in 1967; 16 regions in 1982; June 1984 Awdal and Sool split.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 16-region reform is dated 1982 by statoids and Wikipedia (Wikipedia also gives 1974–75 for the southern regions), so the first year is approximate; drawn with the 1984 regional line."
+          }
+        },
         {
           "from": "1984-06",
           "precision": "month",
@@ -275,7 +484,7 @@
               "accessed": "2026-10-06"
             }
           ],
-          "dateNote": "Span opens when the 18-region layout is attested (June 1984). The region itself is older (1974–75 per Mukhtar via Wikipedia, ~1982 per statoids); not claimed earlier. De jure through 2019 (the federal government still lists the 18 regions)."
+          "dateNote": "Span opens when the 18-region layout is attested (June 1984). The region itself is older (1974–75 per Mukhtar via Wikipedia, ~1982 per statoids); drawn from 1982 by the span before. De jure through 2019 (the federal government still lists the 18 regions)."
         }
       ]
     },
@@ -288,6 +497,32 @@
       },
       "wikidata": "Q1046324",
       "spans": [
+        {
+          "from": "1982",
+          "precision": "year",
+          "to": "1984-06",
+          "atoms": [
+            "SOM-ADM1-83879307B33420401553888"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uso.html",
+              "title": "Statoids — Regions of Somalia (Gwillim Law)",
+              "says": "1960-07-01: six British districts (Berbera, Borama, Burao, Erigavo, Hargeisa, Las Anod), six Italian provinces; ~1964 Burao province (Burao, Erigavo, Las Anod) and Hargeisa province (Berbera, Borama, Hargeisa); ~1982 sixteen regions.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Administrative_divisions_of_Somalia&oldid=1369122785",
+              "title": "Wikipedia: Administrative divisions of Somalia (rev 1369122785)",
+              "says": "12 districts kept at independence (1960); 1964 Burao, Erigavo and Las Anod formed the Northeastern (Burao) Province, and Hargeisa province formed; eight provinces in 1967; 16 regions in 1982; June 1984 Awdal and Sool split.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 16-region reform is dated 1982 by statoids and Wikipedia (Wikipedia also gives 1974–75 for the southern regions), so the first year is approximate; drawn with the 1984 regional line."
+          }
+        },
         {
           "from": "1984-06",
           "precision": "month",
@@ -309,7 +544,7 @@
               "accessed": "2026-10-06"
             }
           ],
-          "dateNote": "Span opens when the 18-region layout is attested (June 1984). The region itself is older (1974–75 per Mukhtar via Wikipedia, ~1982 per statoids); not claimed earlier. De jure through 2019 (the federal government still lists the 18 regions)."
+          "dateNote": "Span opens when the 18-region layout is attested (June 1984). The region itself is older (1974–75 per Mukhtar via Wikipedia, ~1982 per statoids); drawn from 1982 by the span before. De jure through 2019 (the federal government still lists the 18 regions)."
         }
       ]
     },
@@ -322,6 +557,32 @@
       },
       "wikidata": "Q877028",
       "spans": [
+        {
+          "from": "1982",
+          "precision": "year",
+          "to": "1984-06",
+          "atoms": [
+            "SOM-ADM1-83879307B35519599536274"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uso.html",
+              "title": "Statoids — Regions of Somalia (Gwillim Law)",
+              "says": "1960-07-01: six British districts (Berbera, Borama, Burao, Erigavo, Hargeisa, Las Anod), six Italian provinces; ~1964 Burao province (Burao, Erigavo, Las Anod) and Hargeisa province (Berbera, Borama, Hargeisa); ~1982 sixteen regions.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Administrative_divisions_of_Somalia&oldid=1369122785",
+              "title": "Wikipedia: Administrative divisions of Somalia (rev 1369122785)",
+              "says": "12 districts kept at independence (1960); 1964 Burao, Erigavo and Las Anod formed the Northeastern (Burao) Province, and Hargeisa province formed; eight provinces in 1967; 16 regions in 1982; June 1984 Awdal and Sool split.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 16-region reform is dated 1982 by statoids and Wikipedia (Wikipedia also gives 1974–75 for the southern regions), so the first year is approximate; drawn with the 1984 regional line."
+          }
+        },
         {
           "from": "1984-06",
           "precision": "month",
@@ -343,7 +604,7 @@
               "accessed": "2026-10-06"
             }
           ],
-          "dateNote": "Span opens when the 18-region layout is attested (June 1984). The region itself is older (1974–75 per Mukhtar via Wikipedia, ~1982 per statoids); not claimed earlier. De jure through 2019 (the federal government still lists the 18 regions)."
+          "dateNote": "Span opens when the 18-region layout is attested (June 1984). The region itself is older (1974–75 per Mukhtar via Wikipedia, ~1982 per statoids); drawn from 1982 by the span before. De jure through 2019 (the federal government still lists the 18 regions)."
         }
       ]
     },
@@ -356,6 +617,32 @@
       },
       "wikidata": "Q806070",
       "spans": [
+        {
+          "from": "1982",
+          "precision": "year",
+          "to": "1984-06",
+          "atoms": [
+            "SOM-ADM1-83879307B32896531038690"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uso.html",
+              "title": "Statoids — Regions of Somalia (Gwillim Law)",
+              "says": "1960-07-01: six British districts (Berbera, Borama, Burao, Erigavo, Hargeisa, Las Anod), six Italian provinces; ~1964 Burao province (Burao, Erigavo, Las Anod) and Hargeisa province (Berbera, Borama, Hargeisa); ~1982 sixteen regions.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Administrative_divisions_of_Somalia&oldid=1369122785",
+              "title": "Wikipedia: Administrative divisions of Somalia (rev 1369122785)",
+              "says": "12 districts kept at independence (1960); 1964 Burao, Erigavo and Las Anod formed the Northeastern (Burao) Province, and Hargeisa province formed; eight provinces in 1967; 16 regions in 1982; June 1984 Awdal and Sool split.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 16-region reform is dated 1982 by statoids and Wikipedia (Wikipedia also gives 1974–75 for the southern regions), so the first year is approximate; drawn with the 1984 regional line."
+          }
+        },
         {
           "from": "1984-06",
           "precision": "month",
@@ -377,7 +664,7 @@
               "accessed": "2026-10-06"
             }
           ],
-          "dateNote": "Span opens when the 18-region layout is attested (June 1984). The region itself is older (1974–75 per Mukhtar via Wikipedia, ~1982 per statoids); not claimed earlier. De jure through 2019 (the federal government still lists the 18 regions)."
+          "dateNote": "Span opens when the 18-region layout is attested (June 1984). The region itself is older (1974–75 per Mukhtar via Wikipedia, ~1982 per statoids); drawn from 1982 by the span before. De jure through 2019 (the federal government still lists the 18 regions)."
         }
       ]
     },
@@ -390,6 +677,32 @@
       },
       "wikidata": "Q678435",
       "spans": [
+        {
+          "from": "1982",
+          "precision": "year",
+          "to": "1984-06",
+          "atoms": [
+            "SOM-ADM1-83879307B5242146898757"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uso.html",
+              "title": "Statoids — Regions of Somalia (Gwillim Law)",
+              "says": "1960-07-01: six British districts (Berbera, Borama, Burao, Erigavo, Hargeisa, Las Anod), six Italian provinces; ~1964 Burao province (Burao, Erigavo, Las Anod) and Hargeisa province (Berbera, Borama, Hargeisa); ~1982 sixteen regions.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Administrative_divisions_of_Somalia&oldid=1369122785",
+              "title": "Wikipedia: Administrative divisions of Somalia (rev 1369122785)",
+              "says": "12 districts kept at independence (1960); 1964 Burao, Erigavo and Las Anod formed the Northeastern (Burao) Province, and Hargeisa province formed; eight provinces in 1967; 16 regions in 1982; June 1984 Awdal and Sool split.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 16-region reform is dated 1982 by statoids and Wikipedia (Wikipedia also gives 1974–75 for the southern regions), so the first year is approximate; drawn with the 1984 regional line."
+          }
+        },
         {
           "from": "1984-06",
           "precision": "month",
@@ -411,7 +724,7 @@
               "accessed": "2026-10-06"
             }
           ],
-          "dateNote": "Span opens when the 18-region layout is attested (June 1984). The region itself is older (1974–75 per Mukhtar via Wikipedia, ~1982 per statoids); not claimed earlier. De jure through 2019 (the federal government still lists the 18 regions)."
+          "dateNote": "Span opens when the 18-region layout is attested (June 1984). The region itself is older (1974–75 per Mukhtar via Wikipedia, ~1982 per statoids); drawn from 1982 by the span before. De jure through 2019 (the federal government still lists the 18 regions)."
         }
       ]
     },
@@ -424,6 +737,32 @@
       },
       "wikidata": "Q812064",
       "spans": [
+        {
+          "from": "1982",
+          "precision": "year",
+          "to": "1984-06",
+          "atoms": [
+            "SOM-ADM1-83879307B67196763494499"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uso.html",
+              "title": "Statoids — Regions of Somalia (Gwillim Law)",
+              "says": "1960-07-01: six British districts (Berbera, Borama, Burao, Erigavo, Hargeisa, Las Anod), six Italian provinces; ~1964 Burao province (Burao, Erigavo, Las Anod) and Hargeisa province (Berbera, Borama, Hargeisa); ~1982 sixteen regions.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Administrative_divisions_of_Somalia&oldid=1369122785",
+              "title": "Wikipedia: Administrative divisions of Somalia (rev 1369122785)",
+              "says": "12 districts kept at independence (1960); 1964 Burao, Erigavo and Las Anod formed the Northeastern (Burao) Province, and Hargeisa province formed; eight provinces in 1967; 16 regions in 1982; June 1984 Awdal and Sool split.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 16-region reform is dated 1982 by statoids and Wikipedia (Wikipedia also gives 1974–75 for the southern regions), so the first year is approximate; drawn with the 1984 regional line."
+          }
+        },
         {
           "from": "1984-06",
           "precision": "month",
@@ -445,7 +784,7 @@
               "accessed": "2026-10-06"
             }
           ],
-          "dateNote": "Span opens when the 18-region layout is attested (June 1984). The region itself is older (1974–75 per Mukhtar via Wikipedia, ~1982 per statoids); not claimed earlier. De jure through 2019 (the federal government still lists the 18 regions)."
+          "dateNote": "Span opens when the 18-region layout is attested (June 1984). The region itself is older (1974–75 per Mukhtar via Wikipedia, ~1982 per statoids); drawn from 1982 by the span before. De jure through 2019 (the federal government still lists the 18 regions)."
         }
       ]
     },
@@ -493,6 +832,33 @@
       "wikidata": "Q877021",
       "spans": [
         {
+          "from": "1982",
+          "precision": "year",
+          "to": "1984-06",
+          "atoms": [
+            "SOM-ADM1-83879307B42572798770371",
+            "SOM-ADM1-83879307B11376444747055"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uso.html",
+              "title": "Statoids — Regions of Somalia (Gwillim Law)",
+              "says": "1960-07-01: six British districts (Berbera, Borama, Burao, Erigavo, Hargeisa, Las Anod), six Italian provinces; ~1964 Burao province (Burao, Erigavo, Las Anod) and Hargeisa province (Berbera, Borama, Hargeisa); ~1982 sixteen regions.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Administrative_divisions_of_Somalia&oldid=1369122785",
+              "title": "Wikipedia: Administrative divisions of Somalia (rev 1369122785)",
+              "says": "12 districts kept at independence (1960); 1964 Burao, Erigavo and Las Anod formed the Northeastern (Burao) Province, and Hargeisa province formed; eight provinces in 1967; 16 regions in 1982; June 1984 Awdal and Sool split.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 16-region reform is dated 1982 by statoids and Wikipedia (Wikipedia also gives 1974–75 for the southern regions), so the first year is approximate; drawn with the 1984 regional line."
+          }
+        },
+        {
           "from": "1984-06",
           "precision": "month",
           "to": null,
@@ -513,7 +879,7 @@
               "accessed": "2026-10-06"
             }
           ],
-          "dateNote": "Span opens when the 18-region layout is attested (June 1984; Awdal and Sool created then). De jure region of Somalia through 2019; administered since 1991 by the self-declared Republic of Somaliland, which keeps the same regions (Sool and eastern Sanaag contested with Puntland). Not claimed before June 1984."
+          "dateNote": "Span opens when the 18-region layout is attested (June 1984; Awdal and Sool created then). De jure region of Somalia through 2019; administered since 1991 by the self-declared Republic of Somaliland, which keeps the same regions (Sool and eastern Sanaag contested with Puntland). The 1982 span before holds the earlier layout."
         }
       ]
     },
@@ -526,6 +892,32 @@
       },
       "wikidata": "Q865590",
       "spans": [
+        {
+          "from": "1982",
+          "precision": "year",
+          "to": "1984-06",
+          "atoms": [
+            "SOM-ADM1-83879307B67680758004346"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uso.html",
+              "title": "Statoids — Regions of Somalia (Gwillim Law)",
+              "says": "1960-07-01: six British districts (Berbera, Borama, Burao, Erigavo, Hargeisa, Las Anod), six Italian provinces; ~1964 Burao province (Burao, Erigavo, Las Anod) and Hargeisa province (Berbera, Borama, Hargeisa); ~1982 sixteen regions.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Administrative_divisions_of_Somalia&oldid=1369122785",
+              "title": "Wikipedia: Administrative divisions of Somalia (rev 1369122785)",
+              "says": "12 districts kept at independence (1960); 1964 Burao, Erigavo and Las Anod formed the Northeastern (Burao) Province, and Hargeisa province formed; eight provinces in 1967; 16 regions in 1982; June 1984 Awdal and Sool split.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 16-region reform is dated 1982 by statoids and Wikipedia (Wikipedia also gives 1974–75 for the southern regions), so the first year is approximate; drawn with the 1984 regional line."
+          }
+        },
         {
           "from": "1984-06",
           "precision": "month",
@@ -547,7 +939,7 @@
               "accessed": "2026-10-06"
             }
           ],
-          "dateNote": "Span opens when the 18-region layout is attested (June 1984; Awdal and Sool created then). De jure region of Somalia through 2019; administered since 1991 by the self-declared Republic of Somaliland, which keeps the same regions (Sool and eastern Sanaag contested with Puntland). Not claimed before June 1984."
+          "dateNote": "Span opens when the 18-region layout is attested (June 1984; Awdal and Sool created then). De jure region of Somalia through 2019; administered since 1991 by the self-declared Republic of Somaliland, which keeps the same regions (Sool and eastern Sanaag contested with Puntland). The 1982 span before holds the earlier layout."
         }
       ]
     },
@@ -559,6 +951,32 @@
         "local": "Sanaag"
       },
       "spans": [
+        {
+          "from": "1982",
+          "precision": "year",
+          "to": "1984-06",
+          "atoms": [
+            "SOM-ADM1-83879307B13610404434600"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uso.html",
+              "title": "Statoids — Regions of Somalia (Gwillim Law)",
+              "says": "1960-07-01: six British districts (Berbera, Borama, Burao, Erigavo, Hargeisa, Las Anod), six Italian provinces; ~1964 Burao province (Burao, Erigavo, Las Anod) and Hargeisa province (Berbera, Borama, Hargeisa); ~1982 sixteen regions.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Administrative_divisions_of_Somalia&oldid=1369122785",
+              "title": "Wikipedia: Administrative divisions of Somalia (rev 1369122785)",
+              "says": "12 districts kept at independence (1960); 1964 Burao, Erigavo and Las Anod formed the Northeastern (Burao) Province, and Hargeisa province formed; eight provinces in 1967; 16 regions in 1982; June 1984 Awdal and Sool split.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 16-region reform is dated 1982 by statoids and Wikipedia (Wikipedia also gives 1974–75 for the southern regions), so the first year is approximate; drawn with the 1984 regional line."
+          }
+        },
         {
           "from": "1984-06",
           "precision": "month",
@@ -580,7 +998,7 @@
               "accessed": "2026-10-06"
             }
           ],
-          "dateNote": "Span opens when the 18-region layout is attested (June 1984; Awdal and Sool created then). De jure region of Somalia through 2019; administered since 1991 by the self-declared Republic of Somaliland, which keeps the same regions (Sool and eastern Sanaag contested with Puntland). Not claimed before June 1984."
+          "dateNote": "Span opens when the 18-region layout is attested (June 1984; Awdal and Sool created then). De jure region of Somalia through 2019; administered since 1991 by the self-declared Republic of Somaliland, which keeps the same regions (Sool and eastern Sanaag contested with Puntland). The 1982 span before holds the earlier layout."
         }
       ]
     },
@@ -617,9 +1035,561 @@
           "dateNote": "Span opens when the 18-region layout is attested (June 1984; Awdal and Sool created then). De jure region of Somalia through 2019; administered since 1991 by the self-declared Republic of Somaliland, which keeps the same regions (Sool and eastern Sanaag contested with Puntland). Not claimed before June 1984."
         }
       ]
+    },
+    {
+      "id": "SOM:AltoGiuba@1960",
+      "names": {
+        "en": "Alto Giuba Province",
+        "ja": "アルト・ジュバ州"
+      },
+      "spans": [
+        {
+          "from": "1960-07-01",
+          "precision": "day",
+          "to": "1982",
+          "atoms": [
+            "SOM-ADM1-83879307B67196763494499",
+            "SOM-ADM1-83879307B58207540839705",
+            "SOM-ADM1-83879307B34714219035659",
+            "SOM-ADM1-83879307B33420401553888"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uso.html",
+              "title": "Statoids — Regions of Somalia (Gwillim Law)",
+              "says": "1960-07-01: six British districts (Berbera, Borama, Burao, Erigavo, Hargeisa, Las Anod), six Italian provinces; ~1964 Burao province (Burao, Erigavo, Las Anod) and Hargeisa province (Berbera, Borama, Hargeisa); ~1982 sixteen regions.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/uso.html",
+              "title": "Statoids — Regions of Somalia (Gwillim Law), table of eight provinces (~1968)",
+              "says": "Areas and present regions: Alto Giuba 131,492 km² (Bakool, Bay, Gedo, Middle Juba); Basso Giuba 49,917 (Middle, Lower Juba); Banaadir 45,004; Burao 128,000; Hargeisa 48,000; Hiiraan 25,647; Migiurtinia 90,744; Mudug 118,737.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Administrative_divisions_of_Somalia&oldid=1369122785",
+              "title": "Wikipedia: Administrative divisions of Somalia (rev 1369122785)",
+              "says": "12 districts kept at independence (1960); 1964 Burao, Erigavo and Las Anod formed the Northeastern (Burao) Province, and Hargeisa province formed; eight provinces in 1967; 16 regions in 1982; June 1984 Awdal and Sool split.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Alto Giuba (131,492 km²) is Bay, Bakool and Gedo (115,444 km² of atoms) plus about 16,000 km² of Middle Juba, most of that atom; the Basso Giuba part of Middle Juba is drawn here."
+          },
+          "dateNote": "Province of the Somali Republic from independence (1960-07-01); replaced by the regions in 1982 (statoids ~1982, Wikipedia 1982; Wikipedia also dates the creation of Middle Juba, Lower Juba, Gedo, Bay and Bakool to 1974–75, so the end year is approximate)."
+        }
+      ]
+    },
+    {
+      "id": "SOM:BassoGiuba@1960",
+      "names": {
+        "en": "Basso Giuba Province",
+        "ja": "バッソ・ジュバ州"
+      },
+      "spans": [
+        {
+          "from": "1960-07-01",
+          "precision": "day",
+          "to": "1982",
+          "atoms": [
+            "SOM-ADM1-83879307B35818532110087"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uso.html",
+              "title": "Statoids — Regions of Somalia (Gwillim Law)",
+              "says": "1960-07-01: six British districts (Berbera, Borama, Burao, Erigavo, Hargeisa, Las Anod), six Italian provinces; ~1964 Burao province (Burao, Erigavo, Las Anod) and Hargeisa province (Berbera, Borama, Hargeisa); ~1982 sixteen regions.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/uso.html",
+              "title": "Statoids — Regions of Somalia (Gwillim Law), table of eight provinces (~1968)",
+              "says": "Areas and present regions: Alto Giuba 131,492 km² (Bakool, Bay, Gedo, Middle Juba); Basso Giuba 49,917 (Middle, Lower Juba); Banaadir 45,004; Burao 128,000; Hargeisa 48,000; Hiiraan 25,647; Migiurtinia 90,744; Mudug 118,737.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Administrative_divisions_of_Somalia&oldid=1369122785",
+              "title": "Wikipedia: Administrative divisions of Somalia (rev 1369122785)",
+              "says": "12 districts kept at independence (1960); 1964 Burao, Erigavo and Las Anod formed the Northeastern (Burao) Province, and Hargeisa province formed; eight provinces in 1967; 16 regions in 1982; June 1984 Awdal and Sool split.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Basso Giuba (49,917 km²) is drawn as the Lower Juba atom (48,179 km²); its small share of Middle Juba is drawn with Alto Giuba."
+          },
+          "dateNote": "Province of the Somali Republic from independence (1960-07-01); replaced by the regions in 1982 (statoids ~1982, Wikipedia 1982; Wikipedia also dates the creation of Middle Juba, Lower Juba, Gedo, Bay and Bakool to 1974–75, so the end year is approximate)."
+        }
+      ]
+    },
+    {
+      "id": "SOM:Benadir@1960",
+      "names": {
+        "en": "Benadir Province",
+        "ja": "ベナディル州"
+      },
+      "spans": [
+        {
+          "from": "1960-07-01",
+          "precision": "day",
+          "to": "1982",
+          "atoms": [
+            "SOM-ADM1-83879307B32896531038690",
+            "SOM-ADM1-83879307B5242146898757",
+            "SOM-ADM1-83879307B35519599536274"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uso.html",
+              "title": "Statoids — Regions of Somalia (Gwillim Law)",
+              "says": "1960-07-01: six British districts (Berbera, Borama, Burao, Erigavo, Hargeisa, Las Anod), six Italian provinces; ~1964 Burao province (Burao, Erigavo, Las Anod) and Hargeisa province (Berbera, Borama, Hargeisa); ~1982 sixteen regions.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/uso.html",
+              "title": "Statoids — Regions of Somalia (Gwillim Law), table of eight provinces (~1968)",
+              "says": "Areas and present regions: Alto Giuba 131,492 km² (Bakool, Bay, Gedo, Middle Juba); Basso Giuba 49,917 (Middle, Lower Juba); Banaadir 45,004; Burao 128,000; Hargeisa 48,000; Hiiraan 25,647; Migiurtinia 90,744; Mudug 118,737.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Administrative_divisions_of_Somalia&oldid=1369122785",
+              "title": "Wikipedia: Administrative divisions of Somalia (rev 1369122785)",
+              "says": "12 districts kept at independence (1960); 1964 Burao, Erigavo and Las Anod formed the Northeastern (Burao) Province, and Hargeisa province formed; eight provinces in 1967; 16 regions in 1982; June 1984 Awdal and Sool split.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Benadir (45,004 km²) is drawn as Banadir and Middle and Lower Shebelle (44,557 km² of atoms); the line is today's regional line."
+          },
+          "dateNote": "Province of the Somali Republic from independence (1960-07-01); replaced by the regions in 1982 (statoids ~1982, Wikipedia 1982; Wikipedia also dates the creation of Middle Juba, Lower Juba, Gedo, Bay and Bakool to 1974–75, so the end year is approximate)."
+        }
+      ]
+    },
+    {
+      "id": "SOM:Hiran@1960",
+      "names": {
+        "en": "Hiran Province",
+        "ja": "ヒーラン州"
+      },
+      "spans": [
+        {
+          "from": "1960-07-01",
+          "precision": "day",
+          "to": "1982",
+          "atoms": [
+            "SOM-ADM1-83879307B66756469447496"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uso.html",
+              "title": "Statoids — Regions of Somalia (Gwillim Law)",
+              "says": "1960-07-01: six British districts (Berbera, Borama, Burao, Erigavo, Hargeisa, Las Anod), six Italian provinces; ~1964 Burao province (Burao, Erigavo, Las Anod) and Hargeisa province (Berbera, Borama, Hargeisa); ~1982 sixteen regions.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/uso.html",
+              "title": "Statoids — Regions of Somalia (Gwillim Law), table of eight provinces (~1968)",
+              "says": "Areas and present regions: Alto Giuba 131,492 km² (Bakool, Bay, Gedo, Middle Juba); Basso Giuba 49,917 (Middle, Lower Juba); Banaadir 45,004; Burao 128,000; Hargeisa 48,000; Hiiraan 25,647; Migiurtinia 90,744; Mudug 118,737.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Administrative_divisions_of_Somalia&oldid=1369122785",
+              "title": "Wikipedia: Administrative divisions of Somalia (rev 1369122785)",
+              "says": "12 districts kept at independence (1960); 1964 Burao, Erigavo and Las Anod formed the Northeastern (Burao) Province, and Hargeisa province formed; eight provinces in 1967; 16 regions in 1982; June 1984 Awdal and Sool split.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Hiran (25,647 km²) held most of the Hiiraan atom (34,721 km²); the remaining 9,000 km² or so, which statoids does not attribute, is drawn with Hiran."
+          },
+          "dateNote": "Province of the Somali Republic from independence (1960-07-01); replaced by the regions in 1982 (statoids ~1982, Wikipedia 1982; Wikipedia also dates the creation of Middle Juba, Lower Juba, Gedo, Bay and Bakool to 1974–75, so the end year is approximate)."
+        }
+      ]
+    },
+    {
+      "id": "SOM:Migiurtinia@1960",
+      "names": {
+        "en": "Migiurtinia Province",
+        "ja": "ミジュルティニア州"
+      },
+      "spans": [
+        {
+          "from": "1960-07-01",
+          "precision": "day",
+          "to": "1982",
+          "atoms": [
+            "SOM-ADM1-83879307B19000204873860",
+            "SOM-ADM1-83879307B66585548815331"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uso.html",
+              "title": "Statoids — Regions of Somalia (Gwillim Law)",
+              "says": "1960-07-01: six British districts (Berbera, Borama, Burao, Erigavo, Hargeisa, Las Anod), six Italian provinces; ~1964 Burao province (Burao, Erigavo, Las Anod) and Hargeisa province (Berbera, Borama, Hargeisa); ~1982 sixteen regions.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/uso.html",
+              "title": "Statoids — Regions of Somalia (Gwillim Law), table of eight provinces (~1968)",
+              "says": "Areas and present regions: Alto Giuba 131,492 km² (Bakool, Bay, Gedo, Middle Juba); Basso Giuba 49,917 (Middle, Lower Juba); Banaadir 45,004; Burao 128,000; Hargeisa 48,000; Hiiraan 25,647; Migiurtinia 90,744; Mudug 118,737.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Administrative_divisions_of_Somalia&oldid=1369122785",
+              "title": "Wikipedia: Administrative divisions of Somalia (rev 1369122785)",
+              "says": "12 districts kept at independence (1960); 1964 Burao, Erigavo and Las Anod formed the Northeastern (Burao) Province, and Hargeisa province formed; eight provinces in 1967; 16 regions in 1982; June 1984 Awdal and Sool split.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Migiurtinia (90,744 km²) is drawn as Bari and Nugaal (96,159 km² of atoms); its small part of Mudug region is drawn with Mudugh."
+          },
+          "dateNote": "Province of the Somali Republic from independence (1960-07-01); replaced by the regions in 1982 (statoids ~1982, Wikipedia 1982; Wikipedia also dates the creation of Middle Juba, Lower Juba, Gedo, Bay and Bakool to 1974–75, so the end year is approximate)."
+        }
+      ]
+    },
+    {
+      "id": "SOM:Mudugh@1960",
+      "names": {
+        "en": "Mudugh Province",
+        "ja": "ムドゥグ州"
+      },
+      "spans": [
+        {
+          "from": "1960-07-01",
+          "precision": "day",
+          "to": "1982",
+          "atoms": [
+            "SOM-ADM1-83879307B26517451678825",
+            "SOM-ADM1-83879307B20044253365087"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uso.html",
+              "title": "Statoids — Regions of Somalia (Gwillim Law)",
+              "says": "1960-07-01: six British districts (Berbera, Borama, Burao, Erigavo, Hargeisa, Las Anod), six Italian provinces; ~1964 Burao province (Burao, Erigavo, Las Anod) and Hargeisa province (Berbera, Borama, Hargeisa); ~1982 sixteen regions.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/uso.html",
+              "title": "Statoids — Regions of Somalia (Gwillim Law), table of eight provinces (~1968)",
+              "says": "Areas and present regions: Alto Giuba 131,492 km² (Bakool, Bay, Gedo, Middle Juba); Basso Giuba 49,917 (Middle, Lower Juba); Banaadir 45,004; Burao 128,000; Hargeisa 48,000; Hiiraan 25,647; Migiurtinia 90,744; Mudug 118,737.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Administrative_divisions_of_Somalia&oldid=1369122785",
+              "title": "Wikipedia: Administrative divisions of Somalia (rev 1369122785)",
+              "says": "12 districts kept at independence (1960); 1964 Burao, Erigavo and Las Anod formed the Northeastern (Burao) Province, and Hargeisa province formed; eight provinces in 1967; 16 regions in 1982; June 1984 Awdal and Sool split.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Mudugh (118,737 km²) is drawn as Mudug and Galguduud (110,101 km² of atoms); its area exceeds the two atoms by about 8,600 km², which lies in a neighbouring atom."
+          },
+          "dateNote": "Province of the Somali Republic from independence (1960-07-01); replaced by the regions in 1982 (statoids ~1982, Wikipedia 1982; Wikipedia also dates the creation of Middle Juba, Lower Juba, Gedo, Bay and Bakool to 1974–75, so the end year is approximate)."
+        }
+      ]
+    },
+    {
+      "id": "SOM:BoramaDistrict@1960",
+      "names": {
+        "en": "Borama District",
+        "ja": "ボラマ地区"
+      },
+      "spans": [
+        {
+          "from": "1960-07-01",
+          "precision": "day",
+          "to": "1964",
+          "atoms": [
+            "SOM-ADM1-83879307B11376444747055"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uso.html",
+              "title": "Statoids — Regions of Somalia (Gwillim Law)",
+              "says": "1960-07-01: six British districts (Berbera, Borama, Burao, Erigavo, Hargeisa, Las Anod), six Italian provinces; ~1964 Burao province (Burao, Erigavo, Las Anod) and Hargeisa province (Berbera, Borama, Hargeisa); ~1982 sixteen regions.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/uso.html",
+              "title": "Statoids — Regions of Somalia (Gwillim Law), table of eight provinces (~1968)",
+              "says": "Areas and present regions: Alto Giuba 131,492 km² (Bakool, Bay, Gedo, Middle Juba); Basso Giuba 49,917 (Middle, Lower Juba); Banaadir 45,004; Burao 128,000; Hargeisa 48,000; Hiiraan 25,647; Migiurtinia 90,744; Mudug 118,737.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Administrative_divisions_of_Somalia&oldid=1369122785",
+              "title": "Wikipedia: Administrative divisions of Somalia (rev 1369122785)",
+              "says": "12 districts kept at independence (1960); 1964 Burao, Erigavo and Las Anod formed the Northeastern (Burao) Province, and Hargeisa province formed; eight provinces in 1967; 16 regions in 1982; June 1984 Awdal and Sool split.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The former British district of Borama is drawn as the Awdal atom; the colonial district line is not mapped in the sources opened."
+          },
+          "dateNote": "One of the six former British districts kept at independence; merged into Hargeisa province in 1964 (year only)."
+        }
+      ]
+    },
+    {
+      "id": "SOM:BuraoDistrict@1960",
+      "names": {
+        "en": "Burao District",
+        "ja": "ブラオ地区"
+      },
+      "spans": [
+        {
+          "from": "1960-07-01",
+          "precision": "day",
+          "to": "1964",
+          "atoms": [
+            "SOM-ADM1-83879307B67680758004346"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uso.html",
+              "title": "Statoids — Regions of Somalia (Gwillim Law)",
+              "says": "1960-07-01: six British districts (Berbera, Borama, Burao, Erigavo, Hargeisa, Las Anod), six Italian provinces; ~1964 Burao province (Burao, Erigavo, Las Anod) and Hargeisa province (Berbera, Borama, Hargeisa); ~1982 sixteen regions.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/uso.html",
+              "title": "Statoids — Regions of Somalia (Gwillim Law), table of eight provinces (~1968)",
+              "says": "Areas and present regions: Alto Giuba 131,492 km² (Bakool, Bay, Gedo, Middle Juba); Basso Giuba 49,917 (Middle, Lower Juba); Banaadir 45,004; Burao 128,000; Hargeisa 48,000; Hiiraan 25,647; Migiurtinia 90,744; Mudug 118,737.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Administrative_divisions_of_Somalia&oldid=1369122785",
+              "title": "Wikipedia: Administrative divisions of Somalia (rev 1369122785)",
+              "says": "12 districts kept at independence (1960); 1964 Burao, Erigavo and Las Anod formed the Northeastern (Burao) Province, and Hargeisa province formed; eight provinces in 1967; 16 regions in 1982; June 1984 Awdal and Sool split.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The former British district of Burao is drawn as the Togdheer atom, whose capital it was; the colonial district line is not mapped in the sources opened."
+          },
+          "dateNote": "One of the six former British districts kept at independence; merged into Burao province in 1964 (year only)."
+        }
+      ]
+    },
+    {
+      "id": "SOM:ErigavoDistrict@1960",
+      "names": {
+        "en": "Erigavo District",
+        "ja": "エリガボ地区"
+      },
+      "spans": [
+        {
+          "from": "1960-07-01",
+          "precision": "day",
+          "to": "1964",
+          "atoms": [
+            "SOM-ADM1-83879307B13610404434600"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uso.html",
+              "title": "Statoids — Regions of Somalia (Gwillim Law)",
+              "says": "1960-07-01: six British districts (Berbera, Borama, Burao, Erigavo, Hargeisa, Las Anod), six Italian provinces; ~1964 Burao province (Burao, Erigavo, Las Anod) and Hargeisa province (Berbera, Borama, Hargeisa); ~1982 sixteen regions.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/uso.html",
+              "title": "Statoids — Regions of Somalia (Gwillim Law), table of eight provinces (~1968)",
+              "says": "Areas and present regions: Alto Giuba 131,492 km² (Bakool, Bay, Gedo, Middle Juba); Basso Giuba 49,917 (Middle, Lower Juba); Banaadir 45,004; Burao 128,000; Hargeisa 48,000; Hiiraan 25,647; Migiurtinia 90,744; Mudug 118,737.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Administrative_divisions_of_Somalia&oldid=1369122785",
+              "title": "Wikipedia: Administrative divisions of Somalia (rev 1369122785)",
+              "says": "12 districts kept at independence (1960); 1964 Burao, Erigavo and Las Anod formed the Northeastern (Burao) Province, and Hargeisa province formed; eight provinces in 1967; 16 regions in 1982; June 1984 Awdal and Sool split.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The former British district of Erigavo is drawn as the Sanaag atom, whose capital it was; the colonial district line is not mapped in the sources opened."
+          },
+          "dateNote": "One of the six former British districts kept at independence; merged into Burao province in 1964 (year only)."
+        }
+      ]
+    },
+    {
+      "id": "SOM:LasAnodDistrict@1960",
+      "names": {
+        "en": "Las Anod District",
+        "ja": "ラスアノド地区"
+      },
+      "spans": [
+        {
+          "from": "1960-07-01",
+          "precision": "day",
+          "to": "1964",
+          "atoms": [
+            "SOM-ADM1-83879307B65026001570916"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uso.html",
+              "title": "Statoids — Regions of Somalia (Gwillim Law)",
+              "says": "1960-07-01: six British districts (Berbera, Borama, Burao, Erigavo, Hargeisa, Las Anod), six Italian provinces; ~1964 Burao province (Burao, Erigavo, Las Anod) and Hargeisa province (Berbera, Borama, Hargeisa); ~1982 sixteen regions.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/uso.html",
+              "title": "Statoids — Regions of Somalia (Gwillim Law), table of eight provinces (~1968)",
+              "says": "Areas and present regions: Alto Giuba 131,492 km² (Bakool, Bay, Gedo, Middle Juba); Basso Giuba 49,917 (Middle, Lower Juba); Banaadir 45,004; Burao 128,000; Hargeisa 48,000; Hiiraan 25,647; Migiurtinia 90,744; Mudug 118,737.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Administrative_divisions_of_Somalia&oldid=1369122785",
+              "title": "Wikipedia: Administrative divisions of Somalia (rev 1369122785)",
+              "says": "12 districts kept at independence (1960); 1964 Burao, Erigavo and Las Anod formed the Northeastern (Burao) Province, and Hargeisa province formed; eight provinces in 1967; 16 regions in 1982; June 1984 Awdal and Sool split.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The former British district of Las Anod is drawn as the Sool atom, whose capital it was; the colonial district line is not mapped in the sources opened."
+          },
+          "dateNote": "One of the six former British districts kept at independence; merged into Burao province in 1964 (year only)."
+        }
+      ]
+    },
+    {
+      "id": "SOM:Hargeisa@1964",
+      "names": {
+        "en": "Hargeisa (North-Western) Province",
+        "ja": "ハルゲイサ州"
+      },
+      "spans": [
+        {
+          "from": "1964",
+          "precision": "year",
+          "to": "1982",
+          "atoms": [
+            "SOM-ADM1-83879307B11376444747055",
+            "SOM-ADM1-83879307B42572798770371"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uso.html",
+              "title": "Statoids — Regions of Somalia (Gwillim Law)",
+              "says": "1960-07-01: six British districts (Berbera, Borama, Burao, Erigavo, Hargeisa, Las Anod), six Italian provinces; ~1964 Burao province (Burao, Erigavo, Las Anod) and Hargeisa province (Berbera, Borama, Hargeisa); ~1982 sixteen regions.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/uso.html",
+              "title": "Statoids — Regions of Somalia (Gwillim Law), table of eight provinces (~1968)",
+              "says": "Areas and present regions: Alto Giuba 131,492 km² (Bakool, Bay, Gedo, Middle Juba); Basso Giuba 49,917 (Middle, Lower Juba); Banaadir 45,004; Burao 128,000; Hargeisa 48,000; Hiiraan 25,647; Migiurtinia 90,744; Mudug 118,737.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Administrative_divisions_of_Somalia&oldid=1369122785",
+              "title": "Wikipedia: Administrative divisions of Somalia (rev 1369122785)",
+              "says": "12 districts kept at independence (1960); 1964 Burao, Erigavo and Las Anod formed the Northeastern (Burao) Province, and Hargeisa province formed; eight provinces in 1967; 16 regions in 1982; June 1984 Awdal and Sool split.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Hargeisa province (48,000 km²) is drawn as Awdal and Woqooyi Galbeed (44,184 km² of atoms); its share of Togdheer is drawn with Burao."
+          },
+          "dateNote": "Formed in 1964 (statoids ~1964) from the Berbera, Borama and Hargeisa districts; replaced by the regions in 1982 (approximate, see Alto Giuba)."
+        }
+      ]
+    },
+    {
+      "id": "SOM:Burao@1964",
+      "names": {
+        "en": "Burao (North-Eastern) Province",
+        "ja": "ブラオ州"
+      },
+      "spans": [
+        {
+          "from": "1964",
+          "precision": "year",
+          "to": "1982",
+          "atoms": [
+            "SOM-ADM1-83879307B67680758004346",
+            "SOM-ADM1-83879307B13610404434600",
+            "SOM-ADM1-83879307B65026001570916"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uso.html",
+              "title": "Statoids — Regions of Somalia (Gwillim Law)",
+              "says": "1960-07-01: six British districts (Berbera, Borama, Burao, Erigavo, Hargeisa, Las Anod), six Italian provinces; ~1964 Burao province (Burao, Erigavo, Las Anod) and Hargeisa province (Berbera, Borama, Hargeisa); ~1982 sixteen regions.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/uso.html",
+              "title": "Statoids — Regions of Somalia (Gwillim Law), table of eight provinces (~1968)",
+              "says": "Areas and present regions: Alto Giuba 131,492 km² (Bakool, Bay, Gedo, Middle Juba); Basso Giuba 49,917 (Middle, Lower Juba); Banaadir 45,004; Burao 128,000; Hargeisa 48,000; Hiiraan 25,647; Migiurtinia 90,744; Mudug 118,737.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Administrative_divisions_of_Somalia&oldid=1369122785",
+              "title": "Wikipedia: Administrative divisions of Somalia (rev 1369122785)",
+              "says": "12 districts kept at independence (1960); 1964 Burao, Erigavo and Las Anod formed the Northeastern (Burao) Province, and Hargeisa province formed; eight provinces in 1967; 16 regions in 1982; June 1984 Awdal and Sool split.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Burao province (128,000 km²) is drawn as Togdheer, Sanaag and Sool (125,878 km² of atoms); its share of Woqooyi Galbeed is drawn with Hargeisa."
+          },
+          "dateNote": "Formed in 1964 (statoids ~1964) from the Burao, Erigavo and Las Anod districts; replaced by the regions in 1982 (approximate, see Alto Giuba)."
+        }
+      ]
     }
   ],
   "events": [
+    {
+      "date": "1964",
+      "precision": "year",
+      "what": "The five northern districts merged into Burao and Hargeisa provinces: eight provinces.",
+      "sources": [
+        {
+          "url": "https://www.statoids.com/uso.html",
+          "title": "Statoids — Regions of Somalia (Gwillim Law)",
+          "says": "1960-07-01: six British districts (Berbera, Borama, Burao, Erigavo, Hargeisa, Las Anod), six Italian provinces; ~1964 Burao province (Burao, Erigavo, Las Anod) and Hargeisa province (Berbera, Borama, Hargeisa); ~1982 sixteen regions.",
+          "accessed": "2026-12-03"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Administrative_divisions_of_Somalia&oldid=1369122785",
+          "title": "Wikipedia: Administrative divisions of Somalia (rev 1369122785)",
+          "says": "12 districts kept at independence (1960); 1964 Burao, Erigavo and Las Anod formed the Northeastern (Burao) Province, and Hargeisa province formed; eight provinces in 1967; 16 regions in 1982; June 1984 Awdal and Sool split.",
+          "accessed": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "date": "1982",
+      "precision": "year",
+      "what": "Eight provinces reorganized into sixteen regions.",
+      "sources": [
+        {
+          "url": "https://www.statoids.com/uso.html",
+          "title": "Statoids — Regions of Somalia (Gwillim Law)",
+          "says": "1960-07-01: six British districts (Berbera, Borama, Burao, Erigavo, Hargeisa, Las Anod), six Italian provinces; ~1964 Burao province (Burao, Erigavo, Las Anod) and Hargeisa province (Berbera, Borama, Hargeisa); ~1982 sixteen regions.",
+          "accessed": "2026-12-03"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Administrative_divisions_of_Somalia&oldid=1369122785",
+          "title": "Wikipedia: Administrative divisions of Somalia (rev 1369122785)",
+          "says": "12 districts kept at independence (1960); 1964 Burao, Erigavo and Las Anod formed the Northeastern (Burao) Province, and Hargeisa province formed; eight provinces in 1967; 16 regions in 1982; June 1984 Awdal and Sool split.",
+          "accessed": "2026-12-03"
+        }
+      ]
+    },
     {
       "date": "1984-06",
       "precision": "month",
@@ -642,6 +1612,42 @@
   ],
   "counts": [
     {
+      "date": "1967",
+      "n": 8,
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Administrative_divisions_of_Somalia&oldid=1369122785",
+          "title": "Wikipedia: Administrative divisions of Somalia (rev 1369122785)",
+          "says": "12 districts kept at independence (1960); 1964 Burao, Erigavo and Las Anod formed the Northeastern (Burao) Province, and Hargeisa province formed; eight provinces in 1967; 16 regions in 1982; June 1984 Awdal and Sool split.",
+          "accessed": "2026-12-03"
+        },
+        {
+          "url": "https://www.statoids.com/uso.html",
+          "title": "Statoids — Regions of Somalia (Gwillim Law), table of eight provinces (~1968)",
+          "says": "Areas and present regions: Alto Giuba 131,492 km² (Bakool, Bay, Gedo, Middle Juba); Basso Giuba 49,917 (Middle, Lower Juba); Banaadir 45,004; Burao 128,000; Hargeisa 48,000; Hiiraan 25,647; Migiurtinia 90,744; Mudug 118,737.",
+          "accessed": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "date": "1982",
+      "n": 16,
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Administrative_divisions_of_Somalia&oldid=1369122785",
+          "title": "Wikipedia: Administrative divisions of Somalia (rev 1369122785)",
+          "says": "12 districts kept at independence (1960); 1964 Burao, Erigavo and Las Anod formed the Northeastern (Burao) Province, and Hargeisa province formed; eight provinces in 1967; 16 regions in 1982; June 1984 Awdal and Sool split.",
+          "accessed": "2026-12-03"
+        },
+        {
+          "url": "https://www.statoids.com/uso.html",
+          "title": "Statoids — Regions of Somalia (Gwillim Law)",
+          "says": "1960-07-01: six British districts (Berbera, Borama, Burao, Erigavo, Hargeisa, Las Anod), six Italian provinces; ~1964 Burao province (Burao, Erigavo, Las Anod) and Hargeisa province (Berbera, Borama, Hargeisa); ~1982 sixteen regions.",
+          "accessed": "2026-12-03"
+        }
+      ]
+    },
+    {
       "date": "1984-06",
       "n": 18,
       "sources": [
@@ -663,29 +1669,43 @@
   "atomsOutside": [],
   "unresolved": [
     {
-      "what": "Eight provinces 1964–~1982 and the 16-region layout ~1974/82 → 1984-06",
+      "what": "Woqooyi Galbeed ground between the Hargeisa and Berbera districts, 1960-07-01 → 1964",
+      "atoms": [
+        "SOM-ADM1-83879307B42572798770371"
+      ],
       "from": "1960-07-01",
-      "to": "1984-06",
-      "why": "Before scope. Province lines (Alto/Basso Giuba, Benadir, Migiurtinia, Mudugh, Hiiraan, Burao, Hargeisa) do not coincide with region lines throughout, and the date of the 16-region reform is disputed between sources (1974–75 vs ~1982).",
+      "to": "1964",
+      "why": "Until 1964 the north kept the six former British districts; the Woqooyi Galbeed atom holds both Hargeisa and Berbera. Neither source opened gives the districts' areas or lines, so which of the two held most of this ground is not stated.",
       "checked": [
         "statoids uso.html",
-        "Wikipedia Administrative divisions of Somalia rev 1369122785",
-        "statoids uso.html: in 1984 FIPS also recoded Togdheer, suggesting part of Togdheer went to Sool, so even the 16-region layout is not the union of today's regions",
-        "statoids yso.html: 36 districts of 1961 with their provinces (much larger than today's 118 districts)",
-        "geoBoundaries SOM ADM2 (118 districts, GPEI 2022): no source relates them to the 1961 districts or the provinces of ~1964–1982"
+        "Wikipedia Administrative divisions of Somalia rev 1369122785"
       ],
-      "needs": "district-level atoms of 1975-era Somalia"
+      "reason": "unstated-in-every-source",
+      "searched": [
+        {
+          "source": "Statoids — Regions of Somalia",
+          "url": "https://www.statoids.com/uso.html",
+          "lacks": "names the six British districts of 1960 with no areas, populations or extents; its area table starts with the eight provinces"
+        },
+        {
+          "source": "Wikipedia: Administrative divisions of Somalia (rev 1369122785)",
+          "url": "https://en.wikipedia.org/w/index.php?title=Administrative_divisions_of_Somalia&oldid=1369122785",
+          "lacks": "says the 12 districts were kept in 1960 and merged in 1964, with no map or areas of Berbera and Hargeisa districts"
+        }
+      ],
+      "needs": "a map or areas of the British Somaliland districts of 1960"
     },
     {
-      "what": "Federal member states (Jubaland 2013, South West 2014, Galmudug 2015, Hirshabelle 2016, Puntland 1998) — a possible competing first level",
+      "what": "Federal member states (Puntland 1998, Jubaland 2013, South West 2014, Galmudug 2015, Hirshabelle 2016) as a second claimed first level",
       "from": "1998",
       "to": null,
-      "why": "Not drawn: this dossier keeps the 18 de jure regions. Galmudug/Puntland divide Mudug at Galkayo, a line inside an NE atom.",
+      "why": "No ground is left out: this record draws the 18 de jure regions over the whole country, and the member states are groupings of those regions (Galmudug and Puntland divide Mudug at Galkayo). The member-state level is a choice of level, recorded here.",
       "checked": [
         "Wikipedia Administrative divisions of Somalia rev 1369122785",
-        "statoids uso.html: in 1984 FIPS also recoded Togdheer, suggesting part of Togdheer went to Sool, so even the 16-region layout is not the union of today's regions"
+        "statoids uso.html"
       ],
-      "needs": "district atoms for Mudug"
+      "reason": "drawn-elsewhere",
+      "drawnBy": "scripts/histrecon/dossiers/SOM.json (the 18 regions drawn in this record)"
     }
   ]
 }

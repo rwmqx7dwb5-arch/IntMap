@@ -193,8 +193,17 @@ test('the seam measures the shared-frontier stroke only when both named owners a
   const seam = (records, year, sheetRoute, policy = sharedFrontiers) => borderAdminSeam([...records, distantAdmin], present, year,
     { sheetRoute, sharedFrontiers: policy })[0].doubledKm;
   assert.equal(seam([cshapes, admin], 1900), 0);
+  const adjacent = { ...cshapes, draw: [...cshapes.draw, [[0, 1]]], b: { ...cshapes.b,
+    rings: [...cshapes.b.rings, [[21, 45], [20, 45], [20, 44], [21, 44]]],
+    feats: [...cshapes.b.feats, row(3, [1901, 1, 1], null, [[1]])],
+  } };
+  const measured = boundary => borderAdminSeam([boundary, admin, distantAdmin], present, 1900,
+    { sharedFrontiers })[0];
+  assert.deepEqual(measured(adjacent), measured(cshapes));
   const exteriorStillDrawn = { ...sharedFrontiers, withoutSharedFrontierInk: features => features };
   assert.ok(seam([cshapes, admin], 1900, 'normal', exteriorStillDrawn) > 60);
+  assert.equal(seam([adjacent, admin], 1900, 'normal', exteriorStillDrawn),
+    seam([cshapes, admin], 1900, 'normal', exteriorStillDrawn));
   const otherNational = { ...cshapes, global: '__OTHER' };
   assert.ok(seam([otherNational, cshapes, admin], 1900) > 60);
   assert.ok(seam([cshapes, admin], 1900, 'raw') > 60);

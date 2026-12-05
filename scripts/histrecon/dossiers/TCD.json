@@ -866,6 +866,48 @@
           ]
         }
       ]
+    },
+    {
+      "id": "TCD:EnnediOuestEst@2012",
+      "names": {
+        "en": "Ennedi Ouest and Ennedi Est provinces",
+        "ja": "エネディ・西州とエネディ・東州"
+      },
+      "spans": [
+        {
+          "from": "2012-09-04",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "TCD-5579"
+          ],
+          "sources": [
+            {
+              "url": "https://fr.wikipedia.org/w/index.php?oldid=238961845",
+              "title": "Ennedi Ouest (province) — Wikipédia",
+              "says": "Created 4 September 2012 by ordinance 027/PR/2012 by dividing the Ennedi region; chef-lieu Fada; area 127,538 km²; six departments.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/Ennedi_Ouest_Region",
+              "title": "Ennedi Ouest Region — Wikipedia",
+              "says": "Formed in 2012 from the western half of the former Ennedi Region under ordinance 27/PR/2012 of 4 September 2012; capital Fada; departments Fada and Mourtcha.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/utd.html",
+              "title": "Regions of Chad (Statoids)",
+              "says": "Change list ends with 2012-09-04: Ennedi split into Ennedi Est and Ennedi Ouest.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "dateNote": "Ordinance 027/PR/2012 of 4 Sep 2012. Ennedi Est (chef-lieu Amdjarass; Amdjarass and Wadi Hawar departments) took the eastern third of the former region.",
+          "line": {
+            "certainty": "approximate",
+            "note": "Ennedi Ouest (seat Fada) and Ennedi Est (seat Amdjarass), the two provinces of 2012, are drawn together as one area, because the boundary set used here has a single polygon for them and none of the open sets carries the line between them."
+          }
+        }
+      ]
     }
   ],
   "events": [
@@ -966,21 +1008,5 @@
     }
   ],
   "atomsOutside": [],
-  "unresolved": [
-    {
-      "what": "Ennedi Est and Ennedi Ouest regions 2012-09-04 → 2019-12-31",
-      "unit": "TCD:Ennedi-Est@2012",
-      "atoms": [
-        "TCD-5579"
-      ],
-      "from": "2012-09-04",
-      "to": null,
-      "why": "Ordinance 027/PR/2012 split Ennedi into Ennedi Est and Ennedi Ouest; NE has a single Ennedi atom, so the line between the two runs inside it. (Ennedi Ouest, unit TCD:Ennedi-Ouest@2012, also withheld here.)",
-      "checked": [
-        "statoids.com/utd.html",
-        "fr.wikipedia Administration territoriale du Tchad oldid 235042492"
-      ],
-      "needs": "department atoms: geoBoundaries TCD ADM2 (CC BY 4.0) or OCHA COD-AB Chad ADM2 with the Ennedi Est (Amdjarass, Wadi Hawar) / Ennedi Ouest (Fada, Mourtcha) departments"
-    }
-  ]
+  "unresolved": []
 }

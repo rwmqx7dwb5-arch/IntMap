@@ -139,6 +139,71 @@
    "wikidata": "Q130840",
    "spans": [
     {
+     "from": "1994-04-27",
+     "precision": "day",
+     "to": "2006-03-01",
+     "atoms": [
+      "ZAF-ADM3-15628383B22921038758267",
+      "ZAF-ADM3-15628383B80616091697700",
+      "ZAF-ADM3-15628383B85184421345333",
+      "ZAF-ADM3-15628383B99818150234159",
+      "ZAF-ADM3-15628383B24019341917361",
+      "ZAF-ADM3-15628383B46688478529811",
+      "ZAF-ADM3-15628383B4889923419833",
+      "ZAF-ADM3-15628383B67522024924235",
+      "ZAF-ADM3-15628383B7332879576770",
+      "ZAF-ADM3-15628383B88034979550306",
+      "ZAF-ADM3-15628383B92131487833225",
+      "ZAF-ADM3-15628383B23629152206602",
+      "ZAF-ADM3-15628383B33674951697181",
+      "ZAF-ADM3-15628383B36159893459203",
+      "ZAF-ADM3-15628383B78908098986015",
+      "ZAF-ADM3-15628383B15412398369676",
+      "ZAF-ADM3-15628383B43349124035682",
+      "ZAF-ADM3-15628383B5927961612819",
+      "ZAF-ADM3-15628383B11467516641790",
+      "ZAF-ADM3-15628383B87612584942124",
+      "ZAF-ADM3-15628383B35584475836677",
+      "ZAF-ADM3-15628383B28857154592205",
+      "ZAF-ADM3-15628383B43101438913708",
+      "ZAF-ADM3-15628383B21359415323699",
+      "ZAF-ADM3-15628383B44296191907272",
+      "ZAF-ADM3-15628383B29870836441497",
+      "ZAF-ADM3-15628383B51643995484882",
+      "ZAF-ADM3-15628383B98865365427996",
+      "ZAF-ADM3-15628383B16723794281290",
+      "ZAF-ADM3-15628383B56060894344771",
+      "ZAF-ADM3-15628383B24472250012031",
+      "ZAF-ADM3-15628383B69661172902968",
+      "ZAF-ADM3-15628383B59220525748831",
+      "ZAF-ADM3-15628383B1738846702003"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "1994 provincial lines (magisterial districts) carried on the 2016 municipalities: each municipality the twelfth amendment split or moved is assigned whole to the province that held most of it before 2006. Umzimkhulu (Eastern Cape exclave until 2006) is included; Matatiele is drawn whole here although its Matatiele–Cedarville part lay in KwaZulu-Natal, the former Transkei Maluti part being judged the larger."
+     },
+     "sources": [
+      {
+       "url": "https://www.statoids.com/uza.html",
+       "title": "Statoids — Provinces of South Africa (change history)",
+       "says": "South Africa reorganized into nine provinces in 1994; Umzimkulu moved from Eastern Cape to KwaZulu-Natal (~2005) and Matatiele from KwaZulu-Natal to Eastern Cape (2007 under the 13th Amendment).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Twelfth_Amendment_of_the_Constitution_of_South_Africa&oldid=1337687805",
+       "title": "Wikipedia — Twelfth Amendment of the Constitution of South Africa (oldid 1337687805)",
+       "says": "Effective 1 March 2006: Carletonville and Khutsong Gauteng→North West, Groblersdal and parts of Sekhukhuneland Mpumalanga→Limpopo, Bushbuckridge Limpopo→Mpumalanga, Umzimkhulu Eastern Cape→KwaZulu-Natal, Matatiele KwaZulu-Natal→Eastern Cape, Moshaweng North West→Northern Cape.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://static.pmg.org.za/docs/2005/051019municipality.htm",
+       "title": "Parliamentary Monitoring Group — Cross-boundary municipalities, 19 October 2005",
+       "says": "Lists the cross-boundary municipalities (Ga-Segonyana, Kungwini, Greater Marble Hall, Greater Groblersdal, Greater Tubatse, Bushbuckridge, Phokwane, Merafong City and the Kgalagadi, Metsweding, Sekhukhune, Bohlabela, West Rand districts) and the province each was placed in.",
+       "accessed": "2026-12-03"
+      }
+     ]
+    },
+    {
      "from": "2006-03-01",
      "precision": "day",
      "to": null,
@@ -210,6 +275,74 @@
    },
    "wikidata": "Q81725",
    "spans": [
+    {
+     "from": "1994-04-27",
+     "precision": "day",
+     "to": "2006-03-01",
+     "atoms": [
+      "ZAF-ADM3-15628383B7049738786767",
+      "ZAF-ADM3-15628383B5643651506202",
+      "ZAF-ADM3-15628383B53437482814779",
+      "ZAF-ADM3-15628383B73156190774193",
+      "ZAF-ADM3-15628383B13555669719826",
+      "ZAF-ADM3-15628383B68393982164111",
+      "ZAF-ADM3-15628383B65289064858217",
+      "ZAF-ADM3-15628383B56796644270272",
+      "ZAF-ADM3-15628383B60178842862169",
+      "ZAF-ADM3-15628383B15970578895860",
+      "ZAF-ADM3-15628383B86066615117516",
+      "ZAF-ADM3-15628383B48291536006426",
+      "ZAF-ADM3-15628383B5837125139106",
+      "ZAF-ADM3-15628383B32392853457814",
+      "ZAF-ADM3-15628383B23770618200301",
+      "ZAF-ADM3-15628383B61836669217179",
+      "ZAF-ADM3-15628383B16733887405757",
+      "ZAF-ADM3-15628383B81102328331389",
+      "ZAF-ADM3-15628383B6898714257611",
+      "ZAF-ADM3-15628383B45262568422847",
+      "ZAF-ADM3-15628383B48775744068307",
+      "ZAF-ADM3-15628383B69683886729369",
+      "ZAF-ADM3-15628383B18669934425704",
+      "ZAF-ADM3-15628383B99550328665914",
+      "ZAF-ADM3-15628383B97834380912632",
+      "ZAF-ADM3-15628383B6389010886764",
+      "ZAF-ADM3-15628383B34666752536015",
+      "ZAF-ADM3-15628383B81788636322257",
+      "ZAF-ADM3-15628383B93091970558511",
+      "ZAF-ADM3-15628383B94614350175878",
+      "ZAF-ADM3-15628383B55646829528137",
+      "ZAF-ADM3-15628383B42702955327338",
+      "ZAF-ADM3-15628383B50034412175971",
+      "ZAF-ADM3-15628383B54808640674561",
+      "ZAF-ADM3-15628383B85816100363009",
+      "ZAF-ADM3-15628383B13242049883763",
+      "ZAF-ADM3-15628383B7897519412969",
+      "ZAF-ADM3-15628383B85017454632042",
+      "ZAF-ADM3-15628383B38357797168546",
+      "ZAF-ADM3-15628383B70795112074447",
+      "ZAF-ADM3-15628383B82450102835076",
+      "ZAF-ADM3-15628383B23037579047030",
+      "ZAF-ADM3-15628383B83069245545305"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "1994 provincial lines (magisterial districts) carried on the 2016 municipalities: each municipality the twelfth amendment split or moved is assigned whole to the province that held most of it before 2006. Umzimkhulu (then Eastern Cape) is excluded; the Matatiele–Cedarville part of KwaZulu-Natal lies inside the Matatiele atom, drawn with Eastern Cape."
+     },
+     "sources": [
+      {
+       "url": "https://www.statoids.com/uza.html",
+       "title": "Statoids — Provinces of South Africa (change history)",
+       "says": "South Africa reorganized into nine provinces in 1994; Umzimkulu moved from Eastern Cape to KwaZulu-Natal (~2005) and Matatiele from KwaZulu-Natal to Eastern Cape (2007 under the 13th Amendment).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Twelfth_Amendment_of_the_Constitution_of_South_Africa&oldid=1337687805",
+       "title": "Wikipedia — Twelfth Amendment of the Constitution of South Africa (oldid 1337687805)",
+       "says": "Effective 1 March 2006: Carletonville and Khutsong Gauteng→North West, Groblersdal and parts of Sekhukhuneland Mpumalanga→Limpopo, Bushbuckridge Limpopo→Mpumalanga, Umzimkhulu Eastern Cape→KwaZulu-Natal, Matatiele KwaZulu-Natal→Eastern Cape, Moshaweng North West→Northern Cape.",
+       "accessed": "2026-12-03"
+      }
+     ]
+    },
     {
      "from": "2006-03-01",
      "precision": "day",
@@ -294,6 +427,63 @@
    "wikidata": "Q132418",
    "spans": [
     {
+     "from": "1994-04-27",
+     "precision": "day",
+     "to": "2006-03-01",
+     "atoms": [
+      "ZAF-ADM3-15628383B86009182191517",
+      "ZAF-ADM3-15628383B10857408054288",
+      "ZAF-ADM3-15628383B29698007895414",
+      "ZAF-ADM3-15628383B95844669523964",
+      "ZAF-ADM3-15628383B81360864143836",
+      "ZAF-ADM3-15628383B84137500673583",
+      "ZAF-ADM3-15628383B87581242557684",
+      "ZAF-ADM3-15628383B93031826303928",
+      "ZAF-ADM3-15628383B13551745181443",
+      "ZAF-ADM3-15628383B44998866357068",
+      "ZAF-ADM3-15628383B57251515863423",
+      "ZAF-ADM3-15628383B20937674647485",
+      "ZAF-ADM3-15628383B42598503726448",
+      "ZAF-ADM3-15628383B1879233030807",
+      "ZAF-ADM3-15628383B14963180798708",
+      "ZAF-ADM3-15628383B9095746706118",
+      "ZAF-ADM3-15628383B44304939530750",
+      "ZAF-ADM3-15628383B97169336353078",
+      "ZAF-ADM3-15628383B22398881151445",
+      "ZAF-ADM3-15628383B20343011275792",
+      "ZAF-ADM3-15628383B61631469274814",
+      "ZAF-ADM3-15628383B27888516952282",
+      "ZAF-ADM3-15628383B84967339349714",
+      "ZAF-ADM3-15628383B77297968052391",
+      "ZAF-ADM3-15628383B10231305979692",
+      "ZAF-ADM3-15628383B72969932115434"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "1994 provincial lines (magisterial districts) carried on the 2016 municipalities: each municipality the twelfth amendment split or moved is assigned whole to the province that held most of it before 2006. Joe Morolong is drawn whole although its Moshaweng part (9,477 of about 20,170 km² in 2001) was North West; Ga-Segonyana and Phokwane also held former Bophuthatswana villages that were North West."
+     },
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Twelfth_Amendment_of_the_Constitution_of_South_Africa&oldid=1337687805",
+       "title": "Wikipedia — Twelfth Amendment of the Constitution of South Africa (oldid 1337687805)",
+       "says": "Effective 1 March 2006: Carletonville and Khutsong Gauteng→North West, Groblersdal and parts of Sekhukhuneland Mpumalanga→Limpopo, Bushbuckridge Limpopo→Mpumalanga, Umzimkhulu Eastern Cape→KwaZulu-Natal, Matatiele KwaZulu-Natal→Eastern Cape, Moshaweng North West→Northern Cape.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://static.pmg.org.za/docs/2005/051019municipality.htm",
+       "title": "Parliamentary Monitoring Group — Cross-boundary municipalities, 19 October 2005",
+       "says": "Lists the cross-boundary municipalities (Ga-Segonyana, Kungwini, Greater Marble Hall, Greater Groblersdal, Greater Tubatse, Bushbuckridge, Phokwane, Merafong City and the Kgalagadi, Metsweding, Sekhukhune, Bohlabela, West Rand districts) and the province each was placed in.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://census2001.adrianfrith.com/place/DC45",
+       "title": "Census 2001 (Stats SA) via census2001.adrianfrith.com — Kgalagadi District",
+       "says": "Kgalagadi district municipalities in 2001: Ga-Segonyana 4,492 km², Gamagara 2,619 km², Kgalagadi DMA 10,695 km², Moshaweng 9,477 km².",
+       "accessed": "2026-12-03"
+      }
+     ]
+    },
+    {
      "from": "2006-03-01",
      "precision": "day",
      "to": null,
@@ -359,6 +549,58 @@
    "wikidata": "Q134907",
    "spans": [
     {
+     "from": "1994-04-27",
+     "precision": "day",
+     "to": "2006-03-01",
+     "atoms": [
+      "ZAF-ADM3-15628383B175155379368",
+      "ZAF-ADM3-15628383B70995166326216",
+      "ZAF-ADM3-15628383B83278814134603",
+      "ZAF-ADM3-15628383B74534237927019",
+      "ZAF-ADM3-15628383B2775886496345",
+      "ZAF-ADM3-15628383B45801429507111",
+      "ZAF-ADM3-15628383B92780608982812",
+      "ZAF-ADM3-15628383B17638662829865",
+      "ZAF-ADM3-15628383B43736937905361",
+      "ZAF-ADM3-15628383B78103499968670",
+      "ZAF-ADM3-15628383B88632116880655",
+      "ZAF-ADM3-15628383B84884961472226",
+      "ZAF-ADM3-15628383B7678060115213",
+      "ZAF-ADM3-15628383B54951115928747",
+      "ZAF-ADM3-15628383B9479695775145",
+      "ZAF-ADM3-15628383B98666839265379",
+      "ZAF-ADM3-15628383B94123430351076",
+      "ZAF-ADM3-15628383B53706266463889",
+      "ZAF-ADM3-15628383B84414150036036",
+      "ZAF-ADM3-15628383B46845171983587",
+      "ZAF-ADM3-15628383B41203661454034"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "1994 provincial lines (magisterial districts) carried on the 2016 municipalities: each municipality the twelfth amendment split or moved is assigned whole to the province that held most of it before 2006. Elias Motsoaledi (Groblersdal, Moutse; mostly Mpumalanga before 2006) is excluded; Ephraim Mogale and Fetakgomo Tubatse are drawn whole although they held Mpumalanga parts; the Bushbuckridge villages that were in this province lie in the Bushbuckridge atom drawn with Mpumalanga."
+     },
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Twelfth_Amendment_of_the_Constitution_of_South_Africa&oldid=1337687805",
+       "title": "Wikipedia — Twelfth Amendment of the Constitution of South Africa (oldid 1337687805)",
+       "says": "Effective 1 March 2006: Carletonville and Khutsong Gauteng→North West, Groblersdal and parts of Sekhukhuneland Mpumalanga→Limpopo, Bushbuckridge Limpopo→Mpumalanga, Umzimkhulu Eastern Cape→KwaZulu-Natal, Matatiele KwaZulu-Natal→Eastern Cape, Moshaweng North West→Northern Cape.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://static.pmg.org.za/docs/2005/051019municipality.htm",
+       "title": "Parliamentary Monitoring Group — Cross-boundary municipalities, 19 October 2005",
+       "says": "Lists the cross-boundary municipalities (Ga-Segonyana, Kungwini, Greater Marble Hall, Greater Groblersdal, Greater Tubatse, Bushbuckridge, Phokwane, Merafong City and the Kgalagadi, Metsweding, Sekhukhune, Bohlabela, West Rand districts) and the province each was placed in.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://census2001.adrianfrith.com/place/DC32",
+       "title": "Census 2001 (Stats SA) via census2001.adrianfrith.com — Ehlanzeni District",
+       "says": "Ehlanzeni municipalities in 2001: Bushbuckridge 2,590 km², Ehlanzeni DMA (Kruger Park) 11,189 km², Mbombela, Nkomazi, Thaba Chweu, Umjindi.",
+       "accessed": "2026-12-03"
+      }
+     ]
+    },
+    {
      "from": "2006-03-01",
      "precision": "day",
      "to": null,
@@ -420,6 +662,55 @@
    "wikidata": "Q132410",
    "spans": [
     {
+     "from": "1994-04-27",
+     "precision": "day",
+     "to": "2006-03-01",
+     "atoms": [
+      "ZAF-ADM3-15628383B63173838521780",
+      "ZAF-ADM3-15628383B22507296568616",
+      "ZAF-ADM3-15628383B57924236425168",
+      "ZAF-ADM3-15628383B79754077720638",
+      "ZAF-ADM3-15628383B82081482790652",
+      "ZAF-ADM3-15628383B70767103982228",
+      "ZAF-ADM3-15628383B49434551949748",
+      "ZAF-ADM3-15628383B79900485911991",
+      "ZAF-ADM3-15628383B77142145531518",
+      "ZAF-ADM3-15628383B30127802260453",
+      "ZAF-ADM3-15628383B23048095503212",
+      "ZAF-ADM3-15628383B20102527858320",
+      "ZAF-ADM3-15628383B3812939933350",
+      "ZAF-ADM3-15628383B87112813359476",
+      "ZAF-ADM3-15628383B83650063742596",
+      "ZAF-ADM3-15628383B53462234009854",
+      "ZAF-ADM3-15628383B51783858104799",
+      "ZAF-ADM3-15628383B15882687938841"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "1994 provincial lines (magisterial districts) carried on the 2016 municipalities: each municipality the twelfth amendment split or moved is assigned whole to the province that held most of it before 2006. Bushbuckridge is drawn here because about three quarters of the atom is the Kruger Park district management area of Mpumalanga (2,590 of about 10,270 km² was the 2001 Bushbuckridge municipality, then in Limpopo); Elias Motsoaledi is included."
+     },
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Twelfth_Amendment_of_the_Constitution_of_South_Africa&oldid=1337687805",
+       "title": "Wikipedia — Twelfth Amendment of the Constitution of South Africa (oldid 1337687805)",
+       "says": "Effective 1 March 2006: Carletonville and Khutsong Gauteng→North West, Groblersdal and parts of Sekhukhuneland Mpumalanga→Limpopo, Bushbuckridge Limpopo→Mpumalanga, Umzimkhulu Eastern Cape→KwaZulu-Natal, Matatiele KwaZulu-Natal→Eastern Cape, Moshaweng North West→Northern Cape.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://static.pmg.org.za/docs/2005/051019municipality.htm",
+       "title": "Parliamentary Monitoring Group — Cross-boundary municipalities, 19 October 2005",
+       "says": "Lists the cross-boundary municipalities (Ga-Segonyana, Kungwini, Greater Marble Hall, Greater Groblersdal, Greater Tubatse, Bushbuckridge, Phokwane, Merafong City and the Kgalagadi, Metsweding, Sekhukhune, Bohlabela, West Rand districts) and the province each was placed in.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://census2001.adrianfrith.com/place/DC32",
+       "title": "Census 2001 (Stats SA) via census2001.adrianfrith.com — Ehlanzeni District",
+       "says": "Ehlanzeni municipalities in 2001: Bushbuckridge 2,590 km², Ehlanzeni DMA (Kruger Park) 11,189 km², Mbombela, Nkomazi, Thaba Chweu, Umjindi.",
+       "accessed": "2026-12-03"
+      }
+     ]
+    },
+    {
      "from": "2006-03-01",
      "precision": "day",
      "to": null,
@@ -476,6 +767,85 @@
    "wikidata": "Q133083",
    "spans": [
     {
+     "from": "1994-04-27",
+     "precision": "day",
+     "to": "2006-03-01",
+     "atoms": [
+      "ZAF-ADM3-15628383B15418766532839",
+      "ZAF-ADM3-15628383B80921072750836",
+      "ZAF-ADM3-15628383B61881803671589",
+      "ZAF-ADM3-15628383B33735276955904",
+      "ZAF-ADM3-15628383B73981426352220",
+      "ZAF-ADM3-15628383B24995614588179",
+      "ZAF-ADM3-15628383B4021169730913",
+      "ZAF-ADM3-15628383B13881296162767",
+      "ZAF-ADM3-15628383B59802674221222"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "1994 provincial lines (magisterial districts) carried on the 2016 municipalities: each municipality the twelfth amendment split or moved is assigned whole to the province that held most of it before 2006. Merafong City is drawn whole here (Carletonville and Khutsong were Gauteng until 2006, the rest North West); the City of Tshwane is drawn whole although its Kungwini, Nokeng and Ga-Rankuwa–Mabopane edges were Mpumalanga or North West."
+     },
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Twelfth_Amendment_of_the_Constitution_of_South_Africa&oldid=1337687805",
+       "title": "Wikipedia — Twelfth Amendment of the Constitution of South Africa (oldid 1337687805)",
+       "says": "Effective 1 March 2006: Carletonville and Khutsong Gauteng→North West, Groblersdal and parts of Sekhukhuneland Mpumalanga→Limpopo, Bushbuckridge Limpopo→Mpumalanga, Umzimkhulu Eastern Cape→KwaZulu-Natal, Matatiele KwaZulu-Natal→Eastern Cape, Moshaweng North West→Northern Cape.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://static.pmg.org.za/docs/2005/051019municipality.htm",
+       "title": "Parliamentary Monitoring Group — Cross-boundary municipalities, 19 October 2005",
+       "says": "Lists the cross-boundary municipalities (Ga-Segonyana, Kungwini, Greater Marble Hall, Greater Groblersdal, Greater Tubatse, Bushbuckridge, Phokwane, Merafong City and the Kgalagadi, Metsweding, Sekhukhune, Bohlabela, West Rand districts) and the province each was placed in.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Merafong_City_Local_Municipality&oldid=1373618303",
+       "title": "Wikipedia — Merafong City Local Municipality (oldid 1373618303)",
+       "says": "Formerly a cross-border municipality; part of North West province from 2005 to 2009, then reincorporated into Gauteng by another constitutional amendment.",
+       "accessed": "2026-12-03"
+      }
+     ]
+    },
+    {
+     "from": "2006-03-01",
+     "precision": "day",
+     "to": "2009-04-03",
+     "atoms": [
+      "ZAF-ADM3-15628383B15418766532839",
+      "ZAF-ADM3-15628383B80921072750836",
+      "ZAF-ADM3-15628383B61881803671589",
+      "ZAF-ADM3-15628383B33735276955904",
+      "ZAF-ADM3-15628383B73981426352220",
+      "ZAF-ADM3-15628383B4021169730913",
+      "ZAF-ADM3-15628383B13881296162767",
+      "ZAF-ADM3-15628383B59802674221222"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Merafong City drawn on its 2016 outline; its line against Rand West City, Mogale City and Johannesburg may have been redetermined by the 2011 or 2016 demarcations (excluded here)."
+     },
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Twelfth_Amendment_of_the_Constitution_of_South_Africa&oldid=1337687805",
+       "title": "Wikipedia — Twelfth Amendment of the Constitution of South Africa (oldid 1337687805)",
+       "says": "Effective 1 March 2006: Carletonville and Khutsong Gauteng→North West, Groblersdal and parts of Sekhukhuneland Mpumalanga→Limpopo, Bushbuckridge Limpopo→Mpumalanga, Umzimkhulu Eastern Cape→KwaZulu-Natal, Matatiele KwaZulu-Natal→Eastern Cape, Moshaweng North West→Northern Cape.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Sixteenth_Amendment_of_the_Constitution_of_South_Africa&oldid=1337687567",
+       "title": "Wikipedia — Sixteenth Amendment of the Constitution of South Africa (oldid 1337687567)",
+       "says": "Commenced 3 April 2009: Merafong City moved from North West back to Gauteng; only these two provinces affected.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Merafong_City_Local_Municipality&oldid=1373618303",
+       "title": "Wikipedia — Merafong City Local Municipality (oldid 1373618303)",
+       "says": "Formerly a cross-border municipality; part of North West province from 2005 to 2009, then reincorporated into Gauteng by another constitutional amendment.",
+       "accessed": "2026-12-03"
+      }
+     ]
+    },
+    {
      "from": "2009-04-03",
      "precision": "day",
      "to": null,
@@ -523,6 +893,105 @@
    },
    "wikidata": "Q165956",
    "spans": [
+    {
+     "from": "1994-04-27",
+     "precision": "day",
+     "to": "2006-03-01",
+     "atoms": [
+      "ZAF-ADM3-15628383B99813197331106",
+      "ZAF-ADM3-15628383B50977513509488",
+      "ZAF-ADM3-15628383B81730914179068",
+      "ZAF-ADM3-15628383B79703818366198",
+      "ZAF-ADM3-15628383B17721277899206",
+      "ZAF-ADM3-15628383B57700102928675",
+      "ZAF-ADM3-15628383B18572395899182",
+      "ZAF-ADM3-15628383B50612573820544",
+      "ZAF-ADM3-15628383B32940385818298",
+      "ZAF-ADM3-15628383B62442804941170",
+      "ZAF-ADM3-15628383B60744679242137",
+      "ZAF-ADM3-15628383B63481411965292",
+      "ZAF-ADM3-15628383B66727705229747",
+      "ZAF-ADM3-15628383B61432920624348",
+      "ZAF-ADM3-15628383B47394950220829",
+      "ZAF-ADM3-15628383B8341083957996",
+      "ZAF-ADM3-15628383B35491227383110",
+      "ZAF-ADM3-15628383B17839761001340"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "1994 provincial lines (magisterial districts) carried on the 2016 municipalities: each municipality the twelfth amendment split or moved is assigned whole to the province that held most of it before 2006. The North West parts of Joe Morolong (Moshaweng), Ga-Segonyana, Phokwane and the City of Tshwane lie inside atoms drawn with Northern Cape and Gauteng, so this outline is smaller than the 1994 province."
+     },
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Twelfth_Amendment_of_the_Constitution_of_South_Africa&oldid=1337687805",
+       "title": "Wikipedia — Twelfth Amendment of the Constitution of South Africa (oldid 1337687805)",
+       "says": "Effective 1 March 2006: Carletonville and Khutsong Gauteng→North West, Groblersdal and parts of Sekhukhuneland Mpumalanga→Limpopo, Bushbuckridge Limpopo→Mpumalanga, Umzimkhulu Eastern Cape→KwaZulu-Natal, Matatiele KwaZulu-Natal→Eastern Cape, Moshaweng North West→Northern Cape.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://static.pmg.org.za/docs/2005/051019municipality.htm",
+       "title": "Parliamentary Monitoring Group — Cross-boundary municipalities, 19 October 2005",
+       "says": "Lists the cross-boundary municipalities (Ga-Segonyana, Kungwini, Greater Marble Hall, Greater Groblersdal, Greater Tubatse, Bushbuckridge, Phokwane, Merafong City and the Kgalagadi, Metsweding, Sekhukhune, Bohlabela, West Rand districts) and the province each was placed in.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://census2001.adrianfrith.com/place/DC45",
+       "title": "Census 2001 (Stats SA) via census2001.adrianfrith.com — Kgalagadi District",
+       "says": "Kgalagadi district municipalities in 2001: Ga-Segonyana 4,492 km², Gamagara 2,619 km², Kgalagadi DMA 10,695 km², Moshaweng 9,477 km².",
+       "accessed": "2026-12-03"
+      }
+     ]
+    },
+    {
+     "from": "2006-03-01",
+     "precision": "day",
+     "to": "2009-04-03",
+     "atoms": [
+      "ZAF-ADM3-15628383B99813197331106",
+      "ZAF-ADM3-15628383B50977513509488",
+      "ZAF-ADM3-15628383B81730914179068",
+      "ZAF-ADM3-15628383B79703818366198",
+      "ZAF-ADM3-15628383B17721277899206",
+      "ZAF-ADM3-15628383B57700102928675",
+      "ZAF-ADM3-15628383B18572395899182",
+      "ZAF-ADM3-15628383B50612573820544",
+      "ZAF-ADM3-15628383B32940385818298",
+      "ZAF-ADM3-15628383B62442804941170",
+      "ZAF-ADM3-15628383B60744679242137",
+      "ZAF-ADM3-15628383B63481411965292",
+      "ZAF-ADM3-15628383B66727705229747",
+      "ZAF-ADM3-15628383B61432920624348",
+      "ZAF-ADM3-15628383B47394950220829",
+      "ZAF-ADM3-15628383B8341083957996",
+      "ZAF-ADM3-15628383B35491227383110",
+      "ZAF-ADM3-15628383B17839761001340",
+      "ZAF-ADM3-15628383B24995614588179"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Merafong City drawn on its 2016 outline; its line against Rand West City, Mogale City and Johannesburg may have been redetermined by the 2011 or 2016 demarcations (included here)."
+     },
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Twelfth_Amendment_of_the_Constitution_of_South_Africa&oldid=1337687805",
+       "title": "Wikipedia — Twelfth Amendment of the Constitution of South Africa (oldid 1337687805)",
+       "says": "Effective 1 March 2006: Carletonville and Khutsong Gauteng→North West, Groblersdal and parts of Sekhukhuneland Mpumalanga→Limpopo, Bushbuckridge Limpopo→Mpumalanga, Umzimkhulu Eastern Cape→KwaZulu-Natal, Matatiele KwaZulu-Natal→Eastern Cape, Moshaweng North West→Northern Cape.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Sixteenth_Amendment_of_the_Constitution_of_South_Africa&oldid=1337687567",
+       "title": "Wikipedia — Sixteenth Amendment of the Constitution of South Africa (oldid 1337687567)",
+       "says": "Commenced 3 April 2009: Merafong City moved from North West back to Gauteng; only these two provinces affected.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Merafong_City_Local_Municipality&oldid=1373618303",
+       "title": "Wikipedia — Merafong City Local Municipality (oldid 1373618303)",
+       "says": "Formerly a cross-border municipality; part of North West province from 2005 to 2009, then reincorporated into Gauteng by another constitutional amendment.",
+       "accessed": "2026-12-03"
+      }
+     ]
+    },
     {
      "from": "2009-04-03",
      "precision": "day",
@@ -652,311 +1121,5 @@
   }
  ],
  "atomsOutside": [],
- "unresolved": [
-  {
-   "what": "Seven provinces before the Twelfth Amendment (1994 boundaries)",
-   "unit": "ZAF:EasternCape@1994",
-   "atoms": [
-    "ZAF-ADM3-15628383B22921038758267",
-    "ZAF-ADM3-15628383B80616091697700",
-    "ZAF-ADM3-15628383B85184421345333",
-    "ZAF-ADM3-15628383B99818150234159",
-    "ZAF-ADM3-15628383B24019341917361",
-    "ZAF-ADM3-15628383B46688478529811",
-    "ZAF-ADM3-15628383B4889923419833",
-    "ZAF-ADM3-15628383B67522024924235",
-    "ZAF-ADM3-15628383B7332879576770",
-    "ZAF-ADM3-15628383B88034979550306",
-    "ZAF-ADM3-15628383B92131487833225",
-    "ZAF-ADM3-15628383B23629152206602",
-    "ZAF-ADM3-15628383B33674951697181",
-    "ZAF-ADM3-15628383B36159893459203",
-    "ZAF-ADM3-15628383B78908098986015",
-    "ZAF-ADM3-15628383B15412398369676",
-    "ZAF-ADM3-15628383B43349124035682",
-    "ZAF-ADM3-15628383B5927961612819",
-    "ZAF-ADM3-15628383B11467516641790",
-    "ZAF-ADM3-15628383B87612584942124",
-    "ZAF-ADM3-15628383B35584475836677",
-    "ZAF-ADM3-15628383B28857154592205",
-    "ZAF-ADM3-15628383B43101438913708",
-    "ZAF-ADM3-15628383B21359415323699",
-    "ZAF-ADM3-15628383B44296191907272",
-    "ZAF-ADM3-15628383B29870836441497",
-    "ZAF-ADM3-15628383B51643995484882",
-    "ZAF-ADM3-15628383B98865365427996",
-    "ZAF-ADM3-15628383B16723794281290",
-    "ZAF-ADM3-15628383B56060894344771",
-    "ZAF-ADM3-15628383B24472250012031",
-    "ZAF-ADM3-15628383B69661172902968",
-    "ZAF-ADM3-15628383B59220525748831",
-    "ZAF-ADM3-15628383B7049738786767",
-    "ZAF-ADM3-15628383B5643651506202",
-    "ZAF-ADM3-15628383B53437482814779",
-    "ZAF-ADM3-15628383B73156190774193",
-    "ZAF-ADM3-15628383B13555669719826",
-    "ZAF-ADM3-15628383B68393982164111",
-    "ZAF-ADM3-15628383B65289064858217",
-    "ZAF-ADM3-15628383B56796644270272",
-    "ZAF-ADM3-15628383B60178842862169",
-    "ZAF-ADM3-15628383B15970578895860",
-    "ZAF-ADM3-15628383B86066615117516",
-    "ZAF-ADM3-15628383B48291536006426",
-    "ZAF-ADM3-15628383B5837125139106",
-    "ZAF-ADM3-15628383B32392853457814",
-    "ZAF-ADM3-15628383B23770618200301",
-    "ZAF-ADM3-15628383B61836669217179",
-    "ZAF-ADM3-15628383B16733887405757",
-    "ZAF-ADM3-15628383B81102328331389",
-    "ZAF-ADM3-15628383B6898714257611",
-    "ZAF-ADM3-15628383B45262568422847",
-    "ZAF-ADM3-15628383B48775744068307",
-    "ZAF-ADM3-15628383B69683886729369",
-    "ZAF-ADM3-15628383B18669934425704",
-    "ZAF-ADM3-15628383B99550328665914",
-    "ZAF-ADM3-15628383B97834380912632",
-    "ZAF-ADM3-15628383B6389010886764",
-    "ZAF-ADM3-15628383B34666752536015",
-    "ZAF-ADM3-15628383B81788636322257",
-    "ZAF-ADM3-15628383B93091970558511",
-    "ZAF-ADM3-15628383B94614350175878",
-    "ZAF-ADM3-15628383B55646829528137",
-    "ZAF-ADM3-15628383B42702955327338",
-    "ZAF-ADM3-15628383B50034412175971",
-    "ZAF-ADM3-15628383B54808640674561",
-    "ZAF-ADM3-15628383B85816100363009",
-    "ZAF-ADM3-15628383B13242049883763",
-    "ZAF-ADM3-15628383B7897519412969",
-    "ZAF-ADM3-15628383B85017454632042",
-    "ZAF-ADM3-15628383B38357797168546",
-    "ZAF-ADM3-15628383B70795112074447",
-    "ZAF-ADM3-15628383B82450102835076",
-    "ZAF-ADM3-15628383B1738846702003",
-    "ZAF-ADM3-15628383B23037579047030",
-    "ZAF-ADM3-15628383B83069245545305",
-    "ZAF-ADM3-15628383B86009182191517",
-    "ZAF-ADM3-15628383B10857408054288",
-    "ZAF-ADM3-15628383B29698007895414",
-    "ZAF-ADM3-15628383B95844669523964",
-    "ZAF-ADM3-15628383B81360864143836",
-    "ZAF-ADM3-15628383B84137500673583",
-    "ZAF-ADM3-15628383B87581242557684",
-    "ZAF-ADM3-15628383B93031826303928",
-    "ZAF-ADM3-15628383B13551745181443",
-    "ZAF-ADM3-15628383B44998866357068",
-    "ZAF-ADM3-15628383B57251515863423",
-    "ZAF-ADM3-15628383B20937674647485",
-    "ZAF-ADM3-15628383B42598503726448",
-    "ZAF-ADM3-15628383B1879233030807",
-    "ZAF-ADM3-15628383B14963180798708",
-    "ZAF-ADM3-15628383B9095746706118",
-    "ZAF-ADM3-15628383B44304939530750",
-    "ZAF-ADM3-15628383B97169336353078",
-    "ZAF-ADM3-15628383B22398881151445",
-    "ZAF-ADM3-15628383B20343011275792",
-    "ZAF-ADM3-15628383B61631469274814",
-    "ZAF-ADM3-15628383B27888516952282",
-    "ZAF-ADM3-15628383B84967339349714",
-    "ZAF-ADM3-15628383B77297968052391",
-    "ZAF-ADM3-15628383B10231305979692",
-    "ZAF-ADM3-15628383B72969932115434",
-    "ZAF-ADM3-15628383B175155379368",
-    "ZAF-ADM3-15628383B70995166326216",
-    "ZAF-ADM3-15628383B83278814134603",
-    "ZAF-ADM3-15628383B74534237927019",
-    "ZAF-ADM3-15628383B15882687938841",
-    "ZAF-ADM3-15628383B2775886496345",
-    "ZAF-ADM3-15628383B45801429507111",
-    "ZAF-ADM3-15628383B92780608982812",
-    "ZAF-ADM3-15628383B17638662829865",
-    "ZAF-ADM3-15628383B43736937905361",
-    "ZAF-ADM3-15628383B78103499968670",
-    "ZAF-ADM3-15628383B88632116880655",
-    "ZAF-ADM3-15628383B84884961472226",
-    "ZAF-ADM3-15628383B7678060115213",
-    "ZAF-ADM3-15628383B54951115928747",
-    "ZAF-ADM3-15628383B9479695775145",
-    "ZAF-ADM3-15628383B98666839265379",
-    "ZAF-ADM3-15628383B94123430351076",
-    "ZAF-ADM3-15628383B53706266463889",
-    "ZAF-ADM3-15628383B84414150036036",
-    "ZAF-ADM3-15628383B46845171983587",
-    "ZAF-ADM3-15628383B41203661454034",
-    "ZAF-ADM3-15628383B63173838521780",
-    "ZAF-ADM3-15628383B22507296568616",
-    "ZAF-ADM3-15628383B57924236425168",
-    "ZAF-ADM3-15628383B79754077720638",
-    "ZAF-ADM3-15628383B82081482790652",
-    "ZAF-ADM3-15628383B70767103982228",
-    "ZAF-ADM3-15628383B49434551949748",
-    "ZAF-ADM3-15628383B79900485911991",
-    "ZAF-ADM3-15628383B77142145531518",
-    "ZAF-ADM3-15628383B30127802260453",
-    "ZAF-ADM3-15628383B23048095503212",
-    "ZAF-ADM3-15628383B20102527858320",
-    "ZAF-ADM3-15628383B3812939933350",
-    "ZAF-ADM3-15628383B87112813359476",
-    "ZAF-ADM3-15628383B83650063742596",
-    "ZAF-ADM3-15628383B53462234009854",
-    "ZAF-ADM3-15628383B51783858104799",
-    "ZAF-ADM3-15628383B15418766532839",
-    "ZAF-ADM3-15628383B80921072750836",
-    "ZAF-ADM3-15628383B61881803671589",
-    "ZAF-ADM3-15628383B33735276955904",
-    "ZAF-ADM3-15628383B73981426352220",
-    "ZAF-ADM3-15628383B24995614588179",
-    "ZAF-ADM3-15628383B4021169730913",
-    "ZAF-ADM3-15628383B13881296162767",
-    "ZAF-ADM3-15628383B59802674221222",
-    "ZAF-ADM3-15628383B99813197331106",
-    "ZAF-ADM3-15628383B50977513509488",
-    "ZAF-ADM3-15628383B81730914179068",
-    "ZAF-ADM3-15628383B79703818366198",
-    "ZAF-ADM3-15628383B17721277899206",
-    "ZAF-ADM3-15628383B57700102928675",
-    "ZAF-ADM3-15628383B18572395899182",
-    "ZAF-ADM3-15628383B50612573820544",
-    "ZAF-ADM3-15628383B32940385818298",
-    "ZAF-ADM3-15628383B62442804941170",
-    "ZAF-ADM3-15628383B60744679242137",
-    "ZAF-ADM3-15628383B63481411965292",
-    "ZAF-ADM3-15628383B66727705229747",
-    "ZAF-ADM3-15628383B61432920624348",
-    "ZAF-ADM3-15628383B47394950220829",
-    "ZAF-ADM3-15628383B8341083957996",
-    "ZAF-ADM3-15628383B35491227383110",
-    "ZAF-ADM3-15628383B17839761001340"
-   ],
-   "from": "1994-04-27",
-   "to": "2006-03-01",
-   "why": "Between 1994 and 2006 the provincial lines followed the 1994 magisterial districts, and from 2000-12-05 the cross-boundary municipalities (Bushbuckridge, Greater Groblersdal, Greater Marble Hall, Greater Tubatse, Kungwini, Nokeng tsa Taemane, City of Tshwane, Merafong City, Moshaweng, Kagisano, Ga-Segonyana, Phokwane area, Matatiele, Umzimkulu …) straddled them. The 12th Amendment assigned each to one province, so the 1994 lines run INSIDE today's municipalities: no union of the 213 ADM3 atoms (the finest gbOpen level for ZAF) draws them.",
-   "checked": [
-    "statoids uza.html",
-    "Wikipedia Twelfth Amendment oldid 1337687805",
-    "Wikipedia Provinces of South Africa oldid 1365166680",
-    "geoBoundaries ZAF ADM3 (2016 municipalities): finest gbOpen level; no ward or magisterial-district level is published in gbOpen for ZAF"
-   ],
-   "needs": "1994-era magisterial district boundaries (Stats SA 1996 census) or 2000 wards — not in geoBoundaries"
-  },
-  {
-   "what": "KwaZuluNatal 1994–2006 extent",
-   "unit": "ZAF:KwaZuluNatal@1994",
-   "from": "1994-04-27",
-   "to": "2006-03-01",
-   "why": "Atoms withheld in the Eastern Cape entry (same window, same reason).",
-   "checked": [
-    "Wikipedia Twelfth Amendment oldid 1337687805"
-   ],
-   "needs": "as above"
-  },
-  {
-   "what": "NorthernCape 1994–2006 extent",
-   "unit": "ZAF:NorthernCape@1994",
-   "from": "1994-04-27",
-   "to": "2006-03-01",
-   "why": "Atoms withheld in the Eastern Cape entry (same window, same reason).",
-   "checked": [
-    "Wikipedia Twelfth Amendment oldid 1337687805"
-   ],
-   "needs": "as above"
-  },
-  {
-   "what": "Limpopo 1994–2006 extent",
-   "unit": "ZAF:Limpopo@1994",
-   "from": "1994-04-27",
-   "to": "2006-03-01",
-   "why": "Atoms withheld in the Eastern Cape entry (same window, same reason).",
-   "checked": [
-    "Wikipedia Twelfth Amendment oldid 1337687805"
-   ],
-   "needs": "as above"
-  },
-  {
-   "what": "Mpumalanga 1994–2006 extent",
-   "unit": "ZAF:Mpumalanga@1994",
-   "from": "1994-04-27",
-   "to": "2006-03-01",
-   "why": "Atoms withheld in the Eastern Cape entry (same window, same reason).",
-   "checked": [
-    "Wikipedia Twelfth Amendment oldid 1337687805"
-   ],
-   "needs": "as above"
-  },
-  {
-   "what": "Gauteng 1994–2006 extent",
-   "unit": "ZAF:Gauteng@1994",
-   "from": "1994-04-27",
-   "to": "2006-03-01",
-   "why": "Atoms withheld in the Eastern Cape entry (same window, same reason).",
-   "checked": [
-    "Wikipedia Twelfth Amendment oldid 1337687805"
-   ],
-   "needs": "as above"
-  },
-  {
-   "what": "NorthWest 1994–2006 extent",
-   "unit": "ZAF:NorthWest@1994",
-   "from": "1994-04-27",
-   "to": "2006-03-01",
-   "why": "Atoms withheld in the Eastern Cape entry (same window, same reason).",
-   "checked": [
-    "Wikipedia Twelfth Amendment oldid 1337687805"
-   ],
-   "needs": "as above"
-  },
-  {
-   "what": "Gauteng and North West between the 12th and 16th amendments (Merafong in North West)",
-   "unit": "ZAF:Gauteng@1994",
-   "atoms": [
-    "ZAF-ADM3-15628383B15418766532839",
-    "ZAF-ADM3-15628383B80921072750836",
-    "ZAF-ADM3-15628383B61881803671589",
-    "ZAF-ADM3-15628383B33735276955904",
-    "ZAF-ADM3-15628383B73981426352220",
-    "ZAF-ADM3-15628383B24995614588179",
-    "ZAF-ADM3-15628383B4021169730913",
-    "ZAF-ADM3-15628383B13881296162767",
-    "ZAF-ADM3-15628383B59802674221222",
-    "ZAF-ADM3-15628383B99813197331106",
-    "ZAF-ADM3-15628383B50977513509488",
-    "ZAF-ADM3-15628383B81730914179068",
-    "ZAF-ADM3-15628383B79703818366198",
-    "ZAF-ADM3-15628383B17721277899206",
-    "ZAF-ADM3-15628383B57700102928675",
-    "ZAF-ADM3-15628383B18572395899182",
-    "ZAF-ADM3-15628383B50612573820544",
-    "ZAF-ADM3-15628383B32940385818298",
-    "ZAF-ADM3-15628383B62442804941170",
-    "ZAF-ADM3-15628383B60744679242137",
-    "ZAF-ADM3-15628383B63481411965292",
-    "ZAF-ADM3-15628383B66727705229747",
-    "ZAF-ADM3-15628383B61432920624348",
-    "ZAF-ADM3-15628383B47394950220829",
-    "ZAF-ADM3-15628383B8341083957996",
-    "ZAF-ADM3-15628383B35491227383110",
-    "ZAF-ADM3-15628383B17839761001340"
-   ],
-   "from": "2006-03-01",
-   "to": "2009-04-03",
-   "why": "Merafong City (Carletonville, Khutsong) was in North West in this window. It is one ADM3 atom, but its eastern line against Rand West City / Mogale City / Johannesburg was the provincial line only until 2009; after that it became internal to Gauteng and could be redetermined (2011, 2016 demarcations), and no change list shows it was not. Census 2011 area 1,631 km² vs 1,634 km² for the atom (consistent, not proof for 2006–2009).",
-   "checked": [
-    "Wikipedia Sixteenth Amendment oldid 1337687567",
-    "Wikipedia Merafong City Local Municipality oldid 1373618303 (area 1,631 km², 2011)",
-    "statoids yza.html (district municipality changes)",
-    "geoBoundaries ZAF ADM3 atom ZAF-ADM3-15628383B24995614588179 (1,634 km²)"
-   ],
-   "needs": "MDB redetermination records for Merafong City 2009–2016, or the 2006 municipal boundary of Merafong"
-  },
-  {
-   "what": "North West 2006–2009 extent",
-   "unit": "ZAF:NorthWest@1994",
-   "from": "2006-03-01",
-   "to": "2009-04-03",
-   "why": "Atoms withheld in the Gauteng entry.",
-   "checked": [
-    "Wikipedia Sixteenth Amendment oldid 1337687567"
-   ],
-   "needs": "as above"
-  }
- ]
+ "unresolved": []
 }

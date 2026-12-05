@@ -9,7 +9,7 @@
     "from": "1952-09-15",
     "to": "1995-08-20"
   },
-  "polityNote": "Ethiopia (Empire, Derg, PDRE, Transitional Government) from the federation with Eritrea (1952-09-15) to the day before the 1995 federal constitution (ETH.json continues). Polity key ETE because the unit spans today's ETH and ERI. Atoms are geoBoundaries ADM1 of Ethiopia (2016, Code for Ethiopia, CC BY 4.0) and Eritrea (2017, OpenStreetMap, ODbL). Only Eritrea can be drawn: its outline is the colonial frontier, which is today's Eritrea, from 1952 until Aseb was split off in 1981. The Ethiopian provinces (taklai ghizat 1942–1987, the 30 regions of 1987, the 14 transitional regions of 1992) are not unions of any present-day atom set (see unresolved).",
+  "polityNote": "Ethiopia (Empire, Derg, PDRE, Transitional Government) from the federation with Eritrea (1952-09-15) to the day before the 1995 federal constitution (ETH.json continues). Polity key ETE because the unit spans today's ETH and ERI. Atoms are geoBoundaries ADM1 of Ethiopia (2016, Code for Ethiopia, CC BY 4.0) and Eritrea (2017, OpenStreetMap, ODbL). Eritrea is drawn with the colonial frontier (today's Eritrea) from 1952, without the Southern Red Sea atom after Aseb was split off in 1981. Ethiopian provinces and regions are drawn where one unit held most of an atom (Tigray, Hararghe with the Somali atom, Addis Ababa, Gambela, Dire Dawa) and, from 1992, the transitional regions with the present regional atoms (approximate lines); atoms shared by several provinces or 1987 regions are in unresolved.",
   "units": [
     {
       "id": "ETE:Eritrea@1952",
@@ -59,6 +59,737 @@
             }
           ],
           "dateNote": "Autonomous unit federated with Ethiopia from 1952-09-15; province (the 14th) from the dissolution of the federation (15 November 1962 per Wikipedia; often given as 14 November). The outline is unchanged across that step. Ends at the start of 1981 because Aseb was split off in 1981 (day not known)."
+        },
+        {
+          "from": "1981",
+          "precision": "year",
+          "to": "1993-05-24",
+          "atoms": [
+            "ERI-ADM1-12472421B21855399297122",
+            "ERI-ADM1-12472421B35314914583003",
+            "ERI-ADM1-12472421B57032757115732",
+            "ERI-ADM1-12472421B94455277260743",
+            "ERI-ADM1-12472421B98039697407970"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Provinces_of_Ethiopia&oldid=1340409670",
+              "title": "Wikipedia: Provinces of Ethiopia (rev 1340409670)",
+              "says": "Twelve provinces from 1942 (Tigray, Hararghe, Illubabor, Shewa among them); Addis Ababa separate from Shewa by 1981; Proclamation 14 of 18 September 1987: Aseb, Dire Dawa, Eritrea, Ogaden, Tigray autonomous; Addis Ababa, Gambela administrative regions.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/uet.html",
+              "title": "Statoids — States of Ethiopia (Gwillim Law)",
+              "says": "1981: Addis Ababa region split from Shewa, Aseb region split from Eritrea; 1987-09: twenty-five administrative and five autonomous regions (Aseb, Dire Dawa, Eritrea, Ogaden, Tigray); 1993-05: Aseb and Eritrea ceased to be regions of Ethiopia.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/uer.html",
+              "title": "Statoids — Regions of Eritrea (Gwillim Law)",
+              "says": "Ten awraja at independence (1993-05-27), Denkalia (24,300 km², capital Assab) among them; Southern Red Sea region of 1996 formed from Denkalia alone.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Aseb took south-eastern Eritrea in 1981; its line lay in Denkalia, so the northern edge of the Southern Red Sea atom (left out) and the south of the Northern Red Sea atom are approximate."
+          },
+          "dateNote": "Province, from 1987 autonomous region, of Ethiopia; under EPLF control from 1991; independent 1993-05-24 (atomsOutside). 1981: year of the Aseb split (day not known)."
+        }
+      ]
+    },
+    {
+      "id": "ETE:Tigray@1942",
+      "names": {
+        "en": "Tigray Province",
+        "ja": "ティグレ州（帝政期・デルグ期）"
+      },
+      "spans": [
+        {
+          "from": "1952-09-15",
+          "precision": "day",
+          "to": "1987-09-18",
+          "atoms": [
+            "ETH-ADM1-75662566B45163836206557"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Tigray_Province&oldid=1379766196",
+              "title": "Wikipedia: Tigray Province (rev 1379766196)",
+              "says": "The province overlaid present Tigray and Afar regions; Wolkait belonged to Begemder until 1991, when Tigray was reshaped; the salt plains of Enderta went to the Afar Region.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Provinces_of_Ethiopia&oldid=1340409670",
+              "title": "Wikipedia: Provinces of Ethiopia (rev 1340409670)",
+              "says": "Twelve provinces from 1942 (Tigray, Hararghe, Illubabor, Shewa among them); Addis Ababa separate from Shewa by 1981; Proclamation 14 of 18 September 1987: Aseb, Dire Dawa, Eritrea, Ogaden, Tigray autonomous; Addis Ababa, Gambela administrative regions.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/yet.html",
+              "title": "Statoids — Zones of Ethiopia (Gwillim Law, updated 2008-03-15), 1964 awraja table",
+              "says": "Awrajas of 1964 coded under their provinces: Dire Dawa, Harar, Jijiga, Degehabur, Kebridehar, Kelafo, Welwel & Wardier, Adal & Issa under Harerge (ET.HR); Gambela under Ilubabor (ET.IL); Raya & Azebo under Tigray (ET.TI).",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Tigray province held most of the present Tigray atom; Wolkait (Begemder until 1991) is inside the atom and the province's Afar lowlands are outside it."
+          },
+          "dateNote": "Province since Decree No. 1 of 1942; this record opens 1952-09-15. Replaced by the 1987 regions."
+        }
+      ]
+    },
+    {
+      "id": "ETE:Tigray@1987",
+      "names": {
+        "en": "Tigray Autonomous Region",
+        "ja": "ティグレ自治地域"
+      },
+      "spans": [
+        {
+          "from": "1987-09-18",
+          "precision": "day",
+          "to": "1992",
+          "atoms": [
+            "ETH-ADM1-75662566B45163836206557"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Provinces_of_Ethiopia&oldid=1340409670",
+              "title": "Wikipedia: Provinces of Ethiopia (rev 1340409670)",
+              "says": "Twelve provinces from 1942 (Tigray, Hararghe, Illubabor, Shewa among them); Addis Ababa separate from Shewa by 1981; Proclamation 14 of 18 September 1987: Aseb, Dire Dawa, Eritrea, Ogaden, Tigray autonomous; Addis Ababa, Gambela administrative regions.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/uet.html",
+              "title": "Statoids — States of Ethiopia (Gwillim Law)",
+              "says": "1981: Addis Ababa region split from Shewa, Aseb region split from Eritrea; 1987-09: twenty-five administrative and five autonomous regions (Aseb, Dire Dawa, Eritrea, Ogaden, Tigray); 1993-05: Aseb and Eritrea ceased to be regions of Ethiopia.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 1987 autonomous region is drawn with the present Tigray outline; its exact extent (Wolkait still in Gonder until 1991) is not mapped in any source opened."
+          },
+          "dateNote": "Proclamation 14 of 18 September 1987; superseded by the transitional regions in 1992 (year only)."
+        }
+      ]
+    },
+    {
+      "id": "ETE:Shewa@1942",
+      "names": {
+        "en": "Shewa Province (Addis Ababa only drawn)",
+        "ja": "シェワ州（アディスアベバ部分のみ描画）"
+      },
+      "spans": [
+        {
+          "from": "1952-09-15",
+          "precision": "day",
+          "to": "1981",
+          "atoms": [
+            "ETH-ADM1-75662566B5378229891244"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Provinces_of_Ethiopia&oldid=1340409670",
+              "title": "Wikipedia: Provinces of Ethiopia (rev 1340409670)",
+              "says": "Twelve provinces from 1942 (Tigray, Hararghe, Illubabor, Shewa among them); Addis Ababa separate from Shewa by 1981; Proclamation 14 of 18 September 1987: Aseb, Dire Dawa, Eritrea, Ogaden, Tigray autonomous; Addis Ababa, Gambela administrative regions.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/uet.html",
+              "title": "Statoids — States of Ethiopia (Gwillim Law)",
+              "says": "1981: Addis Ababa region split from Shewa, Aseb region split from Eritrea; 1987-09: twenty-five administrative and five autonomous regions (Aseb, Dire Dawa, Eritrea, Ogaden, Tigray); 1993-05: Aseb and Eritrea ceased to be regions of Ethiopia.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Only the Addis Ababa atom is drawn for Shewa; the rest of the province lies in the Oromia and Amhara atoms, which several provinces shared and which are in an unresolved entry."
+          },
+          "dateNote": "Addis Ababa was part of Shewa until it became a separate division in 1981 (year only)."
+        }
+      ]
+    },
+    {
+      "id": "ETE:AddisAbaba@1981",
+      "names": {
+        "en": "Addis Ababa",
+        "ja": "アディスアベバ"
+      },
+      "wikidata": "Q3624",
+      "spans": [
+        {
+          "from": "1981",
+          "precision": "year",
+          "to": null,
+          "atoms": [
+            "ETH-ADM1-75662566B5378229891244"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Provinces_of_Ethiopia&oldid=1340409670",
+              "title": "Wikipedia: Provinces of Ethiopia (rev 1340409670)",
+              "says": "Twelve provinces from 1942 (Tigray, Hararghe, Illubabor, Shewa among them); Addis Ababa separate from Shewa by 1981; Proclamation 14 of 18 September 1987: Aseb, Dire Dawa, Eritrea, Ogaden, Tigray autonomous; Addis Ababa, Gambela administrative regions.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/uet.html",
+              "title": "Statoids — States of Ethiopia (Gwillim Law)",
+              "says": "1981: Addis Ababa region split from Shewa, Aseb region split from Eritrea; 1987-09: twenty-five administrative and five autonomous regions (Aseb, Dire Dawa, Eritrea, Ogaden, Tigray); 1993-05: Aseb and Eritrea ceased to be regions of Ethiopia.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Regions_of_Ethiopia&oldid=1377657129",
+              "title": "Wikipedia: Regions of Ethiopia (rev 1377657129)",
+              "says": "The regional system was introduced in 1992 by the Transitional Government; there were 13 regions at first, and later in 1992 five of them were merged to form the SNNPR.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Drawn with the 2016 city limits; the 1981 and 1987 limits of the Addis Ababa region are not mapped in the sources opened."
+          },
+          "dateNote": "Separate from Shewa from 1981; an administrative region in 1987 and Region 14 of the transitional period from 1992. ETH.json continues from 1995-08-21."
+        }
+      ]
+    },
+    {
+      "id": "ETE:Hararghe@1942",
+      "names": {
+        "en": "Hararghe Province",
+        "ja": "ハラルゲ州"
+      },
+      "spans": [
+        {
+          "from": "1952-09-15",
+          "precision": "day",
+          "to": "1987-09-18",
+          "atoms": [
+            "ETH-ADM1-75662566B51121866066295",
+            "ETH-ADM1-75662566B22109266514860",
+            "ETH-ADM1-75662566B32417772325798"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Hararghe_Province",
+              "title": "Wikipedia: Hararghe Province",
+              "says": "Province of eastern Ethiopia with its capital at Harar, including Ethiopia's part of the Ogaden; Bale was split off in 1960; in 1995 it was divided among Oromia, Afar and Somali (a large part), leaving the tiny Harari Region.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/yet.html",
+              "title": "Statoids — Zones of Ethiopia (Gwillim Law, updated 2008-03-15), 1964 awraja table",
+              "says": "Awrajas of 1964 coded under their provinces: Dire Dawa, Harar, Jijiga, Degehabur, Kebridehar, Kelafo, Welwel & Wardier, Adal & Issa under Harerge (ET.HR); Gambela under Ilubabor (ET.IL); Raya & Azebo under Tigray (ET.TI).",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Provinces_of_Ethiopia&oldid=1340409670",
+              "title": "Wikipedia: Provinces of Ethiopia (rev 1340409670)",
+              "says": "Twelve provinces from 1942 (Tigray, Hararghe, Illubabor, Shewa among them); Addis Ababa separate from Shewa by 1981; Proclamation 14 of 18 September 1987: Aseb, Dire Dawa, Eritrea, Ogaden, Tigray autonomous; Addis Ababa, Gambela administrative regions.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The Somali atom is given to Hararghe, which held its Ogaden awrajas (most of it); the parts that lay in Bale and Sidamo are included, and Hararghe's western awrajas (in the Oromia atom) are not drawn."
+          },
+          "dateNote": "Province since 1942; Bale split off in 1960 (south of the Shebelle; mostly inside the Oromia atom). Replaced by the 1987 regions."
+        }
+      ]
+    },
+    {
+      "id": "ETE:Illubabor@1942",
+      "names": {
+        "en": "Illubabor Province (Gambela only drawn)",
+        "ja": "イルバボル州（ガンベラ部分のみ描画）"
+      },
+      "spans": [
+        {
+          "from": "1952-09-15",
+          "precision": "day",
+          "to": "1987-09-18",
+          "atoms": [
+            "ETH-ADM1-75662566B92391245038365"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Illubabor_Province&oldid=1364809450",
+              "title": "Wikipedia: Illubabor Province (rev 1364809450)",
+              "says": "South-western province on the Sudan border; under the 1995 constitution its territory was divided among the Gambela, Oromia and Southern Nations regions.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/yet.html",
+              "title": "Statoids — Zones of Ethiopia (Gwillim Law, updated 2008-03-15), 1964 awraja table",
+              "says": "Awrajas of 1964 coded under their provinces: Dire Dawa, Harar, Jijiga, Degehabur, Kebridehar, Kelafo, Welwel & Wardier, Adal & Issa under Harerge (ET.HR); Gambela under Ilubabor (ET.IL); Raya & Azebo under Tigray (ET.TI).",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Provinces_of_Ethiopia&oldid=1340409670",
+              "title": "Wikipedia: Provinces of Ethiopia (rev 1340409670)",
+              "says": "Twelve provinces from 1942 (Tigray, Hararghe, Illubabor, Shewa among them); Addis Ababa separate from Shewa by 1981; Proclamation 14 of 18 September 1987: Aseb, Dire Dawa, Eritrea, Ogaden, Tigray autonomous; Addis Ababa, Gambela administrative regions.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Only the Gambela atom is drawn for Illubabor; the rest of the province lies in the Oromia and SNNPR atoms, which are in an unresolved entry."
+          },
+          "dateNote": "Gambela was an awraja of Illubabor (statoids 1964 table). Replaced by the 1987 regions."
+        }
+      ]
+    },
+    {
+      "id": "ETE:Gambela@1987",
+      "names": {
+        "en": "Gambela Administrative Region",
+        "ja": "ガンベラ行政地域"
+      },
+      "spans": [
+        {
+          "from": "1987-09-18",
+          "precision": "day",
+          "to": "1992",
+          "atoms": [
+            "ETH-ADM1-75662566B92391245038365"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Provinces_of_Ethiopia&oldid=1340409670",
+              "title": "Wikipedia: Provinces of Ethiopia (rev 1340409670)",
+              "says": "Twelve provinces from 1942 (Tigray, Hararghe, Illubabor, Shewa among them); Addis Ababa separate from Shewa by 1981; Proclamation 14 of 18 September 1987: Aseb, Dire Dawa, Eritrea, Ogaden, Tigray autonomous; Addis Ababa, Gambela administrative regions.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/uet.html",
+              "title": "Statoids — States of Ethiopia (Gwillim Law)",
+              "says": "1981: Addis Ababa region split from Shewa, Aseb region split from Eritrea; 1987-09: twenty-five administrative and five autonomous regions (Aseb, Dire Dawa, Eritrea, Ogaden, Tigray); 1993-05: Aseb and Eritrea ceased to be regions of Ethiopia.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 1987 administrative region is drawn with the present Gambela outline; its 1987 line is not mapped in the sources opened."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ETE:DireDawa@1987",
+      "names": {
+        "en": "Dire Dawa Autonomous Region",
+        "ja": "ディレ・ダワ自治地域"
+      },
+      "spans": [
+        {
+          "from": "1987-09-18",
+          "precision": "day",
+          "to": "1992",
+          "atoms": [
+            "ETH-ADM1-75662566B22109266514860"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Provinces_of_Ethiopia&oldid=1340409670",
+              "title": "Wikipedia: Provinces of Ethiopia (rev 1340409670)",
+              "says": "Twelve provinces from 1942 (Tigray, Hararghe, Illubabor, Shewa among them); Addis Ababa separate from Shewa by 1981; Proclamation 14 of 18 September 1987: Aseb, Dire Dawa, Eritrea, Ogaden, Tigray autonomous; Addis Ababa, Gambela administrative regions.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/Dire_Dawa",
+              "title": "Wikipedia: Dire Dawa",
+              "says": "Under the 1987 constitution Dire Dawa and present Sitti Zone formed the Dire Dawa autonomous region until 1993; then counted in Oromia, the city was placed under federal jurisdiction in 1993; chartered in 2004.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/uet.html",
+              "title": "Statoids — States of Ethiopia (Gwillim Law)",
+              "says": "1981: Addis Ababa region split from Shewa, Aseb region split from Eritrea; 1987-09: twenty-five administrative and five autonomous regions (Aseb, Dire Dawa, Eritrea, Ogaden, Tigray); 1993-05: Aseb and Eritrea ceased to be regions of Ethiopia.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Only the Dire Dawa atom is drawn; the autonomous region also took present Sitti Zone, which lies in the Somali atom and is in an unresolved entry."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ETE:DireDawa@1993",
+      "names": {
+        "en": "Dire Dawa (federally administered)",
+        "ja": "ディレ・ダワ（連邦直轄）"
+      },
+      "spans": [
+        {
+          "from": "1993",
+          "precision": "year",
+          "to": null,
+          "atoms": [
+            "ETH-ADM1-75662566B22109266514860"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Dire_Dawa",
+              "title": "Wikipedia: Dire Dawa",
+              "says": "Under the 1987 constitution Dire Dawa and present Sitti Zone formed the Dire Dawa autonomous region until 1993; then counted in Oromia, the city was placed under federal jurisdiction in 1993; chartered in 2004.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.ecolex.org/details/legislation/diredawa-administration-charter-proclamation-no-4162004-lex-faoc135249/",
+              "title": "ECOLEX: Diredawa Administration Charter Proclamation No. 416/2004",
+              "says": "Published 30 July 2004; Dire Dawa had been directed by the Federal Government since 1993.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/uet.html",
+              "title": "Statoids — States of Ethiopia (Gwillim Law)",
+              "says": "1981: Addis Ababa region split from Shewa, Aseb region split from Eritrea; 1987-09: twenty-five administrative and five autonomous regions (Aseb, Dire Dawa, Eritrea, Ogaden, Tigray); 1993-05: Aseb and Eritrea ceased to be regions of Ethiopia.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The area directed by the federal government from 1993 is drawn with the 2004 charter outline; its pre-charter limits are not stated in the sources opened."
+          },
+          "dateNote": "Federal jurisdiction from 1993 (year only). ETH.json continues from 1995-08-21."
+        }
+      ]
+    },
+    {
+      "id": "ETE:Tigray@1992",
+      "names": {
+        "en": "Tigray (Region 1)",
+        "ja": "ティグレ（第1地域）"
+      },
+      "wikidata": "Q200127",
+      "spans": [
+        {
+          "from": "1992",
+          "precision": "year",
+          "to": null,
+          "atoms": [
+            "ETH-ADM1-75662566B45163836206557"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Regions_of_Ethiopia&oldid=1377657129",
+              "title": "Wikipedia: Regions of Ethiopia (rev 1377657129)",
+              "says": "The regional system was introduced in 1992 by the Transitional Government; there were 13 regions at first, and later in 1992 five of them were merged to form the SNNPR.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Tigray_Province&oldid=1379766196",
+              "title": "Wikipedia: Tigray Province (rev 1379766196)",
+              "says": "The province overlaid present Tigray and Afar regions; Wolkait belonged to Begemder until 1991, when Tigray was reshaped; the salt plains of Enderta went to the Afar Region.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Drawn with the 2016 regional line; the transitional region of Proclamation 7/1992 is not separately mapped, and later shifts (the 2004 Oromia–Somali referendum, Afar–Somali kebeles) are not taken out."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ETE:Afar@1992",
+      "names": {
+        "en": "Afar (Region 2)",
+        "ja": "アファール（第2地域）"
+      },
+      "wikidata": "Q193494",
+      "spans": [
+        {
+          "from": "1992",
+          "precision": "year",
+          "to": null,
+          "atoms": [
+            "ETH-ADM1-75662566B25357223982520"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Regions_of_Ethiopia&oldid=1377657129",
+              "title": "Wikipedia: Regions of Ethiopia (rev 1377657129)",
+              "says": "The regional system was introduced in 1992 by the Transitional Government; there were 13 regions at first, and later in 1992 five of them were merged to form the SNNPR.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Drawn with the 2016 regional line; the transitional region of Proclamation 7/1992 is not separately mapped, and later shifts (the 2004 Oromia–Somali referendum, Afar–Somali kebeles) are not taken out."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ETE:Amhara@1992",
+      "names": {
+        "en": "Amhara (Region 3)",
+        "ja": "アムハラ（第3地域）"
+      },
+      "wikidata": "Q203009",
+      "spans": [
+        {
+          "from": "1992",
+          "precision": "year",
+          "to": null,
+          "atoms": [
+            "ETH-ADM1-75662566B52684709481520"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Regions_of_Ethiopia&oldid=1377657129",
+              "title": "Wikipedia: Regions of Ethiopia (rev 1377657129)",
+              "says": "The regional system was introduced in 1992 by the Transitional Government; there were 13 regions at first, and later in 1992 five of them were merged to form the SNNPR.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Drawn with the 2016 regional line; the transitional region of Proclamation 7/1992 is not separately mapped, and later shifts (the 2004 Oromia–Somali referendum, Afar–Somali kebeles) are not taken out."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ETE:Oromia@1992",
+      "names": {
+        "en": "Oromia (Region 4)",
+        "ja": "オロミア（第4地域）"
+      },
+      "wikidata": "Q202107",
+      "spans": [
+        {
+          "from": "1992",
+          "precision": "year",
+          "to": "1993",
+          "atoms": [
+            "ETH-ADM1-75662566B9273833721501",
+            "ETH-ADM1-75662566B22109266514860"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Regions_of_Ethiopia&oldid=1377657129",
+              "title": "Wikipedia: Regions of Ethiopia (rev 1377657129)",
+              "says": "The regional system was introduced in 1992 by the Transitional Government; there were 13 regions at first, and later in 1992 five of them were merged to form the SNNPR.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/Dire_Dawa",
+              "title": "Wikipedia: Dire Dawa",
+              "says": "Under the 1987 constitution Dire Dawa and present Sitti Zone formed the Dire Dawa autonomous region until 1993; then counted in Oromia, the city was placed under federal jurisdiction in 1993; chartered in 2004.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Drawn with the 2016 regional line; the transitional region of Proclamation 7/1992 is not separately mapped, and later shifts (the 2004 Oromia–Somali referendum, Afar–Somali kebeles) are not taken out. Dire Dawa is counted in Oromia until federal rule in 1993."
+          }
+        },
+        {
+          "from": "1993",
+          "precision": "year",
+          "to": null,
+          "atoms": [
+            "ETH-ADM1-75662566B9273833721501"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Regions_of_Ethiopia&oldid=1377657129",
+              "title": "Wikipedia: Regions of Ethiopia (rev 1377657129)",
+              "says": "The regional system was introduced in 1992 by the Transitional Government; there were 13 regions at first, and later in 1992 five of them were merged to form the SNNPR.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/Dire_Dawa",
+              "title": "Wikipedia: Dire Dawa",
+              "says": "Under the 1987 constitution Dire Dawa and present Sitti Zone formed the Dire Dawa autonomous region until 1993; then counted in Oromia, the city was placed under federal jurisdiction in 1993; chartered in 2004.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Drawn with the 2016 regional line; the transitional region of Proclamation 7/1992 is not separately mapped, and later shifts (the 2004 Oromia–Somali referendum, Afar–Somali kebeles) are not taken out."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ETE:Somali@1992",
+      "names": {
+        "en": "Somali (Region 5)",
+        "ja": "ソマリ（第5地域）"
+      },
+      "wikidata": "Q202800",
+      "spans": [
+        {
+          "from": "1992",
+          "precision": "year",
+          "to": null,
+          "atoms": [
+            "ETH-ADM1-75662566B32417772325798"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Regions_of_Ethiopia&oldid=1377657129",
+              "title": "Wikipedia: Regions of Ethiopia (rev 1377657129)",
+              "says": "The regional system was introduced in 1992 by the Transitional Government; there were 13 regions at first, and later in 1992 five of them were merged to form the SNNPR.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/Hararghe_Province",
+              "title": "Wikipedia: Hararghe Province",
+              "says": "Province of eastern Ethiopia with its capital at Harar, including Ethiopia's part of the Ogaden; Bale was split off in 1960; in 1995 it was divided among Oromia, Afar and Somali (a large part), leaving the tiny Harari Region.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Drawn with the 2016 regional line; the transitional region of Proclamation 7/1992 is not separately mapped, and later shifts (the 2004 Oromia–Somali referendum, Afar–Somali kebeles) are not taken out."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ETE:BenishangulGumuz@1992",
+      "names": {
+        "en": "Benishangul-Gumuz (Region 6)",
+        "ja": "ベニシャングル・グムズ（第6地域）"
+      },
+      "wikidata": "Q207635",
+      "spans": [
+        {
+          "from": "1992",
+          "precision": "year",
+          "to": null,
+          "atoms": [
+            "ETH-ADM1-75662566B16746670119676"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Regions_of_Ethiopia&oldid=1377657129",
+              "title": "Wikipedia: Regions of Ethiopia (rev 1377657129)",
+              "says": "The regional system was introduced in 1992 by the Transitional Government; there were 13 regions at first, and later in 1992 five of them were merged to form the SNNPR.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Drawn with the 2016 regional line; the transitional region of Proclamation 7/1992 is not separately mapped, and later shifts (the 2004 Oromia–Somali referendum, Afar–Somali kebeles) are not taken out."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ETE:SNNPR@1992",
+      "names": {
+        "en": "Southern Nations, Nationalities, and Peoples' Region",
+        "ja": "南部諸民族州"
+      },
+      "wikidata": "Q203193",
+      "spans": [
+        {
+          "from": "1992-07",
+          "precision": "month",
+          "to": null,
+          "atoms": [
+            "ETH-ADM1-75662566B72302855928957"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Southern_Nations,_Nationalities,_and_Peoples%27_Region&oldid=1384277346",
+              "title": "Wikipedia: Southern Nations, Nationalities, and Peoples' Region (rev 1384277346)",
+              "says": "The region was formed from the merger of five regions, Regions 7 to 11, following the regional council elections of 21 June 1992.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Regions_of_Ethiopia&oldid=1377657129",
+              "title": "Wikipedia: Regions of Ethiopia (rev 1377657129)",
+              "says": "The regional system was introduced in 1992 by the Transitional Government; there were 13 regions at first, and later in 1992 five of them were merged to form the SNNPR.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Drawn with the 2016 regional line; the transitional region of Proclamation 7/1992 is not separately mapped, and later shifts (the 2004 Oromia–Somali referendum, Afar–Somali kebeles) are not taken out. The merger month follows the 21 June 1992 elections; the day is not stated."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ETE:Gambela@1992",
+      "names": {
+        "en": "Gambela (Region 12)",
+        "ja": "ガンベラ（第12地域）"
+      },
+      "wikidata": "Q207638",
+      "spans": [
+        {
+          "from": "1992",
+          "precision": "year",
+          "to": null,
+          "atoms": [
+            "ETH-ADM1-75662566B92391245038365"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Gambela_Region",
+              "title": "Wikipedia: Gambela Region",
+              "says": "Previously known as Region 12; the region dates from 1992.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Regions_of_Ethiopia&oldid=1377657129",
+              "title": "Wikipedia: Regions of Ethiopia (rev 1377657129)",
+              "says": "The regional system was introduced in 1992 by the Transitional Government; there were 13 regions at first, and later in 1992 five of them were merged to form the SNNPR.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Drawn with the 2016 regional line; the transitional region of Proclamation 7/1992 is not separately mapped, and later shifts (the 2004 Oromia–Somali referendum, Afar–Somali kebeles) are not taken out."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ETE:Harari@1992",
+      "names": {
+        "en": "Harari (Region 13)",
+        "ja": "ハラリ（第13地域）"
+      },
+      "wikidata": "Q1033855",
+      "spans": [
+        {
+          "from": "1992",
+          "precision": "year",
+          "to": null,
+          "atoms": [
+            "ETH-ADM1-75662566B51121866066295"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Regions_of_Ethiopia&oldid=1377657129",
+              "title": "Wikipedia: Regions of Ethiopia (rev 1377657129)",
+              "says": "The regional system was introduced in 1992 by the Transitional Government; there were 13 regions at first, and later in 1992 five of them were merged to form the SNNPR.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/Hararghe_Province",
+              "title": "Wikipedia: Hararghe Province",
+              "says": "Province of eastern Ethiopia with its capital at Harar, including Ethiopia's part of the Ogaden; Bale was split off in 1960; in 1995 it was divided among Oromia, Afar and Somali (a large part), leaving the tiny Harari Region.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Drawn with the 2016 regional line; the transitional region of Proclamation 7/1992 is not separately mapped, and later shifts (the 2004 Oromia–Somali referendum, Afar–Somali kebeles) are not taken out."
+          }
         }
       ]
     }
@@ -105,50 +836,148 @@
   ],
   "unresolved": [
     {
-      "what": "Eritrea after Aseb was split off (1981 → 1993-05-24)",
+      "what": "Southern Red Sea ground between Aseb and Eritrea, 1981 → 1993-05-24",
       "atoms": [
-        "ERI-ADM1-12472421B21855399297122",
-        "ERI-ADM1-12472421B35314914583003",
-        "ERI-ADM1-12472421B57032757115732",
-        "ERI-ADM1-12472421B84439525883962",
-        "ERI-ADM1-12472421B94455277260743",
-        "ERI-ADM1-12472421B98039697407970"
+        "ERI-ADM1-12472421B84439525883962"
       ],
       "from": "1981",
       "to": "1993-05-24",
-      "why": "Aseb (1981, then the Aseb autonomous region of Proclamation 14/1987) took the south-east of Eritrea and, in 1987, Afar land of Wollo; its line runs inside the Southern Red Sea atom and outside Eritrea. Eritrea's autonomous region of 1987 and its de facto separation from 1991 cannot be drawn from these atoms.",
+      "why": "Aseb (region from 1981, autonomous region from 1987) took south-eastern Eritrea out of Denkalia. The sources opened name Aseb but give neither its area nor its line against the rest of Denkalia, so which of the two held most of this ground is not stated.",
       "checked": [
-        "Wikipedia Provinces of Ethiopia rev 1340409670",
-        "statoids uet.html (1981 Aseb; 1987 table lists Aseb without area)",
-        "statoids uer.html (ten awraja of 1993)"
+        "statoids uet.html",
+        "statoids uer.html",
+        "Wikipedia Provinces of Ethiopia rev 1340409670"
       ],
-      "needs": "a sub-zoba atom set with the Aseb line (Eritrean subzobas of Southern Red Sea, which are not the 1981 line)"
+      "reason": "unstated-in-every-source",
+      "searched": [
+        {
+          "source": "Statoids — States of Ethiopia",
+          "url": "https://www.statoids.com/uet.html",
+          "lacks": "dates the Aseb split (1981) and lists Aseb among the 1987 autonomous regions, with no area or extent for Aseb"
+        },
+        {
+          "source": "Statoids — Regions of Eritrea",
+          "url": "https://www.statoids.com/uer.html",
+          "lacks": "gives Denkalia as one awraja of 24,300 km² in 1993 and nothing on the 1981–1993 Aseb line inside it"
+        },
+        {
+          "source": "Wikipedia: Provinces of Ethiopia (rev 1340409670)",
+          "url": "https://en.wikipedia.org/w/index.php?title=Provinces_of_Ethiopia&oldid=1340409670",
+          "lacks": "names Aseb as split from Eritrea in 1981 and autonomous in 1987, with no map or description of its territory"
+        }
+      ],
+      "needs": "a map or legal description of the Aseb region of 1981 or of the Aseb autonomous region of Proclamation 14/1987"
     },
     {
-      "what": "Ethiopian provinces 1952 → 1995 (12–14 taklai ghizat 1942/1962–1974, kifle hager to 1987, 30 regions 1987–1991, 14 transitional regions 1992–1995)",
+      "what": "Afar, Amhara, Oromia, Benishangul-Gumuz and SNNPR ground under the provinces, 1952-09-15 → 1987-09-18",
       "atoms": [
-        "ETH-ADM1-75662566B16746670119676",
-        "ETH-ADM1-75662566B22109266514860",
         "ETH-ADM1-75662566B25357223982520",
-        "ETH-ADM1-75662566B32417772325798",
-        "ETH-ADM1-75662566B45163836206557",
-        "ETH-ADM1-75662566B51121866066295",
         "ETH-ADM1-75662566B52684709481520",
-        "ETH-ADM1-75662566B5378229891244",
-        "ETH-ADM1-75662566B72302855928957",
-        "ETH-ADM1-75662566B92391245038365",
-        "ETH-ADM1-75662566B9273833721501"
+        "ETH-ADM1-75662566B9273833721501",
+        "ETH-ADM1-75662566B16746670119676",
+        "ETH-ADM1-75662566B72302855928957"
       ],
       "from": "1952-09-15",
-      "to": "1995-08-21",
-      "why": "The imperial provinces were made of awrajas whose lines the 1992–1995 ethnic regions cut across (e.g. Wolkait from Begemder to Tigray, Raya and Afar areas of Wollo, Shewa and Arsi divided between Oromia and others); the 1987 regions likewise. No present-day atom set (ADM1 regions, ADM2 zones, ADM3 woredas of 2016) is shown by any source to follow those lines, and the transitional 14 regions are not documented against today's lines (Oromia–Somali referendum of 2004, SNNPR from regions 7–11).",
+      "to": "1987-09-18",
+      "why": "Each of these present regions was formed from two or more provinces (Oromia from Shewa, Arsi, Bale, Sidamo, Kaffa, Illubabor, Wollega and Hararghe; Amhara from Begemder, Gojjam, Wollo and Shewa; Benishangul from Wollega and Gojjam; SNNPR from Sidamo, Gamu Gofa, Kaffa and Shewa; Afar from Wollo, Tigray, Shewa and Hararghe). No source opened gives which province held the larger share of any of them, so naming one would put that province over land the others held.",
       "checked": [
         "Wikipedia Provinces of Ethiopia rev 1340409670",
         "statoids uet.html",
-        "existing ETH.json unresolved notes",
-        "geoBoundaries ETH ADM2/ADM3 (2016) — zones and woredas drawn after 1995"
+        "statoids yet.html (1964 awraja table)",
+        "Wikipedia Hararghe Province",
+        "Wikipedia Illubabor Province rev 1364809450",
+        "Wikipedia Tigray Province rev 1379766196"
       ],
-      "needs": "a georeferenced map of the awrajas (e.g. the 1984 census atlas) to test which woredas compose each awraja"
+      "reason": "unstated-in-every-source",
+      "searched": [
+        {
+          "source": "Wikipedia: Provinces of Ethiopia (rev 1340409670)",
+          "url": "https://en.wikipedia.org/w/index.php?title=Provinces_of_Ethiopia&oldid=1340409670",
+          "lacks": "lists the provinces with no areas and no statement of which present region each became"
+        },
+        {
+          "source": "Statoids — Zones of Ethiopia, 1964 awraja table",
+          "url": "https://www.statoids.com/yet.html",
+          "lacks": "lists the awrajas under their provinces with no areas, so the share of each present region held by each province cannot be read from it"
+        },
+        {
+          "source": "Statoids — States of Ethiopia",
+          "url": "https://www.statoids.com/uet.html",
+          "lacks": "gives the dates of the provinces and regions but no table relating the 1995 regions to the provinces"
+        },
+        {
+          "source": "Wikipedia: Illubabor Province (rev 1364809450)",
+          "url": "https://en.wikipedia.org/w/index.php?title=Illubabor_Province&oldid=1364809450",
+          "lacks": "says Illubabor was divided among Gambela, Oromia and SNNPR, without the shares"
+        }
+      ],
+      "needs": "a georeferenced map of the awrajas (e.g. the 1984 census atlas) or awraja areas matched to the present regions"
+    },
+    {
+      "what": "Afar, Amhara, Oromia, Benishangul-Gumuz, SNNPR, Somali and Harari ground under the 1987 regions, 1987-09-18 → 1992",
+      "atoms": [
+        "ETH-ADM1-75662566B25357223982520",
+        "ETH-ADM1-75662566B52684709481520",
+        "ETH-ADM1-75662566B9273833721501",
+        "ETH-ADM1-75662566B16746670119676",
+        "ETH-ADM1-75662566B72302855928957",
+        "ETH-ADM1-75662566B32417772325798",
+        "ETH-ADM1-75662566B51121866066295"
+      ],
+      "from": "1987-09-18",
+      "to": "1992",
+      "why": "Proclamation 14/1987 created thirty regions (e.g. Ogaden, East and West Hararghe, Asosa, Metekel, North and South Wollo, Aseb with Afar land of Wollo). The sources opened list their names but no areas or extents, so which region held most of each of these present regions is not stated; Harar's 1987 region is not named either.",
+      "checked": [
+        "Wikipedia Provinces of Ethiopia rev 1340409670",
+        "statoids uet.html",
+        "Wikipedia Dire Dawa"
+      ],
+      "reason": "unstated-in-every-source",
+      "searched": [
+        {
+          "source": "Wikipedia: Provinces of Ethiopia (rev 1340409670)",
+          "url": "https://en.wikipedia.org/w/index.php?title=Provinces_of_Ethiopia&oldid=1340409670",
+          "lacks": "lists the thirty regions of 1987 by name only, with no capitals, areas or extents"
+        },
+        {
+          "source": "Statoids — States of Ethiopia",
+          "url": "https://www.statoids.com/uet.html",
+          "lacks": "lists the 1987 autonomous regions, notes its 1987 table does not match the stated 25 administrative regions and that the scheme may never have been fully implemented; no extents or areas"
+        },
+        {
+          "source": "Wikipedia: Dire Dawa",
+          "url": "https://en.wikipedia.org/wiki/Dire_Dawa",
+          "lacks": "describes only the Dire Dawa autonomous region (with Sitti Zone), not the other 1987 regions"
+        }
+      ],
+      "needs": "Proclamation 14/1987 schedules or a map of the 1987 regions"
+    },
+    {
+      "what": "SNNPR ground as Regions 7–11, 1992 → 1992-07",
+      "atoms": [
+        "ETH-ADM1-75662566B72302855928957"
+      ],
+      "from": "1992",
+      "to": "1992-07",
+      "why": "Before the merger that followed the 21 June 1992 elections the ground was five transitional regions (7 to 11). The sources opened name the merger but give neither the names nor the extents of Regions 7–11, so which of them held most of the SNNPR atom is not stated.",
+      "checked": [
+        "Wikipedia Southern Nations, Nationalities, and Peoples' Region rev 1384277346",
+        "Wikipedia Regions of Ethiopia rev 1377657129"
+      ],
+      "reason": "unstated-in-every-source",
+      "searched": [
+        {
+          "source": "Wikipedia: SNNPR (rev 1384277346)",
+          "url": "https://en.wikipedia.org/w/index.php?title=Southern_Nations,_Nationalities,_and_Peoples%27_Region&oldid=1384277346",
+          "lacks": "names Regions 7 to 11 as merged after 21 June 1992 but not their extents or areas"
+        },
+        {
+          "source": "Wikipedia: Regions of Ethiopia (rev 1377657129)",
+          "url": "https://en.wikipedia.org/w/index.php?title=Regions_of_Ethiopia&oldid=1377657129",
+          "lacks": "says five of the 13 first regions merged later in 1992, without listing them"
+        }
+      ],
+      "needs": "Proclamation 7/1992 schedule of the woredas of Regions 7–11"
     }
   ]
 }

@@ -115,6 +115,39 @@
       "wikidata": "Q287789",
       "spans": [
         {
+          "from": "1977-07-12",
+          "precision": "day",
+          "to": "1978-08-18",
+          "atoms": [
+            "MLI-ADM2-8926073B21738268784100",
+            "MLI-ADM2-8926073B3838133103629",
+            "MLI-ADM2-8926073B95674786747910",
+            "MLI-ADM2-8926073B85176458631238",
+            "MLI-ADM2-8926073B69551700582235",
+            "MLI-ADM2-8926073B42356193702634",
+            "MLI-ADM2-8926073B7074311745372"
+          ],
+          "sources": [
+            {
+              "url": "https://fr.wikipedia.org/w/index.php?oldid=236843188",
+              "title": "Région de Koulikoro — Wikipédia",
+              "says": "Created by ordinance 77-044/CMLN of 12 Jul 1977 from the former Bamako region (existing since independence); Bamako city enclaved in it as the District.",
+              "accessed": "2026-10-06"
+            },
+            {
+              "url": "https://bamada.net/regions-et-cercles-du-mali-60-ans-de-decoupage",
+              "title": "Régions et cercles du Mali: 60 ans de découpage (Bamada.net)",
+              "says": "Independence with six regions; ordinance 77-44/CMLN of 12 Jul 1977: Gao split into Gao and Tombouctou, Koulikoro created, Bamako a district (46 cercles); 1991 Kidal (8 regions); 2016 Ménaka and Taoudénit (10 regions).",
+              "accessed": "2026-10-06"
+            }
+          ],
+          "dateNote": "Koulikoro region from ordinance 77-044/CMLN of 12 Jul 1977, around the new District.",
+          "line": {
+            "certainty": "approximate",
+            "note": "The District was created by ordinance 77-44 of 12 Jul 1977 but its limits were fixed only by ordinance 78-34 of 18 Aug 1978; the 1978 line is drawn from 1977"
+          }
+        },
+        {
           "from": "1978-08-18",
           "precision": "day",
           "to": null,
@@ -154,6 +187,33 @@
       },
       "wikidata": "Q55747201",
       "spans": [
+        {
+          "from": "1977-07-12",
+          "precision": "day",
+          "to": "1978-08-18",
+          "atoms": [
+            "MLI-ADM2-8926073B70420899930674"
+          ],
+          "sources": [
+            {
+              "url": "https://bamada.net/regions-et-cercles-du-mali-60-ans-de-decoupage",
+              "title": "Régions et cercles du Mali: 60 ans de découpage (Bamada.net)",
+              "says": "Independence with six regions; ordinance 77-44/CMLN of 12 Jul 1977: Gao split into Gao and Tombouctou, Koulikoro created, Bamako a district (46 cercles); 1991 Kidal (8 regions); 2016 Ménaka and Taoudénit (10 regions).",
+              "accessed": "2026-10-06"
+            },
+            {
+              "url": "https://fr.wikipedia.org/w/index.php?oldid=236843188",
+              "title": "Région de Koulikoro — Wikipédia",
+              "says": "Created by ordinance 77-044/CMLN of 12 Jul 1977 from the former Bamako region (existing since independence); Bamako city enclaved in it as the District.",
+              "accessed": "2026-10-06"
+            }
+          ],
+          "dateNote": "District of Bamako from ordinance 77-44 of 12 Jul 1977; limits fixed by ordinance 78-34 of 18 Aug 1978.",
+          "line": {
+            "certainty": "approximate",
+            "note": "The District was created by ordinance 77-44 of 12 Jul 1977 but its limits were fixed only by ordinance 78-34 of 18 Aug 1978; the 1978 line is drawn from 1977"
+          }
+        },
         {
           "from": "1978-08-18",
           "precision": "day",
@@ -359,6 +419,42 @@
             }
           ],
           "dateNote": "Five cercles Tombouctou, Diré, Goundam, Gourma-Rharous, Niafunké from 1977-07-12; Taoudénit took the far north from 2016-01-19 (unresolved after)."
+        },
+        {
+          "from": "2016-01-19",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "MLI-ADM2-8926073B18441291459751",
+            "MLI-ADM2-8926073B20620148277365",
+            "MLI-ADM2-8926073B81360088660364",
+            "MLI-ADM2-8926073B8185774675652"
+          ],
+          "sources": [
+            {
+              "url": "https://fr.wikipedia.org/w/index.php?oldid=238441597",
+              "title": "Région de Tombouctou — Wikipédia",
+              "says": "Created 1977: Goundam and Tombouctou cercles taken from Gao region, Gourma-Rharous subdivision made a cercle, Niafunké cercle taken from Mopti region; Taoudénit (2016) took the far north.",
+              "accessed": "2026-10-06"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1376950329",
+              "title": "Taoudénit Region — Wikipedia",
+              "says": "Created by law in 2012 from the northern part of Timbuktu Cercle; implemented 19 January 2016 with its first governor; area 292,000 km²; six cercles including Achouratt, Al-Ourche, Foum-Alba.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/uml.html",
+              "title": "Regions of Mali (Statoids)",
+              "says": "Region change list: 1959 six regions (Bamako, Gao, Kayes, Mopti, Ségou, Sikasso); Timbuktu split from Gao; Bamako district from Bamako region renamed Koulikoro; 1991 Kidal; 2016-01-19 Taoudénit and Ménaka; ten regions and one district.",
+              "accessed": "2026-10-06"
+            }
+          ],
+          "dateNote": "Without the far north taken by Taoudénit region (implemented 19 Jan 2016).",
+          "line": {
+            "certainty": "approximate",
+            "note": "Taoudénit (292,000 km²) took the north of the Tombouctou cercle atom (331,901 km²), so the whole atom, Timbuktu town included, is drawn as Taoudénit; Tombouctou region keeps Diré, Goundam, Gourma-Rharous and Niafunké"
+          }
         }
       ]
     },
@@ -406,6 +502,40 @@
             }
           ],
           "dateNote": "Gao after the Goundam and Tombouctou cercles left (1977): cercles Gao, Ansongo, Bourem, Kidal, Ménaka."
+        },
+        {
+          "from": "1991-08-08",
+          "precision": "day",
+          "to": "1992-04-11",
+          "atoms": [
+            "MLI-ADM2-8926073B56917716124995",
+            "MLI-ADM2-8926073B86504284097699",
+            "MLI-ADM2-8926073B84061132695750",
+            "MLI-ADM2-8926073B3742503303790",
+            "MLI-ADM2-8926073B20562192673680",
+            "MLI-ADM2-8926073B1219027063836",
+            "MLI-ADM2-8926073B10282848961107",
+            "MLI-ADM2-8926073B78830545080626"
+          ],
+          "sources": [
+            {
+              "url": "https://fr.wikipedia.org/w/index.php?oldid=236773876",
+              "title": "Région de Kidal — Wikipédia",
+              "says": "Ordinance 91-039 of 8 Aug 1991 erected the former Kidal cercle of Gao region into a region; implemented by decree 92-121/P-CTSP of 11 Apr 1992.",
+              "accessed": "2026-10-05"
+            },
+            {
+              "url": "https://fr.wikipedia.org/w/index.php?oldid=238345529",
+              "title": "Organisation territoriale du Mali — Wikipédia",
+              "says": "Laws 60-3 and 60-5 of 7 Jun 1960: six regions (Bamako, Kayes, Sikasso, Mopti, Ségou, Gao); ordinance of 12 Jul 1977 splits Gao into Gao and Tombouctou and makes Bamako a district; ordinance of 8 Aug 1991 creates Kidal.",
+              "accessed": "2026-10-06"
+            }
+          ],
+          "dateNote": "Ordinance 91-039 of 8 Aug 1991 erected Kidal cercle into a region, but the region was set up only by decree 92-121 of 11 Apr 1992, and most sources date it from 1992.",
+          "line": {
+            "certainty": "approximate",
+            "note": "Kidal is kept inside Gao until the decree of 11 Apr 1992 that put the region in place, although the ordinance creating it dates from 8 Aug 1991"
+          }
         },
         {
           "from": "1992-04-11",
@@ -539,6 +669,153 @@
             }
           ],
           "dateNote": "Former Ménaka cercle of Gao region (its four 2012 cercles Ménaka, Andéramboukane, Inékar, Tidermène were arrondissements of it)."
+        }
+      ]
+    },
+    {
+      "id": "MLI:Mopti@1960",
+      "names": {
+        "en": "Mopti Region",
+        "ja": "モプティ地方（1960–1977）",
+        "local": "Région de Mopti"
+      },
+      "spans": [
+        {
+          "from": "1960-06-20",
+          "precision": "day",
+          "to": "1977-07-12",
+          "atoms": [
+            "MLI-ADM2-8926073B93084007572424",
+            "MLI-ADM2-8926073B46110396602069",
+            "MLI-ADM2-8926073B86660589431001",
+            "MLI-ADM2-8926073B88686388091277",
+            "MLI-ADM2-8926073B21763479745041",
+            "MLI-ADM2-8926073B6997954969747",
+            "MLI-ADM2-8926073B19754802458169",
+            "MLI-ADM2-8926073B44950387084983",
+            "MLI-ADM2-8926073B8185774675652"
+          ],
+          "sources": [
+            {
+              "url": "https://fr.wikipedia.org/w/index.php?oldid=238028252",
+              "title": "Cercles du Mali — Wikipédia",
+              "says": "Law 60-5 of 7 Jun 1960: 24 cercles in 6 regions (listed); law of 11 Aug 1961 adds 12 cercles; 1977 ordinance: 7 regions, 46 cercles (listed by region); 1992: Kidal region of 4 cercles taken from Gao.",
+              "accessed": "2026-10-06"
+            },
+            {
+              "url": "https://fr.wikipedia.org/w/index.php?oldid=238345529",
+              "title": "Organisation territoriale du Mali — Wikipédia",
+              "says": "Laws 60-3 and 60-5 of 7 Jun 1960: six regions (Bamako, Kayes, Sikasso, Mopti, Ségou, Gao); ordinance of 12 Jul 1977 splits Gao into Gao and Tombouctou and makes Bamako a district; ordinance of 8 Aug 1991 creates Kidal.",
+              "accessed": "2026-10-06"
+            },
+            {
+              "url": "https://fr.wikipedia.org/w/index.php?oldid=238441597",
+              "title": "Région de Tombouctou — Wikipédia",
+              "says": "Created 1977: Goundam and Tombouctou cercles taken from Gao region, Gourma-Rharous subdivision made a cercle, Niafunké cercle taken from Mopti region; Taoudénit (2016) took the far north.",
+              "accessed": "2026-10-06"
+            }
+          ],
+          "dateNote": "Cercles Mopti, Bandiagara, Douentza, Niafunké, Ténenkou and Djenné (law 60-5); Niafunké passed to the new Tombouctou region in 1977.",
+          "line": {
+            "certainty": "approximate",
+            "note": "Diré cercle appears only in the 1977 list and no source names the 1960 cercle its land lay in; it is drawn in Gao because Goundam (Gao), whose arrondissements of Tonka and Douékiré border it, is the nearest 1960 chef-lieu"
+          }
+        }
+      ]
+    },
+    {
+      "id": "MLI:Gao@1960",
+      "names": {
+        "en": "Gao Region",
+        "ja": "ガオ地方（1960–1977）",
+        "local": "Région de Gao"
+      },
+      "spans": [
+        {
+          "from": "1960-06-20",
+          "precision": "day",
+          "to": "1977-07-12",
+          "atoms": [
+            "MLI-ADM2-8926073B20620148277365",
+            "MLI-ADM2-8926073B81360088660364",
+            "MLI-ADM2-8926073B54989133575544",
+            "MLI-ADM2-8926073B18441291459751",
+            "MLI-ADM2-8926073B56917716124995",
+            "MLI-ADM2-8926073B86504284097699",
+            "MLI-ADM2-8926073B84061132695750",
+            "MLI-ADM2-8926073B3742503303790",
+            "MLI-ADM2-8926073B20562192673680",
+            "MLI-ADM2-8926073B1219027063836",
+            "MLI-ADM2-8926073B10282848961107",
+            "MLI-ADM2-8926073B78830545080626"
+          ],
+          "sources": [
+            {
+              "url": "https://fr.wikipedia.org/w/index.php?oldid=238028252",
+              "title": "Cercles du Mali — Wikipédia",
+              "says": "Law 60-5 of 7 Jun 1960: 24 cercles in 6 regions (listed); law of 11 Aug 1961 adds 12 cercles; 1977 ordinance: 7 regions, 46 cercles (listed by region); 1992: Kidal region of 4 cercles taken from Gao.",
+              "accessed": "2026-10-06"
+            },
+            {
+              "url": "https://fr.wikipedia.org/w/index.php?oldid=238345529",
+              "title": "Organisation territoriale du Mali — Wikipédia",
+              "says": "Laws 60-3 and 60-5 of 7 Jun 1960: six regions (Bamako, Kayes, Sikasso, Mopti, Ségou, Gao); ordinance of 12 Jul 1977 splits Gao into Gao and Tombouctou and makes Bamako a district; ordinance of 8 Aug 1991 creates Kidal.",
+              "accessed": "2026-10-06"
+            },
+            {
+              "url": "https://fr.wikipedia.org/w/index.php?oldid=236773642",
+              "title": "Région de Gao — Wikipédia",
+              "says": "Region of 7 Jun 1960; Goundam and Tombouctou cercles taken out in 1977 for Tombouctou region; the former Ménaka cercle of Gao became Ménaka region.",
+              "accessed": "2026-10-06"
+            },
+            {
+              "url": "https://fr.wikipedia.org/w/index.php?oldid=238441597",
+              "title": "Région de Tombouctou — Wikipédia",
+              "says": "Created 1977: Goundam and Tombouctou cercles taken from Gao region, Gourma-Rharous subdivision made a cercle, Niafunké cercle taken from Mopti region; Taoudénit (2016) took the far north.",
+              "accessed": "2026-10-06"
+            }
+          ],
+          "dateNote": "Gao region of law 60-5 including the Goundam and Tombouctou cercles (taken out for Tombouctou region in 1977) and Kidal and Ménaka.",
+          "line": {
+            "certainty": "approximate",
+            "note": "Diré cercle appears only in the 1977 list and no source names the 1960 cercle its land lay in; it is drawn in Gao because Goundam (Gao), whose arrondissements of Tonka and Douékiré border it, is the nearest 1960 chef-lieu"
+          }
+        }
+      ]
+    },
+    {
+      "id": "MLI:TaoudenitTombouctouCercle@2016",
+      "names": {
+        "en": "Taoudénit Region and the Tombouctou cercle",
+        "ja": "タウデニ州とトンブクトゥ圏"
+      },
+      "spans": [
+        {
+          "from": "2016-01-19",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "MLI-ADM2-8926073B54989133575544"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1376950329",
+              "title": "Taoudénit Region — Wikipedia",
+              "says": "Created by law in 2012 from the northern part of Timbuktu Cercle; implemented 19 January 2016 with its first governor; area 292,000 km²; six cercles including Achouratt, Al-Ourche, Foum-Alba.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/uml.html",
+              "title": "Regions of Mali (Statoids)",
+              "says": "Region change list: 1959 six regions (Bamako, Gao, Kayes, Mopti, Ségou, Sikasso); Timbuktu split from Gao; Bamako district from Bamako region renamed Koulikoro; 1991 Kidal; 2016-01-19 Taoudénit and Ménaka; ten regions and one district.",
+              "accessed": "2026-10-06"
+            }
+          ],
+          "dateNote": "Law of 2012; first governor 19 Jan 2016.",
+          "line": {
+            "certainty": "approximate",
+            "note": "Taoudénit Region (from 2016) and the Tombouctou cercle of Tombouctou Region, which holds Timbuktu, are drawn together as one area, because the boundary set used here has a single polygon for them and none of the open sets carries the line between them."
+          }
         }
       ]
     }
@@ -798,189 +1075,16 @@
   "atomsOutside": [],
   "unresolved": [
     {
-      "what": "Mopti and Gao regions 1960-06-20 → 1977-07-12 (Diré)",
-      "unit": "MLI:Mopti@1960",
-      "atoms": [
-        "MLI-ADM2-8926073B93084007572424",
-        "MLI-ADM2-8926073B46110396602069",
-        "MLI-ADM2-8926073B86660589431001",
-        "MLI-ADM2-8926073B88686388091277",
-        "MLI-ADM2-8926073B21763479745041",
-        "MLI-ADM2-8926073B6997954969747",
-        "MLI-ADM2-8926073B19754802458169",
-        "MLI-ADM2-8926073B44950387084983",
-        "MLI-ADM2-8926073B8185774675652",
-        "MLI-ADM2-8926073B18441291459751"
-      ],
-      "from": "1960-06-20",
-      "to": "1977-07-12",
-      "why": "Mopti (Mopti, Bandiagara, Douentza, Niafunké, Ténenkou; Djenné from 1960-01-01) and Gao (Gao, Goundam, Tombouctou) are unions of 2017 cercles except for Diré: the cercle of Diré appears only in the 1977 list, and no source found says whether its land came from Niafunké (then Mopti) or from Tombouctou/Goundam (then Gao). Goundam's 1961 arrondissements (Route de Léré, Bintagoungou, Douékiré, Farach, Gargando, Raz-El-Ma, Tilemsi, Tonka) do not include Diré. (Gao 1960, unit MLI:Gao@1960, also withheld.)",
-      "checked": [
-        "fr.wikipedia Cercles du Mali oldid 238028252 (1960 and 1977 lists)",
-        "fr.wikipedia Région de Tombouctou oldid 238441597",
-        "fr.wikipedia Cercle de Goundam oldid 238127207",
-        "fr.wikipedia Cercle de Diré oldid 238127309",
-        "statoids.com/yml.html change history",
-        "Wikidata Q1228316 (no inception)",
-        "Müller-Crepon DVN/9JI06R col_units_full (French Sudan only to 1938)",
-        "Journal officiel du Mali 1960 n°40 (scanned image, no text layer)"
-      ],
-      "needs": "the 1977 ordinance creating Diré cercle, or the 1961 law annex listing the arrondissements of the Niafunké, Tombouctou and Goundam cercles"
-    },
-    {
-      "what": "Gao region 1960-06-20 → 1977-07-12 (withheld with Mopti: Diré)",
-      "unit": "MLI:Gao@1960",
-      "atoms": [
-        "MLI-ADM2-8926073B20620148277365",
-        "MLI-ADM2-8926073B81360088660364",
-        "MLI-ADM2-8926073B54989133575544",
-        "MLI-ADM2-8926073B56917716124995",
-        "MLI-ADM2-8926073B86504284097699",
-        "MLI-ADM2-8926073B84061132695750",
-        "MLI-ADM2-8926073B3742503303790",
-        "MLI-ADM2-8926073B20562192673680",
-        "MLI-ADM2-8926073B1219027063836",
-        "MLI-ADM2-8926073B10282848961107",
-        "MLI-ADM2-8926073B78830545080626"
-      ],
-      "from": "1960-06-20",
-      "to": "1977-07-12",
-      "why": "Mopti (Mopti, Bandiagara, Douentza, Niafunké, Ténenkou; Djenné from 1960-01-01) and Gao (Gao, Goundam, Tombouctou) are unions of 2017 cercles except for Diré: the cercle of Diré appears only in the 1977 list, and no source found says whether its land came from Niafunké (then Mopti) or from Tombouctou/Goundam (then Gao). Goundam's 1961 arrondissements (Route de Léré, Bintagoungou, Douékiré, Farach, Gargando, Raz-El-Ma, Tilemsi, Tonka) do not include Diré. (Gao 1960, unit MLI:Gao@1960, also withheld.)",
-      "checked": [
-        "fr.wikipedia Cercles du Mali oldid 238028252 (1960 and 1977 lists)",
-        "fr.wikipedia Région de Tombouctou oldid 238441597",
-        "fr.wikipedia Cercle de Goundam oldid 238127207",
-        "fr.wikipedia Cercle de Diré oldid 238127309",
-        "statoids.com/yml.html change history",
-        "Wikidata Q1228316 (no inception)",
-        "Müller-Crepon DVN/9JI06R col_units_full (French Sudan only to 1938)",
-        "Journal officiel du Mali 1960 n°40 (scanned image, no text layer)"
-      ],
-      "needs": "the 1977 ordinance creating Diré cercle, or the 1961 law annex listing the arrondissements of the Niafunké, Tombouctou and Goundam cercles"
-    },
-    {
-      "what": "Koulikoro region / District of Bamako line 1977-07-12 → 1978-08-18",
-      "unit": "MLI:Koulikoro@1977",
-      "atoms": [
-        "MLI-ADM2-8926073B21738268784100",
-        "MLI-ADM2-8926073B3838133103629",
-        "MLI-ADM2-8926073B95674786747910",
-        "MLI-ADM2-8926073B85176458631238",
-        "MLI-ADM2-8926073B69551700582235",
-        "MLI-ADM2-8926073B42356193702634",
-        "MLI-ADM2-8926073B7074311745372"
-      ],
-      "from": "1977-07-12",
-      "to": "1978-08-18",
-      "why": "The District was created by ordinance 77-44 but its limits were fixed by ordinance 78-34 of 18 Aug 1978; whether the 1977-78 line equals the NE line is not established. (District of Bamako, unit MLI:Bamako@1977, also withheld.)",
-      "checked": [
-        "Journal officiel du Mali 2023 n°10 (law 2023-005 art. 103)",
-        "fr.wikipedia Région de Koulikoro oldid 236843188",
-        "bamada.net 60 ans de découpage"
-      ],
-      "needs": "text of ordinance 77-44 annex on the District limits"
-    },
-    {
-      "what": "District of Bamako 1977-07-12 → 1978-08-18 (withheld with Koulikoro)",
-      "unit": "MLI:Bamako@1977",
-      "atoms": [
-        "MLI-ADM2-8926073B70420899930674"
-      ],
-      "from": "1977-07-12",
-      "to": "1978-08-18",
-      "why": "The District was created by ordinance 77-44 but its limits were fixed by ordinance 78-34 of 18 Aug 1978; whether the 1977-78 line equals the NE line is not established. (District of Bamako, unit MLI:Bamako@1977, also withheld.)",
-      "checked": [
-        "Journal officiel du Mali 2023 n°10 (law 2023-005 art. 103)",
-        "fr.wikipedia Région de Koulikoro oldid 236843188",
-        "bamada.net 60 ans de découpage"
-      ],
-      "needs": "text of ordinance 77-44 annex on the District limits"
-    },
-    {
-      "what": "Gao / Kidal 1991-08-08 → 1992-04-11: which layout was in force",
-      "unit": "MLI:Kidal@1991",
-      "atoms": [
-        "MLI-ADM2-8926073B20562192673680",
-        "MLI-ADM2-8926073B1219027063836",
-        "MLI-ADM2-8926073B10282848961107",
-        "MLI-ADM2-8926073B78830545080626"
-      ],
-      "from": "1991-08-08",
-      "to": "1992-04-11",
-      "why": "Kidal region was created by ordinance 91-039 of 8 Aug 1991 but implemented by decree 92-121 of 11 Apr 1992; sources date the eighth region «since 1992». Both layouts are unions of these atoms; the date is not settled. (Gao, unit MLI:Gao@1977, also withheld.)",
-      "checked": [
-        "fr.wikipedia Région de Kidal oldid 236773876",
-        "fr.wikipedia Organisation territoriale du Mali oldid 238345529",
-        "statoids.com/uml.html (gives 1991)"
-      ],
-      "needs": "Journal officiel 1991/1992 text stating the date of effect"
-    },
-    {
-      "what": "Gao region 1991-08-08 → 1992-04-11 (withheld with Kidal)",
-      "unit": "MLI:Gao@1977",
-      "atoms": [
-        "MLI-ADM2-8926073B56917716124995",
-        "MLI-ADM2-8926073B86504284097699",
-        "MLI-ADM2-8926073B84061132695750",
-        "MLI-ADM2-8926073B3742503303790"
-      ],
-      "from": "1991-08-08",
-      "to": "1992-04-11",
-      "why": "Kidal region was created by ordinance 91-039 of 8 Aug 1991 but implemented by decree 92-121 of 11 Apr 1992; sources date the eighth region «since 1992». Both layouts are unions of these atoms; the date is not settled. (Gao, unit MLI:Gao@1977, also withheld.)",
-      "checked": [
-        "fr.wikipedia Région de Kidal oldid 236773876",
-        "fr.wikipedia Organisation territoriale du Mali oldid 238345529",
-        "statoids.com/uml.html (gives 1991)"
-      ],
-      "needs": "Journal officiel 1991/1992 text stating the date of effect"
-    },
-    {
-      "what": "Tombouctou and Taoudénit regions 2016-01-19 → 2019-12-31",
-      "unit": "MLI:Tombouctou@1977",
-      "atoms": [
-        "MLI-ADM2-8926073B18441291459751",
-        "MLI-ADM2-8926073B20620148277365",
-        "MLI-ADM2-8926073B81360088660364",
-        "MLI-ADM2-8926073B8185774675652",
-        "MLI-ADM2-8926073B54989133575544"
-      ],
-      "from": "2016-01-19",
-      "to": null,
-      "why": "Taoudénit was carved from the northern parts of Tombouctou region (its four 2012 cercles Foum-Elba, Achouratt, Al-Ourche, Boujbeha formed from arrondissements of the Tombouctou and Goundam cercles); its line runs inside the 2017 cercle atoms, which predate it. (Taoudénit, unit MLI:Taoudenit@2016, also withheld.)",
-      "checked": [
-        "en.wikipedia Taoudénit Region oldid 1376950329",
-        "fr.wikipedia Région de Tombouctou oldid 238441597",
-        "statoids.com/uml.html",
-        "fr.wikipedia Organisation territoriale du Mali oldid 238345529 (2011 bill: cercles and arrondissements of Taoudénit)",
-        "geoBoundaries MLI ADM2 2017 / ADM3 2017 (pre-2016 cercles and communes)"
-      ],
-      "needs": "arrondissement atoms with the 2012 lineage (law 2012-018 annex, l'Essor 2012-03-09)"
-    },
-    {
-      "what": "Taoudénit region 2016-01-19 → 2019-12-31 (inside the Tombouctou atoms withheld above)",
-      "unit": "MLI:Taoudenit@2016",
-      "atoms": [],
-      "from": "2016-01-19",
-      "to": null,
-      "why": "Taoudénit was carved from the northern parts of Tombouctou region (its four 2012 cercles Foum-Elba, Achouratt, Al-Ourche, Boujbeha formed from arrondissements of the Tombouctou and Goundam cercles); its line runs inside the 2017 cercle atoms, which predate it. (Taoudénit, unit MLI:Taoudenit@2016, also withheld.)",
-      "checked": [
-        "en.wikipedia Taoudénit Region oldid 1376950329",
-        "fr.wikipedia Région de Tombouctou oldid 238441597",
-        "statoids.com/uml.html",
-        "fr.wikipedia Organisation territoriale du Mali oldid 238345529 (2011 bill: cercles and arrondissements of Taoudénit)",
-        "geoBoundaries MLI ADM2 2017 / ADM3 2017 (pre-2016 cercles and communes)"
-      ],
-      "needs": "arrondissement atoms with the 2012 lineage (law 2012-018 annex, l'Essor 2012-03-09)"
-    },
-    {
       "what": "Agacher strip (Mali–Burkina Faso frontier) before 1986-12-22",
       "from": "1960-06-20",
       "to": "1986-12-22",
-      "why": "The frontier between Mopti/Gao/Tombouctou and Burkina Faso in the Agacher strip was disputed until the ICJ judgment; the NE outline is the post-judgment line. This is a polity-level outline question; the region atoms are not withheld for it.",
+      "why": "The frontier in the Agacher strip was disputed until the ICJ judgment of 1986-12-22; it is a line of the country outline, not of the regions, and no region atom is held back for it.",
       "checked": [
-        "general knowledge of ICJ Frontier Dispute (Burkina Faso/Mali) judgment 1986-12-22 — not separately sourced here"
+        "ICJ Frontier Dispute (Burkina Faso/Mali), judgment of 22 December 1986"
       ],
-      "needs": "polity outline for the disputed strip (country layer)"
+      "needs": "polity outline for the disputed strip (country layer)",
+      "reason": "drawn-elsewhere",
+      "drawnBy": "the polity outline (country border layer, CShapes 2.0 in data/cshapes.js), which carries the Mali–Burkina Faso frontier before and after the ICJ judgment of 1986-12-22"
     }
   ]
 }

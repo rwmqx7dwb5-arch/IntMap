@@ -300,13 +300,153 @@
           "dateNote": "Date = publication of Proclamation 416/2004 in the Federal Negarit Gazeta; a separate entry-into-force day was not found."
         }
       ]
+    },
+    {
+      "id": "ETH:Oromia@1995",
+      "names": {
+        "en": "Oromia Region",
+        "ja": "オロミア州",
+        "local": "Oromiyaa"
+      },
+      "wikidata": "Q202107",
+      "spans": [
+        {
+          "from": "1995-08-21",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "ETH-3131"
+          ],
+          "sources": [
+            {
+              "url": "https://www.constituteproject.org/constitution/Ethiopia_1994?lang=en",
+              "title": "Constitution of the FDRE (1995), Art. 47 — Constitute Project",
+              "says": "Article 47 lists the member states: Tigray, Afar, Amhara, Oromia, Somali, Benshangul/Gumuz, SNNP, Gambela, Harari; Art. 49 makes Addis Ababa the capital city.",
+              "accessed": "2026-10-05"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=1995_Constitution_of_Ethiopia&oldid=1378455832",
+              "title": "Wikipedia: 1995 Constitution of Ethiopia (rev 1378455832)",
+              "says": "The constitution came into force on 21 August 1995 (adopted 8 December 1994).",
+              "accessed": "2026-10-05"
+            },
+            {
+              "url": "https://nebe.org.et/sites/default/files/2020-04/Oromia-and-Somali-Referendum-english.pdf",
+              "title": "NEBE — Referendum of the Somali and Oromia States (2004)",
+              "says": "Federal referendum (October 2004) deciding to which of the two states each of about 420 disputed border kebeles belongs.",
+              "accessed": "2026-10-05"
+            },
+            {
+              "url": "https://www.ssrc.org/wp-content/uploads/2023/06/APN_Briefing-Note_No.-36_053123-1-1.pdf",
+              "title": "SSRC APN Briefing Note 36 — Peaceful relations between Oromia and Somali",
+              "says": "Referendum assigned most disputed kebeles to Oromia; demarcation delayed to 2012/13 and not implemented in many kebeles; clashes continued.",
+              "accessed": "2026-10-05"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The atom carries the Oromia–Somali line of an unknown vintage; the 2004 referendum moved about 420 kebeles and was demarcated only in part, so the line before and after 2004 is approximate."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ETH:Somali@1995",
+      "names": {
+        "en": "Somali Region",
+        "ja": "ソマリ州",
+        "local": "Soomaali"
+      },
+      "wikidata": "Q202800",
+      "spans": [
+        {
+          "from": "1995-08-21",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "ETH-3134"
+          ],
+          "sources": [
+            {
+              "url": "https://www.constituteproject.org/constitution/Ethiopia_1994?lang=en",
+              "title": "Constitution of the FDRE (1995), Art. 47 — Constitute Project",
+              "says": "Article 47 lists the member states: Tigray, Afar, Amhara, Oromia, Somali, Benshangul/Gumuz, SNNP, Gambela, Harari; Art. 49 makes Addis Ababa the capital city.",
+              "accessed": "2026-10-05"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=1995_Constitution_of_Ethiopia&oldid=1378455832",
+              "title": "Wikipedia: 1995 Constitution of Ethiopia (rev 1378455832)",
+              "says": "The constitution came into force on 21 August 1995 (adopted 8 December 1994).",
+              "accessed": "2026-10-05"
+            },
+            {
+              "url": "https://nebe.org.et/sites/default/files/2020-04/Oromia-and-Somali-Referendum-english.pdf",
+              "title": "NEBE — Referendum of the Somali and Oromia States (2004)",
+              "says": "Federal referendum (October 2004) deciding to which of the two states each of about 420 disputed border kebeles belongs.",
+              "accessed": "2026-10-05"
+            },
+            {
+              "url": "https://www.ssrc.org/wp-content/uploads/2023/06/APN_Briefing-Note_No.-36_053123-1-1.pdf",
+              "title": "SSRC APN Briefing Note 36 — Peaceful relations between Oromia and Somali",
+              "says": "Referendum assigned most disputed kebeles to Oromia; demarcation delayed to 2012/13 and not implemented in many kebeles; clashes continued.",
+              "accessed": "2026-10-05"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The atom carries the Oromia–Somali line of an unknown vintage; the 2004 referendum moved about 420 kebeles and was demarcated only in part, so the line before and after 2004 is approximate. The Afar–Somali special kebeles are also left as the atom draws them."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ETH:DireDawa@1993",
+      "names": {
+        "en": "Dire Dawa (federally administered)",
+        "ja": "ディレ・ダワ（連邦直轄）"
+      },
+      "spans": [
+        {
+          "from": "1995-08-21",
+          "precision": "day",
+          "to": "2004-07-30",
+          "atoms": [
+            "ETH-3135"
+          ],
+          "sources": [
+            {
+              "url": "https://www.ecolex.org/details/legislation/diredawa-administration-charter-proclamation-no-4162004-lex-faoc135249/",
+              "title": "ECOLEX: Diredawa Administration Charter Proclamation No. 416/2004",
+              "says": "Published in Federal Negarit Gazeta No. 18, 10th year, 30 July 2004; Dire Dawa had been directed by the Federal Government since 1993.",
+              "accessed": "2026-10-05"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/Dire_Dawa",
+              "title": "Wikipedia: Dire Dawa",
+              "says": "Part of the Dire Dawa autonomous region until 1993; then claimed by Somali and Oromia, the federal government placed the city under its own jurisdiction in 1993; chartered city from 2004 (Proclamation 416/2004).",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/uet.html",
+              "title": "Statoids — States of Ethiopia (Gwillim Law)",
+              "says": "1994-12 constitution: nine regions and the federal capital; ~1998 Dire Dawa became an administration; ISO added the Dire Dawa administration in 2002.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Drawn with the 2004 charter outline; the limits of the area the federal government directed from 1993 to 2004 are not stated in the sources opened."
+          },
+          "dateNote": "Federally directed since 1993 (ETH-eritrea-1952.json draws 1993–1995); chartered as the Dire Dawa City Administration on 2004-07-30."
+        }
+      ]
     }
   ],
   "events": [
     {
       "date": "1995-08-21",
       "precision": "day",
-      "what": "FDRE constitution in force: nine member states and the capital Addis Ababa.",
+      "what": "FDRE constitution in force: nine member states and the capital Addis Ababa. The constitution counts 10 units (nine states and the capital); Dire Dawa, directed by the federal government since 1993, is drawn beside them as an eleventh.",
       "sources": [
         {
           "url": "https://www.constituteproject.org/constitution/Ethiopia_1994?lang=en",
@@ -357,24 +497,6 @@
   ],
   "counts": [
     {
-      "date": "1995-08-21",
-      "n": 10,
-      "sources": [
-        {
-          "url": "https://www.constituteproject.org/constitution/Ethiopia_1994?lang=en",
-          "title": "Constitution of the FDRE (1995), Art. 47 — Constitute Project",
-          "says": "Article 47 lists the member states: Tigray, Afar, Amhara, Oromia, Somali, Benshangul/Gumuz, SNNP, Gambela, Harari; Art. 49 makes Addis Ababa the capital city.",
-          "accessed": "2026-10-05"
-        },
-        {
-          "url": "https://en.wikipedia.org/w/index.php?title=1995_Constitution_of_Ethiopia&oldid=1378455832",
-          "title": "Wikipedia: 1995 Constitution of Ethiopia (rev 1378455832)",
-          "says": "The constitution came into force on 21 August 1995 (adopted 8 December 1994).",
-          "accessed": "2026-10-05"
-        }
-      ]
-    },
-    {
       "date": "2005-01-01",
       "n": 11,
       "sources": [
@@ -396,65 +518,15 @@
   "atomsOutside": [],
   "unresolved": [
     {
-      "what": "Oromia Region, whole scope",
-      "unit": "ETH:Oromia@1995",
-      "atoms": [
-        "ETH-3131"
-      ],
-      "from": "1995-08-21",
-      "to": null,
-      "why": "The Oromia–Somali line changed by the 2004 kebele referendum and was demarcated only partly (2012/13, many kebeles never); the date of the line NE draws is unknown, so neither the pre- nor post-referendum outline can be asserted from the NE atom.",
-      "checked": [
-        "NEBE referendum report (2004)",
-        "SSRC APN briefing note 36 (2023)",
-        "Wikipedia Regions of Ethiopia rev 1377657129",
-        "statoids uet.html"
-      ],
-      "needs": "kebele- or woreda-level atoms with dated referendum assignments (e.g. CSA 2007 enumeration areas / OCHA woreda boundaries of known vintage; licence to check)"
-    },
-    {
-      "what": "Somali Region, whole scope",
-      "unit": "ETH:Somali@1995",
-      "atoms": [
-        "ETH-3134"
-      ],
-      "from": "1995-08-21",
-      "to": null,
-      "why": "Same Oromia–Somali referendum line as Oromia; also the Afar–Somali special-kebele dispute. The outline NE draws cannot be dated.",
-      "checked": [
-        "NEBE referendum report (2004)",
-        "SSRC APN briefing note 36 (2023)",
-        "Addis Standard on the 2014 Afar–Somali agreement"
-      ],
-      "needs": "kebele-level atoms with dated assignments"
-    },
-    {
-      "what": "Dire Dawa before its 2004 charter",
-      "atoms": [
-        "ETH-3135"
-      ],
-      "from": "1995-08-21",
-      "to": "2004-07-30",
-      "why": "Dire Dawa was directed by the federal government from 1993 pending the Oromia/Somali claims, but no source fixes its territory before the 2004 charter, so the NE outline cannot be asserted for 1995–2004. (Not counted as a constitutional unit in 1995.)",
-      "checked": [
-        "ECOLEX abstract of Proclamation 416/2004",
-        "Wikipedia Dire Dawa City Administration rev 1285676843",
-        "statoids uet.html (~1998 \"became an administration\")"
-      ],
-      "needs": "a dated legal description of the Dire Dawa administrative area 1993–2004"
-    },
-    {
-      "what": "Transitional regions 1992-01 → 1995-08-21 (14 regions of Proclamation 7/1992; regions 7–11 merged into SNNPR in 1992) and the 1987 and pre-1987 provinces",
+      "what": "Transitional regions 1992 → 1995-08-21 and the earlier provinces and 1987 regions",
       "from": "1992",
       "to": "1995-08-21",
-      "why": "Before scope. The 1987 regions and older provinces (awraja-based) do not follow present state lines; transitional-region lines 1992–95 are not documented against NE atoms. Eritrea as a province (1952–1981) is drawn by ETH-eritrea-1952.json.",
+      "why": "Before this record's scope. The years 1952-09-15 → 1995-08-20 are drawn by ETH-eritrea-1952.json: the transitional regions from 1992, the provinces and 1987 regions where one held most of an atom; its own unresolved entries carry the rest with their searched sources.",
       "checked": [
-        "statoids uet.html",
-        "Wikipedia Regions of Ethiopia rev 1377657129",
-        "geoBoundaries ETH ADM1/ADM2/ADM3 (2016): regions, zones and woredas drawn after 1995; no source maps woredas onto the 1987 regions or the imperial awrajas",
-        "statoids uet.html (1981 Addis Ababa and Aseb; 1987-09 thirty regions)"
+        "ETH-eritrea-1952.json"
       ],
-      "needs": "awraja/woreda atoms of the 1984/1994 census (CSA)"
+      "reason": "drawn-elsewhere",
+      "drawnBy": "scripts/histrecon/dossiers/ETH-eritrea-1952.json"
     }
   ]
 }

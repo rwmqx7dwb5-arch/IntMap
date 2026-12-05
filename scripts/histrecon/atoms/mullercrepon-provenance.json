@@ -1,0 +1,16 @@
+{
+  "sourceSha256": "770fa2a9035451af0fa3f35a6b36aea9fa5f05774e473812097e153601111493",
+  "perimeterAudit": {
+    "date": "2026-12-04",
+    "comparisonFile": "data/cshapes.js",
+    "comparisonGitBlob": "941d69c5670a05095af4b8c681628e562ecf052f",
+    "decimalPlaces": 5,
+    "method": "Round the source coordinates to the comparison precision, union each snapshot, and compare its undirected perimeter edges with the CShapes African rings across all dates. A zero count records the result of this comparison.",
+    "matchingEdges": {
+      "KEN 1910": 0,
+      "KEN 1962": 0,
+      "NGA 1911": 0,
+      "ZMB 1948 (copy 2)": 0
+    }
+  }
+}

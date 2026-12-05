@@ -2677,32 +2677,33 @@ const tveDecode = (s) => page.evaluate(async (s) => {
     const x = c.getContext('2d'); x.drawImage(src, 0, 0); return { w: c.width, h: c.height, d: x.getImageData(0, 0, c.width, c.height).data };
   };
   const luma = (im, x, y) => { const i = (y * im.w + x) * 4; return 0.2126 * im.d[i] + 0.7152 * im.d[i + 1] + 0.0722 * im.d[i + 2]; };
-  const inspect = (im) => {
-    const lines = s.band.lines.map((l) => {
+  const inspect = (im, band) => {
+    const lines = band.lines.map((l) => {
       let bright = 0, n = 0;
       for (let y = l.y; y < l.y + l.h; y++) for (let x = l.x; x < l.x + l.w; x += 1) { n++; if (luma(im, x, y) > 150) bright++; }
       return bright / n;
     });
     /* the band's bottom margin (below the last line): the band's ground — dark, and no stroke in it */
     let sum = 0, bright = 0, n = 0;
-    for (let y = im.h - Math.round(s.band.h * 0.08); y < im.h - 2; y++) for (let x = 0; x < im.w; x += 3) { const v = luma(im, x, y); sum += v; if (v > 150) bright++; n++; }
+    for (let y = im.h - Math.round(band.h * 0.08); y < im.h - 2; y++) for (let x = 0; x < im.w; x += 3) { const v = luma(im, x, y); sum += v; if (v > 150) bright++; n++; }
     return { lines, groundMean: sum / n, groundBright: bright / n };
   };
   if (s.kind === 'image') {
     const img = new Image(); img.src = URL.createObjectURL(blob); await img.decode();
-    const im = read(img); return Object.assign(out, { w: im.w, h: im.h }, inspect(im));
+    const im = read(img); return Object.assign(out, { w: im.w, h: im.h }, inspect(im, s.band));
   }
   const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.src = URL.createObjectURL(blob);
   await new Promise((r, j) => { v.onloadedmetadata = r; v.onerror = () => j(new Error('the file does not decode: ' + (v.error && v.error.message))); });
   out.w = v.videoWidth; out.h = v.videoHeight; out.duration = v.duration;
   await new Promise((r) => { v.onseeked = r; v.currentTime = 0; });
-  Object.assign(out, inspect(read(v)));
+  Object.assign(out, inspect(read(v), s.firstBand));
   const shown = []; const cb = (_, md) => { shown.push(md.mediaTime); v.requestVideoFrameCallback(cb); }; v.requestVideoFrameCallback(cb);
   await v.play(); await new Promise((r) => { v.onended = r; setTimeout(r, 30_000); });
   out.decoded = v.getVideoPlaybackQuality().totalVideoFrames; out.shown = shown.length;
   return out;
 }, s);
 const tveBandIsText = (d) => {
+  expect(d.lines.length, 'the decoded frame must carry credits').toBeGreaterThan(0);
   for (const f of d.lines) { expect(f, 'a credit line of the band holds no text').toBeGreaterThan(0.02); expect(f, 'a credit line is a solid block, not text').toBeLessThan(0.7); }
   expect(d.groundMean, 'the band\'s ground is not the dark band').toBeLessThan(70);
   expect(d.groundBright, 'the band\'s margin has strokes in it').toBeLessThan(0.01);
