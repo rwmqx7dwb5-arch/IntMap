@@ -122,7 +122,7 @@
  {
   "file": "scripts/histrecon/dossiers/BRI-provinces-1886.json",
   "field": "unresolved",
-  "count": 40,
+  "count": 24,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
   "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
@@ -130,7 +130,7 @@
  {
   "file": "scripts/histrecon/dossiers/BRI-provinces-1937.json",
   "field": "unresolved",
-  "count": 38,
+  "count": 23,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
   "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
@@ -258,7 +258,7 @@
  {
   "file": "scripts/histrecon/dossiers/IND-dominion-1947.json",
   "field": "unresolved",
-  "count": 43,
+  "count": 25,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
   "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
@@ -266,7 +266,7 @@
  {
   "file": "scripts/histrecon/dossiers/IND.json",
   "field": "unresolved",
-  "count": 21,
+  "count": 14,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
   "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
@@ -570,7 +570,7 @@
  {
   "file": "scripts/histrecon/dossiers/THA.json",
   "field": "unresolved",
-  "count": 19,
+  "count": 17,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
   "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
@@ -618,7 +618,7 @@
  {
   "file": "scripts/histrecon/dossiers/VNM.json",
   "field": "unresolved",
-  "count": 26,
+  "count": 15,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
   "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
