@@ -56,15 +56,15 @@ test('② the shipped row starts at the reviewed day and carries upstream\'s dat
 });
 
 test('③ the gate fails a row that was not moved, and applySpans moves it', () => {
-  const ledger = { spans: [span] };
+  const fixtureLedger = { spans: [span] };
   const row = ['Bolshoy Ussuriysky Island dispute', 4, 1858, 5, 28, 2004, 10, 14, [], {}, B];
   const data = { feats: [row], dates: { [B]: { start: { raw: '1858-05-28' } } } };
-  const bad = spanProblems([{ file: 'x', b: data }], ledger, historyNames).map(([t]) => t);
+  const bad = spanProblems([{ file: 'x', b: data }], fixtureLedger, historyNames).map(([t]) => t);
   assert.ok(bad.includes('span-not-applied') && bad.includes('span-unmarked'));
-  assert.deepEqual(applySpans([{ file: 'x', data }], ledger), ['x']);
+  assert.deepEqual(applySpans([{ file: 'x', data }], fixtureLedger), ['x']);
   assert.deepEqual(row.slice(2, 5), [1929, 12, 22]);
-  assert.deepEqual(spanProblems([{ file: 'x', b: data }], ledger, historyNames), []);
-  assert.deepEqual(applySpans([{ file: 'x', data }], ledger), [], 'a second application changes nothing');
+  assert.deepEqual(spanProblems([{ file: 'x', b: data }], fixtureLedger, historyNames), []);
+  assert.deepEqual(applySpans([{ file: 'x', data }], fixtureLedger), [], 'a second application changes nothing');
 });
 
 test('④ the tile line of the dispute is not drawn in 1924 and is drawn in 1935; a way it does not name keeps upstream\'s date', () => {

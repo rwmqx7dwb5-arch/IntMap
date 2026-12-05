@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { closeSync, copyFileSync, createReadStream, existsSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -61,6 +61,54 @@ const JOBS = Object.freeze({
     steps: [['--fetch-shapes'], [], ['--coast-snap']],
     verify: ['--check'],
   },
+  'hist-admin1-reviewed-spans': {
+    script: 'scripts/build-hist-admin1.mjs',
+    outputs: ['data/hist-admin1.js', 'data/hist-admin2.js', 'data/hist-admin3.js'],
+    steps: [['--withdrawn']],
+  },
+  'hist-surveys-central': {
+    script: 'scripts/build-hist-admin-surveys.mjs',
+    outputs: ['data/hist-admin-surveys.js'],
+    surveyExtension: true,
+    verify: ['--check'],
+  },
+  'hist-surveys-detail': {
+    script: 'scripts/build-border-detail.mjs',
+    outputs: [],
+    steps: [['--sets', 'hist-admin-surveys', '--append-survey-sources']],
+    surveyDetail: true,
+  },
+  'hist-border-coast': {
+    script: 'scripts/build-border-coast.mjs',
+    outputs: ['data/border-coast.js'],
+    steps: [[]],
+  },
+  'hist-surveys-delivery': {
+    script: 'scripts/hist-fidelity.mjs',
+    before: [['scripts/build-border-coast.mjs']],
+    commands: [
+      ['scripts/hist-fidelity.mjs', '--update'],
+      ['scripts/hist-continuity.mjs', '--update'],
+      ['scripts/hist-region-cover.mjs', '--update'],
+      ['scripts/build-hist-courses.mjs', '--rebasis'],
+      ['scripts/build-border-provenance.mjs', '--gaps'],
+    ],
+    outputs: [
+      'data/hist-continuity.json', 'data/hist-fidelity.json', 'data/hist-coverage-holes.json', 'data/hist-claims.json',
+      'scripts/hist-region-cover-ledger.json', 'data/border-coast.js',
+      'data/hist-courses.js', 'data/border-provenance-gaps.json',
+    ],
+  },
+  'hist-fidelity': {
+    script: 'scripts/hist-fidelity.mjs',
+    outputs: ['data/hist-fidelity.json', 'data/hist-coverage-holes.json', 'data/hist-claims.json'],
+    steps: [['--update']],
+  },
+  'hist-region-cover': {
+    script: 'scripts/hist-region-cover.mjs',
+    outputs: ['scripts/hist-region-cover-ledger.json'],
+    steps: [['--update']],
+  },
   'hist-derived': {
     script: 'scripts/build-hist-derived.mjs',
     outputs: [
@@ -121,6 +169,9 @@ const JOBS = Object.freeze({
   [RECON]: { script: RECON_SCRIPT, outputs: RECON_OUTPUTS, steps: [[]], verify: ['--check'] },
 });
 const WORKFLOW = 'developer-build.yml';
+const DETAIL = 'data/border-detail';
+const DETAIL_INDEX = 'index-hist-admin-surveys.json';
+const DETAIL_CHUNK = /^hist-admin-surveys-[a-f0-9]{16}\.json$/u;
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 }).trim();
 const gh = (...args) => execFileSync('gh', args, { encoding: 'utf8' }).trim();
 const node = args => execFileSync(process.execPath, args, { stdio: 'inherit' });
@@ -144,6 +195,19 @@ function matchesReceipt(result, name, request, expected, patchSha256) {
   return result?.version === 1 && result.name === name && result.request === request &&
     Object.entries(expected).every(([key, value]) => result[key] === value) &&
     result.patchSha256 === patchSha256;
+}
+
+function selectSurveySources(job, keys) {
+  if (!job.surveyExtension) {
+    if (keys) throw new Error('This build does not select survey publishers');
+    return job;
+  }
+  const publishers = keys?.split(',') ?? [];
+  if (!publishers.length || new Set(publishers).size !== publishers.length ||
+      publishers.some(key => !/^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(key))) {
+    throw new Error('List distinct survey publisher keys separated by commas');
+  }
+  return {...job, surveySources: keys, steps: [['--extend', keys, '--fetch']]};
 }
 
 export function verifyReceipt(result, name, request, expected, patch) {
@@ -178,7 +242,7 @@ function checkOutputs(job, changed) {
   if (files.some(path => !job.outputs.includes(path))) throw new Error('The build changed files outside its output contract.');
 }
 
-function build(job) {
+async function build(job) {
   const newOutputs = new Set(job.outputs.filter(path => !existsSync(path)));
   const step = args => {
     node(args);
@@ -187,10 +251,52 @@ function build(job) {
     for (const path of ready) newOutputs.delete(path);
   };
   for (const args of job.before || []) step(args);
-  for (const args of job.steps) step([job.script, ...args]);
+  if (job.commands) {
+    const results = await Promise.allSettled(job.commands.map(args => new Promise((ok, fail) => {
+      const task = spawn(process.execPath, args, { stdio: 'inherit' });
+      task.once('error', fail);
+      task.once('exit', (status, signal) => status === 0 ? ok() : fail(new Error(args[0] + ' exited with ' + (signal || status))));
+    })));
+    const failed = results.filter(result => result.status === 'rejected').map(result => result.reason.message);
+    if (failed.length) throw new Error(failed.join(String.fromCharCode(10)));
+  } else {
+    for (const args of job.steps) step([job.script, ...args]);
+  }
   if (job.verify) step([job.script, ...job.verify]);
   for (const args of job.after || []) step(args);
+  if (job.surveyDetail) node(['--input-type=module', '-e', "import { check } from './scripts/build-border-detail.mjs'; check();"]);
   checkOutputs(job, git('diff', '--name-only', 'HEAD'));
+}
+
+/* Transfer only the selected survey index and new content-addressed chunks.
+   Other release sets can advance independently while this runs. */
+function detailFiles() {
+  return readdirSync(DETAIL).filter(file => DETAIL_CHUNK.test(file));
+}
+
+function packSurveyDetail(out, previous) {
+  const baseline = previous.index;
+  const files = [DETAIL_INDEX, ...detailFiles().filter(file => !previous.files.has(file))];
+  const detailOut = join(out, 'survey-detail');
+  mkdirSync(detailOut, { recursive: true });
+  const hashes = Object.fromEntries(files.map(file => {
+    const path = join(DETAIL, file);
+    copyFileSync(path, join(detailOut, file));
+    return [file, digest(readFileSync(path))];
+  }));
+  return { baseline, hashes };
+}
+
+export function verifySurveyDetail(out, detail) {
+  if (!/^[0-9a-f]{64}$/u.test(detail?.baseline ?? '')) throw new Error('Expected the baseline index digest for survey detail');
+  const location = join(out, 'survey-detail');
+  const actual = readdirSync(location);
+  if (actual.length !== Object.keys(detail.hashes || {}).length || !actual.includes(DETAIL_INDEX) ||
+    actual.some(file => (file !== DETAIL_INDEX && !DETAIL_CHUNK.test(file)) ||
+      digest(readFileSync(join(location, file))) !== detail.hashes[file])) {
+    throw new Error('Survey detail receipt does not match the returned index and chunks');
+  }
+  return location;
 }
 
 function recordableChanges(outputs) {
@@ -321,7 +427,7 @@ async function reuseReconstruction(name, out, request, key, outputs, sidecar, si
   return true;
 }
 
-async function produce(name, out, request, revision) {
+async function produce(name, out, request, revision, surveySources) {
   requireCleanRequest(request, revision);
   const shard = topCountryJob(name);
   const cacheKey = process.env.INTMAP_HISTRECON_CACHE ? reconstructionCacheKey(name) : '';
@@ -347,10 +453,18 @@ async function produce(name, out, request, revision) {
       cacheKey, withheldSha256: await digestFile(withheld), elapsedMs: Date.now() - started,
     });
   }
-  const job = JOBS[name];
-  if (!job || name === RECON) throw new Error('Unknown standalone build ' + name);
-  build(job);
-  return writeArtifact(name, out, request, job.outputs);
+  if (!JOBS[name] || name === RECON) throw new Error('Unknown standalone build ' + name);
+  const job = selectSurveySources(JOBS[name], surveySources);
+  let original;
+  if (job.surveyDetail) {
+    node(['scripts/data-assets.mjs', 'materialize', 'border-detail']);
+    original = {index: digest(readFileSync(join(DETAIL, DETAIL_INDEX))), files: new Set(detailFiles())};
+  }
+  await build(job);
+  return writeArtifact(name, out, request, job.outputs, {
+    ...(job.surveySources && {surveySources: job.surveySources}),
+    ...(original && {surveyDetail: packSurveyDetail(out, original)}),
+  });
 }
 
 export function artifactDirectory(root, name) {
@@ -471,7 +585,7 @@ function downloadReuse(directory, sources) {
 
 async function remoteBuild(name, job, reuseRun) {
   const ref = git('symbolic-ref', '--short', 'HEAD');
-  const expected = input();
+  const expected = {...input(), ...(job.surveySources ? {surveySources: job.surveySources} : {})};
   if (git('ls-remote', 'origin', 'refs/heads/' + ref).split(/\s+/u)[0] !== expected.revision) {
     throw new Error('Push the exact worktree commit before moving the build to a runner.');
   }
@@ -479,6 +593,7 @@ async function remoteBuild(name, job, reuseRun) {
   const args = ['workflow', 'run', WORKFLOW, '--ref', ref, '--raw-field', 'job=' + name,
     '--raw-field', 'request=' + request, '--raw-field', 'revision=' + expected.revision];
   if (reuseRun) args.push('--raw-field', 'reuse_run=' + reuseRun);
+  if (job.surveySources) args.push('--raw-field', 'survey_sources=' + job.surveySources);
   const response = gh(...args);
   let id = response.match(/\/actions\/runs\/(\d+)/u)?.[1];
   const started = Date.now();
@@ -524,7 +639,7 @@ async function collectRemoteBuild(name, job, id, request, expected, status, conc
   const patchSha256 = await digestFile(patchPath);
   const result = JSON.parse(readFileSync(join(out, 'receipt.json'), 'utf8'));
   dedicatedCheckout();
-  if (!matchesReceipt(result, name, request, input(), patchSha256) || expected.revision !== result.revision) {
+  if (!matchesReceipt(result, name, request, {...input(), ...(job.surveySources ? {surveySources: job.surveySources} : {})}, patchSha256) || expected.revision !== result.revision) {
     throw new Error('The returned build does not match the local revision or input digests.');
   }
   if (name === RECON && result.withheldSha256 !== await digestFile(join(out, 'withheld.json'))) {
@@ -532,6 +647,12 @@ async function collectRemoteBuild(name, job, id, request, expected, status, conc
   }
   if (topCountryJob(name) && result.shardSha256 !== await digestFile(join(out, 'top-shard.json'))) {
     throw new Error('The returned country shard does not match the receipt.');
+  }
+  if (job.surveyDetail) {
+    validatePatch(patchPath, job.outputs);
+    const path = verifySurveyDetail(out, result.surveyDetail);
+    console.log('Verified survey detail at ' + path + '; the baseline index SHA-256 is ' + result.surveyDetail.baseline);
+    return;
   }
   console.log('Verified artifacts: ' + out);
   if (!validatePatch(patchPath, job.outputs)) {
@@ -542,7 +663,7 @@ async function collectRemoteBuild(name, job, id, request, expected, status, conc
   console.log('Verified and applied outputs from developer build ' + id + '.');
 }
 
-async function main([name, option, out, request, revision]) {
+async function main([name, option, out, request, revision, surveySources]) {
   if (name === 'plan') {
     console.log(JSON.stringify(jobMatrix(option, out)));
     return;
@@ -558,20 +679,23 @@ async function main([name, option, out, request, revision]) {
     console.log('n03=' + Boolean(shard?.countries.includes('JPN')));
     return;
   }
-  if (name === 'produce') return produce(option, out, request, revision);
+  if (name === 'produce') return produce(option, out, request, revision, surveySources);
   if (name === 'assemble') return assemble(option, out, request, revision);
   jobMatrix(name);
-  const job = JOBS[name] ?? { outputs: [] };
+  const surveyJob = JOBS[name]?.surveyExtension;
+  const keys = surveyJob ? (option === '--resume' ? request : out) : null;
+  const job = selectSurveySources(JOBS[name] ?? { outputs: [] }, keys);
   const shard = topCountryJob(name);
 
   dedicatedCheckout();
   if (option === '--resume') {
-    if (!/^[1-9][0-9]*$/u.test(out ?? '') || request) throw new Error('Select one developer build run ID.');
+    if (!/^[1-9][0-9]*$/u.test(out ?? '') || (request && !surveyJob)) throw new Error('Select one developer build run ID.');
     const expected = input();
     const run = JSON.parse(gh('api', 'repos/{owner}/{repo}/actions/runs/' + out));
     const requestId = previousBuild(run, expected.revision);
     return collectRemoteBuild(name, job, out, requestId, expected, run.status, run.conclusion);
   }
+  if (!surveyJob && out && !['--resume', '--reuse'].includes(option)) throw new Error('This build does not select survey publishers');
   if (option === '--reuse') {
     if (name !== RECON || !RUN_IDS.test(out ?? '') || request) {
       throw new Error('--reuse needs one to four previous reconstruction run IDs.');
@@ -587,7 +711,8 @@ async function main([name, option, out, request, revision]) {
       return null;
     });
   if (!slot) return remoteBuild(name, job);
-  build(job);
+  if (job.surveyDetail) node(['scripts/data-assets.mjs', 'materialize', 'border-detail']);
+  await build(job);
   if (name === RECON) node([TILE_SCRIPT, '--check']);
 }
 

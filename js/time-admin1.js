@@ -214,7 +214,7 @@ export function timeAdmin1(HOST) {
          of which 1,142 and 1,600 end before 1800.
 
        The fallback geometry now uses 0.004° / 4 decimals in both tiers. Measured
-       2026-09-15: data/hist-admin1.js is 41,460,688 B (2026-12-04, after the reviewed handover, calendar dates and dispute spans
+       2026-09-15: data/hist-admin1.js is 41,464,737 B (2026-12-04, after the reviewed handover, calendar dates and dispute spans
        were written into its `dates` and its tile `lines`, and one withdrawn relation left it; the rings did not move) and 2,180,014 vertices;
        data/hist-admin2.js is 40,660,646 B and 1,871,841 vertices (LF bytes); and (#R719)
        data/hist-admin3.js is 1,165,187 B and 39,725 vertices.
@@ -715,6 +715,8 @@ export function timeAdmin1(HOST) {
       }
       try { GE().events.on('resize', fitLabelNames); } catch (_) {}
 
+      const surveyed = f => cfg.gaps?.[f.properties?._gapSet]?.derived === false;
+
       let displayRules = [];
       let lineDisplay = cfg.displayLevel;
       let fallbackDisplay = cfg.displayLevel;
@@ -731,8 +733,10 @@ export function timeAdmin1(HOST) {
         /* A source polygon can be split into independently labelled tiles. Create stable
            interior points once, before handing the labels to either renderer. */
         const reusePresentLabels = presentOn() && cfg.now?.names;
+        const coverage = fc;
+        const wasReplaced = f => !surveyed(f) || (surveyLabelsOf === coverage && surveyLabels.has(f.properties._ix));
         if (reusePresentLabels && !hierarchy)
-          fc = { type: 'FeatureCollection', features: (fc.features || []).filter(f => !f.properties?._open) };
+          fc = { type: 'FeatureCollection', features: (fc.features || []).filter(f => !f.properties?._open || !wasReplaced(f)) };
         try {
           const TB = eraBorders();
           if (TB && typeof TB.labelFC === 'function') {
@@ -740,7 +744,7 @@ export function timeAdmin1(HOST) {
             if (!hierarchy) return labels;
             labels.features = labels.features.flatMap(f => {
               const coordinates = hierarchy.administrativeAnchor(f.geometry.coordinates);
-              if (!coordinates || (reusePresentLabels && f.properties._open && presentLabelInOriginalTier(coordinates))) return [];
+              if (!coordinates || (reusePresentLabels && f.properties._open && presentLabelInOriginalTier(coordinates) && wasReplaced(f))) return [];
               const level = hierarchy.displayLevelAt(displayRules, f.properties._lvl, coordinates, booleanPointInPolygon);
               return [{ ...f, properties: { ...f.properties, _displayLevel: level },
                 geometry: { type: 'Point', coordinates } }];
@@ -866,6 +870,7 @@ export function timeAdmin1(HOST) {
          So a boundary is struck once. ⚠ ONLY ON EVIDENCE THAT TODAY'S TILES ARE THERE (`ofmLive`): offline, the era lines are
          drawn whole, as before — a reader with no present-day supply keeps the record's line rather than losing it. */
       let region = null, regionFC = null, ofmLive = false, presentStyle = false, presentNames = [], _presT = 0, vtF = null;
+      let surveyLabelsOf = null, surveyLabels = new Set();
       let continuityFrontierMemo = null;
       let excludedWays = '', nearModern = null, nearSig = '', nativeClipped = false;
       function regionOf() {
@@ -890,17 +895,30 @@ export function timeAdmin1(HOST) {
         try { ofmLive = (GE().coords.querySourceFeatures('ofm', { sourceLayer: 'boundary' }) || []).length > 0; } catch (_) {}
         return ofmLive ? region : null;
       }
-      function readPresentNames(r) {
+      function readPresentNames(r, places) {
         if (!r || !cfg.now.names) return [];
         const ids = new Set();
         try {
           const filter = ['in', ['get', 'class'], ['literal', ['state', 'province']]];
           for (const p of (GE().coords.querySourceFeatures('ofm', { sourceLayer: 'place', filter }) || [])) {
             const c = p.geometry?.coordinates;
-            if (c && p.id != null && r.todayAt(c[0], c[1]) && presentLabelInOriginalTier(c)) ids.add(p.id);
+            if (c && p.id != null && r.todayAt(c[0], c[1]) && presentLabelInOriginalTier(c)) {
+              ids.add(p.id);
+              places?.push(p);
+            }
           }
         } catch (_) {}
         return Array.from(ids).sort((a, b) => a - b);
+      }
+
+      function surveyLabelsFrom(fc, places) {
+        if (!places.length) return new Set();
+        const d = dataFor(fc);
+        const units = fc.features.filter(f => f.properties?._open && surveyed(f)).map(f => {
+          const id = f.properties._ix, row = d?.feats?.[id];
+          return { id, geometry: f.geometry, names: [f.properties.NAME, row?.[0], ...Object.values(row?.[9] || {})] };
+        });
+        return AC.matchedSurveyLabels(units, places);
       }
       /* the length a line is judged along: the tolerance, or eight pixels at this zoom, whichever is longer —
          a world view does not need a 2 km verdict on a line drawn a kilometre a pixel */
@@ -915,12 +933,20 @@ export function timeAdmin1(HOST) {
       let eraKept = new WeakMap(), eraKeptOf = null;
       function eraPart(f, lines) {
         if (!presentOn()) return lines;
-        if (f.properties && f.properties._open) return [];
+        const openSurvey = f.properties?._open && surveyed(f);
+        if (f.properties?._open && !openSurvey) return [];
+        if (openSurvey && (!nearModern || nearModern.empty)) return lines;
         const pk = pieceKm(), key = vtState === 'absent' ? 'a' : 'p';
         if (eraKeptOf !== region || eraKept.pk !== pk) { eraKept = new WeakMap(); eraKept.pk = pk; eraKeptOf = region; }
         let w = Infinity, s = Infinity, e = -Infinity, n = -Infinity;
         for (const l of AC.linesOf(lines)) for (const p of l) { if (p[0] < w) w = p[0]; if (p[0] > e) e = p[0]; if (p[1] < s) s = p[1]; if (p[1] > n) n = p[1]; }
         if (!isFinite(w)) return lines;
+        if (openSurvey) {
+          // Live present-day tiles can omit this tier or part of a survey. Replace only the coincident stroke.
+          if (!nearModern.reaches(w, s, e, n)) return lines;
+          return clipLines(lines, (x, y, _properties, a, b) =>
+            !(nearModern(x, y) && nearModern(a[0], a[1]) && nearModern(b[0], b[1])), AC.pieces(pk));
+        }
         if (nearModern && !nearModern.empty && nearModern.reaches(w, s, e, n)) return clipLines(lines, region.keepEra(nearModern), AC.pieces(pk));
         const was = eraKept.get(f);
         if (was && was.key === key) return was.out;
@@ -1054,7 +1080,8 @@ export function timeAdmin1(HOST) {
             return;
           }
           const lv = ['all', ['>=', ['get', 'admin_level'], cfg.lo], ['<=', ['get', 'admin_level'], cfg.hi], ['!=', ['get', 'maritime'], 1]];
-          const r = readPresentTiles(), on = !!r, names = readPresentNames(r);
+          const r = readPresentTiles(), on = !!r, places = [];
+          const names = readPresentNames(r, places), labels = surveyLabelsFrom(fc, places);
           let now = [], vto = [], sig = '';
           const revision = changes?.revision(shownFC);
           let ids = new Set();
@@ -1101,14 +1128,18 @@ export function timeAdmin1(HOST) {
              source, the map renders, goes idle, and asks again — a loop that held the page in CI (tests/r530.spec.js,
              2026-12-03). The same lines are «already there», not work to redo (.agents/rules/one-pass-or-a-reason.md). */
           const nowKey = shapeKey(now);
-          const linesMoved = sig !== nearSig || (nowKey !== _nowKey && (reviseGap || frontierPolicy?.isSharedFrontierDay(day)));
+          const linesMoved = sig !== nearSig || nowKey !== _nowKey;
           if (nowKey !== _nowKey) { _nowKey = nowKey; L.setSourceData(cfg.now.nowSrc, { type: 'FeatureCollection', features: now }); }
           writeTileRemainder(vto);
           if (hasTileStyle() && L.has(tileRemainder)) setNativeExclusions(ids, on);
           const namesMoved = names.join(',') !== presentNames.join(',');
+          const labelCoverageChanged = surveyLabelsOf !== fc || labels.size !== surveyLabels.size ||
+            [...labels].some(id => !surveyLabels.has(id));
+          surveyLabelsOf = fc;
+          surveyLabels = labels;
           presentNames = names;
           nearSig = sig;
-          if (was !== on) { try { L.setSourceData(cfg.src, labelsFor(shownFC)); } catch (_) {} }
+          if (was !== on || labelCoverageChanged) { try { L.setSourceData(cfg.src, labelsFor(fc)); } catch (_) {} }
           if (was !== on || linesMoved || (reviseGap && vtState === 'absent')) {
             try { L.setSourceData(cfg.lnSrc, linesFor(shownFC)); } catch (_) {}
           }
@@ -1383,7 +1414,12 @@ export function timeAdmin1(HOST) {
             const fc = shownFC, sent = sentFC === fc;
             const day = frontierDay(shownWhen);
             if (!sent) {
-              if (cfg.now) presentNames = readPresentNames(readPresentTiles());
+              if (cfg.now) {
+                const places = [];
+                presentNames = readPresentNames(readPresentTiles(), places);
+                surveyLabelsOf = fc;
+                surveyLabels = surveyLabelsFrom(fc, places);
+              }
               if (!handoffLabels(my, labelsFor(fc), shownKey) || !current(my)) throw new Error('historical subdivision labels could not be handed off');
               writeSource(cfg.lnSrc, linesFor(fc));
             }

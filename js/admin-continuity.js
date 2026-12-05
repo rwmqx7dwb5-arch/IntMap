@@ -205,6 +205,31 @@ export function nearLines(lines, tolKm) {
   };
   return near;
 }
+/** A present-day place replaces a survey label only if its name and position identify the same unit. */
+export function matchedSurveyLabels(units, places) {
+  const key = value => typeof value === 'string' ? value.normalize('NFC').trim().toLowerCase() : '';
+  const byName = new Map(), matched = new Set(), contains = new Map();
+  for (const unit of units) {
+    for (const name of new Set(unit.names.map(key).filter(Boolean))) {
+      if (!byName.has(name)) byName.set(name, []);
+      byName.get(name).push(unit);
+    }
+  }
+  for (const place of places) {
+    if (place.geometry?.type !== 'Point') continue;
+    const [x, y] = place.geometry.coordinates;
+    for (const [tag, value] of Object.entries(place.properties || {})) {
+      if (tag !== 'name' && !tag.startsWith('name:') && !tag.startsWith('name_')) continue;
+      for (const unit of byName.get(key(value)) || []) {
+        if (matched.has(unit.id)) continue;
+        if (!contains.has(unit.id)) contains.set(unit.id, polygonIndex(polysOf(unit.geometry)));
+        if (contains.get(unit.id)(x, y)) matched.add(unit.id);
+      }
+    }
+  }
+  return matched;
+}
+
 /** every ring of every polygon of the features, as coordinate arrays */
 function outlinesOf(features) {
   const out = [];

@@ -621,6 +621,8 @@ M5 以上の実際の地震について、今後 1 日・1 週間・1 か月・1
 
 #### 区分の日付と、地図が描けている量
 
+- 出版元の県境には年単位の有効期間もある。開始年・終了年の原表記を保存する。終了年を含む資料では翌年の年初を Chronos の終了境界とする。後続の記録へ引き継ぐ場合は、原資料の年と引き継ぎの根拠を境界カードへ渡す。[地方区分の出典と有効年](../MAP-LAYERS.md#77-レイヤー個別の注意)
+
 - **上流が開始日を述べていない区分を、時計の床から描かない。** `scripts/histadmin/class-dates.mjs` が、その単位自身の Wikidata クラス（P31）×
   上流が述べる終了日を 1 つの「制度」として発見し、制度の中で述べられた最も早い開始日だけを下限に採る（制度の一覧は書かない）。導出した
   終了日を受け取れるのは両端とも述べていない単位だけで、2 件以上かつ述べられた終了日の 3 分の 2 以上が一致し、結果が区間になることを要求する。
@@ -747,7 +749,7 @@ M5 以上の実際の地震について、今後 1 日・1 週間・1 か月・1
   `hist-borders` / `hist-borders-late` / `hist-clio` / `hist-coast-snap` / `hist-eras-rest` / `hist-admin1` / `hist-admin2` / `hist-admin3` / `hist-eras` /
   `hist-kuni` / `hist-admin-fill` / `hist-admin-surveys` / `hist-admin-surveys-nc` /
   `hist-admin-surveys-rusmap` / `hist-admin-surveys-ristat-rsfsr` / `hist-admin-surveys-transcultural` / `hist-admin-surveys-ohm-rsfsr` /
-  `hist-admin-recon` / `hist-admin-recon-east-asia` / `hist-admin-recon-sasia-oceania` / `hist-admin-recon-siberia`）の全リング **146,979 本**について「描く run」を
+  `hist-admin-recon` / `hist-admin-recon-east-asia` / `hist-admin-recon-sasia-oceania` / `hist-admin-recon-siberia`）の全リング **147,758 本**について「描く run」を
   印す。束は `data/` を走査して発見し（`discoverBundles()`）、`--check` は印された束の集合が `data/` の束の集合と厳密に一致することを要求する。各
   エントリは自分のグローバル名（`global`）を持つ。面積 0 のリングは描かない（束からは削らない）。印の**読み手は `js/border-coast.js`** ただ1つで、
   `js/time-borders.js` と `js/time-admin1.js` が呼び、run だけをつないだ MultiLineString を線用の source（`imtb-ln-src` / `imta-ln-src` /
