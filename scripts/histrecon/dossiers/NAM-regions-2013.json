@@ -1,0 +1,579 @@
+{
+ "country": "NAM",
+ "atomSet": "namibian-regions-2013@9a8372a",
+ "scope": {
+  "from": "2013-08-09",
+  "to": "2019-12-31"
+ },
+ "polityNote": "First-level regions of independent Namibia in the 2013 delimitation. The Gazette names all fourteen regions and establishes separate Kavango East and Kavango West. Atoms are the fourteen Ministry of Land Reform regional multipolygons from the dissolved 2013 constituencies, at the supplied precision. The 2015 proclamation changes the spelling of !Karas to //Kharas on the same outline. The 2019 end is the reconstruction horizon.",
+ "units": [
+  {
+   "id": "NAM:Erongo@2013-08-09",
+   "names": {
+    "en": "Erongo Region",
+    "ja": "エロンゴ州"
+   },
+   "wikidata": "Q648753",
+   "spans": [
+    {
+     "from": "2013-08-09",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "NAM-2013-ERONGO"
+     ],
+     "sources": [
+      {
+       "url": "https://the-eis.com/elibrary/sites/default/files/downloads/literature/Government%20Gazette%20No%205261.pdf#page=40",
+       "title": "Government Gazette of Namibia 5261, Proclamation 25 of 2013, Schedule III",
+       "says": "Published and commenced 9 August 2013. Substitutes schedules 1 and 2 of the Regional Councils Act and names all fourteen regions and their council seats.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://geodata.benguelacc.org/catalogue/csw_to_extra_format/5c5aac70-6182-11ec-a394-0242ac1c0006/NAM%20CSR%20%28Regional%29%20Administrative%20Boundaries.html",
+       "title": "Ministry of Land Reform / NSDI — NAM CSR (Regional) Administrative Boundaries",
+       "says": "The 2013 Delimitation Commission constituency outlines dissolved into regions. The Ministry’s data are published through the Benguela Current Convention as public domain, with no restrictions.",
+       "accessed": "2026-12-05"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "NAM:Hardap@2013-08-09",
+   "names": {
+    "en": "Hardap Region",
+    "ja": "ハルダプ州"
+   },
+   "wikidata": "Q752676",
+   "spans": [
+    {
+     "from": "2013-08-09",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "NAM-2013-HARDAP"
+     ],
+     "sources": [
+      {
+       "url": "https://the-eis.com/elibrary/sites/default/files/downloads/literature/Government%20Gazette%20No%205261.pdf#page=40",
+       "title": "Government Gazette of Namibia 5261, Proclamation 25 of 2013, Schedule III",
+       "says": "Published and commenced 9 August 2013. Substitutes schedules 1 and 2 of the Regional Councils Act and names all fourteen regions and their council seats.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://geodata.benguelacc.org/catalogue/csw_to_extra_format/5c5aac70-6182-11ec-a394-0242ac1c0006/NAM%20CSR%20%28Regional%29%20Administrative%20Boundaries.html",
+       "title": "Ministry of Land Reform / NSDI — NAM CSR (Regional) Administrative Boundaries",
+       "says": "The 2013 Delimitation Commission constituency outlines dissolved into regions. The Ministry’s data are published through the Benguela Current Convention as public domain, with no restrictions.",
+       "accessed": "2026-12-05"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "NAM:Karas@2013-08-09",
+   "names": {
+    "en": "!Karas Region",
+    "ja": "カラス州"
+   },
+   "wikidata": "Q573467",
+   "spans": [
+    {
+     "from": "2013-08-09",
+     "precision": "day",
+     "to": "2015-10-15",
+     "atoms": [
+      "NAM-2013-KARAS"
+     ],
+     "sources": [
+      {
+       "url": "https://the-eis.com/elibrary/sites/default/files/downloads/literature/Government%20Gazette%20No%205261.pdf#page=40",
+       "title": "Government Gazette of Namibia 5261, Proclamation 25 of 2013, Schedule III",
+       "says": "Published and commenced 9 August 2013. Substitutes schedules 1 and 2 of the Regional Councils Act and names all fourteen regions and their council seats.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www.lac.org.na/laws/2015/5853.pdf#page=3",
+       "title": "Government Gazette of Namibia 5853, Proclamation 34 of 2015",
+       "says": "Amends Proclamation 25 of 2013 by substituting //Kharas for !Karas throughout the text, with the same geographic definition.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://namiblii.org/akn/na/act/p/2015/34/eng%402015-10-15",
+       "title": "NamibLII, Gazette 5853, Proclamation 34 of 2015, commencement",
+       "says": "Distinguishes the date of assent on 24 September from publication and commencement on 15 October 2015.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://geodata.benguelacc.org/catalogue/csw_to_extra_format/5c5aac70-6182-11ec-a394-0242ac1c0006/NAM%20CSR%20%28Regional%29%20Administrative%20Boundaries.html",
+       "title": "Ministry of Land Reform / NSDI — NAM CSR (Regional) Administrative Boundaries",
+       "says": "The 2013 Delimitation Commission constituency outlines dissolved into regions. The Ministry’s data are published through the Benguela Current Convention as public domain, with no restrictions.",
+       "accessed": "2026-12-05"
+      }
+     ],
+     "dateNote": "Proclamation 25 of 2013 wrote !Karas. Proclamation 34 of 2015 changed the spelling on publication, without a boundary change."
+    }
+   ]
+  },
+  {
+   "id": "NAM:Kharas@2015-10-15",
+   "names": {
+    "en": "//Kharas Region",
+    "ja": "カラス州"
+   },
+   "wikidata": "Q573467",
+   "spans": [
+    {
+     "from": "2015-10-15",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "NAM-2013-KARAS"
+     ],
+     "sources": [
+      {
+       "url": "https://the-eis.com/elibrary/sites/default/files/downloads/literature/Government%20Gazette%20No%205261.pdf#page=40",
+       "title": "Government Gazette of Namibia 5261, Proclamation 25 of 2013, Schedule III",
+       "says": "Published and commenced 9 August 2013. Substitutes schedules 1 and 2 of the Regional Councils Act and names all fourteen regions and their council seats.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www.lac.org.na/laws/2015/5853.pdf#page=3",
+       "title": "Government Gazette of Namibia 5853, Proclamation 34 of 2015",
+       "says": "Amends Proclamation 25 of 2013 by substituting //Kharas for !Karas throughout the text, with the same geographic definition.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://namiblii.org/akn/na/act/p/2015/34/eng%402015-10-15",
+       "title": "NamibLII, Gazette 5853, Proclamation 34 of 2015, commencement",
+       "says": "Distinguishes the date of assent on 24 September from publication and commencement on 15 October 2015.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://geodata.benguelacc.org/catalogue/csw_to_extra_format/5c5aac70-6182-11ec-a394-0242ac1c0006/NAM%20CSR%20%28Regional%29%20Administrative%20Boundaries.html",
+       "title": "Ministry of Land Reform / NSDI — NAM CSR (Regional) Administrative Boundaries",
+       "says": "The 2013 Delimitation Commission constituency outlines dissolved into regions. The Ministry’s data are published through the Benguela Current Convention as public domain, with no restrictions.",
+       "accessed": "2026-12-05"
+      }
+     ],
+     "dateNote": "The Gazette records the spelling //Kharas and 15 October 2015 commencement. The source outline retains its earlier !Karas attribute."
+    }
+   ]
+  },
+  {
+   "id": "NAM:KavangoEast@2013-08-09",
+   "names": {
+    "en": "Kavango East Region",
+    "ja": "東カバンゴ州"
+   },
+   "wikidata": "Q14824032",
+   "spans": [
+    {
+     "from": "2013-08-09",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "NAM-2013-KAVANGO-EAST"
+     ],
+     "sources": [
+      {
+       "url": "https://the-eis.com/elibrary/sites/default/files/downloads/literature/Government%20Gazette%20No%205261.pdf#page=40",
+       "title": "Government Gazette of Namibia 5261, Proclamation 25 of 2013, Schedule III",
+       "says": "Published and commenced 9 August 2013. Substitutes schedules 1 and 2 of the Regional Councils Act and names all fourteen regions and their council seats.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://the-eis.com/elibrary/sites/default/files/downloads/literature/Government%20Gazette%20No%205261.pdf#page=2",
+       "title": "Government Gazette of Namibia 5261, Proclamation 25 of 2013, section (a) and Schedule I",
+       "says": "Splits former Kavango into Kavango East and Kavango West and defines their extents by gazetted coordinate, river, farm, administrative and international lines.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www.ecn.na/wp-content/uploads/2022/02/2015-Post-Elections-Report.pdf#page=11",
+       "title": "Electoral Commission of Namibia, 2015 Post-Elections Report, regional delimitation",
+       "says": "Confirms implementation of separate Kavango East and Kavango West, and the increase from thirteen regions to fourteen, in the 2015 elections.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://geodata.benguelacc.org/catalogue/csw_to_extra_format/5c5aac70-6182-11ec-a394-0242ac1c0006/NAM%20CSR%20%28Regional%29%20Administrative%20Boundaries.html",
+       "title": "Ministry of Land Reform / NSDI — NAM CSR (Regional) Administrative Boundaries",
+       "says": "The 2013 Delimitation Commission constituency outlines dissolved into regions. The Ministry’s data are published through the Benguela Current Convention as public domain, with no restrictions.",
+       "accessed": "2026-12-05"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "NAM:KavangoWest@2013-08-09",
+   "names": {
+    "en": "Kavango West Region",
+    "ja": "西カバンゴ州"
+   },
+   "wikidata": "Q14824027",
+   "spans": [
+    {
+     "from": "2013-08-09",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "NAM-2013-KAVANGO-WEST"
+     ],
+     "sources": [
+      {
+       "url": "https://the-eis.com/elibrary/sites/default/files/downloads/literature/Government%20Gazette%20No%205261.pdf#page=40",
+       "title": "Government Gazette of Namibia 5261, Proclamation 25 of 2013, Schedule III",
+       "says": "Published and commenced 9 August 2013. Substitutes schedules 1 and 2 of the Regional Councils Act and names all fourteen regions and their council seats.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://the-eis.com/elibrary/sites/default/files/downloads/literature/Government%20Gazette%20No%205261.pdf#page=2",
+       "title": "Government Gazette of Namibia 5261, Proclamation 25 of 2013, section (a) and Schedule I",
+       "says": "Splits former Kavango into Kavango East and Kavango West and defines their extents by gazetted coordinate, river, farm, administrative and international lines.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www.ecn.na/wp-content/uploads/2022/02/2015-Post-Elections-Report.pdf#page=11",
+       "title": "Electoral Commission of Namibia, 2015 Post-Elections Report, regional delimitation",
+       "says": "Confirms implementation of separate Kavango East and Kavango West, and the increase from thirteen regions to fourteen, in the 2015 elections.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://geodata.benguelacc.org/catalogue/csw_to_extra_format/5c5aac70-6182-11ec-a394-0242ac1c0006/NAM%20CSR%20%28Regional%29%20Administrative%20Boundaries.html",
+       "title": "Ministry of Land Reform / NSDI — NAM CSR (Regional) Administrative Boundaries",
+       "says": "The 2013 Delimitation Commission constituency outlines dissolved into regions. The Ministry’s data are published through the Benguela Current Convention as public domain, with no restrictions.",
+       "accessed": "2026-12-05"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "NAM:Khomas@2013-08-09",
+   "names": {
+    "en": "Khomas Region",
+    "ja": "ホマス州"
+   },
+   "wikidata": "Q834508",
+   "spans": [
+    {
+     "from": "2013-08-09",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "NAM-2013-KHOMAS"
+     ],
+     "sources": [
+      {
+       "url": "https://the-eis.com/elibrary/sites/default/files/downloads/literature/Government%20Gazette%20No%205261.pdf#page=40",
+       "title": "Government Gazette of Namibia 5261, Proclamation 25 of 2013, Schedule III",
+       "says": "Published and commenced 9 August 2013. Substitutes schedules 1 and 2 of the Regional Councils Act and names all fourteen regions and their council seats.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://geodata.benguelacc.org/catalogue/csw_to_extra_format/5c5aac70-6182-11ec-a394-0242ac1c0006/NAM%20CSR%20%28Regional%29%20Administrative%20Boundaries.html",
+       "title": "Ministry of Land Reform / NSDI — NAM CSR (Regional) Administrative Boundaries",
+       "says": "The 2013 Delimitation Commission constituency outlines dissolved into regions. The Ministry’s data are published through the Benguela Current Convention as public domain, with no restrictions.",
+       "accessed": "2026-12-05"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "NAM:Kunene@2013-08-09",
+   "names": {
+    "en": "Kunene Region",
+    "ja": "クネネ州"
+   },
+   "wikidata": "Q834513",
+   "spans": [
+    {
+     "from": "2013-08-09",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "NAM-2013-KUNENE"
+     ],
+     "sources": [
+      {
+       "url": "https://the-eis.com/elibrary/sites/default/files/downloads/literature/Government%20Gazette%20No%205261.pdf#page=40",
+       "title": "Government Gazette of Namibia 5261, Proclamation 25 of 2013, Schedule III",
+       "says": "Published and commenced 9 August 2013. Substitutes schedules 1 and 2 of the Regional Councils Act and names all fourteen regions and their council seats.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://geodata.benguelacc.org/catalogue/csw_to_extra_format/5c5aac70-6182-11ec-a394-0242ac1c0006/NAM%20CSR%20%28Regional%29%20Administrative%20Boundaries.html",
+       "title": "Ministry of Land Reform / NSDI — NAM CSR (Regional) Administrative Boundaries",
+       "says": "The 2013 Delimitation Commission constituency outlines dissolved into regions. The Ministry’s data are published through the Benguela Current Convention as public domain, with no restrictions.",
+       "accessed": "2026-12-05"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "NAM:Ohangwena@2013-08-09",
+   "names": {
+    "en": "Ohangwena Region",
+    "ja": "オハングウェナ州"
+   },
+   "wikidata": "Q845702",
+   "spans": [
+    {
+     "from": "2013-08-09",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "NAM-2013-OHANGWENA"
+     ],
+     "sources": [
+      {
+       "url": "https://the-eis.com/elibrary/sites/default/files/downloads/literature/Government%20Gazette%20No%205261.pdf#page=40",
+       "title": "Government Gazette of Namibia 5261, Proclamation 25 of 2013, Schedule III",
+       "says": "Published and commenced 9 August 2013. Substitutes schedules 1 and 2 of the Regional Councils Act and names all fourteen regions and their council seats.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://geodata.benguelacc.org/catalogue/csw_to_extra_format/5c5aac70-6182-11ec-a394-0242ac1c0006/NAM%20CSR%20%28Regional%29%20Administrative%20Boundaries.html",
+       "title": "Ministry of Land Reform / NSDI — NAM CSR (Regional) Administrative Boundaries",
+       "says": "The 2013 Delimitation Commission constituency outlines dissolved into regions. The Ministry’s data are published through the Benguela Current Convention as public domain, with no restrictions.",
+       "accessed": "2026-12-05"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "NAM:Omaheke@2013-08-09",
+   "names": {
+    "en": "Omaheke Region",
+    "ja": "オマヘケ州"
+   },
+   "wikidata": "Q838775",
+   "spans": [
+    {
+     "from": "2013-08-09",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "NAM-2013-OMAHEKE"
+     ],
+     "sources": [
+      {
+       "url": "https://the-eis.com/elibrary/sites/default/files/downloads/literature/Government%20Gazette%20No%205261.pdf#page=40",
+       "title": "Government Gazette of Namibia 5261, Proclamation 25 of 2013, Schedule III",
+       "says": "Published and commenced 9 August 2013. Substitutes schedules 1 and 2 of the Regional Councils Act and names all fourteen regions and their council seats.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://geodata.benguelacc.org/catalogue/csw_to_extra_format/5c5aac70-6182-11ec-a394-0242ac1c0006/NAM%20CSR%20%28Regional%29%20Administrative%20Boundaries.html",
+       "title": "Ministry of Land Reform / NSDI — NAM CSR (Regional) Administrative Boundaries",
+       "says": "The 2013 Delimitation Commission constituency outlines dissolved into regions. The Ministry’s data are published through the Benguela Current Convention as public domain, with no restrictions.",
+       "accessed": "2026-12-05"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "NAM:Omusati@2013-08-09",
+   "names": {
+    "en": "Omusati Region",
+    "ja": "オムサティ州"
+   },
+   "wikidata": "Q764385",
+   "spans": [
+    {
+     "from": "2013-08-09",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "NAM-2013-OMUSATI"
+     ],
+     "sources": [
+      {
+       "url": "https://the-eis.com/elibrary/sites/default/files/downloads/literature/Government%20Gazette%20No%205261.pdf#page=40",
+       "title": "Government Gazette of Namibia 5261, Proclamation 25 of 2013, Schedule III",
+       "says": "Published and commenced 9 August 2013. Substitutes schedules 1 and 2 of the Regional Councils Act and names all fourteen regions and their council seats.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://geodata.benguelacc.org/catalogue/csw_to_extra_format/5c5aac70-6182-11ec-a394-0242ac1c0006/NAM%20CSR%20%28Regional%29%20Administrative%20Boundaries.html",
+       "title": "Ministry of Land Reform / NSDI — NAM CSR (Regional) Administrative Boundaries",
+       "says": "The 2013 Delimitation Commission constituency outlines dissolved into regions. The Ministry’s data are published through the Benguela Current Convention as public domain, with no restrictions.",
+       "accessed": "2026-12-05"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "NAM:Oshana@2013-08-09",
+   "names": {
+    "en": "Oshana Region",
+    "ja": "オシャナ州"
+   },
+   "wikidata": "Q534528",
+   "spans": [
+    {
+     "from": "2013-08-09",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "NAM-2013-OSHANA"
+     ],
+     "sources": [
+      {
+       "url": "https://the-eis.com/elibrary/sites/default/files/downloads/literature/Government%20Gazette%20No%205261.pdf#page=40",
+       "title": "Government Gazette of Namibia 5261, Proclamation 25 of 2013, Schedule III",
+       "says": "Published and commenced 9 August 2013. Substitutes schedules 1 and 2 of the Regional Councils Act and names all fourteen regions and their council seats.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://geodata.benguelacc.org/catalogue/csw_to_extra_format/5c5aac70-6182-11ec-a394-0242ac1c0006/NAM%20CSR%20%28Regional%29%20Administrative%20Boundaries.html",
+       "title": "Ministry of Land Reform / NSDI — NAM CSR (Regional) Administrative Boundaries",
+       "says": "The 2013 Delimitation Commission constituency outlines dissolved into regions. The Ministry’s data are published through the Benguela Current Convention as public domain, with no restrictions.",
+       "accessed": "2026-12-05"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "NAM:Oshikoto@2013-08-09",
+   "names": {
+    "en": "Oshikoto Region",
+    "ja": "オシコト州"
+   },
+   "wikidata": "Q876512",
+   "spans": [
+    {
+     "from": "2013-08-09",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "NAM-2013-OSHIKOTO"
+     ],
+     "sources": [
+      {
+       "url": "https://the-eis.com/elibrary/sites/default/files/downloads/literature/Government%20Gazette%20No%205261.pdf#page=40",
+       "title": "Government Gazette of Namibia 5261, Proclamation 25 of 2013, Schedule III",
+       "says": "Published and commenced 9 August 2013. Substitutes schedules 1 and 2 of the Regional Councils Act and names all fourteen regions and their council seats.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://geodata.benguelacc.org/catalogue/csw_to_extra_format/5c5aac70-6182-11ec-a394-0242ac1c0006/NAM%20CSR%20%28Regional%29%20Administrative%20Boundaries.html",
+       "title": "Ministry of Land Reform / NSDI — NAM CSR (Regional) Administrative Boundaries",
+       "says": "The 2013 Delimitation Commission constituency outlines dissolved into regions. The Ministry’s data are published through the Benguela Current Convention as public domain, with no restrictions.",
+       "accessed": "2026-12-05"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "NAM:Otjozondjupa@2013-08-09",
+   "names": {
+    "en": "Otjozondjupa Region",
+    "ja": "オチョソンデュパ州"
+   },
+   "wikidata": "Q876506",
+   "spans": [
+    {
+     "from": "2013-08-09",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "NAM-2013-OTJOZONDJUPA"
+     ],
+     "sources": [
+      {
+       "url": "https://the-eis.com/elibrary/sites/default/files/downloads/literature/Government%20Gazette%20No%205261.pdf#page=40",
+       "title": "Government Gazette of Namibia 5261, Proclamation 25 of 2013, Schedule III",
+       "says": "Published and commenced 9 August 2013. Substitutes schedules 1 and 2 of the Regional Councils Act and names all fourteen regions and their council seats.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://geodata.benguelacc.org/catalogue/csw_to_extra_format/5c5aac70-6182-11ec-a394-0242ac1c0006/NAM%20CSR%20%28Regional%29%20Administrative%20Boundaries.html",
+       "title": "Ministry of Land Reform / NSDI — NAM CSR (Regional) Administrative Boundaries",
+       "says": "The 2013 Delimitation Commission constituency outlines dissolved into regions. The Ministry’s data are published through the Benguela Current Convention as public domain, with no restrictions.",
+       "accessed": "2026-12-05"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "NAM:Zambezi@2013-08-09",
+   "names": {
+    "en": "Zambezi Region",
+    "ja": "ザンベジ州"
+   },
+   "wikidata": "Q473190",
+   "spans": [
+    {
+     "from": "2013-08-09",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "NAM-2013-ZAMBEZI"
+     ],
+     "sources": [
+      {
+       "url": "https://the-eis.com/elibrary/sites/default/files/downloads/literature/Government%20Gazette%20No%205261.pdf#page=40",
+       "title": "Government Gazette of Namibia 5261, Proclamation 25 of 2013, Schedule III",
+       "says": "Published and commenced 9 August 2013. Substitutes schedules 1 and 2 of the Regional Councils Act and names all fourteen regions and their council seats.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://geodata.benguelacc.org/catalogue/csw_to_extra_format/5c5aac70-6182-11ec-a394-0242ac1c0006/NAM%20CSR%20%28Regional%29%20Administrative%20Boundaries.html",
+       "title": "Ministry of Land Reform / NSDI — NAM CSR (Regional) Administrative Boundaries",
+       "says": "The 2013 Delimitation Commission constituency outlines dissolved into regions. The Ministry’s data are published through the Benguela Current Convention as public domain, with no restrictions.",
+       "accessed": "2026-12-05"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "counts": [
+  {
+   "date": "2013-08-09",
+   "n": 14,
+   "sources": [
+    {
+     "url": "https://the-eis.com/elibrary/sites/default/files/downloads/literature/Government%20Gazette%20No%205261.pdf#page=40",
+     "title": "Government Gazette of Namibia 5261, Proclamation 25 of 2013, Schedule III",
+     "says": "Published and commenced 9 August 2013. Substitutes schedules 1 and 2 of the Regional Councils Act and names all fourteen regions and their council seats.",
+     "accessed": "2026-12-05"
+    },
+    {
+     "url": "https://the-eis.com/elibrary/sites/default/files/downloads/literature/Government%20Gazette%20No%205261.pdf#page=2",
+     "title": "Government Gazette of Namibia 5261, Proclamation 25 of 2013, section (a) and Schedule I",
+     "says": "Splits former Kavango into Kavango East and Kavango West and defines their extents by gazetted coordinate, river, farm, administrative and international lines.",
+     "accessed": "2026-12-05"
+    }
+   ]
+  },
+  {
+   "date": "2015-10-15",
+   "n": 14,
+   "sources": [
+    {
+     "url": "https://the-eis.com/elibrary/sites/default/files/downloads/literature/Government%20Gazette%20No%205261.pdf#page=40",
+     "title": "Government Gazette of Namibia 5261, Proclamation 25 of 2013, Schedule III",
+     "says": "Published and commenced 9 August 2013. Substitutes schedules 1 and 2 of the Regional Councils Act and names all fourteen regions and their council seats.",
+     "accessed": "2026-12-05"
+    },
+    {
+     "url": "https://www.lac.org.na/laws/2015/5853.pdf#page=3",
+     "title": "Government Gazette of Namibia 5853, Proclamation 34 of 2015",
+     "says": "Amends Proclamation 25 of 2013 by substituting //Kharas for !Karas throughout the text, with the same geographic definition.",
+     "accessed": "2026-12-05"
+    }
+   ]
+  }
+ ]
+}

@@ -3,16 +3,16 @@
   "atomSet": "ne-admin1@ca96624",
   "scope": {
     "from": "1992-08-31",
-    "to": "2019-12-31"
+    "to": "2013-08-08"
   },
-  "polityNote": "Republic of Namibia (independent 1990-03-21); Walvis Bay and the offshore Penguin Islands were South African until 1994-03-01. The regions date from 1992.",
+  "polityNote": "Republic of Namibia (independent 1990-03-21); Walvis Bay and the offshore Penguin Islands were South African until 1994-03-01. The regions date from 1992. This dossier ends before the 2013 delimitation, recorded from 9 August 2013 in NAM-regions-2013.json.",
   "units": [
     {
       "id": "NAM:Karas@1992",
       "names": {
-        "en": "//Karas Region (Karas until 2013)",
+        "en": "Karas Region",
         "ja": "カラス州",
-        "local": "//Karas Region (Karas until 2013)"
+        "local": "Karas Region"
       },
       "wikidata": "Q573467",
       "spans": [
@@ -348,11 +348,11 @@
       ]
     },
     {
-      "id": "NAM:Zambezi@1992",
+      "id": "NAM:Caprivi@1992",
       "names": {
-        "en": "Zambezi Region (Caprivi Region until 2013-08-09)",
-        "ja": "ザンベジ州",
-        "local": "Zambezi Region (Caprivi Region until 2013-08-09)"
+        "en": "Caprivi Region",
+        "ja": "カプリビ州",
+        "local": "Caprivi Region"
       },
       "wikidata": "Q473190",
       "spans": [
@@ -476,31 +476,6 @@
           "accessed": "2026-10-05"
         }
       ]
-    },
-    {
-      "date": "2013-08-09",
-      "precision": "day",
-      "what": "Proclamation 25 of 2013: Kavango split into Kavango East and West; Caprivi renamed Zambezi; Karas → //Karas",
-      "sources": [
-        {
-          "url": "https://www.lac.org.na/laws/annoSTAT/Regional%20Councils%20Act%2022%20of%201992.pdf",
-          "title": "Regional Councils Act 22 of 1992, annotated (Legal Assistance Centre)",
-          "says": "In force 31 Aug 1992 (GN 117/1992); region boundaries from Proclamation 6 of 1992; Schedules replaced by Proclamation 25 of 2013, in force 9 Aug 2013.",
-          "accessed": "2026-10-05"
-        },
-        {
-          "url": "https://www.lac.org.na/laws/annoSTAT/Regional%20Councils%20Act%2022%20of%201992.pdf",
-          "title": "Regional Councils Act 22 of 1992, annotated — Schedule 1 as substituted by Proc. 25 of 2013",
-          "says": "Lists 14 regions including Kavango East, Kavango West and Zambezi; s.45(2) renamed Liambezi to Caprivi in 1992.",
-          "accessed": "2026-10-05"
-        },
-        {
-          "url": "https://www.statoids.com/una.html",
-          "title": "Statoids: Regions of Namibia (G. Law)",
-          "says": "1992-08-31 Regional Councils Act: 26 districts → 13 regions; 1994-03-01 Walvis Bay incorporated into Erongo; 2013-08-08 Kavango split, Caprivi renamed Zambezi.",
-          "accessed": "2026-10-05"
-        }
-      ]
     }
   ],
   "counts": [
@@ -512,24 +487,6 @@
           "url": "https://www.statoids.com/una.html",
           "title": "Statoids: Regions of Namibia (G. Law)",
           "says": "1992-08-31 Regional Councils Act: 26 districts → 13 regions; 1994-03-01 Walvis Bay incorporated into Erongo; 2013-08-08 Kavango split, Caprivi renamed Zambezi.",
-          "accessed": "2026-10-05"
-        },
-        {
-          "url": "https://en.wikipedia.org/w/index.php?oldid=1284513532",
-          "title": "Wikipedia: Regions of Namibia, rev. 1284513532",
-          "says": "First Delimitation Commission proposed 13 regions in 1992; the 4th Delimitation Commission increased the number to 14.",
-          "accessed": "2026-10-05"
-        }
-      ]
-    },
-    {
-      "date": "2014-01-01",
-      "n": 14,
-      "sources": [
-        {
-          "url": "https://www.lac.org.na/laws/annoSTAT/Regional%20Councils%20Act%2022%20of%201992.pdf",
-          "title": "Regional Councils Act 22 of 1992, annotated — Schedule 1 as substituted by Proc. 25 of 2013",
-          "says": "Lists 14 regions including Kavango East, Kavango West and Zambezi; s.45(2) renamed Liambezi to Caprivi in 1992.",
           "accessed": "2026-10-05"
         },
         {
@@ -558,33 +515,6 @@
         "geoBoundaries NAM ADM2 (2007 constituencies, Stanford / NSA, public domain), measured 2026-10-06: the polygon at Walvis Bay town is 20.6 km² and the one holding Rooibank is 9,123 km² — the 2007 Walvis Bay Rural constituency reaches far beyond the 1,124 km² enclave, so no union of ADM2 atoms draws the enclave line; the release's name labels do not match their polygons (e.g. \"Swakopmund\" lies in Hardap), so atoms were identified by position"
       ],
       "needs": "the 1994 enclave line (Walvis Bay Act / Treaty, Schedule) as a polygon, or a constituency release that keeps it"
-    },
-    {
-      "what": "Kavango East and Kavango West",
-      "unit": "NAM:KavangoEast@2013",
-      "atoms": [
-        "NAM-3354"
-      ],
-      "from": "2013-08-09",
-      "to": null,
-      "why": "NE has only the undivided Kavango; the East/West line runs through the atom.",
-      "checked": [
-        "Regional Councils Act annotated (Proc. 25 of 2013)",
-        "statoids una.html",
-        "geoBoundaries NAM ADM1 is the Natural Earth layer (undivided Kavango, public domain); geoBoundaries NAM ADM2 is the 2007 constituency set (before the 2013 delimitation), so neither carries the Kavango East/West line"
-      ],
-      "needs": "2013 constituencies (Fourth Delimitation Commission) or a 2013+ regions layer"
-    },
-    {
-      "what": "Kavango West",
-      "unit": "NAM:KavangoWest@2013",
-      "from": "2013-08-09",
-      "to": null,
-      "why": "see previous entry",
-      "checked": [
-        "Regional Councils Act annotated"
-      ],
-      "needs": "geoBoundaries NAM ADM2"
     },
     {
       "what": "The 26 districts / homelands in force at independence (1990-03-21 → regions 1992)",
