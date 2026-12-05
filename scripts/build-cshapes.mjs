@@ -83,7 +83,7 @@ import { tmpdir } from 'node:os';
 import { LIC } from './histcities/lang.mjs';
 import { geometryOf, identityOf, repoolGeometry, previousPrecision, generatedPrecision } from './histborders/precision.mjs';
 import { changeDays, askedDays, effectiveQuery, candidatesOf, effectiveProblems, NEAR } from './cshapes/effective.mjs';
-import { cutPolygon, overlapsRegion, receive, roundMP, unionAll, bboxOf, mpArea, deriveRegion, regionProblems, DECIMALS as CUT_DECIMALS } from './cshapes/cuts.mjs';
+import { cutPolygon, overlapsRegion, receive, roundMP, unionAll, bboxOf, mpArea, deriveRegion, readArchivalShape, regionProblems, DECIMALS as CUT_DECIMALS } from './cshapes/cuts.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'data', 'cshapes.js');
@@ -147,18 +147,22 @@ export const GOVERNANCE = (() => {
     paidBy: 'National Land Surveying and Mapping Center (Taiwan) — county and city boundaries',
     cite: 'National Land Surveying and Mapping Center, Ministry of the Interior (2020). Direct-controlled municipality, county and city boundaries (TWD97 longitude and latitude), COUNTY_MOI_1090820. Available under the Open Government Data License, version 1.0.',
     contributes: 'the outlines of selected islands in Kinmen and Matsu (COUNTY_MOI_1090820)' };
+  const losArchive = { publisher: 'L. Desbuissons, in the Nouvelles Archives du Muséum d’Histoire Naturelle',
+    url: 'https://archive.org/details/nouvellesarch53191112musu/page/n24/mode/1up', licence: 'Public domain (France, 1911)', attribution: false,
+    cite: 'Desbuissons, L. (1911). Esquisse géologique de l’archipel de Los. In Alfred Lacroix, Nouvelles Archives du Muséum d’Histoire Naturelle, p. 7, fig. 3.',
+    contributes: 'the seven archived Los Islands coastlines' };
   return {
-  'data/cshapes.js': { ...own, upstreams: [cshapes, ohm, nlsc],
+  'data/cshapes.js': { ...own, upstreams: [cshapes, ohm, nlsc, losArchive],
     /* (describes.*) what the publisher's page (icr.ethz.ch/data/cshapes, read 2026-11-20) states, and the span MEASURED on the
        committed bundle (first start 1886-01-01, last end 2019-12-31). The page gives no positional accuracy, scale or resolution, so none is declared. */
     period: { start: '1886-01-01', end: '2019-12-31', note: 'the publisher states 1886 to 2019 (1816 for CShapes-Europe, which this bundle does not carry); measured on the bundle: first start 1886-01-01, last end 2019-12-31' },
     asOf: '2019-12-31',
-    completeness: { records: 742, polityCodes: 254, note: 'Each geometry applies only during its recorded interval. Unmapped places and dates have no territorial assignment from this bundle.' },
-    extent: 'the borders of independent states and dependent territories (publisher statement); 742 records in the committed bundle (measured)',
+    completeness: { records: 744, polityCodes: 254, note: 'Each geometry applies only during its recorded interval. Unmapped places and dates have no territorial assignment from this bundle.' },
+    extent: 'the borders of independent states and dependent territories (publisher statement); 744 records in the committed bundle (measured)',
     method: 'border changes coded from published sources: the Territorial Change Dataset (Tir et al. 1998), with the boundary encyclopedias of Biger (1995) and Brownlie (1979) named by the publisher',
     /* which record's line stands where both speak: CShapes everywhere, except the regions a reviewed cut names */
-    priority: { rank: ['CShapes 2.0', 'OpenHistoricalMap', 'National Land Surveying and Mapping Center'],
-      over: 'CShapes 2.0 supplies the general outlines. Reviewed cuts in scripts/cshapes/review.json use OpenHistoricalMap lines or NLSC island outlines for the places and spans stated in the review.' } },
+    priority: { rank: ['CShapes 2.0', 'OpenHistoricalMap', 'National Land Surveying and Mapping Center', 'Primary archival maps'],
+      over: 'CShapes 2.0 supplies the general outlines. Reviewed cuts in scripts/cshapes/review.json use OpenHistoricalMap lines, NLSC island outlines, or primary archival maps for the places and spans stated in the review.' } },
   };
 })();
 
@@ -844,6 +848,7 @@ async function regionsMode() {
       return { mp, source: { cshapes: x.cshapes, name: p.cntry_name, s: [p.gwsyear, p.gwsmonth, p.gwsday], e: [p.gweyear, p.gwemonth, p.gweday] } };
     }
     if (x.line) return { mp: [[x.line]], source: null };
+    if (x.archivalShape) return readArchivalShape(x.archivalShape);
     if (x.nlscCounty) {
       const { features, sha256, version, retrievedAt } = await (countyArchive ??= nlscCounties());
       const matches = features.filter((f) => f.properties.COUNTYCODE === x.nlscCounty);
@@ -854,7 +859,7 @@ async function regionsMode() {
         source: { ...NLSC_COUNTIES, countyCode: x.nlscCounty, name: properties.COUNTYENG, sha256, version, retrievedAt },
       };
     }
-    throw new Error('a region leaf is none of ohm / cshapes / line / nlscCounty: ' + JSON.stringify(x));
+    throw new Error('a region leaf is none of ohm / cshapes / line / nlscCounty / archivalShape: ' + JSON.stringify(x));
   };
   const regions = {};
   /* (hist-polity-gaps) a region whose expression the photograph already holds is kept as photographed — its sources are

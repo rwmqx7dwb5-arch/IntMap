@@ -1,6 +1,6 @@
 {
  "note": "The last fingerprint of each upstream URL the builders declare (scripts/upstream-change.mjs). Validators are what the SERVER stated; nothing here is a hash of a body or an inferred value. `unobserved` means no run has yet been able to look. A recorded row is the answer of the last time somebody looked, not a claim about today.",
- "generatedAt": "2026-12-04T18:30:29.139Z",
+ "generatedAt": "2026-12-05T10:20:59.540Z",
  "declaredBy": "scripts/upstream-change.mjs",
  "upstreams": {
   "http://tdc-www.harvard.edu/catalogs/bsc5.dat.gz": {
@@ -51,6 +51,15 @@
    "subjects": [
     "data/health.json",
     "data/mobility.json"
+   ]
+  },
+  "https://archive.org/details/nouvellesarch53191112musu/page/n24/mode/1up": {
+   "state": "unprobeable",
+   "why": "server-states-no-validator",
+   "status": 200,
+   "observedAt": "2026-12-04T22:51:52.628Z",
+   "subjects": [
+    "data/cshapes.js"
    ]
   },
   "https://catalog.archives.gov/id/159082231": {
@@ -464,6 +473,18 @@
     "data/weekly-earth.json"
    ]
   },
+  "https://fews.net/ethiopia-fews-net-admin-boundaries-january-1994-december-2000": {
+   "state": "observed",
+   "etag": "\"1796464580\"",
+   "lastModified": "Sat, 05 Dec 2026 09:56:20 GMT",
+   "contentLength": null,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-05T09:56:25.688Z",
+   "subjects": [
+    "data/hist-admin-archival-regions.js"
+   ]
+  },
   "https://gallica.bnf.fr/ark:/12148/btv1b530668346": {
    "state": "unobserved",
    "why": "status-403",
@@ -750,6 +771,18 @@
     "data/polity-arcs.json"
    ]
   },
+  "https://iebc.or.ke/uploads/resources/oep20PEuYn.pdf#page=44": {
+   "state": "observed",
+   "etag": "\"5a561d47-a3dac6\"",
+   "lastModified": "Wed, 10 Jan 2018 14:03:51 GMT",
+   "contentLength": 10738374,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-05T09:56:25.688Z",
+   "subjects": [
+    "data/hist-admin-archival-regions.js"
+   ]
+  },
   "https://igppweb.ucsd.edu/~gabi/crust1/crust1.0.tar.gz": {
    "state": "observed",
    "etag": "\"11a140-4e4f88fe4c700\"",
@@ -772,6 +805,42 @@
     "data/cshapes-continuity.json"
    ]
   },
+  "https://ireda.ceped.org/inventaire/ressources/mdg-1955-1958-rad-k1_carte_administrative_1948.pdf": {
+   "state": "observed",
+   "etag": "\"10c98-52a673bfd3000\"",
+   "lastModified": "Thu, 28 Jan 2016 16:16:00 GMT",
+   "contentLength": 68760,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-05T09:56:25.688Z",
+   "subjects": [
+    "data/hist-admin-districts.js"
+   ]
+  },
+  "https://katalog.marmara.edu.tr/veriler/yordambt/cokluortam/8A/T0053827.pdf": {
+   "state": "observed",
+   "etag": "\"5ba5cb34e54db1:0\"",
+   "lastModified": "Sun, 22 Dec 2024 08:46:38 GMT",
+   "contentLength": 7052171,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-05T09:56:25.688Z",
+   "subjects": [
+    "data/hist-admin-archival-regions.js"
+   ]
+  },
+  "https://landsatlook.usgs.gov/stac-server/collections/landsat-c2l1/items/LM02_L1TP_180048_19751026_20200908_02_T2": {
+   "state": "observed",
+   "etag": "W/\"2ac9-qMG3ukdosZXhh7WPb7VfyjeclfI\"",
+   "lastModified": null,
+   "contentLength": 10953,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-05T09:56:25.688Z",
+   "subjects": [
+    "data/hist-admin-archival-regions.js"
+   ]
+  },
   "https://laws.e-gov.go.jp/": {
    "state": "observed",
    "etag": "\"513f981a1611414483ae026e1a6dec7f\"",
@@ -782,6 +851,30 @@
    "observedAt": "2026-11-23T16:48:33.861Z",
    "subjects": [
     "data/siting-jp.json"
+   ]
+  },
+  "https://maps-prod.lib.utexas.edu/maps/africa/txu-pclmaps-oclc-11302687-ethiopia_pol-1979.jpg": {
+   "state": "observed",
+   "etag": "\"5182962d-d03bd\"",
+   "lastModified": "Thu, 02 May 2013 16:37:01 GMT",
+   "contentLength": 852925,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-05T09:56:25.688Z",
+   "subjects": [
+    "data/hist-admin-archival-regions.js"
+   ]
+  },
+  "https://maps-prod.lib.utexas.edu/maps/middle_east_and_asia/saudi_arabia_rel_1974.pdf": {
+   "state": "observed",
+   "etag": "\"42d42ea5-6d7d8\"",
+   "lastModified": "Tue, 12 Jul 2005 20:57:09 GMT",
+   "contentLength": 448472,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-05T09:56:25.688Z",
+   "subjects": [
+    "data/hist-admin-archival-regions.js"
    ]
   },
   "https://mobilitydatabase.org/": {
@@ -1174,6 +1267,30 @@
     "data/transit-fr-zou.json"
    ]
   },
+  "https://upload.wikimedia.org/wikipedia/commons/9/9d/Bakhtiari_va_Chaharmahal_Fargang_Abadi45.pdf": {
+   "state": "observed",
+   "etag": "17298410e27ade7c8e8eadb44a4f8a2d",
+   "lastModified": "Sun, 12 Mar 2023 16:29:15 GMT",
+   "contentLength": 22608244,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-05T09:56:25.688Z",
+   "subjects": [
+    "data/hist-admin-archival-regions.js"
+   ]
+  },
+  "https://upload.wikimedia.org/wikipedia/commons/b/bd/Semnan_Fargang_Abadi45.pdf": {
+   "state": "observed",
+   "etag": "fcf2d64ac0a7ec9e73fef47b10f46e99",
+   "lastModified": "Sun, 12 Mar 2023 16:31:05 GMT",
+   "contentLength": 24196621,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-05T09:56:25.688Z",
+   "subjects": [
+    "data/hist-admin-archival-regions.js"
+   ]
+  },
   "https://vldb.gsi.go.jp/sokuchi/surveycalc/geoid/calcgh/calc_f.html": {
    "state": "unprobeable",
    "why": "server-states-no-validator",
@@ -1181,6 +1298,18 @@
    "observedAt": "2026-11-24T05:57:40.764Z",
    "subjects": [
     "data/plateau-cities.json"
+   ]
+  },
+  "https://web.archive.org/web/20240412180938/https://horizon.documentation.ird.fr/exl-doc/pleins_textes/divers11-03/15847.pdf#page=21": {
+   "state": "observed",
+   "etag": null,
+   "lastModified": null,
+   "contentLength": 4206016,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-05T10:20:59.540Z",
+   "subjects": [
+    "data/hist-admin-archival-regions.js"
    ]
   },
   "https://webservices.volcano.si.edu/geoserver/GVP-VOTW/ows": {
@@ -1325,6 +1454,19 @@
     "data/transit-fr-rennes.json"
    ]
   },
+  "https://www.diva-portal.org/smash/get/diva2%3A274046/FULLTEXT01.pdf#page=152": {
+   "state": "observed",
+   "etag": null,
+   "lastModified": "Mon, 26 Oct 2009 15:11:12 GMT",
+   "contentLength": null,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-05T09:56:25.688Z",
+   "subjects": [
+    "data/hist-admin-archival-regions.js",
+    "data/hist-admin-districts.js"
+   ]
+  },
   "https://www.e-stat.go.jp/gis": {
    "state": "unprobeable",
    "why": "server-states-no-validator",
@@ -1341,6 +1483,19 @@
    "observedAt": "2026-11-24T05:57:40.764Z",
    "subjects": [
     "data/hist-admin-recon.js"
+   ]
+  },
+  "https://www.geonames.org/": {
+   "state": "observed",
+   "etag": "W/\"c056-jm1bBmKysM3nRNw79ADfGdd9yYQ\"",
+   "lastModified": null,
+   "contentLength": 49238,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-05T09:56:25.688Z",
+   "subjects": [
+    "data/hist-admin-archival-regions.js",
+    "data/hist-admin-districts.js"
    ]
   },
   "https://www.gov.uk/government/publications/the-uk-sanctions-list": {
@@ -1474,6 +1629,24 @@
     "data/border-crossings.json",
     "data/hist-coast-snap.js",
     "data/hist-courses.js"
+   ]
+  },
+  "https://www.qdl.qa/en/archive/81055/vdc_100023320860.0x000002": {
+   "state": "unobserved",
+   "why": "status-403",
+   "observedAt": null,
+   "subjects": [
+    "data/hist-admin-archival-regions.js"
+   ]
+  },
+  "https://www.rfnum.org/ark:/12148/bpt6k6477656q/f4.item": {
+   "state": "unprobeable",
+   "why": "server-states-no-validator",
+   "status": 200,
+   "observedAt": "2026-12-05T09:56:25.688Z",
+   "subjects": [
+    "data/hist-admin-archival-regions.js",
+    "data/hist-admin-districts.js"
    ]
   },
   "https://www.rfnum.org/ark:/12148/bpt6k64953890/f7.item": {
