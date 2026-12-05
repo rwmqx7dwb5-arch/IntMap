@@ -641,6 +641,7 @@ export function timeAdmin1(HOST) {
         if (frontierPolicy?.isSharedFrontierDay(drawnDay) &&
           (day === undefined || day === drawnDay || previous === drawnDay)) refreshFrontier(shownFC, drawnDay, shownSeq);
       }
+      const needsBundledLine = f => f.properties?._gap || f.properties?.dates?.drawReviewedLine;
       function gapLinesFor(fc, day, my) {
         const evidence = frontierEvidence(fc, day, my);
         /* ⚠ AND IT IS NOT THE POLYGON EITHER. Stroking these rings whole draws the record's own copy
@@ -652,17 +653,21 @@ export function timeAdmin1(HOST) {
            un-measured picture» rule the rest of this file follows. */
         /* ⚠ (hist-bundles-off-main) the Nth gap record is read through the mirror's view of it, by its
            own indices — it is no longer on `window` (one a harness published there is still read) */
-        const pools = dataFor(fc)?.gapPools || [];
+        const native = dataFor(fc);
+        const nativeMarks = BC()?.marks(cfg.set);
+        const pools = native?.gapPools || [];
         const viewOf = gi => (pools[gi] && pools[gi].view) || (cfg.gaps && cfg.gaps[gi] ? window[cfg.gaps[gi].global] : null) || null;
         const marks = (cfg.gaps || []).map((e, gi) => { try { return (BC() && viewOf(gi)) ? BC().marks(e.set) : null; } catch (_) { return null; } });
         const feats = [];
         for (const f of (fc.features || [])) {
-          if (!f.properties || !f.properties._gap) continue;
+          if (!needsBundledLine(f)) continue;
           const gi = (f.properties._gapSet >= 0) ? f.properties._gapSet : -1;
           const K = (gi >= 0 && cfg.gaps[gi]) ? viewOf(gi) : null;
           const m = (gi >= 0) ? marks[gi] : null;
           const mine = [];
-          let g = (K && m && f.properties._gapIx >= 0) ? BC().lineGeom(K, f.properties._gapIx, m) : null;
+          let g = f.properties._gap
+            ? (K && m && f.properties._gapIx >= 0 ? BC().lineGeom(K, f.properties._gapIx, m) : null)
+            : (nativeMarks ? BC().lineGeom(native, f.properties._ix, nativeMarks, true) : null);
           if (g) mine.push({ type: 'Feature', geometry: g, properties: { _lvl: f.properties._lvl } });
           else {
             g = f.geometry; if (!g) continue;
@@ -819,7 +824,7 @@ export function timeAdmin1(HOST) {
       function linesFor(fc) {
         // A gap's own supply is visible even when OHM is absent. Keep it out of
         // both forms of the OHM fallback so every row has one line source.
-        const ordinary = cfg.gaps ? { ...fc, features: (fc.features || []).filter(f => !f.properties?._gap) } : fc;
+        const ordinary = cfg.gaps ? { ...fc, features: (fc.features || []).filter(f => !needsBundledLine(f)) } : fc;
         const m = BC() ? BC().marks(cfg.set) : null;
         if (!_D || !m) { try { const all = BC().wholeLines(ordinary); if (changes) all.features = changes.lines(all.features, fc); return onceEach(all); } catch (_) { return { type: 'FeatureCollection', features: [] }; } }
         const feats = [];
@@ -1026,7 +1031,7 @@ export function timeAdmin1(HOST) {
       /* (meiji-lunisolar-dates) the reviewed days for lines upstream misdated — the tier's own `lines`
          (scripts/histadmin/calendar.mjs). They arrive with the bundle, after the first aim; the aim is
          taken again once they do (see go()). */
-      let vtRev = null;
+      let vtRev = null, tileDateReviews = null, tileGeometryReviews = null;
       /* ⚠ MEASURED, NOT GUESSED: on this machine a cold z5 view over Germany has the first OHM tile
          painting 0.9-2.1 s after the clock moves. Six seconds is that with room for a slow link;
          below the round trip it would declare failure on a page that was merely loading, and far
@@ -1377,7 +1382,13 @@ export function timeAdmin1(HOST) {
         const d = (await Promise.all([load(), BC() ? BC().load() : null, loadChanges(), loadHierarchy()]))[0];   /* (#R564) the marks settle before the first collection is built, so nothing is cached unmarked */
         if (!current(my)) return;
         if (!d) { retryRead(my, when); return; }
-        if (d.lines && vtRev !== d.lines) { vtRev = d.lines; vtAt = null; vtAim(y, m, dd); }
+        if (tileDateReviews !== d.lines || tileGeometryReviews !== d.reviewedTileLines) {
+          tileDateReviews = d.lines;
+          tileGeometryReviews = d.reviewedTileLines;
+          vtRev = (tileDateReviews || []).concat(tileGeometryReviews || []);
+          vtAt = null;
+          vtAim(y, m, dd);
+        }
         const key = keyFor(d, y, m, dd);
         const day = _ymd(y, m, dd);
         const sameDayUpper = upperDrawnOn(day);
@@ -2112,6 +2123,7 @@ export function timeAdmin1(HOST) {
         return Number.isFinite(id) ? { id, detail: relationDates(d.dates?.[id], f, true)?.detail } : null;
       } catch (_) { return null; }
     }
+    const idAt = props => relationAt(props)?.id ?? null;
     function geomFullAt(props) {
       const relation = relationAt(props);
       if (!relation) return Promise.resolve(null);
@@ -2172,7 +2184,7 @@ export function timeAdmin1(HOST) {
         side.ids.unshift({ kind: 'ohm-relation', value: r[10] });
         side.geometry.tolerance = (d.precision && d.precision.targetTolerance != null) ? d.precision.targetTolerance : (d.tolerance != null ? d.tolerance : null);
         try { side.detail = BC().detailState(d, p._ix); } catch (_) {}
-        side.tiles = t.vtState();
+        if (!dates?.drawReviewedLine) side.tiles = t.vtState();
       } else {
         const gi = r[12], e = (t.cfg.gaps && t.cfg.gaps[gi]) || null;
         side.rec = 'gap'; side.geometry.tolerance = null;

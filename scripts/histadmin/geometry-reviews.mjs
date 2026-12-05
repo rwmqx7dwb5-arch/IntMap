@@ -1,8 +1,9 @@
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 
-const reviews = ['rsfsr-western-handover'].map(name =>
-  JSON.parse(readFileSync(new URL('./geometry-reviews/' + name + '.json', import.meta.url), 'utf8')));
+const reviewDirectory = new URL('./geometry-reviews/', import.meta.url);
+const reviews = readdirSync(reviewDirectory).filter(name => name.endsWith('.json')).sort()
+  .map(name => JSON.parse(readFileSync(new URL(name, reviewDirectory), 'utf8')));
 
 const hash = coordinates => createHash('sha256').update(JSON.stringify(coordinates)).digest('hex');
 const day = value => value.split('-').map(Number);
@@ -82,6 +83,7 @@ export function applyReviewedSuccession(data, review) {
     }
     const date = { start: edge(from), end: edge(to),
       ...(phase.geometrySources ? { geometrySources: phase.geometrySources } : {}),
+      ...(phase.drawReviewedLine ? { drawReviewedLine: true } : {}),
       ...(components ? { detail: components.map(({ bounds, polygons }) => ({ bounds, useBundle: !!polygons })) } : {}) };
     if (!variants.has(id)) variants.set(id, {});
     variants.get(id)[from.at] = date;
@@ -111,6 +113,7 @@ export function applyReviewedSuccession(data, review) {
   const added = data.feats.length - priorCount;
   if (data.precision) data.precision.retained += added;
   if (data.topology) data.topology.addedAfterRun = (data.topology.addedAfterRun || 0) + added;
+  if (review.tileReviews?.length) (data.reviewedTileLines ||= []).push(...review.tileReviews);
   (data.geometryReviews ||= {})[review.id] = revision;
   return true;
 }
