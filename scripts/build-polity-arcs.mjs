@@ -167,7 +167,8 @@ export async function build(opt = {}) {
     try {
       const side = R.api.provenanceOf(f); const id = side && (side.ids || []).find((x) => x.kind === 'wikidata'); q = id ? String(id.value) : null;
       const b = side && side.index && rowsOf[side.index.file], row = b && b.feats[side.index.i];
-      if (row && row[0] && typeof row[0] === 'object') own = row[0];
+      if (side?.nameReview) own = side.i18n;
+      else if (row && row[0] && typeof row[0] === 'object') own = row[0];
     } catch (_) { q = null; }
     const v = { q, own }; qidOfGeom.set(g, v); return v;
   };

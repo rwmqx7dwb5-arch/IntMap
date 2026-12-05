@@ -131,7 +131,7 @@ export function countryCourses(courses) {
   function intersectingChanges(after, by) {
     const occurred=day=>after<day&&day<=by;
     return [
-      ...records.filter(c=>!c.stable&&occurred(c.effective)).map(c=>{
+      ...records.filter(c=>!c.continuationOf&&occurred(c.effective)).map(c=>{
         const [w,s,e,n]=c.bbox;
         return {holds:c.holds||c.window.holds,geometry:c.faces?polygon([c.outer.ring]):polygon([[[w,s],[e,s],[e,n],[w,n],[w,s]]]),day:c.effective};
       }),
@@ -190,7 +190,7 @@ export function countryCourses(courses) {
   const spans=(c,top)=>c.stable?[[c.since,Math.min(c.until??top,top)]]:
     [[c.since,c.effective],[c.effective,Math.min(c.until??top,top)]];
   const evidence=(c,day,precision)=>({
-    kind:c.stable?'continuous':'era',precision:precision||c[phase(c,day)+'Precision']||'approximate',
+    kind:c.continuationOf?'continuous':'era',precision:precision||c[phase(c,day)+'Precision']||'approximate',
     since:['before','stable'].includes(phase(c,day))?c.since:phase(c,day)==='after'?c.effective:undefined,
     until:phase(c,day)==='before'?c.effective:c.until, effective:c.effective,
     sides:c.sides, source:c.source, survey:c.annex, dateSource:c.dateSource,
@@ -238,7 +238,7 @@ export function countryCourses(courses) {
       const proof=evidence(c,day);
       const strokes=[
         line(anchored.slice(0,2),{course:c.id,BORDERPRECISION:1,precision:'approximate'}),
-        line(course,{course:c.id,BORDERPRECISION:v==='before'?1:0,precision:proof.precision}),
+        line(course,{course:c.id,BORDERPRECISION:v==='before'||proof.precision==='approximate'?1:0,precision:proof.precision}),
         line(anchored.slice(-2),{course:c.id,BORDERPRECISION:1,precision:'approximate'}),
       ].filter(({geometry:{coordinates:p}})=>!same(p[0],p.at(-1)));
       applied.push({c,strokes,proof});

@@ -28,6 +28,8 @@ export const GOVERNANCE = {
       {publisher:CSHAPES_SOURCE.publisher,url:CSHAPES_SOURCE.url,licence:CSHAPES_SOURCE.licence,
         licenceUrl:CSHAPES_SOURCE.licenceUrl,attribution:true,paidBy:CSHAPES_SOURCE.paidBy,cite:CSHAPES_SOURCE.cite,
         retrievedAt:CSHAPES_SOURCE.retrievedAt},
+      {publisher:'F. P. Moreno · Annales de géographie',url:'https://www.persee.fr/doc/geo_0003-4010_1903_num_12_61_6000',licence:'Public domain',
+        attribution:false,paidBy:'Lucien Gallois — Carte comparative de la frontière argentino-chilienne',fields:'Plate I, the red-cross course of the November 1902 award before the survey.'},
       {publisher:'OpenHistoricalMap',url:'https://www.openhistoricalmap.org/',licence:'CC0 1.0',
         licenceUrl:'https://creativecommons.org/publicdomain/zero/1.0/',attribution:false,fields:'Geometry used by the reviewed cuts in the local CShapes input.'},
       {publisher:'United States Statutes at Large',url:'https://www.govinfo.gov/content/pkg/STATUTE-44/pdf/STATUTE-44-Pg2102.pdf',
@@ -382,11 +384,19 @@ export function publishedContinuity(data,reviews,localCourses=[]) {
     const boxOK=bbox?.length===4&&bbox.every(Number.isFinite)&&bbox[0]<bbox[2]&&bbox[1]<bbox[3];
     const inBox=([x,y])=>bbox[0]<x&&x<bbox[2]&&bbox[1]<y&&y<bbox[3];
     if(course.stable){
-      const reviewed=reviews.find(r=>r.id===course.continuationOf), source=course.geometryArchive;
-      if(!reviewed||!boxOK||!bbox.every((v,i)=>i<2?v>=reviewed.within[i]:v<=reviewed.within[i])||
-         course.stable.length<2||!course.stable.every(inBox)||!source?.publisher||!source.crs||!/^https:\/\//.test(source.url)||
+      const source=course.geometryArchive;
+      if(!boxOK||course.stable.length<2||!course.stable.every(inBox)||!source?.publisher||!source.crs||!/^https:\/\//.test(source.url)||
          !/^[0-9a-f]{64}$/.test(source.sha256)||!course.positionAccuracy||!course.stablePrecision||!course.licence||!course.annex)
         throw new Error('Invalid stable country boundary course: '+course.id);
+      if(!course.continuationOf){
+        if(sides?.length!==2||sides[0]===sides[1]||sides.some(gw=>!owners.has(gw))||
+           !validDay(since)||!validDay(until)||since>=until||!course.url||!course.dateSource||!course.source||!course.continuationBasis)
+          throw new Error('Invalid bounded country boundary course: '+course.id);
+        return {...course,effective:since};
+      }
+      const reviewed=reviews.find(r=>r.id===course.continuationOf);
+      if(!reviewed||!bbox.every((v,i)=>i<2?v>=reviewed.within[i]:v<=reviewed.within[i]))
+        throw new Error('Invalid country boundary continuation: '+course.id);
       return {...course,sides:reviewed.sides,since:reviewed.effective,until:nextDay(index.through),
         source:source.publisher+' · '+reviewed.source,continuationBasis:reviewed.basis,url:reviewed.url,dateSource:reviewed.url};
     }

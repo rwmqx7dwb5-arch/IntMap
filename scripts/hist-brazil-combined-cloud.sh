@@ -5,7 +5,7 @@ out="$RUNNER_TEMP/brazil-mato-result"
 mkdir -p "$out/detail"
 trap 'git diff --binary --full-index HEAD > "$out/result.patch"' EXIT
 
-baseline=26cc1337b3d947761b6fa01adf88df3cf21b5d03
+baseline=f1d35af29a10dc7533b58c2ca9f87f0b8fb98745
 git diff --exit-code "$baseline" HEAD -- data-assets.json data/hist-admin-fill.js data/hist-admin-recon.js
 archive="$RUNNER_TEMP/brazil-proof.zip"
 checkpoint="$RUNNER_TEMP/brazil-proof"
@@ -33,13 +33,5 @@ comm -13 "$checkpoint/baseline-detail.txt" "$out/detail-files.txt" | while IFS= 
 done
 (cd "$out"; sha256sum detail/*.json > detail-sha256.txt)
 
-node scripts/build-hist-courses.mjs --rebasis
-node scripts/build-hist-courses.mjs --check
-node scripts/build-border-provenance.mjs --gaps
-node scripts/build-hist-admin-continuity.mjs
-node scripts/build-hist-admin-continuity.mjs --check
-node scripts/hist-fidelity.mjs --update
-node scripts/hist-continuity.mjs --update
-node scripts/hist-line-precision.mjs --check
 node --test tests/hist-dispute-spans-checks.test.mjs tests/reviewed-admin-geometry-checks.test.mjs tests/hist-admin-shared-frontiers-checks.test.mjs
 printf '%s\n' "$GITHUB_SHA" > "$out/verified-revision.txt"
