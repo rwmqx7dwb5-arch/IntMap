@@ -824,47 +824,112 @@
    {
     "name": "Han Dynasty",
     "wd": "Q7209",
-    "over": ["Gojoseon"],
+    "over": [
+     "Gojoseon"
+    ],
     "s": -107,
     "e": -107,
     "history": "Han replaced Wiman Gojoseon in 108 BCE. The Lelang, Lintun and Zhenfan commanderies document the new administration that year. The Geography Treatise dates Xuantu to the next year.",
     "admin": {
-     "ids": [2889901, 2889902, 2890027],
+     "ids": [
+      2889901,
+      2889902,
+      2890027
+     ],
      "note": {
       "en": "Han took Wanggeomseong in 108 BCE. This outline uses the mapped extent of Lelang, Lintun and Zhenfan within the preceding Gojoseon outline. The founding year is known. The individual borders are approximate, and Zhenfan's location remains disputed.",
       "jp": "漢は紀元前108年に王険城を攻略しました。この輪郭は、古朝鮮の直前の輪郭内にある楽浪郡・臨屯郡・真番郡の推定範囲を示します。設置年まで確認できます。郡境は概略で、真番郡の位置には諸説あります。"
      },
      "sources": [
-      { "url": "https://contents.history.go.kr/resources/common/pdf/A%20History%20of%20Korea_The%20Understanding%20Korea%20Series.pdf#page=16", "labelEn": "National Institute of Korean History, A History of Korea", "labelJp": "韓国国史編纂委員会『A History of Korea』" },
-      { "url": "https://db.history.go.kr/ancient/level.do?levelId=jo_002r_0010_0010_0110", "labelEn": "Han Shu, Korea chapter, Yuanfeng 3", "labelJp": "『漢書』朝鮮伝、元封3年" },
-      { "url": "https://www.accesson.kr/rks/assets/pdf/7614/journal-10-4-211.pdf#page=14", "labelEn": "The Review of Korean Studies, on the commanderies", "labelJp": "The Review of Korean Studies、漢郡の位置" },
-      { "url": "https://www.openhistoricalmap.org/relation/2889901", "labelEn": "OpenHistoricalMap, Lelang outline", "labelJp": "OpenHistoricalMap、楽浪郡の輪郭" },
-      { "url": "https://www.openhistoricalmap.org/relation/2889902", "labelEn": "OpenHistoricalMap, Lintun outline", "labelJp": "OpenHistoricalMap、臨屯郡の輪郭" },
-      { "url": "https://www.openhistoricalmap.org/relation/2890027", "labelEn": "OpenHistoricalMap, Zhenfan outline", "labelJp": "OpenHistoricalMap、真番郡の輪郭" }
+      {
+       "url": "https://contents.history.go.kr/resources/common/pdf/A%20History%20of%20Korea_The%20Understanding%20Korea%20Series.pdf#page=16",
+       "labelEn": "National Institute of Korean History, A History of Korea",
+       "labelJp": "韓国国史編纂委員会『A History of Korea』"
+      },
+      {
+       "url": "https://db.history.go.kr/ancient/level.do?levelId=jo_002r_0010_0010_0110",
+       "labelEn": "Han Shu, Korea chapter, Yuanfeng 3",
+       "labelJp": "『漢書』朝鮮伝、元封3年"
+      },
+      {
+       "url": "https://www.accesson.kr/rks/assets/pdf/7614/journal-10-4-211.pdf#page=14",
+       "labelEn": "The Review of Korean Studies, on the commanderies",
+       "labelJp": "The Review of Korean Studies、漢郡の位置"
+      },
+      {
+       "url": "https://www.openhistoricalmap.org/relation/2889901",
+       "labelEn": "OpenHistoricalMap, Lelang outline",
+       "labelJp": "OpenHistoricalMap、楽浪郡の輪郭"
+      },
+      {
+       "url": "https://www.openhistoricalmap.org/relation/2889902",
+       "labelEn": "OpenHistoricalMap, Lintun outline",
+       "labelJp": "OpenHistoricalMap、臨屯郡の輪郭"
+      },
+      {
+       "url": "https://www.openhistoricalmap.org/relation/2890027",
+       "labelEn": "OpenHistoricalMap, Zhenfan outline",
+       "labelJp": "OpenHistoricalMap、真番郡の輪郭"
+      }
      ]
     }
    },
    {
     "name": "Han Dynasty",
     "wd": "Q7209",
-    "over": ["Gojoseon"],
+    "over": [
+     "Gojoseon"
+    ],
     "s": -106,
     "e": -91,
     "history": "The Geography Treatise of the Han Shu dates the establishment of Xuantu Commandery to 107 BCE. It joins the three earlier commanderies in the mapped Han administration before Cliopatria's next Han snapshot, in 91 BCE.",
     "admin": {
-     "ids": [2889901, 2889902, 2889923, 2890027],
+     "ids": [
+      2889901,
+      2889902,
+      2889923,
+      2890027
+     ],
      "note": {
       "en": "The Geography Treatise of the Han Shu places the establishment of Xuantu in 107 BCE. This outline uses the mapped extent of all four commanderies within the preceding Gojoseon outline. The commandery borders are approximate, and the locations of some early seats remain disputed.",
       "jp": "『漢書』地理志は玄菟郡の設置を紀元前107年とします。この輪郭は、古朝鮮の直前の輪郭内にある四郡の推定範囲を示します。郡境は概略で、当初の郡治の位置には諸説が残ります。"
      },
      "sources": [
-      { "url": "https://db.history.go.kr/ancient/level.do?levelId=jo_016_0010_0010_0010", "labelEn": "Han Shu, Geography Treatise", "labelJp": "『漢書』地理志" },
-      { "url": "https://db.history.go.kr/ancient/level.do?levelId=jo_002r_0010_0010_0110", "labelEn": "National Institute of Korean History, annotated Han Shu", "labelJp": "韓国国史編纂委員会『漢書』注釈" },
-      { "url": "https://www.accesson.kr/rks/assets/pdf/7614/journal-10-4-211.pdf#page=14", "labelEn": "The Review of Korean Studies, on the commanderies", "labelJp": "The Review of Korean Studies、漢郡の位置" },
-      { "url": "https://www.openhistoricalmap.org/relation/2889901", "labelEn": "OpenHistoricalMap, Lelang outline", "labelJp": "OpenHistoricalMap、楽浪郡の輪郭" },
-      { "url": "https://www.openhistoricalmap.org/relation/2889902", "labelEn": "OpenHistoricalMap, Lintun outline", "labelJp": "OpenHistoricalMap、臨屯郡の輪郭" },
-      { "url": "https://www.openhistoricalmap.org/relation/2889923", "labelEn": "OpenHistoricalMap, Xuantu outline", "labelJp": "OpenHistoricalMap、玄菟郡の輪郭" },
-      { "url": "https://www.openhistoricalmap.org/relation/2890027", "labelEn": "OpenHistoricalMap, Zhenfan outline", "labelJp": "OpenHistoricalMap、真番郡の輪郭" }
+      {
+       "url": "https://db.history.go.kr/ancient/level.do?levelId=jo_016_0010_0010_0010",
+       "labelEn": "Han Shu, Geography Treatise",
+       "labelJp": "『漢書』地理志"
+      },
+      {
+       "url": "https://db.history.go.kr/ancient/level.do?levelId=jo_002r_0010_0010_0110",
+       "labelEn": "National Institute of Korean History, annotated Han Shu",
+       "labelJp": "韓国国史編纂委員会『漢書』注釈"
+      },
+      {
+       "url": "https://www.accesson.kr/rks/assets/pdf/7614/journal-10-4-211.pdf#page=14",
+       "labelEn": "The Review of Korean Studies, on the commanderies",
+       "labelJp": "The Review of Korean Studies、漢郡の位置"
+      },
+      {
+       "url": "https://www.openhistoricalmap.org/relation/2889901",
+       "labelEn": "OpenHistoricalMap, Lelang outline",
+       "labelJp": "OpenHistoricalMap、楽浪郡の輪郭"
+      },
+      {
+       "url": "https://www.openhistoricalmap.org/relation/2889902",
+       "labelEn": "OpenHistoricalMap, Lintun outline",
+       "labelJp": "OpenHistoricalMap、臨屯郡の輪郭"
+      },
+      {
+       "url": "https://www.openhistoricalmap.org/relation/2889923",
+       "labelEn": "OpenHistoricalMap, Xuantu outline",
+       "labelJp": "OpenHistoricalMap、玄菟郡の輪郭"
+      },
+      {
+       "url": "https://www.openhistoricalmap.org/relation/2890027",
+       "labelEn": "OpenHistoricalMap, Zhenfan outline",
+       "labelJp": "OpenHistoricalMap、真番郡の輪郭"
+      }
      ]
     }
    },
