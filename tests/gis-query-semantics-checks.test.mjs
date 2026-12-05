@@ -17,15 +17,22 @@ test('Atlas query keeps acquisition coverage and stale state beside a completed 
   const features = [{ properties: { code: 'A' } }, { properties: { code: 'B' } }];
   const api = await queryFor({ id: 'input', title: 'Observed data', count: 2, fields: [{ name: 'code', type: 'text' }],
     stale, provenance: { coverage }, features: () => features, attributeRows: (from, count) => features.slice(from, from + count) });
-  const res = await api.run({ from: 'input', show: ['code'] });
+  const answer = await api.answer({ from: 'input', show: ['code'] }, { pin: false });
+  assert.equal(answer.ok, true);
+  const res = answer.result;
   assert.equal(res.matched, 2);
   assert.equal(res.completeRows, false);
   assert.equal(res.processingComplete, true);
   assert.equal(res.partialSources.join(','), 'input');
-  const source = api.compact(res).datasetSources[0];
+  const source = answer.compact.datasetSources[0];
   assert.equal(source.version, 'v1');
   assert.equal(source.coverage.available, 100000);
   assert.equal(source.stale.why, 'input-changed');
+  const html = String(answer.html);
+  assert.match(html, /Source coverage is partial/);
+  assert.match(html, /earlier input version/);
+  assert.match(html, /Observed data 2 source records/);
+  assert.doesNotMatch(html, /100,?000 source records/);
 });
 
 test('an old join source cannot prove that a nearby row is absent', async () => {

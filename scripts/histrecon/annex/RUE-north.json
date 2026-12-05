@@ -7,6 +7,7 @@
    "to": "1917-11-06",
    "atoms": {
     "file": "novaya-zemlya-ne10m.geojson",
+    "sha256": "b05a05fe1e79d8a3037f2d890e4b04663f2b9a91898955d209f390e040aeb7b5",
     "dataset": "Natural Earth Admin 1 1:10m ca96624 / Arkhangelsk RUS-2354, six complete island polygons",
     "names": [
      "Novaya Zemlya archipelago"

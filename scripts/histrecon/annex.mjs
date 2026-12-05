@@ -13,10 +13,11 @@
  *  the unit inside [from, to] — beside the union, never cut into it (a polygon partly inside throws). It acts on the
  *  assembler's finished spans, so the assembler's cached unions are not re-keyed by it.
  * ==========================================================================*/
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cacheDir } from './atoms/ne-admin1.mjs';
+import { collection, datasetOf } from './atoms/geoboundaries.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const annexFile = (key) => path.join(HERE, 'annex', key + '.json');
@@ -41,21 +42,40 @@ export function annexPolys(ax, features) {
   return round6(out);
 }
 
-function annexAtoms(file) {
-  if (path.basename(file) !== file) throw new Error('An annex atom must be a file name');
-  const tracked = new URL('./annex-atoms/' + encodeURIComponent(file), import.meta.url);
-  return JSON.parse(fs.readFileSync(fs.existsSync(tracked) ? tracked : path.join(cacheDir(), file), 'utf8')).features;
+function pinnedAtomFile(file) {
+  const match = /^gb-([A-Z]{3})-(ADM[123])-([a-f0-9]+)\.geojson$/u.exec(file);
+  if (!match) return null;
+  const [, country, level, commit] = match;
+  return datasetOf(country, level)?.commit === commit ? { country, level } : null;
+}
+
+function trackedAtomBytes(file, sha256) {
+  if (!/^[\w-]+\.geojson$/u.test(file) || !/^[a-f0-9]{64}$/u.test(sha256)) {
+    throw new Error('A tracked annex source requires a GeoJSON basename and SHA-256');
+  }
+  const bytes = fs.readFileSync(path.join(HERE, 'annex-atoms', file));
+  if (createHash('sha256').update(bytes).digest('hex') !== sha256) {
+    throw new Error('Annex source does not match its recorded SHA-256: ' + file);
+  }
+  return bytes;
+}
+
+async function readPinnedFeatures(file, sha256) {
+  if (sha256 !== undefined) return JSON.parse(trackedAtomBytes(file, sha256)).features;
+  const source = pinnedAtomFile(file);
+  if (!source) throw new Error('Annex source has no matching pinned geoBoundaries dataset: ' + file);
+  return (await collection(source.country, source.level)).features;
 }
 
 /** A dossier tests disjoint pieces on their own merits. A mainland survey
  *  may answer the mainland on a date without answering an outlying island. */
-export function applyAnnex(key, list, log = () => {}, readAtoms = annexAtoms, independent = false) {
+export async function applyAnnex(key, list, log = () => {}, readAtoms = readPinnedFeatures, independent = false) {
   const f = annexFile(key);
   if (!fs.existsSync(f)) return list;
   let out = list;
   for (const ax of JSON.parse(fs.readFileSync(f, 'utf8')).annex || []) {
     if (independent && !out.some(c => c.unit.id === ax.unit)) continue;
-    const add = annexPolys(ax, readAtoms(ax.atoms.file));
+    const add = annexPolys(ax, await readAtoms(ax.atoms.file, ax.atoms.sha256));
     const S = ymd(ax.from), E = ymd(addDays(ax.to, 1)), next = [];
     let hit = 0;
     for (const c of out) {
@@ -82,7 +102,7 @@ export function applyAnnex(key, list, log = () => {}, readAtoms = annexAtoms, in
 
 /** the offline gate (npm run check:histrecon): every annex file names an assembler, and every entry states its unit, dates
     inside the assembler's scope, a ring, the atom set and names, the fact and its citations — and the unit is one the
-    assembler states. `stated` is the assembler's statedSpans() (no atoms are read). */
+    assembler states. `stated` is the assembler's statedSpans(). Tracked atom bytes are verified offline. */
 export function annexProblems(key, stated) {
   const f = annexFile(key), out = [];
   if (!fs.existsSync(f)) return out;
@@ -92,6 +112,10 @@ export function annexProblems(key, stated) {
     if (!(ax.id && ax.unit && /^\d{4}-\d\d-\d\d$/.test(ax.from) && /^\d{4}-\d\d-\d\d$/.test(ax.to) && ax.from <= ax.to)) out.push(tag + ': id, unit and from <= to (YYYY-MM-DD) are required');
     if (!(Array.isArray(ax.within) && ax.within.length >= 4 && ax.within.every((p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)))) out.push(tag + ': `within` must be a ring of [lng, lat]');
     if (!(ax.atoms && ax.atoms.file && ax.atoms.dataset && Array.isArray(ax.atoms.names) && ax.atoms.names.length)) out.push(tag + ': name the atom set (file, dataset) and the atoms');
+    else if (ax.atoms.sha256 !== undefined) {
+      try { trackedAtomBytes(ax.atoms.file, ax.atoms.sha256); }
+      catch (error) { out.push(tag + ': ' + error.message); }
+    } else if (!pinnedAtomFile(ax.atoms.file)) out.push(tag + ': the atom filename must identify a pinned geoBoundaries dataset');
     if (!(typeof ax.fact === 'string' && ax.fact.length > 60 && Array.isArray(ax.cite) && ax.cite.length && ax.cite.every((c) => c && typeof c.cite === 'string'))) out.push(tag + ': state the fact and cite it');
     if (stated && !stated.units.has(ax.unit)) out.push(tag + ': the assembler states no unit «' + ax.unit + '»');
     if (stated && ax.to >= stated.scopeEnd) out.push(tag + ': ' + ax.to + ' is outside the assembler’s scope (ends before ' + stated.scopeEnd + ')');

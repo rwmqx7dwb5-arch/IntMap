@@ -7,9 +7,9 @@ import { ptInPoly } from '../js/routing-ops.js';
 const dossier = JSON.parse(readFileSync(new URL('../scripts/histrecon/dossiers/RUE-north.json', import.meta.url)));
 const unit = dossier.units.find(row => row.id === 'RUE:Arkhangelsk');
 
-test('Novaya Zemlya belongs to the province independently of mainland survey coverage', () => {
+test('Novaya Zemlya belongs to the province independently of mainland survey coverage', async () => {
   const base = { unit, span: unit.spans[0], from: 18911128, to: 19171107, polys: () => [] };
-  const [mainland, archipelago] = applyAnnex('RUE-north', [base], undefined, undefined, true);
+  const [mainland, archipelago] = await applyAnnex('RUE-north', [base], undefined, undefined, true);
   assert.equal(mainland, base);
   assert.equal(archipelago.unit, unit);
   assert.deepEqual([archipelago.from, archipelago.to], [18911128, 19171107]);
