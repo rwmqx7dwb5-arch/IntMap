@@ -35,9 +35,9 @@ export const GOVERNANCE = {
 const legacy = new URL('../../../data/hist-admin-recon.js', import.meta.url);
 const survey = 'data/hist-admin-surveys-congo.js';
 const prefix = 'window.__HISTADMRECON=';
-const baselineSha256 = '5207113f966e36ed1acb0c4f6c90a3577557a8d115c71092dea6d83d32488e3c';
-const composedSha256 = 'c080bc0c0d5bbe49bf2a3e96ddf94ba61daa7bfb7dcf9f0fd0ebdcb4fe3b83c7';
-const retainedBundleSha256 = '9c327ca761dd652b566387c7cc80ec6150dbeea933449d64aecc060baff0a741';
+const baselineSha256 = 'ea68875053011bbec98b7ebb773bab9ff92850d65931f16be8861f110b4bb086';
+const composedSha256 = '866f25be670802c26c6ad87f7e1cdb2983e761ff0f65b873d14f2b6b2ec03f25';
+const retainedBundleSha256 = '146195ee24d4571adf7e947007a34ad4235ece47d63caec6ac8d15f1e0cf54a3';
 const scope = 'recon:COD';
 const sha256 = text => createHash('sha256').update(text).digest('hex');
 const day = ([year, month, date]) => year * 10000 + month * 100 + date;
