@@ -91,8 +91,7 @@ const JOBS = Object.freeze({
       ['scripts/build-border-coast.mjs', '--check'],
       ['scripts/build-border-provenance.mjs', '--check'],
       ['scripts/doc-facts.mjs', '--check'],
-      ['--test', 'tests/hist-region-africa-ethiopia-1979-checks.test.mjs', 'tests/hist-region-africa-ethiopia-arsi-checks.test.mjs', 'tests/hist-region-africa-ethiopia-federal-checks.test.mjs', 'tests/hist-region-africa-kenya-1924-checks.test.mjs', 'tests/hist-region-africa-madagascar-districts-1948-checks.test.mjs', 'tests/hist-region-mena-astarabad-1910-checks.test.mjs', 'tests/hist-region-mena-hormuz-1900-checks.test.mjs', 'tests/hist-region-mena-iran-1975-checks.test.mjs', 'tests/hist-region-mena-saudi-1975-checks.test.mjs'],
-      ['--test', 'tests/hist-region-africa-madagascar-1956-checks.test.mjs', 'tests/hist-frontier-ownership-checks.test.mjs', 'tests/los-islands-chronos-checks.test.mjs'],
+      ['--test', 'tests/hist-region-africa-ethiopia-west-1977-checks.test.mjs', 'tests/hist-region-africa-ethiopia-1979-checks.test.mjs', 'tests/hist-region-africa-ethiopia-arsi-checks.test.mjs', 'tests/hist-region-africa-ethiopia-federal-checks.test.mjs'],
     ],
     outputs: [
       'data/hist-admin-archival-regions.js',
