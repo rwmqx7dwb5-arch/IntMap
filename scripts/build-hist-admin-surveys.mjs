@@ -44,6 +44,7 @@ import vm from 'node:vm';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { simplifyGeoJSON } from './lib/elections-geo.mjs';
 import { HIST_ADMIN_GAPS } from '../js/border-coast.js';
+import { archivalEdgeKey } from '../js/hist-archival-territory.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -59,6 +60,104 @@ const LEVEL = 4;
    `attribution`/`creditRequired` follow the licence (CC0 imposes none; RISTAT's attribution is a request);
    `paidBy` is the js/reference-data.js row naming the same URL. */
 export const GOVERNANCE = {
+  'data/hist-admin-surveys-congo.js': {
+    period: { start: '1888-08-01', end: '1960-06-30' },
+    extent: 'Dated first-level districts and provinces of the Congo Free State and Belgian Congo',
+    method: 'Georeference each independently archived contemporary edition, digitize shared linework and apply the dated official instruments.',
+    resolution: 'Digitized without simplification of the source coordinates. Scale and control residuals are recorded separately for each map.',
+    completeness: 'Only the periods and jurisdictions that the map and administrative instruments support.',
+    upstreams: [
+      {
+        "publisher": "A.-J. Wauters, Le Mouvement géographique",
+        "url": "https://libcatalog.ugent.be/view/iiif/presentation/32RUG_INST/12295196860009161/canvas/13295196070009161?iiifVersion=3",
+        "licence": "unknown",
+        "licenceUrl": "https://libcatalog.ugent.be/view/iiif/presentation/32RUG_INST/12295196860009161/canvas/13295196070009161?iiifVersion=3",
+        "attribution": true,
+        "creditRequired": false,
+        "paidBy": "A.-J. Wauters — Carte de l’État indépendant du Congo (1889)"
+      },
+      {
+        "publisher": "A.-J. Wauters, Le Mouvement géographique",
+        "url": "https://research.dial.uclouvain.be/server/api/core/bitstreams/42dd30f6-e4d3-4c15-bdc0-486f4e2b6b14/content#page=56",
+        "licence": "Public domain",
+        "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "attribution": true,
+        "creditRequired": false,
+        "paidBy": "A.-J. Wauters — Croquis politique de l’État indépendant du Congo (1895)"
+      },
+      {
+        "publisher": "J.-L. Goffart",
+        "url": "https://www.dekamer.be/FLWB/PDF/digidoc/DPS/K3040/K30400005/K30400005.pdf#page=176",
+        "licence": "Public domain",
+        "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "attribution": true,
+        "creditRequired": false,
+        "paidBy": "J.-L. Goffart — Carte politique de l’État indépendant du Congo (1907)"
+      },
+      {
+        "publisher": "Hector d’Espouy, Royal Museum for Central Africa",
+        "url": "https://www.bimcc.org/mih66",
+        "licence": "unknown",
+        "licenceUrl": "https://www.bimcc.org/mih66",
+        "attribution": true,
+        "creditRequired": false,
+        "paidBy": "Hector d’Espouy — Congo Belge, Carte Politique (1910)"
+      },
+      {
+        "publisher": "J. Dosseray, Royal Museum for Central Africa",
+        "url": "https://www.enseignons.be/media/app/uploads/BELvue_dossier_-_La_colonisation_belge_en_Afrique_centrale_4.pdf#page=28",
+        "licence": "unknown",
+        "licenceUrl": "https://www.enseignons.be/media/app/uploads/BELvue_dossier_-_La_colonisation_belge_en_Afrique_centrale_4.pdf#page=28",
+        "attribution": true,
+        "creditRequired": false,
+        "paidBy": "J. Dosseray — Nouvelle carte officielle du Congo belge (1912)"
+      },
+      {
+        "publisher": "Belgian Ministry of Colonies, Cartographic Service",
+        "url": "https://collections.lib.uwm.edu/digital/collection/agdm/id/34222",
+        "licence": "unknown",
+        "licenceUrl": "https://collections.lib.uwm.edu/digital/collection/agdm/id/34222",
+        "attribution": true,
+        "creditRequired": false,
+        "paidBy": "Belgian Ministry of Colonies — Congo belge, four sheets (1926)"
+      },
+      {
+        "publisher": "Belgian Ministry of Colonies, Cartographic Service",
+        "url": "https://hdl.handle.net/2268.1/2707",
+        "licence": "Public domain",
+        "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "attribution": true,
+        "creditRequired": false,
+        "paidBy": "Belgian Ministry of Colonies — Congo belge, carte politique et administrative (1940)"
+      },
+      {
+        "publisher": "Belgian Ministry of Colonies, Cartographic Service",
+        "url": "https://donum.uliege.be/handle/2268.1/10600?locale=en",
+        "licence": "Public domain",
+        "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "attribution": true,
+        "creditRequired": false,
+        "paidBy": "Belgian Ministry of Colonies — Le Congo belge, Les transports publics (1957 base map)"
+      },
+      {
+        "publisher": "U.S. Department of Agriculture, Foreign Agriculture Service",
+        "url": "https://esmis.nal.usda.gov/sites/default/release-files/jq085j963/sf2688339/z603r1764/ERSF-03-07-1962_The_Agricultural_Economy_of_the_Belgian_Congo_and_Ruanda-Urundi.pdf#page=5",
+        "licence": "Public domain",
+        "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "attribution": true,
+        "creditRequired": false,
+        "paidBy": "U.S. Department of Agriculture — Belgian Congo and Ruanda-Urundi (1960)"
+      }
+    ],
+    priority: { rank: 'surveyed record', over: 'yields to nearly complete coverage by equivalent OHM subdivisions' },
+    cadence: 'static',
+    cadenceBasis: { kind: 'measured', observed: 'dated maps and official instruments reviewed on 2026-12-05', expires: 'when a finer dated primary source is acquired', canon: 'scripts/histsurveys/congo.mjs' },
+    retrievedAt: '2026-12-05', generatedAt: '2026-12-05',
+    accuracy: 'Maps retain their historical generalization and control error. Unverified stroke segments are omitted from the ink in both layers.',
+    schema: 'scripts/build-hist-admin-surveys.mjs --check',
+    quality: { rows: 110 },
+    builtBy: 'scripts/build-hist-admin-surveys.mjs',
+  },
   'data/hist-admin-surveys.js': {
     /* (describes.*) The method in this file's header, and the committed bundle measured. The claim is each
        publisher's own; no accuracy figure is declared because each publisher's survey states its own and none is restated here. */
@@ -335,7 +434,7 @@ async function harvesters() {
    publication. Consecutive rows of one name, one sovereign and the SAME outline (exact coordinates)
    whose spans touch are one span. A changed outline is a new row — that change is the record's claim. */
 function collapse(units) {
-  const key = (u) => u.name + '\u0001' + (u.sovereign || '') + '\u0001' + JSON.stringify(u.coords);
+  const key = (u) => [u.name, u.sovereign || '', u.source || '', JSON.stringify(u.coords)].join('\u0001');
   const by = new Map();
   for (const u of units) { const k = key(u); if (!by.has(k)) by.set(k, []); by.get(k).push(u); }
   const out = [];
@@ -401,11 +500,21 @@ async function main() {
     }
     const units = collapse(kept);
     st.collapsed = kept.length - units.length;
-    sources[S.key] = { publisher: S.publisher, title: S.title, url: S.url, licence: S.licence, licenceUrl: S.licenceUrl, licenceStatedAt: S.licenceStatedAt, citation: S.citation, builtBy: h.file, ...(S.retrievedAt ? { retrievedAt: S.retrievedAt } : {}),
-      ...(S.nonCommercial ? { nonCommercial: true } : {}), ...(S.shareAlike ? { shareAlike: true } : {}), ...(S.inheritedTerms ? { inheritedTerms: S.inheritedTerms } : {}) };
+    const origins = new Map((h.mod.SOURCES || [S]).map(origin => [origin.key, origin]));
+    for (const [key, origin] of origins) {
+      if (sources[key]) throw new Error('Duplicate survey source ' + key);
+      const { publisher, title, url, licence, licenceUrl, licenceStatedAt, citation, retrievedAt,
+        nonCommercial, shareAlike, inheritedTerms } = origin;
+      sources[key] = { publisher, title, url, licence, licenceUrl, licenceStatedAt, citation, builtBy: h.file,
+        ...(key !== S.key ? { group: S.key } : {}), ...(retrievedAt ? { retrievedAt } : {}),
+        ...(nonCommercial ? { nonCommercial } : {}), ...(shareAlike ? { shareAlike } : {}),
+        ...(inheritedTerms ? { inheritedTerms } : {}) };
+    }
     const placed = [];
     let n = 0;
     for (const u of units) {
+      const origin = origins.get(u.source ?? S.key);
+      if (!origin) throw new Error('Undeclared survey source ' + u.source + ' for ' + u.id);
       if (++n % 50 === 0) process.stderr.write('  ' + S.key + ' ' + n + '/' + units.length + '\r');
       const s = parseIso(u.start), e = u.end ? parseIso(u.end) : OPEN;
       if (s == null || !(e > s)) { (dropped[S.key + ':bad span'] = (dropped[S.key + ':bad span'] || 0) + 1); continue; }
@@ -448,10 +557,10 @@ async function main() {
       /* the publisher's own statement, at its own precision; a year before 1 keeps its sign ('-0030') */
       const raw = (iso, p) => { const m = /^(-?\d+)-(\d\d)-(\d\d)$/.exec(iso); return !m ? iso : p === 'year' ? m[1] : p === 'month' ? m[1] + '-' + m[2] : iso; };
       for (const [a, b] of alive) {
-        placed.push({ polys, bb, s: a, e: b, who: S.publisher, level: u.peerLevel || LEVEL });
+        placed.push({ polys, bb, s: a, e: b, who: origin.publisher, level: u.peerLevel || LEVEL });
         rows.push({
           name: u.name, names: Object.fromEntries(Object.entries(u.names || { en: u.name }).filter(([, v]) => v)),
-          a, b, polys: simp, src: S.key, id: u.id, sov: u.sovereign || null,
+          a, b, polys: simp, src: origin.key, id: u.id, sov: u.sovereign || null, unstroked:u.unstroked,
           dates: {
             start: { raw: raw(u.start, u.startPrecision), precision: u.startPrecision, ...(u.startDerived ? { derived: true, basis: u.startBasis } : {}), ...(a !== s ? { derived: true, basis: who + ' answers for this ground until here' } : {}) },
             end: u.end ? { raw: raw(u.end, u.endPrecision), precision: u.endPrecision, ...(u.endDerived ? { derived: true, basis: u.endBasis } : {}), ...(b !== e ? { derived: true, basis: who + ' answers for this ground from here' } : {}) }
@@ -471,9 +580,9 @@ async function main() {
      `nonCommercial` matches its own — the separation data/cshapes.js keeps for CShapes. */
   for (const G of HIST_ADMIN_GAPS.filter((g) => g.derived === false)) {
     const keys = new Set(publishersFor(G, sources));
-    if (args.includes('--only') && G.surveyPublisher && !keys.has(G.surveyPublisher)) continue;
+    if (args.includes('--only') && G.surveyPublisher && !keys.size) continue;
     if (args.includes('--only') && !G.surveyPublisher &&
-        Object.keys(sources).every(key => HIST_ADMIN_GAPS.some(g => g.surveyPublisher === key))) continue;
+        Object.keys(sources).every(key => HIST_ADMIN_GAPS.some(g => g.surveyPublisher === (sources[key].group || key)))) continue;
     const mine = rows.filter((r) => keys.has(r.src));
     const S = Object.fromEntries(Object.entries(sources).filter(([key]) => keys.has(key)));
     const publisher = hs.find(h => h.mod.SOURCE.key === G.surveyPublisher)?.mod.SOURCE;
@@ -491,9 +600,10 @@ export function surveyAnswers(unit, points, box, pool, start, end) {
 }
 
 function publishersFor(gap, sources) {
-  if (gap.surveyPublisher) return Object.keys(sources).filter(key => key === gap.surveyPublisher);
+  const group = key => sources[key].group || key;
+  if (gap.surveyPublisher) return Object.keys(sources).filter(key => group(key) === gap.surveyPublisher);
   const separate = new Set(HIST_ADMIN_GAPS.map(g => g.surveyPublisher).filter(Boolean));
-  return Object.keys(sources).filter(key => !separate.has(key) && !!sources[key].nonCommercial === !!gap.nonCommercial);
+  return Object.keys(sources).filter(key => !separate.has(group(key)) && !!sources[key].nonCommercial === !!gap.nonCommercial);
 }
 
 function write(G, rows, sources, TOL, DEC, sourceCoordinates) {
@@ -505,12 +615,19 @@ function write(G, rows, sources, TOL, DEC, sourceCoordinates) {
   const used = new Set(rows.map((r) => r.src));
   sources = Object.fromEntries(Object.entries(sources).filter(([k]) => used.has(k)));
   rows = rows.slice().sort((p, q) => p.a - q.a || (p.name < q.name ? -1 : p.name > q.name ? 1 : 0));
-  const rings = [], ringKey = new Map(), feats = [], dates = {};
+  const rings = [], ringKey = new Map(), feats = [], dates = {}, unstroked = {};
+  for (const row of rows) if (row.unstroked?.length && !sourceCoordinates)
+    throw new Error('Unstroked source edges require preserved source coordinates: ' + row.id);
   const pool = (r) => { const k = JSON.stringify(r); let i = ringKey.get(k); if (i == null) { i = rings.push(r) - 1; ringKey.set(k, i); } return i; };
   rows.forEach((r, i) => {
     const [sy, sm, sd] = split(r.a), [ey, em, ed] = split(r.b);
     feats.push([r.name, LEVEL, sy, sm, sd, ey, em, ed, r.polys.map((p) => p.map(pool)), r.names.en ? r.names : { en: r.name, ...r.names }, r.src, r.id, r.sov]);
     dates[i] = r.dates;
+  });
+  const omitted = new Set(rows.flatMap(row => (row.unstroked || []).map(([a,b]) => archivalEdgeKey(a,b))));
+  if (omitted.size) rings.forEach((ring,i) => {
+    const cuts = ring.slice(1).flatMap((b,j) => omitted.has(archivalEdgeKey(ring[j],b)) ? [j] : []);
+    if (cuts.length) unstroked[i] = cuts;
   });
   const src = Object.values(sources).map((s) => s.publisher + ', ' + s.title + ' (' + s.licence + ')').join(' · ') + ' · assembled by scripts/build-hist-admin-surveys.mjs'
     + (G.nonCommercial ? ' · this file: CC BY-NC-SA 4.0' : '');
@@ -519,7 +636,8 @@ function write(G, rows, sources, TOL, DEC, sourceCoordinates) {
   const data = { v: 1, src, ...(provenance ? { ...provenance, generatedAt: built } : {}),
     built, tolerance: TOL, decimals: DEC, levels: [LEVEL], dateSemantics: 'exclusive-end',
     ...(G.licence || G.nonCommercial ? { licence: G.licence || 'CC BY-NC-SA 4.0' } : {}),
-    ...(sourceCoordinates ? { precision: { sourceCoordinates: true } } : {}), sources, dates, rings, feats };
+    ...(sourceCoordinates ? { precision: { sourceCoordinates: true } } : {}),
+    ...(Object.keys(unstroked).length ? { unstroked } : {}), sources, dates, rings, feats };
   const out = path.join(ROOT, G.file);
   fs.writeFileSync(out, 'window.' + G.global + '=' + JSON.stringify(data) + ';\n');
   console.error('· wrote ' + G.file + ' ' + (fs.statSync(out).size / 1e6).toFixed(2) + ' MB | rows ' + feats.length + ' | rings ' + rings.length + ' | sources ' + Object.keys(sources).join(','));
@@ -535,7 +653,8 @@ const ROW_BY_URL = new Map([...fs.readFileSync(path.join(ROOT, 'js', 'reference-
 async function checkGovernance(fail) {
   const S = {};
   for (const f of fs.readdirSync(path.join(ROOT, 'scripts', 'histsurveys')).filter((n) => n.endsWith('.mjs'))) {
-    const m = await import(pathToFileURL(path.join(ROOT, 'scripts', 'histsurveys', f)).href); if (m.SOURCE) S[m.SOURCE.key] = m.SOURCE;
+    const m = await import(pathToFileURL(path.join(ROOT, 'scripts', 'histsurveys', f)).href);
+    if (m.SOURCE) for (const origin of m.SOURCES || [m.SOURCE]) S[origin.key] = origin;
   }
   const rows = ROW_BY_URL;
   for (const G of HIST_ADMIN_GAPS.filter((g) => g.derived === false)) {
@@ -575,7 +694,7 @@ function checkOne(G, fail) {
   ok(!G.nonCommercial || d.licence === 'CC BY-NC-SA 4.0', 'a non-commercial record must state its own licence');
   ok(!G.licence || d.licence === G.licence, 'a separately licensed record must state its licence');
   const S = d.sources || {};
-  ok(!G.surveyPublisher || Object.keys(S).every(key => key === G.surveyPublisher), 'a single-publisher record may contain only its own source');
+  ok(!G.surveyPublisher || Object.keys(S).every(key => (S[key].group || key) === G.surveyPublisher), 'a dedicated survey record may contain only its source group');
   for (const [k, s] of Object.entries(S)) {
     ok(!!s.nonCommercial === !!G.nonCommercial, 'publisher ' + k + (s.nonCommercial ? ' is non-commercial and may not be combined into an open record' : ' is open but sits in the non-commercial record'));
     ok(s.licence && /^https?:/.test(s.licenceUrl || '') && /^https?:/.test(s.licenceStatedAt || ''), 'publisher ' + k + ' must state its licence, its licence URL and where the licence was read');

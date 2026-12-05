@@ -102,6 +102,18 @@ const JOBS = Object.freeze({
     steps: [['--region', 'siberia', '--records-only']],
     verify: ['--check'],
   },
+  'hist-congo-surveys': {
+    ...adminDerived,
+    before: [
+      ['scripts/build-hist-admin-surveys.mjs', '--only', 'congo'],
+      ['scripts/histrecon/congo/write-territory.mjs'],
+      ['scripts/histrecon/congo/reconcile-survey.mjs'],
+      ['scripts/build-hist-admin-recon.mjs', '--check'],
+      ...adminDerivedSteps,
+    ],
+    outputs: ['data/hist-admin-surveys-congo.js', 'data/hist-congo-territory.json',
+      'data/hist-admin-recon.js', ...adminDerivedOutputs],
+  },
   'static-checks': { script: 'scripts/static-checks.mjs', outputs: [], steps: [[]] },
 });
 const WORKFLOW = 'developer-build.yml';

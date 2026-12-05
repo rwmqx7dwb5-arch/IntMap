@@ -1,0 +1,406 @@
+{
+  "description": "Evidence for interpreting the Belgian Congo panels of A. Massart's Atlas général du Congo, plate 611. The plate labels decrees, implementing ordinances and one dated observation. Each date below states which it is. A date attached to an outline does not, by itself, establish an interval.",
+  "sources": {
+    "plate": {
+      "url": "https://www.kaowarsom.be/en/cartes_61",
+      "title": "A. Massart, Carte des subdivisions administratives, Atlas général du Congo, plate 611, 1:15,000,000"
+    },
+    "colonialCharter": {
+      "url": "https://www.presidence.cd/uploads/files/Charte%20Coloniale%20du%2018%20Oct%201908.pdf",
+      "title": "Loi sur le gouvernement du Congo belge du 18 octobre 1908, art. 8"
+    },
+    "gazette1910": {
+      "url": "https://www.kaowarsom.be/documents/BOC/BOC1910.pdf",
+      "title": "Bulletin officiel du Congo belge, 23 March 1910, pp. 249–257, royal order of 7 March 1910"
+    },
+    "gazette1912": {
+      "url": "https://www.kaowarsom.be/documents/BOC/BOC1912.pdf",
+      "title": "Bulletin officiel du Congo belge, 30 March 1912, pp. 356–369, royal order of 28 March 1912"
+    },
+    "gazette1913": {
+      "url": "https://www.kaowarsom.be/documents/BOC/BOC1913.pdf",
+      "title": "Bulletin officiel du Congo belge, 1913, pp. 378–385, implementing ordinances of 1 March 1913"
+    },
+    "gazette1914": {
+      "url": "https://www.kaowarsom.be/documents/BOC/BOC1914.pdf",
+      "title": "Bulletin officiel du Congo belge, 1914, pp. 547–548, 15 January ordinance and pp. 898–918, 28 July royal order"
+    },
+    "gazette1933": {
+      "url": "https://www.kaowarsom.be/documents/BOC/BOC1933.pdf",
+      "title": "Bulletin officiel du Congo belge, 1933, pp. 368–378 and 738–757, royal orders of 29 June and 25 September 1933"
+    },
+    "massartSummary": {
+      "url": "https://www.kaowarsom.be/documents/ATLAS/1950_Massart_Subdivisions%20administratives_FR.pdf#page=2",
+      "title": "A. Massart, Notice de la carte des subdivisions administratives, pp. 2–3"
+    },
+    "massart1910": {
+      "url": "https://www.kaowarsom.be/documents/ATLAS/1950_Massart_Subdivisions%20administratives_FR.pdf#page=5",
+      "title": "A. Massart, Notice de la carte des subdivisions administratives, 1910–1914 chronology"
+    },
+    "massart1926": {
+      "url": "https://www.kaowarsom.be/documents/ATLAS/1950_Massart_Subdivisions%20administratives_FR.pdf#page=9",
+      "title": "A. Massart, Notice de la carte des subdivisions administratives, 1924–1929 chronology"
+    },
+    "massart1932": {
+      "url": "https://www.kaowarsom.be/documents/ATLAS/1950_Massart_Subdivisions%20administratives_FR.pdf#page=10",
+      "title": "A. Massart, Notice de la carte des subdivisions administratives, 1932 chronology"
+    },
+    "massart1933": {
+      "url": "https://www.kaowarsom.be/documents/ATLAS/1950_Massart_Subdivisions%20administratives_FR.pdf#page=11",
+      "title": "A. Massart, Notice de la carte des subdivisions administratives, 1933–1935 chronology"
+    },
+    "statbel1938": {
+      "url": "https://doc.statbel.fgov.be/publications/S000.A4/S000.A4F_Ann_stat_1938_060.pdf#page=132",
+      "title": "Annuaire statistique de la Belgique et du Congo belge, 1938, p. CXXXIV"
+    },
+    "equateur1913": {
+      "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/equateur-pdf.pdf#page=225",
+      "title": "Équateur, AfricaMuseum territorial history, implementation of the 1912 order"
+    },
+    "sankuru1913": {
+      "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/Haut-Katanga_Tome%201_WEB.pdf#page=221",
+      "title": "Haut-Katanga, AfricaMuseum territorial history, creation and implementation of the Sankuru district"
+    },
+    "kivu1914": {
+      "url": "https://www.africamuseum.be/sites/default/files/media/research/discover%20our%20research/publications/open-access/monographies/img/SUD-KIVU_Tome%201_WEB%20DEF.pdf#page=369",
+      "title": "Sud-Kivu, AfricaMuseum territorial history, the Kivu implementing ordinances"
+    },
+    "pamakasai1924": {
+      "url": "https://www.afrikamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/vol12_Mai_Ndombe.pdf#page=348",
+      "title": "Mai-Ndombe, AfricaMuseum territorial history, suppression of Moyen-Congo and transfer of Pama-Kasaï"
+    }
+  },
+  "panels": [
+    {
+      "panel": "611.3",
+      "asOf": "1910-03-07",
+      "dateKind": "royal-order",
+      "published": "1910-03-23",
+      "level": "district",
+      "units": [
+        "Bas-Congo",
+        "Moyen-Congo",
+        "Lac Léopold II",
+        "Équateur",
+        "Bangala",
+        "Ubangi",
+        "Uele",
+        "Aruwimi",
+        "Stanleyville",
+        "Katanga",
+        "Kasaï",
+        "Kwango"
+      ],
+      "sources": [
+        "plate",
+        "gazette1910",
+        "massart1910",
+        "colonialCharter"
+      ],
+      "notes": "The royal order defines twelve districts. The Colonial Charter, article 8, required publication before a royal order could bind. The documented gazette publication is 23 March. A separate order of 22 March placed the territory of the district of Katanga under a vice-governor-general. The order of 27 February 1911 altered the limits of Aruwimi."
+    },
+    {
+      "panel": "611.4",
+      "asOf": "1912-03-28",
+      "dateKind": "royal-order",
+      "published": "1912-03-30",
+      "level": "district",
+      "units": [
+        "Bas-Congo",
+        "Moyen-Congo",
+        "Lac Léopold II",
+        "Équateur",
+        "Lulonga",
+        "Bangala",
+        "Ubangi",
+        "Bas-Uele",
+        "Haut-Uele",
+        "Aruwimi",
+        "Stanleyville",
+        "Lowa",
+        "Ituri",
+        "Maniema",
+        "Kivu",
+        "Sankuru",
+        "Kasaï",
+        "Kwango",
+        "Lomami",
+        "Tanganika-Moero",
+        "Haut-Luapula",
+        "Lulua"
+      ],
+      "parents": [
+        {
+          "name": "Vice-Gouvernement général du Katanga",
+          "districts": [
+            19,
+            20,
+            21,
+            22
+          ]
+        }
+      ],
+      "sources": [
+        "plate",
+        "gazette1912",
+        "gazette1913",
+        "massart1910",
+        "equateur1913",
+        "sankuru1913",
+        "kivu1914"
+      ],
+      "notes": "The plate maps the planned 22 districts. Separate implementing ordinances and vice-government changes took effect over 1912–1914. The panel does not establish a colony-wide effective start on the date of the royal order."
+    },
+    {
+      "panel": "611.5",
+      "asOf": "1926-10-01",
+      "dateKind": "dated-configuration",
+      "level": "province",
+      "units": [
+        {
+          "name": "Congo-Kasaï",
+          "districts": [
+            "District urbain de Léopoldville",
+            "Bas-Congo",
+            "Kwango",
+            "Kasaï",
+            "Sankuru"
+          ]
+        },
+        {
+          "name": "Équateur",
+          "districts": [
+            "Ubangi",
+            "Bangala",
+            "Lulonga",
+            "Équateur",
+            "Lac Léopold II"
+          ]
+        },
+        {
+          "name": "Province Orientale",
+          "districts": [
+            "Bas-Uele",
+            "Haut-Uele",
+            "Aruwimi",
+            "Stanleyville",
+            "Maniema",
+            "Ituri",
+            "Kivu"
+          ]
+        },
+        {
+          "name": "Katanga",
+          "districts": [
+            "Lomami",
+            "Tanganika-Moero",
+            "Haut-Luapula",
+            "Lulua"
+          ]
+        }
+      ],
+      "sources": [
+        "plate",
+        "massartSummary",
+        "massart1926",
+        "massart1932",
+        "pamakasai1924"
+      ],
+      "notes": "The four-province configuration was established earlier. The plate shows the situation on 1 October 1926, when several ordinances also defined internal territories. Équateur's provincial limits were revised by later orders in 1928 and 1929, and all provincial limits were redrawn from 1 June 1932. Ruanda-Urundi had distinct legal personality and a separate vice-government from 1 March 1926."
+    },
+    {
+      "panel": "611.6",
+      "asOf": "1933-09-29",
+      "dateKind": "implementing-ordinance",
+      "effectiveFrom": "1933-10-01",
+      "effectiveTo": "1935-07-01",
+      "level": "province",
+      "units": [
+        {
+          "name": "Léopoldville",
+          "districts": [
+            "District urbain de Léopoldville",
+            "Bas-Congo",
+            "Kwango",
+            "Lac Léopold II"
+          ]
+        },
+        {
+          "name": "Coquilhatville",
+          "districts": [
+            "Congo-Ubangi",
+            "Tshuapa"
+          ]
+        },
+        {
+          "name": "Lusambo",
+          "districts": [
+            "Sankuru",
+            "Kasaï"
+          ]
+        },
+        {
+          "name": "Stanleyville",
+          "districts": [
+            "Stanleyville",
+            "Uele",
+            "Kibali-Ituri"
+          ]
+        },
+        {
+          "name": "Costermansville",
+          "districts": [
+            "Kivu",
+            "Maniema"
+          ]
+        },
+        {
+          "name": "Élisabethville",
+          "districts": [
+            "Tanganyika",
+            "Lualaba",
+            "Haut-Katanga"
+          ]
+        }
+      ],
+      "sources": [
+        "plate",
+        "gazette1933",
+        "massart1933",
+        "statbel1938"
+      ],
+      "notes": "The ordinances of 29 September put the royal orders of 29 June and 25 September into effect on 1 October. A 5 February 1935 order fixed new provincial limits. The 23 April ordinance moved its effective date from 1 May to 1 July 1935. The end is exclusive and refers to the configuration, not the abolition of these provinces."
+    }
+  ],
+  "implementationEvents": [
+    {
+      "date": "1911-02-27",
+      "kind": "royal-order",
+      "affected": [
+        "Aruwimi"
+      ],
+      "description": "Alteration of the district limits; the former outline cannot be asserted unchanged to the 1912 decree.",
+      "sources": [
+        "massart1910"
+      ]
+    },
+    {
+      "date": "1912-03-29",
+      "kind": "royal-order",
+      "affected": [
+        "Vice-Gouvernement général du Katanga"
+      ],
+      "description": "Sets the membership of this vice-government as Lomami, Tanganika-Moero, Haut-Luapula and Lulua, with Élisabethville as its capital. Local orders named district seats on 26 June and 8 July.",
+      "sources": [
+        "massartSummary",
+        "massart1910"
+      ]
+    },
+    {
+      "date": "1913-03-01",
+      "kind": "implementing-ordinance",
+      "affected": [
+        "Équateur",
+        "Lulonga",
+        "Bangala"
+      ],
+      "description": "Local implementation of the 28 March 1912 royal order. The cited account identifies ord. 53/2 for Équateur and associates Lulonga with the gazette pages 378–385. Massart records same-day territorial division for Bangala.",
+      "sources": [
+        "gazette1913",
+        "massart1910",
+        "equateur1913"
+      ]
+    },
+    {
+      "date": "1913-11-28",
+      "kind": "implementing-ordinance",
+      "affected": [
+        "Kasaï",
+        "Sankuru"
+      ],
+      "description": "Sankuru was split from the second Kasaï district under the 1912 plan. The 28 November ordinance implemented the division and designated Lusambo as Sankuru's seat.",
+      "sources": [
+        "massart1910",
+        "sankuru1913"
+      ]
+    },
+    {
+      "date": "1914-01-01",
+      "kind": "effective-date",
+      "affected": [
+        "Province Orientale"
+      ],
+      "description": "A 4 December 1913 ordinance set the effective date for the 3 November royal order constituting this vice-government. Its districts were Haut-Uele, Bas-Uele, Aruwimi, Stanleyville, Lowa, Maniema, Ituri and Kivu.",
+      "sources": [
+        "massartSummary",
+        "massart1910"
+      ]
+    },
+    {
+      "date": "1914-01-15",
+      "kind": "implementing-ordinance",
+      "affected": [
+        "Stanleyville",
+        "Kivu"
+      ],
+      "description": "The 15 January ordinance implemented provisions for the Stanleyville districts and made Rutshuru the Kivu district seat. A separate 3 September 1914 ordinance divided Kivu into eight territories.",
+      "sources": [
+        "gazette1914",
+        "kivu1914"
+      ]
+    },
+    {
+      "date": "1924-08-01",
+      "kind": "effective-date",
+      "affected": [
+        "Pama-Kasaï",
+        "Moyen-Congo",
+        "Lac Léopold II",
+        "Équateur"
+      ],
+      "description": "Pama-Kasaï passed from the suppressed Moyen-Congo district to Lac Léopold II in Équateur. The 4 July ordinance provided for activation of the 11 April 1924 four-province grouping and this transfer.",
+      "sources": [
+        "massartSummary",
+        "massart1926",
+        "pamakasai1924"
+      ]
+    },
+    {
+      "date": "1928-04-20",
+      "kind": "royal-order",
+      "affected": [
+        "Équateur"
+      ],
+      "description": "Modification of provincial limits. This is the date of the order; the effective date is distinct unless the ordinance verifies that they coincide.",
+      "sources": [
+        "massart1926"
+      ]
+    },
+    {
+      "date": "1929-03-11",
+      "kind": "royal-order",
+      "affected": [
+        "Équateur"
+      ],
+      "description": "Further modification of provincial limits. This is the date of the order.",
+      "sources": [
+        "massart1926"
+      ]
+    },
+    {
+      "date": "1932-06-01",
+      "kind": "effective-date",
+      "affected": [
+        "Congo-Kasaï",
+        "Équateur",
+        "Province Orientale",
+        "Katanga"
+      ],
+      "description": "The 21 March ordinance put the 22 February 1932 order into effect. It established the new boundaries of the four provinces.",
+      "sources": [
+        "massartSummary",
+        "massart1932"
+      ]
+    }
+  ]
+}

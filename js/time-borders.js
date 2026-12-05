@@ -25,11 +25,12 @@ import * as bus from './bus.js';
 import { registerReader, wireLineClick, lineNear, decimalsOf, rowKey, shapesAt, observeBoundarySource } from './border-provenance.js';
 /* (hist-modern-admin) where a past date's borders are today's borders, today's line draws them — js/admin-present.js */
 import { makeRegion, segmentEvidence, detailedLineCoverage, clipLines, ownPieces, PRESENT_EPS_KM } from './admin-present.js';   /* (border-provenance) the line's own record, on a press */
+import { ARCHIVAL_TERRITORY, archivalEdges, archivalFrontiers, archivalStroke, archivalTerritories } from './hist-archival-territory.js';
 
 /* (then-now-card) THE CREDIT OF THE ERA BORDER RECORDS — the chain collectionAt() reads (CShapes 2.0 → OpenHistoricalMap →
    Cliopatria → historical-basemaps, with OSM under OHM). Written once: the main map's two sources below carry it, and so does
    the comparison window's own copy of the borders (js/compare.js `histb`), so a picture of either map credits the same records. */
-export const ERA_BORDER_CREDIT='CShapes 2.0 (Schvitz et al.) · OpenHistoricalMap (CC0) · Cliopatria (Seshat Global History Databank, CC BY 4.0) · historical-basemaps (aourednik, GPL-3.0) · © OpenStreetMap contributors (ODbL)';
+export const ERA_BORDER_CREDIT='CShapes 2.0 (Schvitz et al.) · OpenHistoricalMap (CC0) · Cliopatria (Seshat Global History Databank, CC BY 4.0) · historical-basemaps (aourednik, GPL-3.0) · © OpenStreetMap contributors (ODbL) · Congo: A.-J. Wauters, J.-L. Goffart, Belgian colonial map collections';
 
 /* ══ (#R700) `Base (Gloss)` — ONE DECOMPOSITION, READ BY THE PAGE AND BY THE BUILD ═════════════
    ⚠⚠⚠ THE BRACKET IS NOT DROPPED HERE, AND THAT IS THE WHOLE POINT. Two records write a trailing
@@ -524,7 +525,12 @@ export function timeBorders(HOST){
       const nodes=continuity?.nodes && source.features.some(f=>_csRings.has(f.geometry)) ? continuity.nodes : null;
       let once=v;
       try{ once=_BC().strokedOnce(v,nodes); }catch(_){}
-      return local ? {...once,features:localCourses.draw(once.features,local.applied)} : once;
+      const drawn=local ? localCourses.draw(once.features,local.applied) : once.features;
+      // Bilateral refinements may insert vertices into an ordinary segment.
+      // A digitized shared exterior has already supplied both layers' vertices.
+      const archive=v.features.filter(isArchivalStroke);
+      return archive.length ? {...once,features:archive.concat(drawn.filter(f=>!isArchivalStroke(f)))} :
+        local ? {...once,features:drawn} : once;
     };
     /* ══ (hist-modern-admin) TODAY'S LINE WHERE THE DATE'S BORDERS ARE TODAY'S ══════════════════════════════════════
        「今と同じにもかかわらず…変な感じになってる」 — measured 2026-11-16 at 1950-06-15 on the Pyrenees (unchanged since
@@ -540,6 +546,25 @@ export function timeBorders(HOST){
        Read with the ledger, when a past date is first drawn: it is not on the start-up path. */
     let samePlace=null, SAME_PLACE_RECORDS=null, statedOtherwise=null;
     const _localOf=new WeakMap(), _patched=new WeakMap();
+    const _archiveOf=new WeakMap(), _archiveCollections=new WeakMap();
+    const archival=archivalTerritories(file=>import('./data-door.js').then(({loadData})=>loadData(file)));
+    const isArchivalStroke=f=>f.properties?._rec===ARCHIVAL_TERRITORY;
+    const archivalCredit=source=>[source.title,source.licence].filter(Boolean).join(' · ');
+    const archivalEvidence=({source,evidence})=>({kind:'era',precision:'approximate',source:archivalCredit(source),
+      survey:source.url,...(evidence?.url&&{dateSource:evidence.url})});
+    function readArchival(entries,sources){
+      return Promise.all(entries.map(({id,file,read})=>
+        observeBoundarySource(sources,{id,file,kind:'shapes'},read)
+          .then(rows=>{
+            const edges=archivalEdges(rows);
+            for(const precision of ['day','month','year']){
+              const keys=edges.filter(([,p])=>p===precision).map(([key])=>key);
+              if(keys.length) _edgesOpened(ARCHIVAL_TERRITORY+':'+id+':'+precision,precision,keys);
+            }
+            return {id,file,rows};
+          })
+          .catch(error=>({id,file,error}))));
+    }
     function loadContinuity(){
       if(continuity) return Promise.resolve(continuity);
       if(!continuityPending){
@@ -568,6 +593,7 @@ export function timeBorders(HOST){
       const base=makeRegion(features);
       const at=features.some(f=>_csRings.has(f.geometry)) ?
         segmentEvidence(features,continuity,t,f=>_csRings.get(f.geometry)) : null;
+      const archiveOwners=new Set(features.filter(f=>_archiveOf.has(f.geometry)).map(f=>_GW2ISO[f.properties._gw]).filter(Boolean));
       const mask=(x,y,proof)=>local?.applied.find(entry=>entry.proof.phase==='before'&&entry.c.holds?.(x,y))?.c||
         localCourses?.mask(x,y,proof?.sides,t);
       const records=at ? localCourses?.records.filter(c=>!c.faces) : null;
@@ -589,6 +615,7 @@ export function timeBorders(HOST){
         approximate,
 
         modernAt:(x,y,properties,a,b)=>{
+          if(archiveOwners.has(properties?.adm0_l)||archiveOwners.has(properties?.adm0_r)) return false;
           const e=at?.(x,y);
           if(mask(x,y,e)) return false;
           if(e?.kind==='continuous'){
@@ -623,11 +650,13 @@ export function timeBorders(HOST){
         const ends=local&&tiles.near.breaks(a,b);
         return (limits||[]).concat(evidence||[],ends||[]);
       };
-      return {type:'FeatureCollection',features:clipLines(v.features||[],(x,y,properties)=>{
+      const legacy=v.features.filter(f=>!isArchivalStroke(f));
+      const refinements=clipLines(legacy,(x,y,properties)=>{
         if(properties?.course) return true;
         if(coveredByDetail(tiles,region,x,y)) return false;
         return (region.approximate||approximate)?.(x,y)?'approximate':true;
-      },breaks)};
+      },breaks);
+      return {type:'FeatureCollection',features:v.features.filter(isArchivalStroke).concat(refinements)};
     };
     /* (hist-border-continuity) where a record states a change the geometry cannot see, nothing is handed over by
        position: a dated local course, and a reviewed instrument not yet in force — unless the instrument itself states
@@ -711,16 +740,19 @@ export function timeBorders(HOST){
     const _rowOf=new WeakMap();
     function _linesFor(fc,t){ if(t==null) t=_tOf.has(fc)?_tOf.get(fc):null; const ep=_courseEp(t);
       let byEp=_lnOf.get(fc); if(!byEp){ byEp=new Map(); _lnOf.set(fc,byEp); } let v=byEp.get('*')||byEp.get(ep); if(v) return v;
-      const feats=[],other=[];
+      const feats=[],other=[],archives=[];
       for(const f of (fc.features||[])){
         /* (coast-snap-gaps) never stroked: every edge of a snap piece is the sea or its parent's own line */
         if(f.properties&&f.properties._coastSnap) continue;
+        const archive=f.geometry&&_archiveOf.get(f.geometry);
+        if(archive){ archives.push(archive); continue; }
         const rec=f.geometry&&_lineRecordOf.get(f.geometry);
         if(rec){ const g=_lineGeom(rec[0],rec[1],_bcMarks(rec[2])); if(g) feats.push(_lineFeat(g,f.properties?._gw,rec[2]==='cs'?'cshapes':'ohm',f.properties?._qid)); }
         else other.push(f);
       }
       if(other.length) feats.push(..._wholeLines({type:'FeatureCollection',features:other},t).features);
-      v={type:'FeatureCollection',features:feats}; byEp.set(ep,v); return v;
+      const features=archives.length ? archives.map(r=>r.stroke).concat(archivalFrontiers(feats,archives)) : feats;
+      v={type:'FeatureCollection',features}; byEp.set(ep,v); return v;
     }
     function _csGeomOf(d,idx){ let g=_csGeom.get(d.feats[idx]); if(g) return g;
       const polys=d.feats[idx][8].map(poly=>poly.map(ri=>d.rings[ri]));
@@ -1522,6 +1554,7 @@ export function timeBorders(HOST){
     }
     async function placeRecords(lng,lat,when){
       lng=+lng; lat=+lat; if(!isFinite(lng)||!isFinite(lat)) throw new Error('placeRecords: no point');
+      const archive=readArchival(archival.near(lng,lat));
       const [csd,old,hbd,cld,rsd,snd]=await Promise.all([csLoad(),olLoad(),hbLoad(),clLoad(),rsLoad(),snLoad(),hnLoad(),spLoad(),loadContinuity()]);
       const L=[{tier:'cshapes',file:'data/cshapes.js',d:csd,h:()=>_csH},{tier:'ohm-late',file:'data/hist-borders-late.js',d:old,h:()=>_olH},{tier:'ohm',file:'data/hist-borders.js',d:hbd,h:()=>_hbH},
                {tier:'clio',file:'data/hist-clio.js',d:cld,h:()=>_clH},{tier:'sheet',file:'data/hist-eras-rest.js',d:rsd,h:()=>_rsH},
@@ -1657,6 +1690,33 @@ export function timeBorders(HOST){
         else if(m.t==='ohm'&&pf) ohmRow(pf,L[2],hbB[0],hbB[1],snap);
         else if(m.t==='clio'&&pf) clRow(pf,snap);
         else if(m.t==='sheet'&&m.y!=null&&rsd){ const [a,b]=_sheetReach(m.y,ys); sheetRow(m.y,[m.i,f[0],m.a||{}],a,b,snap); } }
+      out.order.unshift(ARCHIVAL_TERRITORY);
+      for(const {file,rows,error} of await archive){
+        if(error){ out.missing.push({tier:ARCHIVAL_TERRITORY,file,reason:error.reason||'unreadable'}); continue; }
+        for(const {gw,qid,from,to,geometry,label,source} of rows){
+          // The archive supersedes this country's earlier footprint within
+          // its dates, including the old footprint outside the new one.
+          let replaced=null;
+          for(let i=P.length-1;i>=0;i--){
+            const p=P[i];
+            const owner=p.tier==='cshapes' ? p.id?.gw===gw : (p.tier==='ohm-late'&&qid&&p.id?.qid===qid);
+            if(!owner||p.e<=from||p.s>=to) continue;
+            replaced??=p;
+            const outside=[];
+            if(p.s<from) outside.push({...p,e:from,eEdge:'handover'});
+            if(p.e>to) outside.push({...p,s:to,sEdge:'handover'});
+            P.splice(i,1,...outside);
+          }
+          if(!shapesAt([{geometry}],{lng,lat},0).length) continue;
+          const name=label?.en||replaced?.name, i18n=label||replaced?.i18n;
+          if(!name) continue;
+          const props={NAME:name,name,_gw:gw,_i18n:i18n};
+          emit({tier:ARCHIVAL_TERRITORY,file,id:{gw,...(qid&&{qid})},name,i18n,rawS:from,rawE:to,
+            notes:[archivalCredit(source)]},props,from,to,'handover','handover');
+          if(!out.records.some(r=>r.file===file&&r.citation===source.url))
+            out.records.push({tier:ARCHIVAL_TERRITORY,file,src:archivalCredit(source),citation:source.url});
+        }
+      }
       const regional=await regionalInteriors([[lng,lat]]);
       out.missing.push(...(regional?.missing||[]));
       for(const local of regional?.windows||[]){
@@ -2698,6 +2758,59 @@ export function timeBorders(HOST){
       const isD=(when instanceof Date)&&!isNaN(when.getTime());
       const year=isD?when.getFullYear():Math.round(+when);
       return !!live || IntMapTime.isPresentYear(year) || year>CS_MAX; }   /* (#R94i/#R117) recent years keep the MODERN borders — CShapes carries accurate borders through 2019 */
+    function archivalCollection(result,replies,t){
+      const missing=replies.filter(r=>r.error).map(r=>r.id);
+      if(missing.length) result={...result,missing:[...(result.missing||[]),...missing]};
+      const active=replies.flatMap(({rows,file,id})=>(rows||[])
+        .filter(({from,to})=>from<=t&&t<to).map(epoch=>({epoch,file,id})));
+      if(!active.length) return result;
+      const base=result.fc;
+      const suffix=active.map(({epoch,id})=>id+'@'+epoch.gw+':'+epoch.from).join('|');
+      let archives=_archiveCollections.get(base);
+      if(!archives){ archives=new Map(); _archiveCollections.set(base,archives); }
+      let patched=archives.get(suffix);
+      if(!patched){
+        const pending=new Set(active), owners=new Map(), sources=new Map();
+        for(const record of active){
+          owners.set(record.epoch.gw,record);
+          if(record.epoch.qid) owners.set(record.epoch.qid,record);
+        }
+        const add=(features,record,original)=>{
+          const {epoch,file}=record, geometry={...epoch.geometry};
+          const p={...original.properties,_gw:epoch.gw,_open:0,_rec:ARCHIVAL_TERRITORY,BORDERPRECISION:1};
+          if(epoch.qid) p._qid=epoch.qid;
+          if(epoch.label?.en) Object.assign(p,{NAME:epoch.label.en,name:epoch.label.en,_i18n:epoch.label});
+          if(epoch.sovereign) p._sovereign=epoch.sovereign;
+          const f={type:'Feature',geometry,properties:p};
+          const sourceRow=_rowOf.get(original.geometry)?.sourceRow;
+          const legacy=_linesFor({type:'FeatureCollection',features:[original]},t).features;
+          const archive={epoch,file,legacy,stroke:archivalStroke(f,epoch)};
+          _archiveOf.set(geometry,archive);
+          _rowOf.set(geometry,{rec:ARCHIVAL_TERRITORY,file,archive,sourceRow});
+          sources.set(epoch.source.url,epoch.source);
+          features.push(f);
+        };
+        const features=[];
+        for(const f of base.features){
+          const owner=f.properties?._gw??f.properties?._qid, record=owners.get(owner);
+          if(!record){ features.push(f); continue; }
+          if(!pending.has(record)||f.properties._coastSnap) continue;
+          add(features,record,f);
+          pending.delete(record);
+        }
+        const fc={...base,features};
+        _tOf.set(fc,t);
+        if(_made.has(base)) _made.set(fc,_made.get(base));
+        patched={fc,sources:[...sources.values()]};
+        archives.set(suffix,patched);
+      }
+      if(!patched.sources.length) return result;
+      const parts=result.record?.parts||[result.record||_recordFor({cs:1})].filter(Boolean);
+      const citations=patched.sources.map(source=>({tier:ARCHIVAL_TERRITORY,src:archivalCredit(source),citation:source.url}));
+      const all=parts.concat(citations);
+      return {...result,key:result.key+'|'+suffix,fc:patched.fc,base:patched.fc,
+        record:{tier:'composite',src:all.map(p=>p.src).filter(Boolean).join(' + '),built:null,parts:all}};
+    }
     function localCollection(result,t){
       const governingAreas=localCourses?.authoritiesAt(t);
       if(governingAreas?.length) result={...result,governingAreas};
@@ -2743,6 +2856,9 @@ export function timeBorders(HOST){
           /* the EPOCH, not the date: a quiet decade keeps one cache entry and re-renders nothing — (marketing-next) and the year of the name rules, which can turn inside an epoch: eight more digits, so the key stays «record + digits» (the tier is what is left when the digits are taken off) */
           let fc=cache.get(key); if(!fc){ try{ fc=_csNotesOn(await csFC(d,year,mon,day),_ymd(year,mon,day)); cache.set(key,fc); }catch(_){ fc=null; } }
           if(fc){
+            const archiveEntries=current=>archival.at(t,owner=>current.features.some(f=>(f.properties?._gw??f.properties?._qid)===owner));
+            const entries=archiveEntries(fc);
+            const archive=entries.length?readArchival(entries,o.sources):null;
             /* (hist-coverage-expansion) …and from 1886 the composition goes on: CShapes is the record above, and
                Cliopatria draws only the ground CShapes leaves (the builder subtracted it on CShapes' own dates).
                Measured 2026-10-04: CShapes alone puts 75.7% of the world's land inside a polity on 1 July 1886 —
@@ -2754,7 +2870,8 @@ export function timeBorders(HOST){
             let alone=null; if(!cc){ const [ol,cl,rs]=await Promise.all([side.ol,side.cl,side.rs]);
               const missing=[]; if(!ol.d) missing.push('ohm-late'); if(!cl.d) missing.push('clio'); if(!rs.d) missing.push('sheet');
               alone={ key, fc, corr:false, tier:'cshapes', ...(missing.length?{missing}:{}) }; }
-            return localCollection(cc||alone,t); }
+            const result=cc||alone;
+            return localCollection(archivalCollection(result,await (archive||readArchival(archiveEntries(result.fc),o.sources)),t),t); }
           o.sources?.push({id:'cshapes',file:'data/cshapes.js',kind:'shapes',status:'unavailable',reason:'geometry-unavailable'});
         }
         if(o.sources) await Promise.allSettled(Object.values(side));
@@ -3373,6 +3490,7 @@ export function timeBorders(HOST){
     function changePrecision(when){ try{ const t=_kOf(when);
       const said=p=>{ for(const e of _EDGES.values()) if(e.precision===p&&e.keys.indexOf(t)>=0) return true; return false; };
       if(said('day')) return 'day';
+      if(said('month')) return 'month';
       if(said('year')) return 'year';
       const y=Math.floor(t/10000); return (y<CS_MIN&&(_erD||_rsD))?'year':'day'; }catch(_){ return 'day'; } }
     async function changeAfter(when){ try{ const t=_kOf(when), b=await _allBounds();
@@ -3413,7 +3531,10 @@ export function timeBorders(HOST){
       const t=_ymd(y,w.getMonth()+1,w.getDate()), ce=csEpoch(d,y,w.getMonth()+1,w.getDate()), le=(_clD&&_clBnd)?_epochIn(_clBnd,t):ce;
       /* (hist-colonial-era-borders) …and so does an OpenHistoricalMap edge on the ground CShapes leaves */
       const oe=(_olD&&_olBnd)?_epochIn(_olBnd,t):ce;
-      return _kToDate(Math.max(ce,le<=t?le:ce,oe<=t?oe:ce)); }catch(_){ return null; } }
+      await readArchival(archival.at(t));
+      const ae=[..._EDGES].filter(([id])=>id.startsWith(ARCHIVAL_TERRITORY+':'))
+        .map(([,edge])=>_lastAtOrBefore(edge.keys,t)??ce);
+      return _kToDate(Math.max(ce,le<=t?le:ce,oe<=t?oe:ce,...ae)); }catch(_){ return null; } }
     async function changeDates(){ try{ return (await _allBounds()).map(_kToDate); }catch(_){ return []; } }
     /* ⚠ (#R695) THE FLOOR OF THE STEPPER IS NOT A NUMBER THIS FILE OWNS. It is the oldest year any
        record here can put on the screen, and #R682 recorded that this function was still naming
@@ -3684,6 +3805,14 @@ export function timeBorders(HOST){
       const side={ name:String(p.NAME||p.name||''), i18n:p._i18n||null, rec:row?row.rec:(p._rec||null), ids:[], notes:[],
         realm:!!p._realm, of:p._of||p.PARTOF||null, corrected:!!p._corrected, withheld:p._wName?String(p._wName):null };
       try{ if(p._wName||!side.name){ const bn=blankNote(f); side.notes.push(bn.title,...bn.lines); } else { const tn=typeNote(f); if(tn) side.notes.push(tn); } }catch(_){}
+      if(row?.archive){
+        const {epoch,file}=row.archive, {source,from,to,gw}=epoch;
+        return {...side,bundle:file,src:archivalCredit(source),citation:source.citation||source.url,
+          archiveSource:source,archivePrecision:epoch.precision,archiveEvidence:epoch.evidence,recordName:side.name,
+          start:_kParts(from),end:_kParts(to),endInclusive:false,
+          ids:[{kind:'gw',value:gw},...(epoch.qid?[{kind:'wikidata',value:epoch.qid}]:[])],
+          geometry:{...decimalsOf(epoch.geometry.coordinates),tolerance:null}};
+      }
       if(own&&own.rec==='coast-snap'){ const sr=own.d&&own.d.feats&&own.d.feats[own.i]; side.coastSnap={ file:own.file, i:own.i, src:(own.d&&own.d.src)||null, start:sr?[sr[2],sr[3],sr[4]]:null, end:sr?[sr[5],sr[6],sr[7]]:null, coast:_snCoast(own.d,sr&&sr[9]) }; }
       if(!row){ side.unattributed=true; return side; }
       const d=row.d; side.src=(d&&d.src)||null; side.citation=(d&&d.citation)||null; side.upstream=(d&&d.upstream)||null;
@@ -3716,8 +3845,10 @@ export function timeBorders(HOST){
       return side; }
     function _liveNow(){ try{ return !!(IntMapTime&&typeof IntMapTime.isLive==='function'&&IntMapTime.isLive()); }catch(_){ return false; } }
     const modernSource='OpenStreetMap contributors · OpenFreeMap';
-    function evidenceFor(fc,point){
+    function evidenceFor(fc,point,includeArchive=true){
       const x=+point.lng,y=+point.lat;
+      const archived=includeArchive&&shapesAt(fc?.features.filter(f=>_archiveOf.has(f.geometry)),point,0)[0];
+      if(archived) return archivalEvidence(_archiveOf.get(archived.geometry).epoch);
       const enclaves=_localOf.get(fc)?.applied.find(({c})=>c.holds?.(x,y));
       if(enclaves) return enclaves.proof;
       const region=_prRegion(fc), evidence=region&&region.at&&region.at(x,y);
@@ -3771,9 +3902,13 @@ export function timeBorders(HOST){
       lineFacts:(features,point)=>{
         if(!point) return null;
         const f=features.find(f=>f.layer?.id==='imtb-now-line');
-        const e=evidenceFor(_drawnFC(),point);
+        const e=evidenceFor(_drawnFC(),point,false);
         if(f) return {supply:'modern',source:modernSource,props:tileBorderFacts(f.properties),continuity:e?.kind==='continuous'?{...e,supply:'modern'}:e};
         const line=features.find(f=>f.layer?.id==='imtb-line');
+        if(line&&isArchivalStroke(line)){
+          const archived=_drawnFC()?.features.find(p=>p.properties?._gw===line.properties._gw&&_archiveOf.has(p.geometry));
+          if(archived) return {supply:'era',continuity:archivalEvidence(_archiveOf.get(archived.geometry).epoch)};
+        }
         const precision=+(line?.properties?.BORDERPRECISION??line?.properties?.borderprecision);
         const course=line?.properties?.course;
         const proof=course&&(e?.review?.id===course?e:

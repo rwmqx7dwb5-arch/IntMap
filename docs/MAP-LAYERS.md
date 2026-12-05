@@ -2138,6 +2138,12 @@ API ホストを含むか目録を import するファイルの行表（`{id:'<k
   ウラル州とシベリア地方は、ライブタイルに一部の線しかない場所でも確認済みの同梱輪郭を描く。Rusmap の抽出資料（ODbL 1.0）は
   `scripts/histsurveys/rusmap-record.json` に、配信用の派生データは `data/hist-admin-surveys-rusmap.js` に置く。
 
+- **コンゴ自由国・ベルギー領コンゴ**。当時の行政図を経緯線または原図上の既知地点で位置合わせし、官報と照合して地区・州の期間を決める。
+  同じ史料の外周を使う期間は、国境と地方区分で座標を共有する。1910年図の係争線・欠線・判読できない接続は両レイヤーで線を省く。
+  国境の記録は `data/hist-congo-territory.json`、地区・州の記録は `data/hist-admin-surveys-congo.js`。
+  選択した区分の名称・日付・出典と、国境の出典はそれぞれの境界情報から確認できる。図の原縮尺、施行根拠、未確定の区間は
+  `scripts/histrecon/congo/` と [出典ページ](../sources.html) を参照。
+
 - ⚠⚠⚠ **どの記録も述べていない区分は、IntMap が史実から復元する** — `data/hist-admin-recon.js`
   （`window.__HISTADMRECON`）。生成は `scripts/build-hist-admin-recon.mjs`、門は `npm run check:histrecon`、
   **方法・調書の形式・判定基準・対象の選び方の正本は `docs/HIST-RECONSTRUCTION.md`**（ここに書き写さない）。

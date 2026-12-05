@@ -32,6 +32,7 @@ import { IntMapBorderCoast } from '../js/border-coast.js';
 import { PRESENT_EPS_KM } from '../js/admin-present.js';
 import { pickSheet, pieceIn, sheetReach } from '../js/hist-sheet-pick.js';
 import { clockFloor } from './histclio/coast-snap.mjs';
+import { archivalFrontiers, archivalStroke, archivalTerritories } from '../js/hist-archival-territory.js';
 import * as frontierPolicy from '../js/hist-admin-frontiers.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -52,6 +53,16 @@ const mPerPx = (z, lat) => 40075016.7 * Math.cos(lat * RAD) / (512 * 2 ** z);
 
 const evalBundle = (rel, g) => { const w = {}; new Function('window', readFileSync(join(ROOT, rel), 'utf8'))(w); return w[g]; };
 const ymd = (y, m, d) => y * 10000 + m * 100 + d;
+const archives = archivalTerritories(file => {
+  const path = join(ROOT, file);
+  return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : { source: { title: file, url: file }, epochs: [] };
+});
+async function drawnArchives(year) {
+  const day = ymd(year, 7, 1);
+  const files = await Promise.all(archives.at(day).map(async ({read, subdivisionSet}) =>
+    (await read).filter(row => row.from <= day && day < row.to).map(row => ({ ...row, subdivisionSet }))));
+  return files.flat();
+}
 const FILL_ONLY = '__HISTCOASTSNAP';
 const runsOf = (mark, V) => (mark === 0 || mark == null ? [] : mark === 1 || !Array.isArray(mark) ? [[0, V.length - 1]] : mark);
 const kmBetween = (a, b) => { const kx = KM * Math.cos((a[1] + b[1]) * 0.5 * RAD); return Math.hypot((b[0] - a[0]) * kx, (b[1] - a[1]) * KM); };
@@ -146,7 +157,7 @@ function sheetAt(R, y, route = 'raw') {
 }
 
 /* The polygons a record draws at day t, from either a selected sheet or its dated rows. */
-function polysAt(R, t, sheet) {
+function polysAt(R, t, sheet, replaced) {
   const b = R.b, y = Math.floor(t / 10000), out = [];
   if (R.global === FILL_ONLY) return out; // time-borders._linesFor skips coast-snap fills.
   if (Array.isArray(b.snaps)) {
@@ -157,7 +168,9 @@ function polysAt(R, t, sheet) {
     for (const [i, ps] of (s.blank || []).entries()) if (pieceIn(s.blankWhen?.[i], t)) for (const p of ps) out.push(p);
     return out;
   }
-  for (const f of datedRows(b, t)) for (const p of f[8] || []) out.push(p);
+  for (const f of datedRows(b, t)) {
+    if (!replaced?.has(f[1])) for (const p of f[8] || []) out.push(p);
+  }
   return out;
 }
 
@@ -184,9 +197,9 @@ function* markedRuns(R, polygons) {
   }
 }
 
-function drawnAt(R, t, sheet, reviewRings) {
+function drawnAt(R, t, sheet, reviewRings, replaced) {
   const lines = [], reviewLines = [];
-  for (const [V, a, z, ri] of markedRuns(R, polysAt(R, t, sheet))) {
+  for (const [V, a, z, ri] of markedRuns(R, polysAt(R, t, sheet, replaced))) {
     const target = reviewRings?.has(ri) ? reviewLines : lines;
     target.push(V.slice(a, z + 1));
   }
@@ -414,7 +427,7 @@ async function gate(update, check) {
   const now = await defects();
   await frontierPolicy.loadSharedFrontierGeometry();
   { const recs = records(), present = presentLines(recs);
-    for (const y of SEAM_YEARS) for (const r of borderAdminSeam(recs, present, y, { sharedFrontiers: frontierPolicy })) if (now[r.key]) now[r.key].doubledKm = (now[r.key].doubledKm || 0) + r.doubledKm;
+    for (const y of SEAM_YEARS) for (const r of borderAdminSeam(recs, present, y, { sharedFrontiers: frontierPolicy, archival: await drawnArchives(y) })) if (now[r.key]) now[r.key].doubledKm = (now[r.key].doubledKm || 0) + r.doubledKm;
     for (const r of Object.values(now)) r.doubledKm = Math.round(r.doubledKm || 0); }
   const led = existsSync(LEDGER) ? JSON.parse(readFileSync(LEDGER, 'utf8')) : { records: {} };
   const bad = [];
@@ -509,17 +522,20 @@ function* featureSegments(features, limitToExtent = false) {
    STEP_KM where it differs from today (today's stretches are the continuity work's), against the first-level subdivision lines
    drawn that day. ON_LINE_KM or less — one line. Up to MATCH_KM — two lines for one boundary (`doubledKm`). Beyond — no
    subdivision draws that boundary (not a mismatch). */
-export function borderAdminSeam(recs, present, y, { sheetRoute = 'normal', sharedFrontiers } = {}) {
+export function borderAdminSeam(recs, present, y, { sheetRoute = 'normal', sharedFrontiers, archival = [] } = {}) {
   if (!['normal', 'fallback', 'raw'].includes(sheetRoute)) throw new Error('Unknown sheet route: ' + sheetRoute);
   const t = ymd(y, 7, 1);
   const evidence = sheetRoute === 'normal' && sharedFrontiers?.isSharedFrontierDay(t) ? nationalFrontierEvidence(recs, t) : null;
   const owners = evidence && sharedFrontiers.sharedFrontierComparisonOwners(t, evidence);
-  const adm = [], reviewedAdmin = [], nat = [];
+  const adm = [], reviewedAdmin = [], nat = [], archiveAdmin = new Map();
+  const archiveSets = new Set(archival.map(epoch => epoch.subdivisionSet));
   for (const R of recs) {
     const lv = R.b.levels;
     if (Array.isArray(lv)) {
       if (lv.some((l) => l <= 4)) {
-        if (evidence) {
+        if (archiveSets.has(R.key)) {
+          archiveAdmin.set(R.key, drawnAt(R, t).segs);
+        } else if (evidence) {
           const ink = adminFrontierInk(R, t, sharedFrontiers, evidence);
           for (const g of featureSegments(ink)) adm.push(g);
           if (owners.size) {
@@ -539,16 +555,40 @@ export function borderAdminSeam(recs, present, y, { sheetRoute = 'normal', share
     if ((sheetRoute === 'normal' && fullSheet) || (sheetRoute === 'fallback' && !fullSheet)) continue;
     const sheet = Array.isArray(R.b.snaps) ? sheetAt(R, y, sheetRoute) : undefined;
     const reviewRings = owners?.size && NATIONAL_FRONTIER_RECORDS[R.global] ? frontierRings(R, t, owners) : null;
-    nat.push({ R, sheetYear: sheet?.y, ...drawnAt(R, t, sheet, reviewRings) });
+    const ownerKey = R.global === '__CSHAPES' ? 'gw' : R.global === '__HISTBLATE' ? 'qid' : null;
+    const replaced = ownerKey && new Map(archival.filter(epoch => epoch[ownerKey] != null).map(epoch => [epoch[ownerKey],epoch]));
+    let { segs, reviewSegs } = drawnAt(R, t, sheet, reviewRings, replaced);
+    const frontiers = [];
+    if (replaced?.size) {
+      for (const row of datedRows(R.b, t, ownerKey === 'gw')) {
+        const epoch = replaced.get(row[1]);
+        if (!epoch) continue;
+        frontiers.push({
+          legacy: [strokeFeature(R, row[8] || [], {})],
+          stroke: archivalStroke({ properties: { _gw: epoch.gw } }, epoch),
+          subdivisionSet: epoch.subdivisionSet,
+        });
+        replaced.delete(row[1]);
+      }
+      const ordinary = { type: 'Feature', geometry: { type: 'MultiLineString', coordinates: segs } };
+      segs = [...featureSegments(archivalFrontiers([ordinary], frontiers))];
+    }
+    nat.push({ R, sheetYear: sheet?.y, segs, reviewSegs, frontiers });
   }
-  if (!adm.length) return [];
+  if (!adm.length && !archiveAdmin.size) return [];
   const A = segIndex(adm), exterior = owners?.size ? segIndex(reviewedAdmin) : null, rows = [];
-  for (const { R, sheetYear, segs, reviewSegs } of nat) {
-    if (!segs.length && !reviewSegs.length) continue;
+  const archiveIndex = new Map([...archiveAdmin].map(([set, lines]) => [set, segIndex(lines)]));
+  for (const { R, sheetYear, segs, reviewSegs, frontiers } of nat) {
+    if (!segs.length && !reviewSegs.length && !frontiers.length) continue;
     let km = 0, today = 0, one = 0, doubled = 0; const d = [];
     /* Reviews distinguish their known exterior from nearby interior edges of the same source.
        The narrower comparison applies only to a reviewed national party's stroke. */
-    for (const [lines, subdivisions] of [[segs, A], [reviewSegs, exterior]]) for (const s of samples(lines)) {
+    // When the archive names the enclosing polity and supplies both records,
+    // the exterior belongs to that pair. A frontier between two other
+    // polities does not become its twin by running within MATCH_KM.
+    const pairs = [[segs, A], [reviewSegs, exterior], ...frontiers.map(({stroke, subdivisionSet}) =>
+      [[...featureSegments([stroke])], archiveIndex.get(subdivisionSet) || A])];
+    for (const [lines, subdivisions] of pairs) for (const s of samples(lines)) {
       km += s.w;
       if (present.national.nearest(s.p, PRESENT_EPS_KM) <= PRESENT_EPS_KM) { today += s.w; continue; }
       const x = subdivisions.nearest(s.p, MATCH_KM);
@@ -572,7 +612,7 @@ async function main() {
     if (sheetRoute === 'normal') await frontierPolicy.loadSharedFrontierGeometry();
     console.log('Sheet route: ' + { normal: 'normal composition (nearest residual sheet)', fallback: 'full-sheet fallback (nearest edition)', raw: 'raw sources (last edition at or before year)' }[sheetRoute]);
     console.log('year  record            sheet  drawn km  today km   one line km   doubled km   gap med/p90/max km');
-    for (const y of years) for (const r of borderAdminSeam(recs, present, y, { sheetRoute, sharedFrontiers: frontierPolicy })) console.log(String(r.year).padStart(5) + '  ' + r.key.padEnd(16)
+    for (const y of years) for (const r of borderAdminSeam(recs, present, y, { sheetRoute, sharedFrontiers: frontierPolicy, archival: sheetRoute === 'normal' ? await drawnArchives(y) : [] })) console.log(String(r.year).padStart(5) + '  ' + r.key.padEnd(16)
       + String(r.sheetYear ?? '—').padStart(6)
       + String(Math.round(r.drawnKm)).padStart(9) + String(Math.round(r.todayKm)).padStart(10) + String(Math.round(r.oneKm)).padStart(14) + String(Math.round(r.doubledKm)).padStart(13)
       + '   ' + fmt(r.med) + '/' + fmt(r.p90) + '/' + fmt(r.max));

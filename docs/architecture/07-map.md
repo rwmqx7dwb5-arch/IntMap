@@ -745,7 +745,8 @@ M5 以上の実際の地震について、今後 1 日・1 週間・1 か月・1
   `hist-borders` / `hist-borders-late` / `hist-clio` / `hist-coast-snap` / `hist-eras-rest` / `hist-admin1` / `hist-admin2` / `hist-admin3` / `hist-eras` /
   `hist-kuni` / `hist-admin-fill` / `hist-admin-surveys` / `hist-admin-surveys-nc` /
   `hist-admin-surveys-rusmap` / `hist-admin-surveys-ristat-rsfsr` / `hist-admin-surveys-transcultural` / `hist-admin-surveys-ohm-rsfsr` /
-  `hist-admin-recon` / `hist-admin-recon-east-asia` / `hist-admin-recon-sasia-oceania` / `hist-admin-recon-siberia`）の全リング **146,979 本**について「描く run」を
+  `hist-admin-surveys-congo` / `hist-admin-recon` / `hist-admin-recon-east-asia` / `hist-admin-recon-sasia-oceania` /
+  `hist-admin-recon-siberia`）の全リング **147,063 本**について「描く run」を
   印す。束は `data/` を走査して発見し（`discoverBundles()`）、`--check` は印された束の集合が `data/` の束の集合と厳密に一致することを要求する。各
   エントリは自分のグローバル名（`global`）を持つ。面積 0 のリングは描かない（束からは削らない）。印の**読み手は `js/border-coast.js`** ただ1つで、
   `js/time-borders.js` と `js/time-admin1.js` が呼び、run だけをつないだ MultiLineString を線用の source（`imtb-ln-src` / `imta-ln-src` /
@@ -1001,6 +1002,10 @@ M5 以上の実際の地震について、今後 1 日・1 週間・1 か月・1
   失敗したとき（レンダラの `error` が `src-nightsat` について言ったときだけ）——を別の事実として言う。
 
 ### 7.4a 時刻 T の地図——レイヤーは典拠が述べる範囲でだけ描く
+
+コンゴの史料図は、資料が日付を裏づける期間に国境と地方区分の外周を同じ座標で供給する。
+表示、境界の選択、出典の照会は各レイヤーの経路を使う。史料の適用期間と層の詳細は
+[地図レイヤー](../MAP-LAYERS.md) を参照。
 
 - **1 つの機構**: `js/layer-time.js`（規則・純粋）／`js/layer-time-decl.js`（175 行＝レイヤー 164 ＋基本表示 11 の宣言・純データ）／
   `js/layer-time-kernel.js`（`window.IntMapLayerTime`）。時計の上に乗る。**時計は地図ごとに 1 つ**（`js/chronos.js` の `makeClock()`）で、

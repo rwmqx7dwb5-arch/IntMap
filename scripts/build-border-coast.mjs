@@ -193,14 +193,14 @@ function deepestInland(W, a, b, cut, cap) {
    gave; the marks decide what is stroked, which is this file's job and not the bundle's.
    ⚠ EXPIRES IF a bundle ever encodes a genuine one-dimensional feature (a boundary line with no
    territory) as a zero-area ring — then this test would silence it. Nothing in data/ does today. */
-export function markRing(W, ring, cut) {
+export function markRing(W, ring, cut, unstroked) {
   const V = closedRing(ring);
   const E = V.length - 1;
   if (E < 1) return 0;
   if (ringArea(V) === 0) return 0;
   const runs = []; let start = -1, drawn = 0;
   for (let i = 0; i < E; i++) {
-    const border = deepestInland(W, V[i], V[i + 1], cut, cut) > cut;
+    const border = !unstroked?.includes(i) && deepestInland(W, V[i], V[i + 1], cut, cut) > cut;
     if (border) { drawn++; if (start < 0) start = i; }
     else if (start >= 0) { runs.push([start, i]); start = -1; }
   }
@@ -300,7 +300,7 @@ function markAll(W, cut, sets) {
   for (const s of sets) {
     const d = loadBundle(s.file, s.global);
     const c = cut == null ? inlandKmFor(s.global) : cut;
-    out[s.key] = { file: 'data/' + s.file, global: s.global, rings: d.rings.length, ...(c !== INLAND_KM ? { inlandKm: c } : {}), draw: d.rings.map((r) => markRing(W, r, c)) };
+    out[s.key] = { file: 'data/' + s.file, global: s.global, rings: d.rings.length, ...(c !== INLAND_KM ? { inlandKm: c } : {}), draw: d.rings.map((r,i) => markRing(W, r, c, d.unstroked?.[i])) };
     const zero = d.rings.reduce((a, r) => a + (ringArea(closedRing(r)) === 0 ? 1 : 0), 0);
     console.log('  ' + s.key + ': ' + d.rings.length + ' rings, ' + zero + ' of them enclosing no area at the stored precision (not stroked)');
   }
@@ -447,7 +447,7 @@ function check(step) {
       }
       if (i % step) continue;
       tried++;
-      const re = markRing(W, d.rings[i], inlandKmFor(s.global));
+      const re = markRing(W, d.rings[i], inlandKmFor(s.global), d.unstroked?.[i]);
       if (JSON.stringify(re) !== JSON.stringify(v)) mism++;
     }
     ok(badShape === 0, s.key + ': every entry is 0, 1 or ordered in-range runs (' + badShape + ' bad)');

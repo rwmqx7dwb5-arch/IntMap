@@ -79,6 +79,7 @@ export const HIST_ADMIN_GAPS = [
   { file: 'data/hist-admin-surveys-ristat-rsfsr.js', global: '__HISTADMSURVEYRISTATRSFSR', set: 'histadmsurveyristatrsfsr', derived: false, surveyPublisher: 'ristat-rsfsr', fullGeometry: true },
   { file: 'data/hist-admin-surveys-transcultural.js', global: '__HISTADMSURVEYTRANSCULTURAL', set: 'histadmsurveytranscultural', derived: false, surveyPublisher: 'transcultural', fullGeometry: true },
   { file: 'data/hist-admin-surveys-ohm-rsfsr.js', global: '__HISTADMSURVEYOHMRSFSR', set: 'histadmsurveyohmrsfsr', derived: false, surveyPublisher: 'ohm-rsfsr', fullGeometry: true },
+  { file: 'data/hist-admin-surveys-congo.js', global: '__HISTADMSURVEYCONGO', set: 'histadmsurveycongo', derived: false, surveyPublisher: 'congo', fullGeometry: true },
   { file: 'data/hist-admin-fill.js',       global: '__HISTADMFILL',     set: 'histadmfill',     derived: true, todayOutline: true },
   { file: 'data/hist-admin-recon.js',      global: '__HISTADMRECON',    set: 'histadmrecon',    derived: true, reconstructed: true, withheld: true },
   /* one line per region, spelled out (each page reader names its files); the global is __HISTADMRECON_<REGION> and the coast-mark key

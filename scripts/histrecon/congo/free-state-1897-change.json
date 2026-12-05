@@ -1,0 +1,19 @@
+{
+  "date": "1897-04-08",
+  "order": "https://www.kaowarsom.be/documents/ATLAS/1950_Massart_Subdivisions%20administratives_FR.pdf#page=3",
+  "map": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/equateur-pdf.pdf#page=222",
+  "note": "De Rouck, Atlas géographique et historique, 1947, plate 3, eastern edge of the green Lualaba–Kasai polygon in the post-transfer panel. This is a retrospective map of practical administration. The boundary is used only to split the 1895 Lualaba polygon for the provisional 1897 Katanga transfer. The endpoint continuations fall outside that polygon.",
+  "image": {
+    "page": 222,
+    "dpi": 135,
+    "controls": [
+      [[507,229],[20,5]], [[708,230],[25,5]], [[908,231],[30,5]],
+      [[307,432],[15,0]], [[507,432],[20,0]], [[708,433],[25,0]], [[908,433],[30,0]],
+      [[308,633],[15,-5]], [[508,633],[20,-5]], [[706,633],[25,-5]], [[907,633],[30,-5]],
+      [[309,826],[15,-10]], [[509,826],[20,-10]], [[705,826],[25,-10]], [[905,826],[30,-10]]
+    ]
+  },
+  "eastMask": [
+    [668,490],[667,552],[667,592],[667,626],[672,637],[672,646],[676,652],[675,667],[670,677],[669,686],[674,691],[692,692],[712,692],[726,693],[714,715],[706,734],[704,757],[700,774],[699,803],[706,826],[712,846],[713,865],[714,880],[714,965],[1020,965],[1020,490],[668,490]
+  ]
+}

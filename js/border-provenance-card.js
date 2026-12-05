@@ -77,6 +77,7 @@ export const BorderProvenanceCard = (function () {
       case 'clio': return T('Seshat Cliopatria (dated to the year)', 'Seshat Cliopatria（年単位）');
       case 'sheet': return T('historical-basemaps sheet', 'historical-basemaps の年代図');
       case 'sheet-rest': return T('historical-basemaps sheet (where the dated records are silent)', 'historical-basemaps の年代図（日付付きの記録が述べない土地）');
+      case 'archival-territory': return T('Boundary digitized from a georeferenced historical map', '位置合わせした歴史地図からデジタイズした境界');
       case 'ohm-admin': return T('OpenHistoricalMap subdivision relation', 'OpenHistoricalMap の地方区分リレーション');
       /* (coast-snap-gaps) a snap piece whose parent row is not at hand (with it, the side is the parent's record) */
       case 'coast-snap': return T('IntMap: the land between a record’s coast and the real coastline (OpenStreetMap, or Natural Earth 1:10m for a share-alike record), drawn with the one polity that bounds it', 'IntMap: 記録の海岸と本物の海岸線（OpenStreetMap。継承条項のある記録は Natural Earth 1:10m）のあいだの陸。接する唯一の政体として描く');
@@ -94,6 +95,15 @@ export const BorderProvenanceCard = (function () {
     if (side.rec === 'cshapes') return isEnd
       ? T('Until ' + shown + ' inclusive — as CShapes 2.0 states it (gwedate)', shown + ' まで（当日を含む）— CShapes 2.0 が述べるとおり（gwedate）')
       : T('From ' + shown + ' — as CShapes 2.0 states it (gwsdate)', shown + ' から — CShapes 2.0 が述べるとおり（gwsdate）');
+    if (side.rec === 'archival-territory') {
+      if (isEnd) return T('Reference outline through ' + shown + ' (exclusive)', '参照輪郭の適用は ' + shown + ' まで（当日を含まない）');
+      if (side.archivePrecision === 'year') return T('Map dated to ' + arr[0], '原図の年代は ' + arr[0] + ' 年');
+      if (side.archivePrecision === 'month') {
+        const month = arr[0] + '-' + String(arr[1]).padStart(2, '0');
+        return T('Map dated to ' + month, '原図の年代は ' + arr[0] + ' 年 ' + arr[1] + ' 月');
+      }
+      return T('Reference outline from ' + shown, '参照輪郭の適用は ' + shown + ' から');
+    }
     if ((side.rec === 'ohm' || side.rec === 'ohm-late') && ixr && ixr.row && ixr.row[1] != null) {
       const r = ixr.row, raw = isEnd ? r[5] : r[2], by = isEnd ? r[6] : r[3], basis = isEnd ? r[7] : r[4];
       const tagName = isEnd ? 'end_date' : 'start_date', q = raw == null ? null : '«' + raw + '»';
@@ -159,7 +169,7 @@ export const BorderProvenanceCard = (function () {
     }
     for (const { url, labelEn, labelJp } of side.nameReview?.sources || []) out.push(link(url, T(labelEn, labelJp)));
     if (side.wiki) out.push(link('https://en.wikipedia.org/wiki/' + encodeURIComponent(String(side.wiki).replace(/ /g, '_')), 'Wikipedia: ' + side.wiki));
-    if (!(side.ids || []).some((x) => x.kind === 'wikidata' || x.kind === 'wikidata-withheld') && side.rec && side.rec !== 'cshapes' && side.rec.indexOf('sheet') < 0) out.push(T('Wikidata: none stated', 'Wikidata: 述べられていない'));
+    if (!(side.ids || []).some((x) => x.kind === 'wikidata' || x.kind === 'wikidata-withheld') && side.rec && side.rec !== 'cshapes' && side.rec !== 'archival-territory' && side.rec.indexOf('sheet') < 0) out.push(T('Wikidata: none stated', 'Wikidata: 述べられていない'));
     return out;
   }
   function missingText(ixr, w, side) {
@@ -246,6 +256,13 @@ export const BorderProvenanceCard = (function () {
         if (r[2] != null) row(T('Unit', '単位'), String(r[2]) + (r[3] ? ' · ' + String(r[3]) : ''));
         if (side.gap && side.gap.reconstructed && s && s.url) dossier = { url: s.url, unit: r[2] };
       } else row(T('Source', '出典'), missingText(ixr, w, side));
+    } else if (side.archiveSource) {
+      const s=side.archiveSource;
+      row(T('Source', '出典'), html`${link(s.url, s.title)}${s.scan ? html` · ${link(s.scan, T('Map scan', '原図画像'))}` : ''}${s.citation ? html`<br>${s.citation}` : ''}`);
+      if (s.licence) row(T('Licence', 'ライセンス'), s.licenceUrl ? link(s.licenceUrl, s.licence) : s.licence);
+      if (side.archivePrecision === 'year') row(T('Map date precision', '原図の年代精度'), T('Year', '年単位'));
+      if (side.archivePrecision === 'month') row(T('Map date precision', '原図の年代精度'), T('Month', '月単位'));
+      if (side.archiveEvidence?.url) row(T('Date evidence', '日付の根拠'), link(side.archiveEvidence.url, side.archiveEvidence.title || side.archiveEvidence.url));
     } else if (side.src) row(T('Licence', 'ライセンス'), html`${side.src}${side.citation ? html`<br>${side.citation}` : ''}${side.upstream && side.upstream.release ? html`<br>${T('upstream release ', '上流の版 ') + side.upstream.release + (side.upstream.commit ? ' · ' + String(side.upstream.commit).slice(0, 12) : '')}` : ''}`);
     const did = dossier ? 'bp-d' + Math.random().toString(36).slice(2, 9) : null;
     const dossierHtml = dossier ? html`<div style="margin-top:6px;"><button type="button" data-bp-dossier="${did}" data-url="${dossier.url}" data-unit="${String(dossier.unit || '')}" style="border:none;border-radius:7px;padding:5px 9px;font-size:11px;font-weight:600;background:var(--input-bg);color:var(--text-main);cursor:pointer;">${T('Read the dossier', '調書を読む')}</button> ${link(dossier.url, T('open on GitHub', 'GitHub で開く'))}<div id="${did}"></div></div>` : '';
