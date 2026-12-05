@@ -12,7 +12,27 @@
    "sourceKm": 0,
    "doubledKm": 0
   },
+  "histadmrecon_east_asia_a2": {
+   "generationKm": 0,
+   "sourceKm": 0,
+   "doubledKm": 0
+  },
+  "histadmrecon_east_asia_a3": {
+   "generationKm": 0,
+   "sourceKm": 0,
+   "doubledKm": 0
+  },
   "histadmrecon_east_asia": {
+   "generationKm": 0,
+   "sourceKm": 0,
+   "doubledKm": 0
+  },
+  "histadmrecon_karafuto_a2": {
+   "generationKm": 0,
+   "sourceKm": 0,
+   "doubledKm": 0
+  },
+  "histadmrecon_karafuto_a3": {
    "generationKm": 0,
    "sourceKm": 0,
    "doubledKm": 0
@@ -23,6 +43,16 @@
    "doubledKm": 0
   },
   "histadmrecon_siberia": {
+   "generationKm": 0,
+   "sourceKm": 0,
+   "doubledKm": 0
+  },
+  "histadmrecon_western_australia_a1": {
+   "generationKm": 0,
+   "sourceKm": 0,
+   "doubledKm": 0
+  },
+  "histadmrecon_western_australia_a2": {
    "generationKm": 0,
    "sourceKm": 0,
    "doubledKm": 0

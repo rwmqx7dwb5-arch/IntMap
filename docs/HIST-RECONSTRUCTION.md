@@ -176,8 +176,7 @@ ADM2 の県ごとの和集合とも互いに合わない——2026-11-17 実測�
 
 復元は 1 つの記録だが、**ファイルは地域ごとに分かれる**。地域の調書は `scripts/histrecon/dossiers/<region>/*.json`
 に置き、`data/hist-admin-recon-<region>.js`（`window.__HISTADMRECON_<REGION>`）に組まれる。地域を持たない最上位の調書と
-明治の組み立て器は従来どおり `data/hist-admin-recon.js`。読み手（地図・穴埋め記録・拡大時の詳細・出所の索引・時刻で切った
-タイル）はどれも `HIST_ADMIN_GAPS`（`js/border-coast.js`）を同じ規則で読むので、地域を足しても読み手のコードは変わらない。
+明治の組み立て器は従来どおり `data/hist-admin-recon.js`。記録の一覧と所属階層は `js/border-coast.js` の `HIST_ADMIN_GAP_RECORDS` が持つ。描画と出典索引は全階層の一覧を使い、第1級の穴埋めとその検査は第1級の部分 `HIST_ADMIN_GAPS` を読む。
 
 - **地域を足す**: `js/border-coast.js` の `RECON_REGIONS` に 1 語足し、`scripts/histrecon/dossiers/<region>/` を作る
   （片方だけだと組み立て器と門が落ちる）。組み立て器は `export const REGION = '<region>'` を持てば、その地域に入る。
@@ -193,3 +192,17 @@ ADM2 の県ごとの和集合とも互いに合わない——2026-11-17 実測�
 - いまの地域: `east-asia`（中国・朝鮮・モンゴル・台湾。日本の明治の府県は既存の検査が最上位のファイルの行を
   読んでいるので、まだ最上位）、`sasia-oceania`（植民地期ニューサウスウェールズ・タスマニアの郡）。
   読んでいるので、まだ最上位）。
+
+### 千島・南樺太の下位区分
+
+区分の根拠を [千島の調書](../scripts/histrecon/districts/east-asia.json) と [南樺太の調書](../scripts/histrecon/districts/karafuto.json) に記録する。形状の出典・利用条件と行政史料は各行の出典カードで確認できる。配布は千島の [第2級](../data/hist-admin-recon-east-asia-a2.js)・[第3級](../data/hist-admin-recon-east-asia-a3.js)、南樺太の [第2級](../data/hist-admin-recon-karafuto-a2.js)・[第3級](../data/hist-admin-recon-karafuto-a3.js)。
+
+- 北部3郡と国後・色丹の島を geoBoundaries RUS ADM2 の固定版から選び、史料に従って郡に割り当てた。牟知列岩と国後・色丹の付属島は、海図で島を照合して OpenStreetMap の固定海岸で補った。輪郭の帰属は OpenStreetMap contributors と Wambacher。ODbL 1.0 で提供する。 [形状データ](https://github.com/wmgeolab/geoBoundaries/blob/9469f09/releaseData/gbOpen/RUS/ADM2/geoBoundaries-RUS-ADM2.geojson) · [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) · [『法令全書 明治9年』](https://dl.ndl.go.jp/pid/787956/1/53) · [外務省の管轄表](https://www.mofa.go.jp/mofaj/erp/rss/hoppo/page1w_000024.html)
+- 南部の区分の輪郭は CODH の『歴史的行政区域データセットβ版』（doi:10.20676/00000447）の個別自治体GeoJSONを使用し、行政区分と時期を官報と照合した。CODH が示す原資料、筑波大学の行政界変遷データベース、照合用の国土数値情報 N03 を図形と行政史料の出典欄で区別する。1924年・1933年の個別形状ファイルはいずれも CC BY-SA 4.0 を指定している。 [CODH](https://geoshape.ex.nii.ac.jp/city/) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)、[筑波大学](https://giswin.geo.tsukuba.ac.jp/teacher/murayama/data_map.html)、[国土交通省 N03](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2015.html)、[大正12年の官報](https://dl.ndl.go.jp/pid/2955319/1/8)
+- 南樺太では1924年4月1日施行の改定から12月25日施行の次の編制まで、16郡・9支庁と富内・鵜城・散江の3村を描く。原図の郡境を法規・測量図に照合し、郡を管轄表で支庁へまとめた。3村は官報がそれぞれ郡一円を指定した。海馬島・海豹島には現代の実海岸を使う。本島は当時の図の位置合わせで、独立海岸点の誤差はRMS 1.73 km、最大6.10 km。 [国立公文書館所蔵資料](https://www.digital.archives.go.jp/item/1228954) · [樺太庁法規](https://dl.ndl.go.jp/pid/1445880/1/10) · [拓殖大学図書館『樺太廳治要覽』](https://opac.lib.takushoku-u.ac.jp/kyugaichi/htmls/pages/krf_map.html) · [12月の編制を記録する官報](https://dl.ndl.go.jp/pid/2955872/1/3)
+
+### 西オーストラリアの道路区
+
+1888年道路法の道路区は地方行政の単位。オーガスタ、コテスロー、ミニリャ、サウスパースの4区について、1900年官報の施行日と外周を官製図および地籍図で照合した。植民地時代は第1級、1901年1月1日の連邦成立からは西オーストラリア州の下の第2級として扱う。サウスパースの1902年2月21日の自治体移行は、官報にある地番の外周が前後で一致する。調書は各区の出典・施行日・近似の根拠を持つ。 [調書](../scripts/histrecon/districts/western-australia.json) · [第1級配布](../data/hist-admin-recon-western-australia-a1.js) · [第2級配布](../data/hist-admin-recon-western-australia-a2.js) · [1905年官製図](https://purl.slwa.wa.gov.au/slwa_b2158771_2) · [サウスパースの地籍図](https://purl.slwa.wa.gov.au/slwa_b1631345_1.pdf?force=#page=43)
+
+陸上の行政境界と海岸を線の根拠ごとに記録した。ミニリャの官製図から読んだ内陸境は、独立した二つの地物と8.0〜15.1 kmの差がある。物理的な海岸は取得できた最古の Digital Earth Australia 平均海面海岸線（1988年、CC BY 4.0）で近似する。 [Geoscience Australia](https://www.dea.ga.gov.au/products/dea-coastlines) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
