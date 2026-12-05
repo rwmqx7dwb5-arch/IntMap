@@ -240,6 +240,7 @@ jobs:
           node scripts/build-hist-admin-recon.mjs --check
           node --test tests/hist-mongolia-aimags-checks.test.mjs tests/hist-admin-shared-frontiers-checks.test.mjs tests/history-admin-tiers-checks.test.mjs
       - name: Build the verified southern Chishima district and polity inputs
+        id: south_derivatives
         if: inputs.job == 'hist-district-south-chishima' && github.ref == 'refs/heads/feat/hist-chishima-district-cloud'
         timeout-minutes: 80
         env:
@@ -275,6 +276,7 @@ jobs:
             --arg manifest "$(sha256sum data-assets.json | cut -d ' ' -f1)" \
             --arg lock "$(sha256sum package-lock.json | cut -d ' ' -f1)" \
             '{request:$request,revision:$revision,baseline:$baseline,manifestSha256:$manifest,lockSha256:$lock}' > "$out/receipt.json"
+          printf 'recoverable=true\n' >> "$GITHUB_OUTPUT"
           set -o pipefail
           node scripts/doc-facts.mjs --rule=bordercoast-rings | tee "$out/border-coast-docs.log"
       - name: Compare baseline and candidate historical coverage on the same cells
@@ -299,7 +301,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/intmap-dev-job"
           node "$RUNNER_TEMP/compare-fill-coverage.mjs" "$baseline_dir" "$PWD" "$RUNNER_TEMP/intmap-dev-job/coverage.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
-        if: success() || (failure() && inputs.job == 'hist-east-derivatives' && steps.east_derivatives.outputs.recoverable == 'true')
+        if: success() || (failure() && (steps.east_derivatives.outputs.recoverable == 'true' || steps.south_derivatives.outputs.recoverable == 'true'))
         with:
           name: developer-build
           path: ${{ runner.temp }}/intmap-dev-job
