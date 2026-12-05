@@ -97,6 +97,20 @@ export function rangeMetadata(value, from, to, length) {
     end === Math.min(total - 1, to) && length === end - start + 1 ? { start, end, total } : null;
 }
 
+export function validateRangeResponse(response, from, to, length, expected = {}) {
+  const contentRange = response.headers?.get?.('content-range') ?? null;
+  const metadata = rangeMetadata(contentRange, from, to, length);
+  if (!metadata || (expected.total != null && metadata.total !== expected.total)) {
+    return { ok: false, reason: 'content-range', contentRange, bytes: length };
+  }
+  const etag = strongEtag(response.headers?.get?.('etag'));
+  if (expected.etag && etag !== expected.etag && (!expected.assetVersion || etag)) {
+    return { ok: false, reason: 'range-version-changed', etag };
+  }
+  if (!etag && expected.requireEtag) return { ok: false, reason: 'range-version-unverified' };
+  return { ok: true, ...metadata, etag };
+}
+
 /* STAC API Item Search merges headers and body into the original request.
    The response URL, including any redirect, resolves relative links. */
 export function stacNextRequest(first, current, link) {

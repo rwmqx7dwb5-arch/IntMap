@@ -313,8 +313,35 @@ export function makeGisPipeline(deps) {
     STAGES: STAGES.slice(), STATUSES: STATUSES.slice(),
     classify, begin, latest: (ref) => verdict(latestAttempts.get(String(ref)) || ref),
     record, recordFailure, readFailed, readSucceeded, link, combine, verdict, list, summary, forget,
-    noteCatalog, catalogHealth, noteObservationQuery, inspectRaster, inspectFeatures, splitAtAntimeridian,
+    noteCatalog, catalogHealth, noteObservationQuery, inspectRaster, inspectFeatures, bboxOfGeometry, splitAtAntimeridian,
     /* the codes classify() answers by name — read by the check that walks every reader's declared refusals */
     kinds: () => ['unresponsive', 'cancelled', 'cors', 'relay-refused', 'unreachable', 'login', 'redirected-away', 'forbidden', 'needs-signing', 'gone', 'rate-limited', 'upstream-error', 'http-error', 'budget', 'too-large', 'not-a-catalogue', 'not-public', 'unknown-reference', 'bad-request', 'other'],
+  };
+}
+
+// Use the spatial predicate for the geometry delivered by a source, including holes and wrapped boxes.
+export async function exactWindowOf(boxes) {
+  const { makeGisGeometry } = await import('./gis-geometry.js');
+  const kernel = makeGisGeometry();
+  await kernel.ready();
+  const shapes = [];
+  for (const { w, s, e, n } of boxes) {
+    const parts = Math.max(1, Math.ceil((e - w) / 120));
+    for (let i = 0; i < parts; i++) {
+      const left = w + (e - w) * i / parts, right = w + (e - w) * (i + 1) / parts;
+      if (w === e && s === n) shapes.push({ type: 'Point', coordinates: [w, s] });
+      else if (w === e || s === n) shapes.push({ type: 'LineString', coordinates: [[left, s], [right, n]] });
+      else shapes.push({ type: 'Polygon', coordinates: [[[left, s], [right, s], [right, n], [left, n], [left, s]]] });
+    }
+  }
+  return geometry => {
+    if (!geometry) return { ok: true, value: false };
+    let unknown;
+    for (const shape of shapes) {
+      const relation = kernel.attempt.intersects(geometry, shape);
+      if (relation.ok && relation.value) return relation;
+      if (!relation.ok) unknown ??= relation;
+    }
+    return unknown || { ok: true, value: false };
   };
 }

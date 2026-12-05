@@ -50,14 +50,14 @@
 
 /* ⚠ ONE EXPORTED TOP-LEVEL BINDING, AND THE WHOLE FILE INSIDE IT (tests/layer-boot-graph-checks.test.mjs
    #R175 ③ — the same shape js/data-governance.js and js/gis-core.js hold). */
-export function makeGisSemantics() {
+export function makeGisSemantics({ data, mount = true } = {}) {
   return (function () {
 
     const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
     const isObj = (v) => v != null && typeof v === 'object' && !Array.isArray(v);
     const str = (v) => (v == null ? null : (String(v).trim() === '' ? null : String(v).trim()));
     const scopeOf = () => (typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : {}));
-    const reg = () => { try { return scopeOf().IntMapData || null; } catch (_) { return null; } };
+    const reg = () => { try { return data ?? scopeOf().IntMapData ?? null; } catch (_) { return null; } };
     const unitsK = () => { try { return scopeOf().IntMapGisUnits || null; } catch (_) { return null; } };
     const govK = () => { try { return scopeOf().IntMapDataGovernance || null; } catch (_) { return null; } };
 
@@ -226,8 +226,9 @@ export function makeGisSemantics() {
       }
       /* The recording / retrieval instant IS stated by the registry and the recipe — they are the
          `acquired` and `recorded` axes, different from the validity of the data itself. */
-      const at = prov.recordedAt || prov.readAt || prov.at || prov.retrievedAt;
-      if (out.acquired.state === 'unstated' && at != null) out.acquired = derived(String(at), 'provenance');
+      const acquiredAt = prov.retrievedAt ?? prov.readAt ?? (prov.kind === 'op' ? null : prov.at);
+      if (out.acquired.state === 'unstated' && acquiredAt != null) out.acquired = derived(String(acquiredAt), 'provenance');
+      out.recorded = prov.recordedAt != null ? derived(String(prov.recordedAt), 'provenance') : unstated();
       if (rec.timeRefused) out.refused = rec.timeRefused;
       return out;
     }
@@ -534,7 +535,7 @@ export function makeGisSemantics() {
       describe, check, comparable, vocabulary,
       forget,
     };
-    try { window.IntMapGisSemantics = API; } catch (_) { }
+    if (mount) { try { window.IntMapGisSemantics = API; } catch (_) { } }
     return API;
   })();
 }

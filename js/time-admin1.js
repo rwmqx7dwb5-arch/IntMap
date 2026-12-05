@@ -123,7 +123,7 @@ import { clockFor } from './proxy-fetch.js';
 /* (border-provenance) a press on a subdivision line names the records on either side of it */
 import { registerReader, decimalsOf, rowKey, shapesAt, observeBoundarySource } from './border-provenance.js';
 /* (hist-modern-admin) the line pieces and «is this row still today's» */
-import { clipLines, ownPieces, rowIsToday } from './admin-present.js';
+import { clipLines, detailedLineCoverage, ownPieces, rowIsToday, PRESENT_EPS_KM } from './admin-present.js';
 /* (hist-admin-continuity) a past date's subdivisions are today's where a tracking source covers the ground and no record
    says it changed — js/admin-continuity.js */
 /* ⚠ LOADED ON TRAVEL, NOT AT BOOT: the rule is needed only once the clock leaves Now, and a static import put it in the
@@ -225,11 +225,10 @@ export function timeAdmin1(HOST) {
        source or build settings change; tests/history-admin-tiers-checks.test.mjs (#R700) verifies
        the shipped bytes and targets, and r710-boundary-precision checks preservation.
 
-       The tile layer remains the primary line: unknown/live states hide both bundle
-       strokes. Only measured absence after GRACE_MS permits the fallback, and the
-       deeper tier still starts at DEEP_Z. Online world views may also need fallback:
-       the upstream tiles do not always paint a line at the current scale and date.
-       Returning tile coverage replaces fallback; no second boundary is overlaid.
+       The tile layer remains the primary line. After GRACE_MS, the bundle fills any
+       portion that a current, same-tier rendered line does not corroborate. The
+       deeper tier still starts at DEEP_Z. A pan, a tile loss or a date change can
+       return a previously replaced piece to the bundle.
        The primary display remains scale-dependent. OHM publishes the same records as VECTOR TILES —
        vtiles.openhistoricalmap.org, TileJSON `maps/ohm.json`, minzoom 0 / maxzoom 20, CC0 — and every
        admin line in them carries `start_decdate` / `end_decdate` as numbers. So the era boundary is
@@ -807,6 +806,8 @@ export function timeAdmin1(HOST) {
             typeof nextFallback === 'number' && typeof fallbackDisplay === 'number') return false;
         lineDisplay = nextLine;
         fallbackDisplay = nextFallback;
+        tileEvidence = null;
+        sentProof = null;
         for (const id of lineSpecs.keys()) syncLine(id);
         return true;
       }
@@ -833,12 +834,21 @@ export function timeAdmin1(HOST) {
         if (setDisplayRules(day, upper)) apply(shownFC);
       }
 
+      let baseStroke = null;
       function linesFor(fc) {
+        const revision = changes?.revision(fc);
+        const day = frontierDay(shownWhen), evidence = frontierEvidence(fc, day, shownSeq);
+        if (baseStroke?.fc !== fc || baseStroke.revision !== revision || baseStroke.day !== day
+            || baseStroke.frontier !== evidence?.revision || baseStroke.guides !== guideContext) {
+          baseStroke = { fc, revision, day, frontier: evidence?.revision, guides: guideContext, lines: baseLinesFor(fc, day, evidence) };
+        }
+        return remainingLines(baseStroke.lines, fc);
+      }
+      function baseLinesFor(fc, day, evidence) {
         // A gap's own supply is visible even when OHM is absent. Keep it out of
         // both forms of the OHM fallback so every row has one line source.
         const ordinary = cfg.gaps ? { ...fc, features: (fc.features || []).filter(f => !f.properties?._gap) } : fc;
         const m = BC() ? BC().marks(cfg.set) : null;
-        const day = frontierDay(shownWhen), evidence = frontierEvidence(fc, day, shownSeq);
         if (!_D || !m) {
           try {
             const all = BC().wholeLines(ordinary);
@@ -847,8 +857,8 @@ export function timeAdmin1(HOST) {
         }
         const feats = [];
         for (const f of ordinary.features || []) {
-          const g = BC().lineGeom(dataFor(fc), f.properties._ix, m, vtState === 'absent');
-          if (g) for (const x of eraPart(f, [{ type: 'Feature', geometry: g, properties: { _lvl: f.properties._lvl } }])) feats.push(x);
+          const g = BC().lineGeom(dataFor(fc), f.properties._ix, m, true);
+          if (g) feats.push({ type: 'Feature', geometry: g, properties: { _ix: f.properties._ix, _lvl: f.properties._lvl } });
         }
         return subdivisionInk(changes ? changes.lines(feats, fc) : feats, day, evidence);
       }
@@ -1045,7 +1055,8 @@ export function timeAdmin1(HOST) {
             const { ids, remainder } = nativeFrontierInk(pieces, evidence, day, tolerance);
             writeTileRemainder(remainder);
             if (hasTileStyle() && L.has(tileRemainder)) setNativeExclusions(ids, false);
-            if (reviseGap && vtState === 'absent') refreshLines();
+            drawnPresentAt = vtAt;
+            if (reviseGap && vtFallback) refreshLines();
             return;
           }
           if (!presentStyle) {
@@ -1105,14 +1116,13 @@ export function timeAdmin1(HOST) {
           if (nowKey !== _nowKey) { _nowKey = nowKey; L.setSourceData(cfg.now.nowSrc, { type: 'FeatureCollection', features: now }); }
           writeTileRemainder(vto);
           if (hasTileStyle() && L.has(tileRemainder)) setNativeExclusions(ids, on);
+          drawnPresentAt = vtAt;
           const namesMoved = names.join(',') !== presentNames.join(',');
           presentNames = names;
           nearSig = sig;
           if (was !== on) { try { L.setSourceData(cfg.src, labelsFor(shownFC)); } catch (_) {} }
-          if (was !== on || linesMoved || (reviseGap && vtState === 'absent')) {
-            try { L.setSourceData(cfg.lnSrc, linesFor(shownFC)); } catch (_) {}
-          }
-          if (cfg.gaps && (was !== on || linesMoved || reviseGap || revision !== changes?.revision(shownFC))) refreshGap(fc, day, my);
+          if (reviseGap && vtFallback) refreshLines();
+          else if (cfg.gaps && (was !== on || linesMoved || reviseGap || revision !== changes?.revision(shownFC))) refreshGap(fc, day, my);
           if (namesMoved || was !== on) _applyNow();
         } catch (_) {}
       }
@@ -1127,21 +1137,86 @@ export function timeAdmin1(HOST) {
          as `ref-admin1` does at Now (js/border-coast.js `strokedOnce`, which says what doubling looked like) */
       function onceEach(lfc) { try { return BC().strokedOnce(lfc); } catch (_) { return lfc; } }
 
-      /* ══ (#R604) POINT THE TILE LAYER AT A DATE, AND ASK THE MAP WHETHER IT ANSWERED ═══════════
-         ⚠⚠⚠ THE BUNDLE'S LINE IS NOT SHOWN UNTIL THE TILES HAVE BEEN GIVEN A CHANCE TO FAIL, AND
-         THAT ORDER IS THE WHOLE DESIGN. The first version showed the fallback immediately and hid it
-         once the tiles were seen painting — which measured, in tests/r530.spec.js, as BOTH lines on
-         screen at once: the same boundary struck twice, in the same violet dashes, at two different
-         resolutions, for as long as the tiles took to arrive. A fallback that is visible before the
-         thing it stands in for has failed is not a fallback; it is a second map.
-         So the state has three values, not two. `unknown` draws the tiles and nothing else — the
-         correct picture the moment the tiles land, and a bare map for a second or two if they never
-         do. `live` is latched the first time the tile layer is MEASURED painting (#R565: the number
-         comes from the map, never from the fact that a request was made). `absent` is only reached
-         after GRACE_MS of travelling with the tile layer painting nothing while the bundle has
-         something to draw — i.e. on evidence, and it is given up again the moment a tile does paint,
-         because a reader who walks back into coverage must not keep the coarse line. */
-      let vtState = 'unknown', vtAt = null, vtSince = 0;
+      /* Give the first tiles their ordinary loading interval. After that, each
+         boundary interval stays in the bundle until its own replacement is
+         drawn. Receipts are from the active date, camera and administrative tier. */
+      let vtState = 'unknown', vtAt = null, vtSince = 0, vtFallback = false;
+      let tileEvidence = null, drawnPresentAt = null, sentProof = null;
+
+      function viewKey() {
+        const bounds = GE().camera?.getBounds?.();
+        return JSON.stringify([_zoom(), bounds?.toArray?.() || bounds]);
+      }
+      const activeTileEvidence = () => tileEvidence?.at === vtAt && tileEvidence.view === viewKey() ? tileEvidence : null;
+      const toleranceOf = fc => {
+        const d = dataFor(fc);
+        // The bundle's simplification tolerance is in degrees. Use the largest local
+        // degrees-to-km scale for its error envelope; the line matcher still trims endpoints.
+        return Math.min(PRESENT_EPS_KM, Math.max(0.0001, d?.precision?.targetTolerance || d?.tolerance || 0) * 111.32);
+      };
+      function projectOn(nearest, point, tolerance) {
+        const cos = Math.cos(point[1] * Math.PI / 180);
+        const kx = 111.32 * cos;
+        // Search only as far as the accepted projection. Allow for the index's
+        // clamped longitude metric near the poles and rounding of kilometre scales.
+        const search = Math.min(PRESENT_EPS_KM, tolerance * Math.max(1.01, 0.05 / cos));
+        let best = null, distance = tolerance;
+        nearest(point[0], point[1], (x, y) => {
+          const test = Math.hypot((x - point[0]) * kx, (y - point[1]) * 110.57);
+          if (test > distance) return false;
+          distance = test;
+          best = [x, y];
+          return true;
+        }, search);
+        return best;
+      }
+      function coveredInterval(nearest, a, b, tolerance) {
+        const dx = b[0] - a[0], dy = b[1] - a[1];
+        if (Math.abs(dx) > 180) return false;
+        const at = t => projectOn(nearest, [a[0] + dx * t, a[1] + dy * t], tolerance);
+        const start = at(0.25), end = at(0.75);
+        if (!start || !end || !at(0.5)) return false;
+        // A perpendicular crossing can be close, but its projections don't
+        // progress along the bundle stroke in the same direction.
+        const sx = Math.cos((a[1] + b[1]) * Math.PI / 360) ** 2;
+        return (end[0] - start[0]) * dx * sx + (end[1] - start[1]) * dy >= (dx * dx * sx + dy * dy) / 4;
+      }
+      function remainingLines(lines, fc) {
+        const evidence = activeTileEvidence();
+        if (!evidence?.byLevel.size && !evidence?.modern) return lines;
+        const features = [], tolerance = toleranceOf(fc);
+        const replaced = new Map();
+        for (const f of lines.features) {
+          const historic = evidence.byLevel.get(Number(f.properties?._lvl));
+          const candidates = [historic, evidence.modern].filter(Boolean);
+          const near = candidates.filter(index => {
+            const paths = f.geometry?.type === 'LineString' ? [f.geometry.coordinates] : f.geometry?.coordinates || [];
+            return paths.some(line => line.some((p, i) => i && index.mayCover(line[i - 1], p)));
+          });
+          if (!near.length) { features.push(f); continue; }
+          const cuts = (a, b) => near.flatMap(index => index.mayCover(a,b) ? index.breaks(a,b) : []);
+          const keep = (_x, _y, _p, a, b) => {
+            if (near.includes(historic) && historic.mayCover(a, b) && coveredInterval(historic, a, b, tolerance)) {
+              const ix = f.properties?._ix;
+              if (!replaced.has(ix)) replaced.set(ix, []);
+              replaced.get(ix).push({ geometry: { type: 'LineString', coordinates: [a, b] } });
+              return false;
+            }
+            return !near.includes(evidence.modern) || !evidence.modern.mayCover(a,b) || !coveredInterval(evidence.modern, a, b, tolerance);
+          };
+          features.push(...clipLines([f], keep, cuts));
+        }
+        evidence.unitReplacements = { fc, replaced };
+        return { ...lines, features };
+      }
+      function tilesAt(f, point, fc) {
+        if (!active || !current(shownSeq) || fc !== shownFC || !point) return 'unknown';
+        const coordinates = Array.isArray(point) ? point : [point.lng, point.lat];
+        if (!coordinates.every(Number.isFinite)) return 'unknown';
+        const unit = activeTileEvidence()?.unitReplacements;
+        const replaced = unit?.fc === fc && unit.replaced.get(f.properties?._ix);
+        return replaced?.length && projectOn(detailedLineCoverage(replaced), coordinates, toleranceOf(fc)) ? 'live' : vtFallback ? 'absent' : 'unknown';
+      }
       /* (meiji-lunisolar-dates) the reviewed days for lines upstream misdated — the tier's own `lines`
          (scripts/histadmin/calendar.mjs). They arrive with the bundle, after the first aim; the aim is
          taken again once they do (see go()). */
@@ -1173,52 +1248,73 @@ export function timeAdmin1(HOST) {
             if (!_aimWait && !_imCanDraw()) { _aimWait = true; whenStyleReady().then(() => { _aimWait = false; if (current(seq) && aimDate && _imCanDraw()) { vtAt = null; vtAim(...aimDate); } }, () => { _aimWait = false; }); }
             return;
           }
-          if (!hasTileStyle()) { vtAt = null; vtState = 'absent'; return; }
+          if (!hasTileStyle()) { vtAt = null; vtState = 'absent'; vtFallback = true; tileEvidence = null; return; }
           if (vtAt === t) return;
           vtAt = null;
-          nativeClipped = presentOn();
+          nativeClipped = drawnPresentAt === t && presentOn();
           setRankedFilter(cfg.vtLine, nativeVt(vtF, nativeClipped));
           writeTileRemainder([]);
           vtAt = t; if (!vtSince) vtSince = Date.now();
+          vtState = vtFallback ? 'absent' : 'unknown';
+          tileEvidence = null;
           excludedWays = '';
+          // The renderer must be able to load and paint this layer before
+          // rendered evidence or the independent label and fallback bundle arrives.
+          _applyNow();
           schedulePresent();
           vtPoll();
         } catch (_) {}
       }
-      /* ⚠ `idle` ALONE IS NOT ENOUGH TO ASK THE QUESTION, and that was measured: the map goes idle
-         while the first OHM tiles are still in flight, and then — nothing having changed on screen
-         since — never goes idle again. The state stayed `unknown` with the tile layer visibly
-         painting (tests/r530.spec.js read 1,700 features from the layer whose supply this had never
-         noticed). So the question is also asked on a short poll for as long as the answer is unknown,
-         which is at most GRACE_MS of 400 ms ticks and stops the moment there is an answer. */
+      /* Idle alone missed the first tile arrival in tests/r530.spec.js. Observe
+         while the reader is travelling, including after the first successful arrival. */
       let _pollT = 0;
       function vtPoll() {
         clearTimeout(_pollT);
-        if (!active || vtState === 'live') return;
-        /* 400 ms while there is no answer at all; once there is one ('absent' — the tiles did not
-           come) the question is only "have they come back?", which nobody is waiting on. */
+        if (!active) return;
+        /* Idle normally observes a changed tile composition. The bounded poll also
+           covers arrivals and losses that do not send a new idle event. */
         _pollT = setTimeout(() => { _pollT = 0; if (!active) return; vtProbe(); vtPoll(); },
-                            vtState === 'unknown' ? 400 : 3000);
+                            vtFallback ? 3000 : 400);
       }
-      /* asked every time the map settles, and on the poll above. Latches to `live` and stays there;
-         `absent` is reversible, because a reader who walks back into coverage must not keep the
-         coarse line. */
+      /* Source-cache features cannot certify a stroke. Read the rendered
+         layers and recheck the current day before they can remove anything. */
       function vtProbe() {
         try {
-          if (vtState === 'live' || !GE().layers.has(cfg.vtLine)) return vtState;   /* latched — stop paying for the query */
-          /* (hist-modern-admin) the tiles answered if they hold ANY line at this date — the open-ended ones are
-             drawn by another layer (or by today's line), so asking only the native layer would read a fully
-             present-day view as «the tiles never came» and put the coarse bundle line up */
-          let n = (GE().coords.queryRenderedFeatures(undefined, { layers: lineIds(cfg.vtLine) }) || []).length;
-          try { if (!n && vtF) n = (GE().coords.querySourceFeatures(VT_SRC, { sourceLayer: VT_LAYER, filter: vtF }) || []).length; } catch (_) {}
-          const was = vtState;
-          if (n > 0) vtState = 'live';
-          else if (vtState !== 'live' && vtSince && (Date.now() - vtSince) > GRACE_MS
-                   && shownFC && shownFC.features && shownFC.features.length) vtState = 'absent';
-          if (vtState !== was) {
-            if (vtState === 'absent') refreshLines();
-            _applyNow();
+          if (vtAt == null || !GE().layers.has(cfg.vtLine)) return vtState;
+          const at = vtAt, view = viewKey(), layers = lineIds(cfg.vtLine);
+          if (drawnPresentAt === at) for (const id of [tileRemainder, cfg.now?.nowLine]) {
+            if (id && GE().layers.has(id)) layers.push(...lineIds(id));
           }
+          const rows = GE().coords.queryRenderedFeatures(undefined, { layers }) || [];
+          const modernLayers = cfg.now ? new Set(lineIds(cfg.now.nowLine)) : new Set();
+          const historical = rows.filter(f => !modernLayers.has(f.layer?.id) && HS().inForce(f.properties, cfg.lo, cfg.hi, at, vtRev));
+          const modern = rows.filter(f => modernLayers.has(f.layer?.id));
+          const group = new Map();
+          for (const f of historical) {
+            const level = Number(f.properties?.admin_level);
+            if (!group.has(level)) group.set(level, []);
+            group.get(level).push(f);
+          }
+          const key = JSON.stringify([at, shapeKey(modern), [...group].map(([level, f]) => [level, shapeKey(f)])]);
+          if (at !== vtAt || view !== viewKey()) return vtState;
+          if (tileEvidence?.key !== key) {
+            const byLevel = new Map();
+            for (const [level, rows] of group) {
+              const pieces = ownPieces(rows);
+              if (pieces.length) byLevel.set(level, detailedLineCoverage(pieces));
+            }
+            const present = ownPieces(modern);
+            tileEvidence = { at, view, key, byLevel, modern: present.length ? detailedLineCoverage(present) : null };
+          } else tileEvidence.view = view;
+          const settled = !vtFallback && vtSince && Date.now() - vtSince > GRACE_MS && shownFC?.features?.length;
+          if (settled) vtFallback = true;
+          const was = vtState;
+          vtState = tileEvidence.byLevel.size ? 'live' : vtFallback ? 'absent' : 'unknown';
+          if (vtFallback && (sentProof !== key || settled) && current(shownSeq) && sentFC === shownFC) {
+            writeSource(cfg.lnSrc, linesFor(shownFC));
+            sentProof = key;
+          }
+          if (settled || vtState !== was) _applyNow();
         } catch (_) {}
         return vtState;
       }
@@ -1378,14 +1474,18 @@ export function timeAdmin1(HOST) {
         handingOff = true;
         try {
           if (_imCanDraw() && (hasStyle() || ensure())) {
-            if (!hasTileStyle()) vtState = 'absent';
+            if (!hasTileStyle()) { vtState = 'absent'; vtFallback = true; }
             else if (vtAt == null && aimDate) vtAim(...aimDate);
             const fc = shownFC, sent = sentFC === fc;
             const day = frontierDay(shownWhen);
+            const newDate = declaredSeq !== my;
             if (!sent) {
               if (cfg.now) presentNames = readPresentNames(readPresentTiles());
               if (!handoffLabels(my, labelsFor(fc), shownKey) || !current(my)) throw new Error('historical subdivision labels could not be handed off');
+            }
+            if (!sent || newDate) {
               writeSource(cfg.lnSrc, linesFor(fc));
+              sentProof = activeTileEvidence()?.key ?? null;
             }
             // A reused epoch can enter or leave a review, including a return to the
             // same rendered day after another request superseded its pending evidence.
@@ -1397,7 +1497,6 @@ export function timeAdmin1(HOST) {
               if (sent && revisitsFrontier) frontierDirty = true;
               sentFC = fc; drawnDay = day;
               clearTimeout(drawRetry); drawRetry = 0;
-              const newDate = declaredSeq !== my;
               if (newDate) { declaredSeq = my; _declare(); }
               if (!sent || revisitsFrontier) schedulePresent();
               if (!sent || newDate) { try { cfg.onApply?.(fc); } catch (_) {} }
@@ -1431,12 +1530,14 @@ export function timeAdmin1(HOST) {
       function refreshLines() {
         // Marks and detail can change the line without changing the feature or its epoch.
         eraKept = new WeakMap();
+        baseStroke = null;
         try { if (shownFC && GE().layers.hasSource(cfg.lnSrc)) GE().layers.setSourceData(cfg.lnSrc, linesFor(shownFC)); } catch (_) {}
         if (cfg.gaps) refreshGap(shownFC, drawnDay, shownSeq);
       }
 
       function clear() {
         active = false; seq++; shownKey = null; shownFC = null; sentFC = null; shownWhen = null; drawnDay = null; vtSince = 0; vtAt = null; aimDate = null; presentStyle = false;
+        vtState = 'unknown'; vtFallback = false; tileEvidence = null; drawnPresentAt = null; sentProof = null; baseStroke = null;
         clearTimeout(readRetry); readRetry = 0;
         clearTimeout(continuityRetry); continuityRetry = 0;
         clearTimeout(drawRetry); drawRetry = 0;
@@ -1568,7 +1669,8 @@ export function timeAdmin1(HOST) {
       function reassert() { if (needsStyle()) handoff(shownSeq); }
 
       return {
-        cfg, tileRemainder, load, go, clear, refreshLines, relocalize, matchUpperDay, reconcileCountryRank, needsStyle, reassert, ensure, vtProbe, vtState: () => vtState,
+        cfg, tileRemainder, load, go, clear, refreshLines, relocalize, matchUpperDay, reconcileCountryRank, needsStyle, reassert, ensure, vtProbe,
+        vtState: () => vtState, vtFallback: () => vtFallback && current(shownSeq), tilesAt,
         frontierWitnesses(day, ways) {
           // Every level uses the same active reconstruction and review.
           if (day !== drawnDay || !shownFC) return null;
@@ -1888,9 +1990,8 @@ export function timeAdmin1(HOST) {
     /* the marks may land after a bundle has already been drawn whole */
     try { BC().onArrive(() => { for (const t of TIERS) t.refreshLines(); }); } catch (_) {}
 
-    /* (#R604) the tiles answer on their own schedule, so the question "did they?" is asked every
-       time the map settles rather than once after a guessed delay. `vtProbe` latches, so this costs
-       one queryRenderedFeatures per idle until the first tile paints and nothing afterwards. */
+    /* A settled view can gain or lose tile pieces after its first successful
+       arrival. Check the rendered scope again when the map settles. */
     try { GE().events.on('idle', () => { if (active) { for (const t of TIERS) { t.vtProbe(); t.schedulePresent(); t.reconcileCountryRank(); } _know.settle(); }
       else if (HOST.countryGeo !== modernCountries) applyAdmin1(); }); } catch (_) {}
 
@@ -1969,11 +2070,8 @@ export function timeAdmin1(HOST) {
         show('ref-admin2', on && !traveling);
         show('ref-admin3', on && !traveling);
         for (const t of TIERS) {
-          /* ⚠ (#R604) TWO SUPPLIES, ONE LINE ON SCREEN. The tile layer is the boundary; the bundle
-             layer is what is shown INSTEAD of it, and only while the tiles have never been observed
-             painting. Showing both would double-strike every boundary that exists in both, at two
-             different resolutions, which is worse than either. */
-          const stand = (t.vtState() === 'absent');   /* the bundle stands in ONLY on evidence */
+          /* Only the pieces left after the detailed supplies were compared. */
+          const stand = t.vtFallback();
           const needed = t.cfg === required;
           const showLine = (id, visible, essential = false) => {
             show(id, visible, essential);
@@ -2278,7 +2376,7 @@ export function timeAdmin1(HOST) {
        relation for (`gapLine`). The tile feature states its own way id and date tags verbatim; the units on
        either side state theirs through the row (column 10 is the relation id; a gap row's own keys come from
        data/border-provenance-gaps.json, keyed by the row's fingerprint). The card owns the words. */
-    function _provSide(t, f, fc) {
+    function _provSide(t, f, fc, point = null) {
       const p = (f && f.properties) || {}, d = t.data(fc);
       const side = { name: String(p.NAME || p.name || ''), rec: null, ids: [], notes: [], level: p._lvl == null ? null : p._lvl };
       const r = d && d.feats && d.feats[p._ix];
@@ -2293,7 +2391,7 @@ export function timeAdmin1(HOST) {
         side.ids.unshift({ kind: 'ohm-relation', value: r[10] });
         side.geometry.tolerance = (d.precision && d.precision.targetTolerance != null) ? d.precision.targetTolerance : (d.tolerance != null ? d.tolerance : null);
         try { side.detail = BC().detailState(d, p._ix); } catch (_) {}
-        side.tiles = t.vtState();
+        side.tiles = t.tilesAt(f, point, fc);
       } else {
         const gi = r[12], e = (t.cfg.gaps && t.cfg.gaps[gi]) || null;
         side.rec = 'gap'; side.geometry.tolerance = null;
@@ -2352,7 +2450,7 @@ export function timeAdmin1(HOST) {
         if (!active) return [];
         const out = [];
         for (const t of TIERS) { const fc = t.fc(); if (!t.isActive() || !fc || !fc.features) continue;
-          for (const f of shapesAt(fc.features, lngLat, rDeg)) out.push(_provSide(t, f)); }
+          for (const f of shapesAt(fc.features, lngLat, rDeg)) out.push(_provSide(t, f, fc, lngLat)); }
         return out;
       },
       lineFacts: (features, point) => {

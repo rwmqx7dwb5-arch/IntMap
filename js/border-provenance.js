@@ -21,11 +21,12 @@
  *
  *  The card itself — every word the reader sees, the index loads, the report hand-off — is
  *  js/border-provenance-card.js, fetched on the first press (it is not on the boot path).
- *  ⚠ NO DOM AT EVALUATION, NO window AT EVALUATION (its one import, the language registry, has none either): the build script and the node tests import this
+ *  ⚠ NO DOM AT EVALUATION, NO window AT EVALUATION: the build script and the node tests import this
  *  file for `rowKey` and must get the same answer the page gets.
  * ==========================================================================*/
 
 import { IntMapLang } from './lang-registry.js';
+import { IntMapTime } from './chronos.js';
 
 /* the indexes the build writes (scripts/build-border-provenance.mjs), by the name a side asks for */
 export const PROVENANCE_INDEX = Object.freeze({
@@ -303,9 +304,11 @@ function _gestureOwned(HOST) {
 }
 
 /* the last card's facts, for Atlas's «and where does this line come from?» after a press */
-let _last = null;
+let _last = null, _clockRevision = 0;
+IntMapTime.on(() => { _clockRevision++; _last = null; });
 export function remember(prov) { _last = prov || null; }
 export function last() { return _last; }
+export function boundaryClockRevision() { return _clockRevision; }
 
 let _wired = false;
 /** One map-level click listener for every registered line. Idempotent; `GE` is the engine accessor. */
@@ -319,11 +322,13 @@ export function wireLineClick(GE, HOST) {
       const hits = lineNear(GE, e.point, HOST);
       if (!hits.length) return;
       if (_ownedElsewhere(GE, e.point, HOST)) return;
+      const revision = boundaryClockRevision();
       const ll = { lng: e.lngLat.lng, lat: e.lngLat.lat }, pt = { x: e.point.x, y: e.point.y };
       Promise.resolve().then(() => {
+        if (revision !== boundaryClockRevision()) return;
         if (GE().events.clickClaimed && GE().events.clickClaimed(e)) return;
         try { GE().events.claimClick(e); } catch (_) { /* the card still opens */ }
-        import('./border-provenance-card.js').then((m) => m.BorderProvenanceCard.openAt({ GE, HOST, lngLat: ll, point: pt, hits, pad: _pad(HOST) }))
+        import('./border-provenance-card.js').then((m) => m.BorderProvenanceCard.openAt({ GE, HOST, lngLat: ll, point: pt, hits, pad: _pad(HOST), revision }))
           .catch(() => { try { HOST.imToast && HOST.imToast(IntMapLang.t(HOST.lang, 'Could not load where this line comes from', 'この線の根拠を読み込めませんでした')); } catch (_) { /* silent */ } });
       });
     } catch (_) { /* never break another listener */ }

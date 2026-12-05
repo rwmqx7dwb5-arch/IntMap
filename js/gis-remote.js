@@ -693,8 +693,11 @@ export function makeGisRemote(deps) {
         if (!(isNum(o.width) && isNum(o.height) && o.width >= 1 && o.height >= 1)) return refuse('bad-param', { param: 'width/height', reason: 'until:"ready" reads a grid at a resolution the caller states' });
       }
       const answers = [];
-      let fire = null;          /* early mode: resolves the caller's wait with the first usable candidate */
-      const tried = new Set(), acquisitionAttempts = [];
+      const stopAcquisitions = early ? new AbortController() : null;
+      const readSignal = early && o.signal ? AbortSignal.any([o.signal, stopAcquisitions.signal]) : stopAcquisitions?.signal;
+      const knownCandidates = new Set(), running = new Set();
+      let resolveFirst, winner = null, nextCandidate = 0;
+      const first = early ? new Promise(resolve => { resolveFirst = resolve; }) : null;
       const compose = () => {
         const recs = [], report = [];
         for (const a of answers) {
@@ -716,29 +719,72 @@ export function makeGisRemote(deps) {
         const acquirable = early && o.strict ? searchRecords(recs, { ...query, strict: false }, relations).entries : res.entries;
         return { res, report, acquirable };
       };
-      /* A catalogue answered: try what it says covers the window. Whether it meets the request is decided on the items and their actual reads. */
-      const tryArrived = async () => {
-        if (!fire || fire.done) return;
-        const cands = compose().acquirable.filter((e) => e.origin === 'catalogue' && e.kind === 'stac' && e.match.spatial === 'covers' && !tried.has(e.ref)).slice(0, 2);
-        for (const e of cands) {
-          if (fire.done) return;
-          if (tried.has(e.ref)) continue;
-          tried.add(e.ref);
-          let r = null;
-          try { r = await acquire(e.ref, { ...o, bbox: box }, true); } catch (_) { r = null; }
-          if (r?.datasets?.length) acquisitionAttempts.push(r);
-          if (fire.done) return;
-          if (r && r.ok && r.state && r.state.analysis === 'ready' && r.datasets && r.datasets.length) { fire.done = true; fire.resolve({ entry: e, acquired: r }); return; }
+      const queue = [];
+      const stopReason = () => o.signal?.aborted
+        ? (o.signal.reason?.name === 'TimeoutError' ? 'deadline' : 'cancelled')
+        : winner ? 'ready-found' : null;
+      const acquisitionAttempts = () => queue.map(({ evidence }) => evidence.status === 'not-tried'
+        ? { ...evidence, why: stopReason() } : { ...evidence });
+      const sentReceipts = new Set();
+      const withReceipts = result => {
+        const attempts = result.acquisitionAttempts || result.detail?.acquisitionAttempts || [];
+        const datasetsCreated = [];
+        for (const receipt of attempts.flatMap(attempt => attempt.datasetsCreated)) {
+          if (sentReceipts.has(receipt.id)) continue;
+          sentReceipts.add(receipt.id);
+          datasetsCreated.push(receipt);
+        }
+        return { ...result, datasetsCreated };
+      };
+      const runCandidate = async ({ entry, evidence }) => {
+        evidence.startedAt = new Date(now()).toISOString();
+        evidence.status = 'reading';
+        let result;
+        try { result = await acquire(entry.ref, { ...o, bbox: box, signal: readSignal }, true); }
+        catch (_) { result = refuse(readSignal.aborted ? 'cancelled' : 'candidate-read-failed'); }
+        const observed = result.ok ? result : result.detail;
+        const state = observed?.state ?? null;
+        const datasets = observed?.datasets ?? [];
+        const ready = result.ok && state?.analysis === 'ready' && datasets.length > 0;
+        Object.assign(evidence, {
+          observedAt: new Date(now()).toISOString(),
+          status: ready ? 'ready' : result.why === 'cancelled' ? 'cancelled' : state?.analysis || 'not-ready',
+          why: result.why === 'cancelled' ? stopReason() || 'cancelled' : result.why ?? state?.stages?.[state.blockedAt]?.why ?? null,
+          detail: result.ok || result.why === 'cancelled' ? null : result.detail ?? null,
+          state, datasets, datasetsCreated: observed?.datasetsCreated ?? [],
+          parts: observed?.parts ?? [], coverage: observed?.coverage ?? null,
+        });
+        if (ready && !readSignal.aborted) {
+          winner = { entry, acquired: result };
+          resolveFirst(winner);
+          stopAcquisitions.abort();
         }
       };
-      const arrivals = askCatalogues ? which.map((cat) => searchCollections(cat, ref, o).then(async (res) => {
-        answers.push({ cat: cat, res: res });
-        if (early) await tryArrived();
-        return res;
+      const pump = () => {
+        // Bound simultaneous collection reads (and their COG windows), while keeping all eligible candidates queued.
+        const concurrency = 2;
+        while (!readSignal.aborted && running.size < concurrency && nextCandidate < queue.length) {
+          const task = runCandidate(queue[nextCandidate++]).finally(() => {
+            running.delete(task);
+            pump();
+          });
+          running.add(task);
+        }
+      };
+      const arrivals = askCatalogues ? which.map((cat) => searchCollections(cat, ref, o).then((res) => {
+        answers.push({ cat, res });
+        if (!early || !res.ok) return;
+        for (const entry of compose().acquirable) {
+          if (entry.origin !== 'catalogue' || entry.kind !== 'stac' || entry.match.spatial !== 'covers' || knownCandidates.has(entry.ref)) continue;
+          knownCandidates.add(entry.ref);
+          queue.push({ entry, evidence: { ref: entry.ref, requestedBounds: boundsOf(box), status: 'not-tried', datasets: [], datasetsCreated: [], parts: [] } });
+        }
+        pump();
       })) : [];
       const finish = async () => {
         await Promise.all(arrivals);
-        if (o.signal && o.signal.aborted) return refuse('cancelled');
+        while (running.size) await Promise.race(running);
+        if (o.signal?.aborted) return refuse('cancelled', early ? { acquisitionAttempts: acquisitionAttempts() } : null);
         const composed = compose(), res = composed.res, report = composed.report;
         if (PIPE()) for (const row of report) { const a = answers.find((x) => x.cat.id === row.id); if (a && !a.res.cached) PIPE().noteCatalog(row.id, row); }
         const limit = (isNum(o.limit) && o.limit > 0) ? Math.floor(o.limit) : 25;
@@ -752,7 +798,7 @@ export function makeGisRemote(deps) {
         }
         return {
           ok: true, entries: shown, total: res.total, truncated: res.total > shown.length, facets: res.facets, dropped: res.dropped,
-          catalogs: report, items: itemsOf, ...(early ? { acquisitionAttempts: acquisitionAttempts.slice() } : {}),
+          catalogs: report, items: itemsOf, ...(early ? { acquisitionAttempts: acquisitionAttempts() } : {}),
           asked: { q: o.q == null ? null : String(o.q), bbox: box, time: o.time == null || o.time === '' ? null : String(o.time), maxGsd: o.maxGsd == null ? null : o.maxGsd, minGsd: o.minGsd == null ? null : o.minGsd, maxCloud: o.maxCloud == null ? null : o.maxCloud, licensed: !!o.licensed, strict: !!o.strict },
           note: 'Every filter is judged on what the record STATES; a record that states nothing for a filter is kept and marked unstated (strict:true drops it). A catalogue listed as not answering is not «nothing there». `stated` counts the facts a record gives about itself, not the quality of the data.',
         };
@@ -761,16 +807,18 @@ export function makeGisRemote(deps) {
       /* early mode: the full search keeps running under a handle; the caller may start now and ask for the rest later (follow) */
       const full = finish();
       const handle = 'search-' + (++followSeq);
-      follows.set(handle, full);
-      const first = new Promise((resolve) => { fire = { done: false, resolve: resolve }; });
-      const hit = await Promise.race([first, full.then(() => { if (!fire.done) { fire.done = true; fire.resolve(null); } return first; })]);
-      if (!hit) return full;     /* nothing usable arrived early: the finished search is the answer */
+      follows.set(handle, { full, withReceipts });
+      const hit = await Promise.race([first, full.then(() => null)]);
+      if (!hit) {
+        follows.delete(handle);
+        return withReceipts(await full);
+      }
       const pendingIds = which.filter((c) => !answers.some((x) => x.cat.id === c.id)).map((c) => c.id);
       const first_ = { ref: hit.entry.ref, title: hit.entry.title, catalog: hit.entry.catalog, match: hit.entry.match, state: hit.acquired.state, datasets: hit.acquired.datasets, datasetsCreated: hit.acquired.datasetsCreated, parts: hit.acquired.parts, coverage: hit.acquired.coverage, acrossAntimeridian: !!hit.acquired.acrossAntimeridian };
-      return {
-        ok: true, early: first_, follow: handle, stillAsking: pendingIds, entries: [hit.entry], total: null, truncated: true, catalogs: compose().report, items: null,
+      return withReceipts({
+        ok: true, early: first_, follow: handle, stillAsking: pendingIds, entries: [hit.entry], total: null, truncated: true, catalogs: compose().report, items: null, acquisitionAttempts: acquisitionAttempts(),
         note: 'EARLY RESULT: this candidate states it covers the window and its data was READ and inspected (analysis: ready) while ' + pendingIds.length + ' catalogue(s) were still answering. It is one usable candidate, not the best one: ask search with follow:"' + handle + '" for the finished list (other catalogues may hold finer or newer data) and choose.',
-      };
+      });
     }
 
     /* the finished list of an early search, by the handle it returned; the search never stopped, so this only waits for the remainder */
@@ -779,7 +827,7 @@ export function makeGisRemote(deps) {
     async function follow(handle) {
       const f = follows.get(String(handle));
       if (!f) return refuse('bad-param', { param: 'follow', reason: 'no search with this handle in this session', handles: Array.from(follows.keys()) });
-      return f;
+      return f.withReceipts(await f.full);
     }
 
     /* ── scenes(): 「この場所・この時期に、どんな衛星画像・SAR・LiDAR・標高が在るか」 — ACROSS collections and catalogues ──────────
@@ -976,7 +1024,13 @@ export function makeGisRemote(deps) {
           P.recordFailure(ledgerKey, 'access', pr.why, pr.detail);
           return part;
         }
-        const r = await D.readGrid(url, { ...selection, signal, ledgerKey, measurementBands: asset.bands });
+        if (signal?.aborted) {
+          P.recordFailure(ledgerKey, 'fetched', 'cancelled');
+          return part;
+        }
+        let r;
+        try { r = await D.readGrid(url, { ...selection, signal, ledgerKey, measurementBands: asset.bands }); }
+        catch (_) { r = refuse(signal?.aborted ? 'cancelled' : 'no-window-read'); }
         if (!r?.ok && P.verdict(ledgerKey).stages.fetched.status === 'pending') P.readFailed(ledgerKey, r?.why || 'no-window-read', r?.detail);
         const state = P.verdict(ledgerKey);
         const coverage = r?.ok && r.id ? D.data?.get?.(r.id)?.provenance?.coverage : null;
@@ -988,7 +1042,10 @@ export function makeGisRemote(deps) {
         if (usable) { part.id = r.id; part.version = r.version; if (r.reused) part.reused = true; }
         part.servedBounds = served && hasArea(served) ? boundsOf(served) : null;
         part.coverageFraction = part.servedBounds ? boxArea(served) / area : 0;
-        part.validPixelFraction = state.stages.inspected.facts?.finiteFraction ?? null;
+        const inspected = state.stages.inspected.facts;
+        part.validPixelFraction = inspected?.finiteFraction ?? null;
+        part.validPixels = inspected?.finite ?? null;
+        part.noDataPixels = inspected?.noData ?? null;
         part.readResolution = coverage?.resolution || null;
         return part;
       };
@@ -1120,13 +1177,13 @@ export function makeGisRemote(deps) {
         incompleteObservations: pixelGaps.map(p => ({ id: p.id, datetime: p.datetime, asset: p.asset, validPixelFraction: p.validPixelFraction })),
       };
       P.combine(scope, counted.map((p) => ({ key: p.state.ref, label: p.label })));
-      if (signal?.aborted) return refuse('cancelled');
       if (!missing.length && counted.some((p) => Object.values(p.matches || {}).includes('unstated'))) {
         const state = P.verdict(scope);
         P.record(scope, 'dataset', { ...state.stages.dataset, status: 'partial', say: 'some observations do not state a requested acquisition condition' });
       }
       const datasetsCreated = parts.filter((p) => p.id && !p.reused && p.version != null).map(({ id, version }) => ({ id, version }));
-      return { ok: true, ref: key, state: P.verdict(scope), datasets, datasetsCreated, parts, coverage, acrossAntimeridian: !!sides };
+      const observed = { ref: key, state: P.verdict(scope), datasets, datasetsCreated, parts, coverage, acrossAntimeridian: !!sides };
+      return signal?.aborted ? refuse('cancelled', observed) : { ok: true, ...observed };
     }
 
     const API = {

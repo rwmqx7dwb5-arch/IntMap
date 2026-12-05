@@ -151,7 +151,7 @@
  *  worse than either refusing or telling.
  * ==========================================================================*/
 
-import { explainFetchFailure, describeResponse, looksLikeAPage, rangeMetadata, strongEtag } from './gis-http.js';
+import { explainFetchFailure, describeResponse, looksLikeAPage, validateRangeResponse, strongEtag } from './gis-http.js';
 import { reachingFetch } from './gis-fetch.js';
 
 export function makeGisGeotiff() {
@@ -531,10 +531,10 @@ export function makeGisGeotiff() {
       if (res.status !== 206) return bad('http-status', Object.assign({ url: String(url), status: res.status }, await describeResponse(String(url), res)));
       const prefix = await bytesOf(res);
       if (!prefix.ok) return prefix;
-      const seed = prefix.value, cr = hdr(res, 'content-range');
-      const head = rangeMetadata(cr, 0, BLOCK_BYTES - 1, seed.length);
-      if (!head) return bad('source-unreadable', { url: sourceUrl, reason: 'content-range', contentRange: cr, bytes: seed.length });
-      const { total } = head, etag = strongEtag(hdr(res, 'etag'));
+      const seed = prefix.value;
+      const head = validateRangeResponse(res, 0, BLOCK_BYTES - 1, seed.length);
+      if (!head.ok) return bad('source-unreadable', { url: sourceUrl, reason: head.reason, contentRange: head.contentRange, bytes: head.bytes });
+      const { total, etag } = head;
       if (total <= seed.length) {
         /* the whole file fitted in the first block — it is resident, and it says so honestly */
         const s = residentSource(seed.subarray(0, total));
@@ -559,13 +559,9 @@ export function makeGisGeotiff() {
           if (r.status !== 206) return raise('http-status', Object.assign({ url: String(url), status: r.status, offset: off }, await describeResponse(String(url), r)));
           const part = await bytesOf(r, signal);
           if (!part.ok) return raise(part.why, part.detail);
-          const cr = hdr(r, 'content-range');
-          const meta = rangeMetadata(cr, off, off + len - 1, part.value.length);
-          if (!meta || meta.total !== total) return raise('source-unreadable', { url: sourceUrl, offset: off, reason: 'content-range', contentRange: cr, bytes: part.value.length });
-          const nextTag = strongEtag(hdr(r, 'etag'));
-          if (etag && nextTag !== etag && (!assetVersion || nextTag)) {
-            return raise('source-unreadable', { url: sourceUrl, offset: off, reason: 'range-version-changed' });
-          }
+          const partMeta = validateRangeResponse(r, off, off + len - 1, part.value.length, { total, etag, assetVersion });
+          if (!partMeta.ok) return raise('source-unreadable', { url: sourceUrl, offset: off, reason: partMeta.reason,
+            ...(partMeta.reason === 'content-range' && { contentRange: partMeta.contentRange, bytes: partMeta.bytes }) });
           return part.value;
         },
       };

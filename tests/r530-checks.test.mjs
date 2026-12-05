@@ -112,20 +112,16 @@ const SWITCHBOARD = () => {
    two hundred lines away — a spelling check would have to be loosened to something that no longer says
    anything. Evaluating it says MORE than the old one did: it asserts the visibility every layer
    actually receives in every combination of the two boxes and the clock. */
-function runSwitchboard({ traveling, on = true, namesOn = true, vtState = 'live', presentNames = [], present = false }) {
+function runSwitchboard({ traveling, on = true, namesOn = true, vtFallback = false, presentNames = [], present = false }) {
   const seen = {};
   const box = {
     active: traveling, FRONTIER_TILES: 'ohm-vt-frontier', ensureModernDeep() {}, note: () => 'coverage sentence',
-    /* ⚠ (#R604) THE TIER IS ASKED WHICH SUPPLY ANSWERED. The era line comes from OpenHistoricalMap's
-       tiles (`imta-vt-line`); the bundle's `imta-line` is what stands in when they never arrive, and
-       the switchboard reads `t.vtState()` to decide. A stub without it made `_applyAdmin1` throw into
-       its own catch, so `imta-*` was never set at all and every assertion here read `undefined` —
-       green-looking source, silent switchboard. `vtState` is a parameter of the scenario now. */
+    /* The tier starts its fallback after the grace period and keeps it available for missing intervals. */
     /* (hist-admin-continuity) …and whether today's supply is drawing this date (`presentOn`): while it is, the tile
        ways come through the tier's own clipped source and the native layer keeps the tiles loaded */
     TIERS: [{ cfg: { line: 'imta-line', vtLine: 'imta-vt-line', lbl: 'imta-lbl', now: { nowLine: 'imta-now-line', vtoLine: 'imta-vto-line' } },
-              tileRemainder: 'imta-vto-line', vtState: () => vtState, presentOn: () => present },
-            { cfg: { line: 'imta2-line', vtLine: 'imta2-vt-line', lbl: 'imta2-lbl' }, tileRemainder: 'imta2-vto-line', vtState: () => vtState }],
+              tileRemainder: 'imta-vto-line', vtFallback: () => vtFallback, presentOn: () => present },
+            { cfg: { line: 'imta2-line', vtLine: 'imta2-vt-line', lbl: 'imta2-lbl' }, tileRemainder: 'imta2-vto-line', vtFallback: () => vtFallback }],
     /* (hist-modern-admin) the switchboard also narrows `ofm-admin1` to today's names where a past date's units are today's */
     T1: { presentNames: () => presentNames }, _a1Filter: undefined,
     GE: () => ({ hasRenderer: () => true, layers: { has: () => true, setLayout: (id, k, v) => { seen[id] = v; }, getFilter: () => ['has', 'name'], setFilter: (id, f) => { seen[id + ':filter'] = f; } } }),
@@ -158,18 +154,18 @@ test('⑤ ⚠ while travelling, today\'s line is the CLIPPED one — the raw mod
   assert.equal(runSwitchboard({ traveling: false, present: true })['imta-now-line'], 'none', 'at Now the raw layer is back');
   assert.equal(past['imta-vt-line'], 'visible', 'the era province line must draw while travelling');
   assert.equal(now['imta-vt-line'], 'none', 'the era province line must not survive the return to Now');
-  /* ⚠ (#R604) TWO SUPPLIES, ONE LINE ON SCREEN. While the tiles are painting, the bundle's coarse
-     line must NOT be drawn beside them — the same boundary struck twice at two resolutions. It
-     appears only once the tiles have been given a grace period and produced nothing ('absent'). */
+  /* Initially the tiles have the screen. Once the grace period passes the fallback layer can draw
+     intervals whose replacements have not painted (history-admin-tiers-checks.test.mjs checks the cuts). */
   assert.equal(past['imta-line'], 'none', "the bundle's fallback line is painting beside the tiles");
-  const noTiles = runSwitchboard({ traveling: true, vtState: 'absent' });
+  const noTiles = runSwitchboard({ traveling: true, vtFallback: true });
   assert.equal(noTiles['imta-line'], 'visible', 'a reader the tiles never reach must keep a line');
-  assert.equal(runSwitchboard({ traveling: true, vtState: 'unknown' })['imta-line'], 'none',
+  assert.equal(noTiles['imta-vt-line'], 'visible', 'the renderer still needs to receive tiles and replace matching intervals');
+  assert.equal(runSwitchboard({ traveling: true, vtFallback: false })['imta-line'], 'none',
     'the fallback must not be shown before the tiles have had a chance — that is a second map, not a fallback');
   /* one feature, one switch, in BOTH directions (#R94g without #R94l's carve-out) */
   const off = runSwitchboard({ traveling: true, on: false });
   assert.equal(off['imta-vt-line'], 'none', 'unchecking the province row must switch the era line off too');
-  assert.equal(runSwitchboard({ traveling: true, on: false, vtState: 'absent' })['imta-line'], 'none',
+  assert.equal(runSwitchboard({ traveling: true, on: false, vtFallback: true })['imta-line'], 'none',
     '…and the fallback too — one feature, one switch');
   /* and `traveling` is this module's own state — never the COUNTRY time machine's. */
   assert.match(body, /const traveling = active;/, "traveling is the admin-1 module's own `active`");
@@ -205,7 +201,7 @@ test('⑦ one feature, one switch — and the NAMES follow the switch the modern
   /* ⚠ (#R564) the LINE follows cb-admin1 and the NAME follows cb-names — unchecking the names must
      not take the boundaries with it. */
   assert.equal(noNames['imta-vt-line'], 'visible', 'unchecking place names took the era boundaries with it');
-  assert.equal(runSwitchboard({ traveling: true, namesOn: false, vtState: 'absent' })['imta-line'], 'visible',
+  assert.equal(runSwitchboard({ traveling: true, namesOn: false, vtFallback: true })['imta-line'], 'visible',
     '…and the same for a reader on the fallback line');
 });
 

@@ -220,14 +220,15 @@ export function ownPieces(features) {
 /** Index the boundary actually in force, including competing historical edges. A nearby
  * parallel border or a junction must not inherit a better-documented neighbour's precision.
  * Consecutive edges in the same degree cell share one reference into the loaded ring. */
-function edgeIndex(trimEnds=false, identify=false) {
+function edgeIndex(trimEnds=false, identify=false, cellDegrees=1) {
   const cells = new Map();
+  const cell = value => Math.floor(value / cellDegrees);
   function add(ring, j, run, owner) {
     const a = ring[j-1], b = ring[j];
     // A segment across the world seam cannot be projected as a 360-degree chord.
     if (Math.abs(a[0] - b[0]) > 180) return;
-    const w = Math.floor(Math.min(a[0],b[0])), e = Math.floor(Math.max(a[0],b[0]));
-    const s = Math.floor(Math.min(a[1],b[1])), n = Math.floor(Math.max(a[1],b[1]));
+    const w = cell(Math.min(a[0],b[0])), e = cell(Math.max(a[0],b[0]));
+    const s = cell(Math.min(a[1],b[1])), n = cell(Math.max(a[1],b[1]));
     for (let x = w; x <= e; x++) for (let y = s; y <= n; y++) {
       const key = x + ':' + y;
       let spans = cells.get(key);
@@ -237,12 +238,12 @@ function edgeIndex(trimEnds=false, identify=false) {
       else spans.push({ring, start:j, end:j, run, owner});
     }
   }
-  function nearest(x, y, accepts) {
+  function nearest(x, y, accepts, radiusKm = PRESENT_EPS_KM) {
     const kx = KM_LNG0 * Math.max(0.05, Math.cos(y * Math.PI / 180));
-    const dx = PRESENT_EPS_KM / kx, dy = PRESENT_EPS_KM / KM_LAT;
-    let closest = PRESENT_EPS_KM ** 2, winner, edge;
-    for (let cx = Math.floor(x-dx); cx <= Math.floor(x+dx); cx++) {
-      for (let cy = Math.floor(y-dy); cy <= Math.floor(y+dy); cy++) {
+    const dx = radiusKm / kx, dy = radiusKm / KM_LAT;
+    let closest = radiusKm ** 2, winner, edge;
+    for (let cx = cell(x-dx); cx <= cell(x+dx); cx++) {
+      for (let cy = cell(y-dy); cy <= cell(y+dy); cy++) {
         for (const span of cells.get(cx + ':' + cy) || []) {
           for (let j = span.start; j <= span.end; j++) {
             const a = span.ring[j-1], b = span.ring[j];
@@ -284,10 +285,11 @@ function edgeIndex(trimEnds=false, identify=false) {
 // Project local transitions onto the line being classified. A change on a nearby
 // unrelated frontier may add a cut but cannot certify an interval: every new midpoint
 // is still judged by the same bilateral and tile-supply predicates.
-function cutPointIndex() {
+function cutPointIndex(cellDegrees=1) {
   const cells=new Map();
+  const cell = value => Math.floor(value / cellDegrees);
   function add(p){
-    const key=Math.floor(p[0])+':'+Math.floor(p[1]);
+    const key=cell(p[0])+':'+cell(p[1]);
     let points=cells.get(key);
     if(!points) cells.set(key,points=new Map());
     points.set(p[0]+','+p[1],p);
@@ -298,8 +300,8 @@ function cutPointIndex() {
     const vx=(b[0]-a[0])*kx,vy=(b[1]-a[1])*KM_LAT, norm=vx*vx+vy*vy;
     if(!norm) return [];
     const padx=PRESENT_EPS_KM/kx,pady=PRESENT_EPS_KM/KM_LAT;
-    const west=Math.floor(Math.min(a[0],b[0])-padx),east=Math.floor(Math.max(a[0],b[0])+padx);
-    const south=Math.floor(Math.min(a[1],b[1])-pady),north=Math.floor(Math.max(a[1],b[1])+pady);
+    const west=cell(Math.min(a[0],b[0])-padx),east=cell(Math.max(a[0],b[0])+padx);
+    const south=cell(Math.min(a[1],b[1])-pady),north=cell(Math.max(a[1],b[1])+pady);
     const ts=[];
     let local=false;
     for(let x=west;x<=east;x++) for(let y=south;y<=north;y++){
@@ -362,14 +364,22 @@ function coverageExtent(){
 /** Search the accepted detailed tile lines. An unloaded tile or a location with only an
  * unrelated line cannot erase the historical stroke. */
 export function detailedLineCoverage(features) {
-  const index=edgeIndex(true), cuts=cutPointIndex(), extent=coverageExtent();
+  // Use cells about four search radii tall. A degree cell can contain thousands of
+  // visible tile edges; the query still checks the same full distance and endpoints.
+  const cellDegrees = 4 * PRESENT_EPS_KM / KM_LAT;
+  const index=edgeIndex(true, false, cellDegrees), cuts=cutPointIndex(cellDegrees), extent=coverageExtent();
   for (const f of features) {
-    const ring=f.geometry.coordinates;
-    for(const p of ring) extent.add(p);
-    if(ring.length){ cuts.add(ring[0]); cuts.add(ring[ring.length-1]); }
-    for (let j=1; j<ring.length; j++) index.add(ring,j,true);
+    const g = f.geometry;
+    const paths = g?.type === 'LineString' ? [g.coordinates] : g?.type === 'MultiLineString' ? g.coordinates : [];
+    for (const path of paths) {
+      if (path.length < 2) continue;
+      for (const p of path) extent.add(p);
+      cuts.add(path[0]);
+      cuts.add(path[path.length - 1]);
+      for (let j = 1; j < path.length; j++) index.add(path, j, true);
+    }
   }
-  const near=(x,y,accepts)=>index.nearest(x,y,accepts)===true;
+  const near=(x,y,accepts,radiusKm)=>index.nearest(x,y,accepts,radiusKm)===true;
   near.mayCover=extent.predicate();
   near.breaks=cuts.breaks;
   return near;

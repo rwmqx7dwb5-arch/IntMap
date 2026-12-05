@@ -250,15 +250,22 @@ Atlas のブラウザ子 AI は、この読み取り口から取得ファイル�
 
 **拒否はコードで返る**（`{ok:false, why:'shapefile'}`）。9 言語の文面は `js/map-ui.js` の `reasonText()` が持ち、
 `tests/file-import-checks.test.mjs` ⑩ が両方を構文解析して「返しうるコード」と「文を持つコード」の集合の一致を測る。
+GeoParquet 1.x は `js/gis-geoparquet.js` がフッターと必要な列を Blob のバイト範囲から読む。WKB と GeoArrow の宣言に従い、主形状を地図に表示する。
+ほかの形状列の値、CRS、辺の定義、座標の基準時点、範囲列の経路は出典情報として参照できる。CRS 指定が省略された列は規格の CRS84 として扱う。
+座標系が明示的に不明、または座標の基準時点や球面の辺を現行カーネルで保って変換できない場合は取り込みを拒否する。
+[GeoParquet 1.1 仕様](https://geoparquet.org/releases/v1.1.0/)
+
 **PMTiles（ベクタ・version 3）は `js/gis-pmtiles.js` が読む**（依存を足していない）。`js/geo-import.js` は先頭 7 バイトで
 `PMTiles` と判定し、**`readBytes` の天井より前に**抜ける——アーカイブは全体を読まず、Blob / URL を **バイト範囲の供給**
 （`js/gis-geotiff.js` の `httpSource` と同じ契約）として、ヘッダ 127 B・ディレクトリ（root → leaf、gzip）・必要なタイルだけを取る
 （URL は `readUrl`・開いたまま窓を読む `open().window({bbox, zoom, maxTiles})`）。タイル ID は仕様の Hilbert 順。タイルは Mapbox Vector Tile を
 自前で復号し（外環と内環は面積の符号で分ける・MultiPoint は点ごとの Point に展開）、プロパティはそのまま、層名は `_layer`。
-ズームは `maxTiles`（既定 256）に収まる最大を選ぶか呼び手が述べ、`stats` が **zoom・tiles・requests・clipped:true** を名乗る
-（低ズームは簡略化された図／縁を跨ぐ地物は片）。拒否は `pmtiles-*` の 11 コード（画像タイル・brotli/zstd・version≠3・切れ・矛盾・窓が大きすぎる等）で、
-文面は `js/map-ui.js`、`tests/gis-pmtiles-checks.test.mjs` ⑦ が両者の集合の一致を測る。**まだ無いもの**: 地図へ PMTiles を直接タイル源として載せる経路
-（描画は取り込んだ地物をレイヤーに載せる形）と Atlas の `url:` 入口——消せる条件は gis-remote が `pmtiles:` を `readUrl` に渡すこと。
+ズームは `maxTiles`（既定 256）に収まる最大を選ぶか呼び手が述べる。日付変更線をまたぐ窓は 2 つに分け、両側が同じタイルになる場合は 1 回読む。
+取り込みと Atlas のファイル選択は `select.pmtiles:{bbox,zoom,exact:true}` を受け付ける。`exact` は読み出した断片と窓の交差を検査し、交差した断片を返す。
+要求範囲、読めたタイルの範囲、選択した断片の外接範囲、選択方式、ズーム、断片数と精度の制限は登録後も `provenance.pmtiles` として保持し、Atlas にも届く。
+タイルは切断・量子化され、一般化の程度は配信元とズームに依存する。精密な分析には配信元が別途提供する元形状を取得する。
+開いた同じアーカイブ内でタイルを最大 4 枚並列に取り、同じ取得を共有する。タイルごとの圧縮・展開サイズ、窓全体の展開サイズ、再利用する展開済みバイトには上限がある。
+地図への描画は取り込んだ地物レイヤーを使う。`pmtiles-*` の拒否理由は `js/map-ui.js` が示し、対応は `tests/gis-pmtiles-checks.test.mjs` が検査する。
 
 **座標が見つからないことは「読めない」ではない。** 見出しを持つ区切りテキストで座標列を特定できなかったものは `format:'table'`——
 **`geometry:null` の行**として返り、考慮した列と断った理由は `stats` に載る（地域コードで境界に `join` する右側の表）。見出しの無い
@@ -607,6 +614,9 @@ M5 以上の実際の地震について、今後 1 日・1 週間・1 か月・1
   持たせる（一致しない行は「索引はこの行を記述していない」。`--check` が出荷中の束との一致を測る）。索引は押したときに読む。Atlas からは
   `time.borderSource`。同じ答えは `IntMapTimeBorders.provenanceOf(f)`（`_provSide`）と `drawnAt()` を共有パネルの引用タブが読み、描いている瞬間の
   国境を GeoJSON にする（`docs/architecture/08-ui.md`）。各行は自分のファイル（`file`、CShapes と年代図は `bundle`）を持つ。
+  境界が世界で有効だった期間、資料が対象とする時点、資料の公開・更新、IntMap の取得・採用・データ生成は個別の根拠を持つ。
+  カード、Atlas、GeoJSON 切り出しは同じ `times` の来歴を使う。索引の指紋が異なる場合はその索引の日時を使わない。
+  時計が動くと開いていた根拠カードとその選択を閉じる。そこから前の日付の遅い応答が届いても表示に戻さない。
 - 都市ポップアップの見出しは `IntMapHistCities.forFeature` で実地物の座標と名称を照合し、地図の年代・表示言語と同じ歴史名を併記する。現代名での
   境界照会とは分離し、位置を持たない地物や非有限座標をクリック位置で代用しない。歴史都市名の取得失敗は固定せず（次の時計更新か明示取得で再試行・
   取得中は同じ Promise を共有）、成功したデータは保持する。

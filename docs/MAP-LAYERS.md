@@ -1743,7 +1743,7 @@ API ホストを含むか目録を import するファイルの行表（`{id:'<k
   ⚠ 基図の入れ替え（globe / 平面 / 衛星）で層が消えたときだけ再表明する——判定は
   **`imta-line` が無いこと**で、`styledata` のたびに再表明すると `setLayout` 自身が `styledata` を
   起こして点滅の輪になる。
-- ⚠⚠⚠ **(#R604) 画面に出ている線は、束ではなく OpenHistoricalMap のベクタタイルである。**
+- ⚠⚠⚠ **地方区分線は OpenHistoricalMap のベクタタイルを優先する。**
   `imta-vt-line`（第1級・`admin_level` 3–4）と `imta2-vt-line`（第2級・5–6）が、共有の vector source
   `ohm-vt`（`https://vtiles.openhistoricalmap.org/maps/ohm/{z}/{x}/{y}.pbf`・TileJSON `maps/ohm.json`・
   z0–20・CC0）の `land_ohm_lines` を描く。**時代の移動は再取得ではなく `setFilter` 1回**なので、
@@ -1760,9 +1760,9 @@ API ホストを含むか目録を import するファイルの行表（`{id:'<k
   年になり得ない `*_decdate`（実測 106,173 件中 3,080 件が |v|<1 か 1e151 以上）は
   **「日付が無い」として扱う**——素直に比較すると**全時代から消える**。算術の正本は
   `js/hist-scale.js`（DOM も地図も触らないので `tests/history-chronos-clock-checks.test.mjs` (#R604) が**評価**できる）。
-- ⚠⚠ **束は消えていないし、死んでもいない。** タイルが届かない読者のための**予備の線**
-  （`imta-line` / `imta2-line`。タイルが実際に描いていることを `queryRenderedFeatures` で
-  確かめてから初めて隠す——「要求した」ではなく「描いている」で切り替える）であり、
+- **束の予備線は区間ごとに差し替える。** `imta-line` / `imta2-line` は、読み込み猶予のあと、現在の画面・日付・行政階層で
+  描かれている同区間の OHM 線を `queryRenderedFeatures` と幾何の照合で確かめ、その区間だけ譲る。
+  移動・日付の変更・供給の中断に合わせて確認し直し、同じ区域内でも相当する線が届かなかった部分は束から描く。束は
   **9言語のラベル**（タイルは `name` 1つしか持たない）であり、**クリックの答え**（`geomAt`）であり、
   `coverage()` が数えるものである。
 - ⚠⚠⚠ **予備の線は多角形を描いたものではない。** `imta-line` / `imta2-line` が読むのは `imta-ln-src` /
@@ -1978,7 +1978,7 @@ API ホストを含むか目録を import するファイルの行表（`{id:'<k
   89（伊豆諸島）・90（琉球）で、令制国でないか OHM が既に持つ国のもの——ビルドがそれを印字する。
   ⚠⚠ **描くのは新しい層 `imta-gap-line`（source `imta-gap-src`）である。** これらは
   **relation id を持たない**＝タイルが運びようがないので、この層だけは**タイルの生死に関係なく**
-  描く（束の線 `imta-line` / `imta2-line` が「タイルが死んだときだけ立つ」規則はそのまま）。
+  描く。束の線 `imta-line` / `imta2-line` は同じ日付・階層で相当するタイル線が描かれた区間を譲る。
   ⚠ **塗りは `imta-line` / `imta-vt-line` と同一**——どの供給が答えたかが、スタイルの差として
   読者に見えてはならない。束（`_D`）へは**追記**されるので、第2のエポック索引も第2のラベル層も
   第2のクリック経路も無い。出典表記は `js/reference-data.js` の 2 行（Asukana/Ryoseikoku (CC0)・
