@@ -160,6 +160,7 @@ const REASONS = Object.freeze([
   'single-upstream',            /* precedence does not apply: one supplier answers this question */
   'disjoint-upstreams',         /* precedence does not apply: the record names, per upstream, the question only it answers */
   'stated-per-upstream',        /* every upstream states this facet on its own row, and no one value would be true of the file */
+  'unknown-licence-checked-at-source', /* the source was checked, and it supplies no licence to link to */
 ]);
 
 /* ── freshness ──────────────────────────────────────────────────────────────────────────────────
@@ -291,6 +292,7 @@ function read(x) {
     url: statedValue(r, 'source'),
     licence: statedValue(r, 'licence'),
     licenceUrl: statedValue(r, 'licenceUrl'),
+    licenceStatedAt: typeof r?.licenceStatedAt === 'string' ? r.licenceStatedAt : null,
     /* ⚠ TWO FACTS WEAR ONE WORD. `attribution` is a boolean in scripts/histcities/lang.mjs's LIC
        (「表記が再配布の条件か」) and a credit STRING in js/gis-export.js's INTEROP (「表示する文」).
        Both are real and neither may swallow the other, so the boolean is `required` and the string
@@ -440,7 +442,12 @@ function account(x, opts) {
 
   /* どの条件で再配布できるか */
   if (r.licence != null) put('rights.licence', String(r.licence)); else if (every('licence')) na('rights.licence', 'stated-per-upstream'); else none('rights.licence', mute);
-  if (r.licenceUrl != null) put('rights.licenceUrl', String(r.licenceUrl)); else if (every('licenceUrl')) na('rights.licenceUrl', 'stated-per-upstream'); else none('rights.licenceUrl', mute);
+  const termsChecked = (entry) => entry.licence === 'unknown' && /^https?:\/\//.test(entry.licenceStatedAt || '');
+  const upstreamTerms = r.upstreams?.length > 1 && r.upstreams.every((u) => u.licenceUrl != null || termsChecked(u));
+  if (r.licenceUrl != null) put('rights.licenceUrl', String(r.licenceUrl));
+  else if (upstreamTerms) na('rights.licenceUrl', 'stated-per-upstream');
+  else if (termsChecked(r)) na('rights.licenceUrl', 'unknown-licence-checked-at-source');
+  else none('rights.licenceUrl', mute);
   if (r.creditRequired != null) put('rights.attribution', r.creditRequired); else none('rights.attribution', mute);
   /* ⚠ THE ROW THAT PAYS IT IS OWED ONLY WHEN THE TERMS IMPOSE IT. Asking every bundle for a
      DATA_SOURCES row would make a public-domain file fail a test about somebody else's licence. */

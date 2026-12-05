@@ -762,6 +762,11 @@ window.IntMapPageI18N.define('en', {
     "the LIST (State of Tasmania) — ASSIST Land Districts, parts of the reconstructed colonial counties": "Tasmania’s land districts carry the names and boundaries of the 1836 counties. IntMap uses those outlines to show the counties of Van Diemen’s Land (later Tasmania) from proclamation until federation in 1901.",
     "Central Intelligence Agency and Library of Congress — administrative maps of China, 1952 and 1954": "Scanned historical administrative maps. The source scale and registration limit boundary precision. Laws and official reports establish the dates on which the jurisdictions changed.",
     "Yaguang Geographical Institute — Great map of the People’s Republic of China, May 1950": "The May 1950 third edition provides an independent check of jurisdiction. The source link leads to the original scan.",
+    "Hongguang Geographical Institute — Pingyuan Province, September 1949": "Plate 4 provides the main outline for the approximate reconstruction from 1 October through 31 December 1949. The linked page gives access to the historical map.",
+    "Fuxing Geographical Institute — New Map of China, September 1949": "An independently published map used to check the reconstructed 1949 extent along Pingyuan’s southern boundary. The linked page gives access to the historical map.",
+    "Yaguang Geographical Institute — Detailed map of Pingyuan Province by county": "The public preview helps locate the provincial line near Nanyang. June 1950 appears in handwriting in the margin. The print’s publication date is unconfirmed.",
+    "People’s Daily — establishment of Pingyuan Province, 23 August 1949": "The report on the inauguration of Pingyuan Province lists the counties of Huxi, including Yutai. Read with the Weishan County Gazetteer, it helps establish the separate administration of Nanyang.",
+    "Weishan County Gazetteer — historical administration of Nanyang": "The gazetteer identifies Nanyang as the seat of the eighth district of Fushan County and distinguishes it from the similarly named district once based on Dushan Lake.",
     "Chen Chao and Chen Hongling — Pingyuan administrative divisions, 1949–1951": "This 1:1,740,000 map corroborates that the interior of Huxi belonged to Pingyuan Province. IntMap provides access to the original scan through the source link only.",
     "IntMap — reconstructed historical first-level divisions: dossiers of cited facts": "Historical provinces IntMap reconstructs itself where no published record exists: each unit is a union of finer units whose boundaries are the historical lines, and every membership cites a law, gazette or change list. The dossiers are public in the repository.",
     "athomas3_UOM — Counties of Victoria (ArcGIS Online)": "County outlines published on ArcGIS in 2024. IntMap compared them with parish records and a historical map. Gazette dates determine when each colonial county appears. Where dated boundary changes cannot be reconstructed from the available outlines, the map marks the boundary as approximate.",
@@ -850,6 +855,8 @@ window.IntMapPageI18N.define('en', {
      Here the English name IS the value: this table is the universe the audit measures the other
      languages against, not a translation of anything. */
   licenceName: {
+    "unknown": "Reuse terms unknown",
+    "Published administrative facts": "Published administrative facts",
     "Published treaty facts and derived geographic coordinates (no annex image reproduced)": "Published treaty facts and derived geographic coordinates (no annex image reproduced)",
     "Public domain": "Public domain",
     "Public domain (work of the U.S. federal government)": "Public domain (work of the U.S. federal government)",

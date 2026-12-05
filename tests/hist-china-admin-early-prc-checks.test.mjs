@@ -6,12 +6,43 @@ import { featureFilter } from '@maplibre/maplibre-gl-style-spec';
 import area from '@turf/area';
 import booleanPointInPolygon from '@turf/boolean-point-in-polygon';
 import { archiveCoverage, measurePlateRegistration, registerPlateLine, registerPlateRing } from '../scripts/histrecon/historical-plate.mjs';
+import { applySurveyOutlineReviews } from '../scripts/histsurveys/reviewed-outlines.mjs';
 
 import { withArchivedCoverage } from '../scripts/build-hist-admin-recon.mjs';
 import { applySpans, spanLines } from '../scripts/histadmin/spans.mjs';
 
 const plate = JSON.parse(await readFile(new URL('../scripts/histrecon/plates/chn-cia-1952.json', import.meta.url), 'utf8'));
 const pingyuan = plate.traces.find(({ unit }) => unit === 'CHN49:Pingyuan');
+
+test('the published survey draws the archival Pingyuan during its reviewed window without covering its neighbours', async () => {
+  const bytes = await readFile(new URL('../data/hist-admin-surveys.js', import.meta.url), 'utf8');
+  const data = JSON.parse(bytes.trim().replace(/^window\.__HISTADMSURVEY=/, '').replace(/;$/, ''));
+  assert.equal(applySurveyOutlineReviews(data), data);
+  const rowDay = (row, i) => row[i] * 10000 + row[i + 1] * 100 + row[i + 2];
+  const polygons = (row) => row[8].map(poly => poly.map(i => data.rings[i]));
+  const at = (day, point) => data.feats.filter((row) => row[12] === 'CHN' && rowDay(row, 2) <= day && day < rowDay(row, 5) &&
+    booleanPointInPolygon(point, { type: 'MultiPolygon', coordinates: polygons(row) })).map(row => row[0]);
+  const index = data.feats.findIndex(row => row[11] === 'archival:CHN:pingyuan-1949');
+  const outline = data.feats[index];
+  assert.deepEqual(outline.slice(2, 8), [1949, 10, 1, 1950, 1, 1]);
+  assert.equal(data.dates[index].line.method, 'archival');
+  assert.ok(data.dates[index].line.references.some(({ url }) => url.includes('shandong-chorography.org')));
+  const probes = [
+    ['Xinxiang', [113.88, 35.303]], ['Anyang', [114.35, 36.10]],
+    ['Liaocheng', [115.985, 36.456]], ['Shanxian', [116.08, 34.80]],
+  ];
+  for (const [name, point] of probes) assert.deepEqual(at(19491001, point), ['Pingyuan'], name);
+  assert.deepEqual(at(19490930, probes[0][1]), ['Henan']);
+  assert.ok(!at(19500101, probes[0][1]).includes('Pingyuan'));
+  assert.deepEqual(at(19491115, [117.001, 36.671]), ['Shandong']);
+  assert.deepEqual(at(19491115, [113.63, 34.75]), ['Henan']);
+  for (const point of [[116.66876, 35.09462], [116.598, 34.695]]) {
+    assert.ok(!at(19491115, point).includes('Pingyuan'));
+  }
+  const retired = data.feats.filter(row => row[10] === 'virtualshanghai' && rowDay(row, 2) === 19491001);
+  assert.equal(retired.length, 5);
+  for (const row of retired) assert.deepEqual(pc.intersection(polygons(row), polygons(outline)), []);
+});
 
 test('1952 CIA print registration reproduces independent graticule intersections', () => {
   const measured = measurePlateRegistration(plate);

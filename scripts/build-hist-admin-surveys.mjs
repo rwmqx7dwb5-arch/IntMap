@@ -44,6 +44,7 @@ import vm from 'node:vm';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { simplifyGeoJSON } from './lib/elections-geo.mjs';
 import { HIST_ADMIN_GAPS } from '../js/border-coast.js';
+import { applySurveyOutlineReviews } from './histsurveys/reviewed-outlines.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -63,9 +64,9 @@ export const GOVERNANCE = {
     /* (describes.*) The method in this file's header, and the committed bundle measured. The claim is each
        publisher's own; no accuracy figure is declared because each publisher's survey states its own and none is restated here. */
     period: { start: '-0059', end: '1950' },
-    extent: '256 first-level unit rows from nine sources: Roman Republic in 60 BCE (3), later Roman provinces (28), Brabant in 1374 (6), France in 1789 (25), Canada (9), France 1870–1940 (95), Palestine and Syria–Lebanon (6), Russian Empire in 1897 (45), Republican China (39); dates reach 1950',
-    method: 'Published outlines of first-level units or reconstructions from a dated source, with the evidence for the dates and geometry carried beside the rows; identical consecutive snapshot rows are collapsed into one span; nothing is interpolated; every row yields to OpenHistoricalMap wherever an in-force OpenHistoricalMap unit already covers a quarter of its ground',
-    resolution: 'unit outlines simplified to a 0.004 degree tolerance with four decimals; dates as the publisher gave them, with exclusive ends',
+    extent: '262 first-level unit rows: Roman Republic in 60 BCE (3), later Roman provinces (28), Brabant in 1374 (6), France in 1789 (25), Canada (9), France 1870–1940 (95), Palestine and Syria–Lebanon (6), Russian Empire in 1897 (45), Republican China (44), and Pingyuan Province (1); dates reach 1950',
+    method: 'Published outlines or reconstructions from dated maps, with source evidence beside the rows. Later archival outlines can supersede the overlapping ground of a named earlier survey during a reviewed interval. Other survey rows yield to OpenHistoricalMap where its in-force units cover a quarter of their ground.',
+    resolution: 'survey outlines simplified to a 0.004 degree tolerance with four decimals; reviewed archival outlines carry their registered coordinates and uncertainty; date intervals have exclusive ends',
     completeness: 'Regions and reference years covered by the named sources, with existing OpenHistoricalMap coverage taking precedence',
     upstreams: [
       {
@@ -148,6 +149,15 @@ export const GOVERNANCE = {
         "attribution": false,
         "creditRequired": false,
         "paidBy": "Virtual Shanghai (ENP-China Project) — Provinces in Republican China, 1912-1949 (CC0 1.0)"
+      },
+      {
+        "publisher": "Hongguang Geographical Institute",
+        "url": "https://m.chizusekai.com/nd.jsp?id=782&mid=5",
+        "licence": "unknown",
+        "licenceStatedAt": "https://m.chizusekai.com/nd.jsp?id=782&mid=5",
+        "attribution": "Hongguang Geographical Institute, plate 4 of the September 1949 provincial atlas",
+        "creditRequired": false,
+        "paidBy": "Hongguang Geographical Institute — Pingyuan Province, September 1949"
       }
     ],
     priority: { rank: 'computed from the records',
@@ -520,13 +530,27 @@ function write(G, rows, sources, TOL, DEC, sourceCoordinates) {
     built, tolerance: TOL, decimals: DEC, levels: [LEVEL], dateSemantics: 'exclusive-end',
     ...(G.licence || G.nonCommercial ? { licence: G.licence || 'CC BY-NC-SA 4.0' } : {}),
     ...(sourceCoordinates ? { precision: { sourceCoordinates: true } } : {}), sources, dates, rings, feats };
-  const out = path.join(ROOT, G.file);
-  fs.writeFileSync(out, 'window.' + G.global + '=' + JSON.stringify(data) + ';\n');
-  console.error('· wrote ' + G.file + ' ' + (fs.statSync(out).size / 1e6).toFixed(2) + ' MB | rows ' + feats.length + ' | rings ' + rings.length + ' | sources ' + Object.keys(sources).join(','));
+  const revised = applySurveyOutlineReviews(data);
+  const out = writeSurveyBundle(G, revised);
+  console.error('· wrote ' + G.file + ' ' + (fs.statSync(out).size / 1e6).toFixed(2) + ' MB | rows ' + revised.feats.length + ' | rings ' + revised.rings.length + ' | sources ' + Object.keys(revised.sources).join(','));
   for (const y of [1800, 1850, 1897, 1900, 1926, 1950]) {
     const t = ymd(y, 7, 1);
-    console.error('  in force ' + y + ': ' + feats.filter((f) => ymd(f[2], f[3], f[4]) <= t && ymd(f[5], f[6], f[7]) > t).length);
+    console.error('  in force ' + y + ': ' + revised.feats.filter((f) => ymd(f[2], f[3], f[4]) <= t && ymd(f[5], f[6], f[7]) > t).length);
   }
+}
+
+function writeSurveyBundle(gap, data) {
+  const out = path.join(ROOT, gap.file);
+  fs.writeFileSync(out, 'window.' + gap.global + '=' + JSON.stringify(data) + ';\n');
+  return out;
+}
+
+function reviewPublishedSurveys() {
+  const gap = HIST_ADMIN_GAPS.find(({ global }) => global === '__HISTADMSURVEY');
+  const data = loadBundle(gap.file);
+  const revised = applySurveyOutlineReviews(data);
+  if (revised !== data) writeSurveyBundle(gap, revised);
+  console.log('✓ reviewed survey: ' + revised.feats.length + ' rows in ' + gap.file);
 }
 
 /* ── --check: the committed bytes, offline ─────────────────────────────────────────────── */
@@ -578,7 +602,8 @@ function checkOne(G, fail) {
   ok(!G.surveyPublisher || Object.keys(S).every(key => key === G.surveyPublisher), 'a single-publisher record may contain only its own source');
   for (const [k, s] of Object.entries(S)) {
     ok(!!s.nonCommercial === !!G.nonCommercial, 'publisher ' + k + (s.nonCommercial ? ' is non-commercial and may not be combined into an open record' : ' is open but sits in the non-commercial record'));
-    ok(s.licence && /^https?:/.test(s.licenceUrl || '') && /^https?:/.test(s.licenceStatedAt || ''), 'publisher ' + k + ' must state its licence, its licence URL and where the licence was read');
+    const termsDocumented = s.licence === 'unknown' ? !s.licenceUrl : s.licence && /^https?:/.test(s.licenceUrl || '');
+    ok(termsDocumented && /^https?:/.test(s.licenceStatedAt || ''), 'publisher ' + k + ' must document its known licence or the source checked for terms');
     ok(s.publisher && s.citation, 'publisher ' + k + ' must name itself and the citation it asks for');
     ok(String(d.src || '').includes(s.publisher), 'src must credit ' + s.publisher);
     ok(ROW_BY_URL.has(s.url), 'publisher ' + k + ' has no js/reference-data.js row at ' + s.url + ' — the sources page would not name what the map draws');
@@ -609,5 +634,6 @@ function checkOne(G, fail) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   if (args.includes('--check')) check().catch((e) => { console.error('FAILED', e); process.exit(1); });
+  else if (args.includes('--reviewed-outlines')) reviewPublishedSurveys();
   else main().catch((e) => { console.error('FAILED', e); process.exit(1); });
 }

@@ -1,6 +1,6 @@
 {
  "note": "The last fingerprint of each upstream URL the builders declare (scripts/upstream-change.mjs). Validators are what the SERVER stated; nothing here is a hash of a body or an inferred value. `unobserved` means no run has yet been able to look. A recorded row is the answer of the last time somebody looked, not a claim about today.",
- "generatedAt": "2026-12-04T18:04:43.344Z",
+ "generatedAt": "2026-12-05T10:59:53.073Z",
  "declaredBy": "scripts/upstream-change.mjs",
  "upstreams": {
   "http://tdc-www.harvard.edu/catalogs/bsc5.dat.gz": {
@@ -764,6 +764,15 @@
     "data/siting-jp.json"
    ]
   },
+  "https://m.chizusekai.com/nd.jsp?id=782&mid=5": {
+   "state": "unprobeable",
+   "why": "server-states-no-validator",
+   "status": 200,
+   "observedAt": "2026-12-05T10:59:53.073Z",
+   "subjects": [
+    "data/hist-admin-surveys.js"
+   ]
+  },
   "https://mobilitydatabase.org/": {
    "state": "unprobeable",
    "why": "server-states-no-validator",
@@ -1375,6 +1384,14 @@
    "observedAt": "2026-11-23T16:48:33.861Z",
    "subjects": [
     "data/siting-jp.json"
+   ]
+  },
+  "https://www.loc.gov/item/2013591015/": {
+   "state": "unobserved",
+   "why": "status-403",
+   "observedAt": null,
+   "subjects": [
+    "data/hist-admin-recon-east-asia.js"
    ]
   },
   "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/roudoukijun/minimumichiran/": {

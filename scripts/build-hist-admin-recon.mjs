@@ -1072,7 +1072,8 @@ function write(rows, file, tol, dec, gap = G) {
       ...(r.unit.wikidata ? { wikidata: r.unit.wikidata } : {}),
       ...(r.unit.iso ? { iso: r.unit.iso } : {}),
       /* (hist-coverage-approx-line) the span declared its outline approximate: carried to the reader and to Atlas as data */
-      ...(r.span.line ? { line: { certainty: r.span.line.certainty, note: r.span.line.note } } : {}),
+      ...(r.span.line ? { line: { certainty: r.span.line.certainty, note: r.span.line.note,
+        ...(r.span.plateCoverage ? { method: 'archival' } : {}) } } : {}),
       ...(r.polityEvidence ? { polityEvidence: r.polityEvidence } : {}),
       ...(r.span.authorities ? { authorities: r.span.authorities } : {}),
     };

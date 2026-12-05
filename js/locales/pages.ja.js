@@ -751,6 +751,11 @@ window.IntMapPageI18N.define('ja', {
     "the LIST (State of Tasmania) — ASSIST Land Districts, parts of the reconstructed colonial counties": "タスマニアの地籍区は1836年に設けられた郡の名称と境界を受け継いでいます。IntMap はその境界を用いて、ヴァン・ディーメンズ・ランド（後のタスマニア）の郡を公布から1901年の連邦成立まで描いています。",
     "Central Intelligence Agency and Library of Congress — administrative maps of China, 1952 and 1954": "米中央情報局が作成し、米国議会図書館が公開した当時の行政地図。境界の位置精度は原図の縮尺と位置合わせに従う。区分が変わった日は法令と当時の実施報告で確認する。",
     "Yaguang Geographical Institute — Great map of the People’s Republic of China, May 1950": "亜光輿地学社が1950年5月に刊行した第三版で、歴史行政地図が示す所属を照合する。原図の画像は出典リンクから確認できる。",
+    "Hongguang Geographical Institute — Pingyuan Province, September 1949": "1949年10月1日から12月31日までの概略境界の主な根拠にした第4図です。原図は出典リンクから確認できます。",
+    "Fuxing Geographical Institute — New Map of China, September 1949": "別の出版社が1949年9月に刊行した地図です。平原省の南縁を復元する際に照合しました。原図は出典リンクから確認できます。",
+    "Yaguang Geographical Institute — Detailed map of Pingyuan Province by county": "公開プレビューで南陽付近の省境を照合しました。余白に1950年6月と手書きされています。印刷図の刊行日は確認できていません。",
+    "People’s Daily — establishment of Pingyuan Province, 23 August 1949": "平原省政府成立時の報道で、魚台を含む湖西専区の所属県を確認しました。南陽の所属は『微山県志』の記録を併せて確かめました。",
+    "Weishan County Gazetteer — historical administration of Nanyang": "『微山県志』は南陽を凫山県第八区の駐地とし、かつて独山湖上に駐地を置いた同名の水上区とは区別しています。",
     "Chen Chao and Chen Hongling — Pingyuan administrative divisions, 1949–1951": "縮尺174万分の1の地図で、湖西の内陸部が平原省に属していたことを照合する。IntMapでは原図の画像を出典リンクでのみ案内する。",
     "IntMap — reconstructed historical first-level divisions: dossiers of cited facts": "どの記録も述べていない歴史の地方区分を IntMap が自分で復元したもの。区分は史実の境界線と一致する細かい単位の和集合で、所属は 1 件ずつ法令・官報・変更一覧を出典にしている。調書はリポジトリで公開している。",
     "athomas3_UOM — Counties of Victoria (ArcGIS Online)": "2024年に ArcGIS で公開された郡の輪郭です。IntMap は教区の記録と歴史地図で照合し、植民地期の各郡を描く時期は官報で確かめています。境界の変更があり、当時の線を復元できていない箇所は概略として表示します。",
@@ -831,6 +836,8 @@ window.IntMapPageI18N.define('ja', {
      キーは js/reference-data.js の `lic` の値。英語版の同じ表が母集合で、ここはその日本語名。
      「CC BY 4.0」「ODbL 1.0」のような出版者の名称はここに置かず、どの言語でも綴りのまま示す。 */
   licenceName: {
+    "unknown": "利用許諾不明",
+    "Published administrative facts": "公表された行政上の事実",
     "Published treaty facts and derived geographic coordinates (no annex image reproduced)": "公表された条約の事実と復元座標（附属図画像の転載なし）",
     "Public domain": "パブリックドメイン",
     "Public domain (work of the U.S. federal government)": "パブリックドメイン（米国連邦政府の著作物）",

@@ -87,6 +87,16 @@ test('③ an empty or blank statement is not a statement', () => {
   assert.equal(read({ attribution: false }).creditRequired, false);
 });
 
+test('a reviewed source with unknown rights does not imply a licence URL', () => {
+  const unknown = { licence: 'unknown', licenceStatedAt: 'https://example.org/catalogue' };
+  const known = { licence: 'CC0 1.0', licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/' };
+  const hasFacet = (entries) => entries.some(({ facet }) => facet === 'rights.licenceUrl');
+  assert.ok(hasFacet(account(unknown).notApplicable));
+  assert.ok(hasFacet(account({ upstreams: [unknown, known] }).notApplicable));
+  assert.ok(hasFacet(account({ upstreams: [{ licence: 'unknown' }, known] }).undeclared));
+  assert.ok(hasFacet(account({ ...unknown, licence: known.licence }).undeclared));
+});
+
 /* ④ 「確認できなかった」 IS NOT 「失敗した」 — AND IT IS NOT 「古い」 EITHER.
    MEASURED in #R736/#R768 (memory intmap-atlas-failed-because-intmap-said-so): a mechanism that
    returned the same word for 「measured a failure」 and 「could not measure」 burned 21 turns retrying a
