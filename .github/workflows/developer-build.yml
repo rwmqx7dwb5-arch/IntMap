@@ -27,7 +27,6 @@ permissions:
 
 jobs:
   plan:
-    if: inputs.job != 'hist-region-compose' && inputs.job != 'hist-region-publish'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -165,76 +164,3 @@ jobs:
           if-no-files-found: error
           retention-days: 3
           compression-level: 0
-
-  regional-integration:
-    if: inputs.job == 'hist-region-compose'
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 55
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci --ignore-scripts
-      - uses: ./.github/actions/data-assets
-      - name: Check the selected integration revision
-        env:
-          REVISION: ${{ inputs.revision }}
-        run: test "$GITHUB_SHA" = "$REVISION"
-      - name: Recover both verified detail scopes
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          root="$RUNNER_TEMP/hist-scopes"
-          mkdir -p "$root"
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15928237782/zip" > "$root/regional.zip"
-          printf '%s  %s\n' 04435d89e03426b1ea9941caa443b237d039541d6a67a1b5425cd69ea7907e5b "$root/regional.zip" | sha256sum -c -
-          unzip -q "$root/regional.zip" 'detail/*' detail-files.txt detail-sha256.txt -d "$root/regional"
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15926964722/zip" > "$root/brazil.zip"
-          printf '%s  %s\n' a34da6ad60e89d6f9ac080abcf8d2eed40b6acc9fd191f3ed245629a9bb15d3f "$root/brazil.zip" | sha256sum -c -
-          unzip -q "$root/brazil.zip" 'detail/*' detail-files.txt detail-sha256.txt -d "$root/brazil"
-      - name: Compose verified detail and validate the combined record
-        run: bash scripts/hist-region-combined-cloud.sh
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: always()
-        with:
-          name: historical-integrated-candidate
-          path: ${{ runner.temp }}/hist-integration-output
-          if-no-files-found: warn
-          retention-days: 3
-
-  regional-publication:
-    if: inputs.job == 'hist-region-publish'
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 25
-    permissions:
-      contents: write
-      actions: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          fetch-depth: 3
-          persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci --ignore-scripts
-      - uses: ./.github/actions/data-assets
-      - name: Publish the checked regional archives and fetch them from the public Release
-        env:
-          REVISION: ${{ inputs.revision }}
-          REQUEST: ${{ inputs.request }}
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          test "$GITHUB_SHA" = "$REVISION"
-          bash scripts/hist-region-publish-cloud.sh
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: historical-regional-publication
-          path: ${{ runner.temp }}/regional-publication
-          if-no-files-found: error
-          retention-days: 3
