@@ -549,7 +549,7 @@ M5 以上の実際の地震について、今後 1 日・1 週間・1 か月・1
   その瞬間の分だけを取る。
 - **先読みしてよいかは `window.IntMapMemBudget.maySpeculate(旧テスト)`（`js/mem-budget.js`）が答える。** Data Saver・2G（`slow-2g` を含む）・
   携帯（`deviceIsPhone`）では意図のあとでも先読みせず、先読みも `requestIdleCallback`（上限つき）で空きを待つ。実際に年を変えたときの
-  読み込み（`IntMapTime.on` の購読者）は全端末で走る。第 2 層以下（`data/hist-admin2.js` ほか）は先読みしない。
+  読み込み（`IntMapTime.on` の購読者）は全端末で走る。第 2 層以下（`data/hist-admin2.js` ほか）は先読みしない。1775年のセント・ジョン島の郡は、第2層の同じ日付索引と境界情報を通し、国境・第1層と独立して描く。米国のNewberry原本と照合済みの郡では、史料上の最終日に既存の図形と汀線マスクで描画し、同じ区分の境界情報から法令等の引用を開ける。[資料と対象日](../MAP-LAYERS.md)
 - **歴史の束はメインスレッドで評価しない。** リングプールした記録（`data/cshapes.js`・`data/hist-borders.js`・`data/hist-eras.js`・
   `data/hist-admin1.js`〜`hist-admin3.js`・`HIST_ADMIN_GAPS` の記録）を読むのは **`js/hist-bundles.js`（`window.IntMapHistBundles`）だけ**で、
   束は Blob Worker が取得・`JSON.parse`（ファイルは `window.__X=` ＋厳密な JSON）・保持する。問いは向こうで答える——`at(t, end)`
@@ -747,7 +747,7 @@ M5 以上の実際の地震について、今後 1 日・1 週間・1 か月・1
   `hist-borders` / `hist-borders-late` / `hist-clio` / `hist-coast-snap` / `hist-eras-rest` / `hist-admin1` / `hist-admin2` / `hist-admin3` / `hist-eras` /
   `hist-kuni` / `hist-admin-fill` / `hist-admin-surveys` / `hist-admin-surveys-nc` /
   `hist-admin-surveys-rusmap` / `hist-admin-surveys-ristat-rsfsr` / `hist-admin-surveys-transcultural` / `hist-admin-surveys-ohm-rsfsr` /
-  `hist-admin-recon` / `hist-admin-recon-east-asia` / `hist-admin-recon-sasia-oceania` / `hist-admin-recon-siberia`）の全リング **146,979 本**について「描く run」を
+  `hist-admin-recon` / `hist-admin-recon-east-asia` / `hist-admin-recon-sasia-oceania` / `hist-admin-recon-siberia`）の全リング **147,221 本**について「描く run」を
   印す。束は `data/` を走査して発見し（`discoverBundles()`）、`--check` は印された束の集合が `data/` の束の集合と厳密に一致することを要求する。各
   エントリは自分のグローバル名（`global`）を持つ。面積 0 のリングは描かない（束からは削らない）。印の**読み手は `js/border-coast.js`** ただ1つで、
   `js/time-borders.js` と `js/time-admin1.js` が呼び、run だけをつないだ MultiLineString を線用の source（`imtb-ln-src` / `imta-ln-src` /

@@ -1,0 +1,12 @@
+[
+  {
+    "relation": 2797404,
+    "importedId": 10947,
+    "successorId": 10948,
+    "upstreamEnd": "1931-03-03",
+    "stateIndex": "NJ",
+    "law": "New Jersey Acts 1926, pp. 67–71",
+    "lawSource": "https://dspace.njstatelib.org/server/api/core/bitstreams/2c5a6247-e7ee-4ca5-9e9d-7bafa56c4a4d/content#page=56",
+    "geometryCheck": "The transfer area is 2.443 km² in the fixed Newberry edition. Its interior witness (−75.0753001, 39.7841008) falls in OHM 2797404 and outside OHM 2781017. Equal-area overlap with the successor edition is 98.02%."
+  }
+]

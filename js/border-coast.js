@@ -88,6 +88,10 @@ export const HIST_ADMIN_GAPS = [
   { file: 'data/hist-admin-recon-sasia-oceania.js', global: '__HISTADMRECON_SASIA_OCEANIA', set: 'histadmrecon_sasia_oceania', derived: true, reconstructed: true, region: 'sasia-oceania' },
   { file: 'data/hist-admin-recon-siberia.js', global: '__HISTADMRECON_SIBERIA', set: 'histadmrecon_siberia', derived: true, reconstructed: true, region: 'siberia', fullGeometry: true },
 ];
+export const HIST_ADMIN_COUNTY_GAPS = [
+  { file: 'data/hist-admin-pei-counties.js', global: '__HISTPEICOUNTIES', set: 'histpeicounties', derived: false },
+  { file: 'data/hist-admin-newberry-counties.js', global: '__HISTNEWBERRYCOUNTIES', set: 'histnewberrycounties', derived: false },
+];
 export const IntMapBorderCoast = (function () {
   let _D = null, _P = null;
   const _arrived = [];

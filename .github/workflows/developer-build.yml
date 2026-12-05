@@ -12,6 +12,9 @@ on:
         description: Request identifier from the local build command
         required: true
         type: string
+      evidence_run:
+        description: Developer build run containing the generated input, when the selected job reads an earlier artifact
+        type: string
       revision:
         description: Exact worktree commit confirmed by the local client
         required: true
@@ -101,6 +104,8 @@ jobs:
         env:
           JOB: ${{ matrix.build }}
           REQUEST: ${{ inputs.request }}
+          DEVELOPER_EVIDENCE_RUN: ${{ inputs.evidence_run }}
+          GH_TOKEN: ${{ matrix.build == 'newberry-county-coverage' && github.token || '' }}
           REVISION: ${{ inputs.revision }}
           INTMAP_HISTRECON_CACHE: ${{ runner.temp }}/intmap-recon-sources
           INTMAP_HISTRECON_PIN_ALL_SOURCES: '1'

@@ -12,6 +12,16 @@
    "sourceKm": 0,
    "doubledKm": 0
   },
+  "histnewberrycounties": {
+   "generationKm": 0,
+   "sourceKm": 0,
+   "doubledKm": 0
+  },
+  "histpeicounties": {
+   "generationKm": 0,
+   "sourceKm": 383,
+   "doubledKm": 0
+  },
   "histadmrecon_east_asia": {
    "generationKm": 0,
    "sourceKm": 0,

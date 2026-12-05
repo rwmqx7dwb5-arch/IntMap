@@ -82,13 +82,21 @@ test('a record that is not measured approximate is stroked exactly as before', a
   assert.ok(out.every((f) => f.properties.BORDERPRECISION === 3));
 });
 
-test('every record listed as approximate is a bundle the stroke ledger marks, and states the measurement it rests on', async () => {
+test('every approximate stroke has a measured seam or a stated reconstruction basis', async () => {
   const { RECORD_PRECISION } = await importModule('js/hist-courses.js', { globals: {} });
   const w = {}; new Function('window', readFileSync(join(ROOT, 'data', 'border-coast.js'), 'utf8'))(w);
-  const globals = new Set(Object.values(w.__IMBCOAST.sets).map((s) => s.global));
+  const globals = new Map(Object.values(w.__IMBCOAST.sets).map((s) => [s.global, s.file]));
   for (const [g, p] of Object.entries(RECORD_PRECISION)) {
     assert.ok(globals.has(g), g + ' is not a stroked bundle');
-    assert.ok(p.seamMedianKm.every((x) => x > 1.73), g + ': a record within one z6 pixel is not approximate');
+    if (p.reconstructed) {
+      const bundle = {};
+      new Function('window', readFileSync(join(ROOT, globals.get(g)), 'utf8'))(bundle);
+      const sources = Object.values(bundle[g].sources || {});
+      assert.ok(sources.length > 0 && sources.every(s => s.url && s.additionalSource?.url && s.basis?.en && s.basis?.jp),
+        g + ' must state the historical and geometric sources for its approximate outline');
+    } else {
+      assert.ok(p.seamMedianKm.every((x) => x > 1.73), g + ': a record within one z6 pixel is not approximate');
+    }
   }
 });
 

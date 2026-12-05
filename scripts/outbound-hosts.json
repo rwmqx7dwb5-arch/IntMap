@@ -1711,6 +1711,11 @@
       "link": "the place's source link in its popup and the provenance URL; the bundled data/hist-places.json is what is read"
     },
     {
+      "host": "publications.newberry.org",
+      "what": "The Newberry Library’s Atlas of Historical County Boundaries",
+      "link": "the county provenance card and Sources page link to the archive; the application displays county evidence from bundled data"
+    },
+    {
       "host": "query.wikidata.org",
       "what": "Wikidata Query Service (facility mapping, incumbents, industry web)",
       "whatJp": "Wikidata Query Service（施設の対応付け・現職者・産業の網）",

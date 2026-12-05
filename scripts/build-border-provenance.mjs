@@ -43,7 +43,8 @@ import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { rowKey, PROVENANCE_INDEX } from '../js/border-provenance.js';
-import { HIST_ADMIN_GAPS } from '../js/border-coast.js';
+import { HIST_ADMIN_GAPS, HIST_ADMIN_COUNTY_GAPS } from '../js/border-coast.js';
+const ADMIN_GAP_RECORDS = [...HIST_ADMIN_GAPS, ...HIST_ADMIN_COUNTY_GAPS];
 import { OPENHISTORICALMAP, CLIOPATRIA } from './lib/upstream-cadence.mjs';
 
 /* ⚠ 出自は値である（js/data-governance.js の read() と npm run check:datagov が読む）。 */
@@ -248,7 +249,7 @@ async function clioIndex() {
 /* ── the gap records ─────────────────────────────────────────────────────── */
 function gapsIndex() {
   const sets = {};
-  for (const g of HIST_ADMIN_GAPS) {
+  for (const g of ADMIN_GAP_RECORDS) {
     const f = join(ROOT, g.file); if (!existsSync(f)) continue;
     const d = evalBundle(f);
     sets[g.file] = { src: d.src || null, built: d.built || null, sources: d.sources || null,
@@ -280,7 +281,7 @@ export function check(read = (p) => readFileSync(join(ROOT, p), 'utf8'), has = (
   }
   /* every gap record the page splices is indexed (the list is js/border-coast.js's, discovered, not copied) */
   const gx = has(PROVENANCE_INDEX.gaps) ? JSON.parse(read(PROVENANCE_INDEX.gaps)) : null;
-  if (gx) for (const g of HIST_ADMIN_GAPS) if (has(g.file) && !gx.sets[g.file]) bad.push(PROVENANCE_INDEX.gaps + ' does not index ' + g.file);
+  if (gx) for (const g of ADMIN_GAP_RECORDS) if (has(g.file) && !gx.sets[g.file]) bad.push(PROVENANCE_INDEX.gaps + ' does not index ' + g.file);
   return bad;
 }
 

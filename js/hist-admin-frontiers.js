@@ -38,7 +38,10 @@ export function frontierWayInForce(feature, day) {
     (p.end_decdate == null ? !p.end_date : Number.isFinite(p.end_decdate) && day < p.end_decdate);
 }
 
-const approximateError = new Map(Object.values(RECORD_PRECISION).map(r => [r.rec, Math.max(...r.seamP90Km)]));
+// A record can mark its lines approximate before a seam error has been measured.
+const approximateError = new Map(Object.values(RECORD_PRECISION)
+  .filter(r => r.seamP90Km?.length)
+  .map(r => [r.rec, Math.max(...r.seamP90Km)]));
 function byPositionalError(strokes) {
   const groups = new Map(), other = [];
   for (const feature of strokes) {

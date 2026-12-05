@@ -118,6 +118,15 @@ const JOBS = Object.freeze({
     verify: ['--check'],
   },
   'static-checks': { script: 'scripts/static-checks.mjs', outputs: [], steps: [[]] },
+  'newberry-county-audit': { script: 'scripts/audit-newberry-counties.mjs', outputs: [], steps: [[]] },
+  'newberry-county-shards': {
+    script: 'scripts/audit-newberry-counties.mjs', outputs: [],
+    steps: [], artifact: { directory: 'newberry-county-shards', option: '--shards' },
+  },
+  'newberry-county-coverage': {
+    script: 'scripts/audit-newberry-county-coverage.mjs', outputs: [],
+    steps: [], artifact: { directory: 'newberry-county-coverage', option: '--report' },
+  },
   [RECON]: { script: RECON_SCRIPT, outputs: RECON_OUTPUTS, steps: [[]], verify: ['--check'] },
 });
 const WORKFLOW = 'developer-build.yml';
@@ -350,6 +359,10 @@ async function produce(name, out, request, revision) {
   const job = JOBS[name];
   if (!job || name === RECON) throw new Error('Unknown standalone build ' + name);
   build(job);
+  if (job.artifact) {
+    mkdirSync(out, { recursive: true });
+    node([job.script, job.artifact.option, join(out, job.artifact.directory)]);
+  }
   return writeArtifact(name, out, request, job.outputs);
 }
 
@@ -563,6 +576,9 @@ async function main([name, option, out, request, revision]) {
   jobMatrix(name);
   const job = JOBS[name] ?? { outputs: [] };
   const shard = topCountryJob(name);
+  if (job.artifact && option !== '--resume') {
+    throw new Error('Dispatch this artifact build with developer-build.yml and review its cloud output.');
+  }
 
   dedicatedCheckout();
   if (option === '--resume') {
