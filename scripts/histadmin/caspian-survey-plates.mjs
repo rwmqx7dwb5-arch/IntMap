@@ -6,6 +6,7 @@ const load = file => JSON.parse(readFileSync(new URL('./reviewed-caspian/' + fil
 export const navalChart38 = load('naval-chart-38');
 export const kazakhAdmin1944 = load('gugk-kazakh-1944');
 export const guryevAdmin1938 = load('gugk-guryev-1938');
+export const caspianAdmin1979 = load('gugk-caspian-1979');
 
 const mercatorY = degrees => Math.asinh(Math.tan(degrees * Math.PI / 180));
 const latitude = y => 180 * Math.atan(Math.sinh(y)) / Math.PI;

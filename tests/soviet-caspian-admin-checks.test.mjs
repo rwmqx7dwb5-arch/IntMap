@@ -3,7 +3,7 @@ import test from 'node:test';
 import { area } from '@turf/area';
 import { ptInPoly } from '../js/routing-ops.js';
 import {
-  guryevAdmin1938, locateBuzachi, locateGuryev, navalChart38,
+  caspianAdmin1979, guryevAdmin1938, locateBuzachi, locateGuryev, navalChart38,
   sourceAdministrativeArea, reviewedAreaWithAdditionalLand,
 } from '../scripts/histadmin/caspian-survey-plates.mjs';
 
@@ -54,4 +54,24 @@ test('the December 1938 state atlas places the original Guryev Oblast on both sh
   assert.ok(!ptInPoly([51.37, 51.23], geometry), 'Uralsk remains in West Kazakhstan');
   assert.ok(!ptInPoly([57.18, 50.28], geometry), 'Aktobe is outside');
   assert.ok(!ptInPoly([52.3, 46.35], geometry), 'the open Caspian is outside');
+});
+
+test('the 1979 state atlas separates Guryev and Mangyshlak along one shared boundary', () => {
+  const { records, sharedGuryevMangyshlakBoundary, source } = caspianAdmin1979;
+  const { Guryev, Mangyshlak } = records;
+  assert.equal(source.year, 1979);
+  for (const row of [Guryev, Mangyshlak]) {
+    assert.ok(Math.abs(row.estimatedMainlandAreaKm2 / row.declaredOblastAreaKm2 - 1) < 0.02);
+    assert.ok(!ptInPoly([52.3, 46.35], row.geometry), 'open Caspian');
+  }
+  const line = sharedGuryevMangyshlakBoundary;
+  assert.deepEqual(Mangyshlak.geometry.coordinates[0].slice(0, line.length), line);
+  assert.deepEqual(Guryev.geometry.coordinates[0].slice(0, line.length), line.toReversed());
+  for (const point of [[54.125, 45.125], [52.875, 45.625], [52.86, 43.34], [55.20, 45.31]]) {
+    assert.ok(ptInPoly(point, Mangyshlak.geometry));
+    assert.ok(!ptInPoly(point, Guryev.geometry));
+  }
+  const guryev = [51.91, 47.23];
+  assert.ok(ptInPoly(guryev, Guryev.geometry));
+  assert.ok(!ptInPoly(guryev, Mangyshlak.geometry));
 });
