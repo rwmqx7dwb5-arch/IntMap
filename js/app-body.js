@@ -610,9 +610,8 @@ window.addEventListener('DOMContentLoaded', () => { const _imAppBoot = () => {
     const bon=!!bordersOn;
     /* modern boundary line: only when NOT travelling (and the toggle is on). */
     ['borders-only-line','borders-only-casing'].forEach(id=>{ if(GE().layers.has(id)) GE().layers.setLayout(id,'visibility',(bon&&!traveling)?'visible':'none'); });   /* (#R210) casing follows the border */
-    /* (#R94l) era borders + names show WHENEVER travelling — the whole point of moving the clock is to see them
-       (not gated by the modern-border toggle, which previously left the map border-less). */
-    ((TB&&TB.layerIds)||[]).forEach(id=>{ if(GE().layers.has(id)) GE().layers.setLayout(id,'visibility',traveling?'visible':'none'); });
+    /* Both periods use the same border switch. */
+    TB?.showLayers?.(traveling,bon);
     /* modern country labels off while travelling — the era names come from imtb-lbl. */
     /* (hist-border-labels) …except the countries the date draws as today's: js/time-borders.js `countryNames` narrows the layer to them */
     if(GE().layers.has('ofm-country')){ if(traveling){ if(_imbOfmWas===null){ try{ _imbOfmWas=GE().layers.getLayout('ofm-country','visibility')||'visible'; }catch(_){ _imbOfmWas='visible'; } } if(TB.countryNames) TB.countryNames(_imbOfmWas==='visible'); else GE().layers.setLayout('ofm-country','visibility','none'); }

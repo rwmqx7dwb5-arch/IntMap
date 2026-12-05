@@ -1096,9 +1096,9 @@ export function makeGisAtlas(core) {
     async function run(action, context) {
       const a = { ...action, signal: context?.signal || action?.signal, onProgress: context?.onProgress || action?.onProgress }, cache = makeCache();
       if (a.signal?.aborted) return fail('cancelled');
-      return withCreated(withReads(await runAction(a, cache), cache, (a.op == null) ? '' : String(a.op)), cache);
+      return withCreated(withReads(await runAction(a, cache, context?.carry), cache, (a.op == null) ? '' : String(a.op)), cache);
     }
-    async function runAction(action, cache) {
+    async function runAction(action, cache, carry) {
       const a = action || {};
       const op = (a.op == null) ? '' : String(a.op);
       /* ⚠⚠ (#R759) 取得だけを頼めるようになった。A step with inputs and NO op is an acquisition, and
@@ -1144,7 +1144,7 @@ export function makeGisAtlas(core) {
       if (a.strict === true && sem && sem.ok && sem.caution > 0) return fail('semantic-mismatch', { op: op, warnings: semWarn.filter((w) => w.severity === 'caution') });
       if (a.title != null && String(a.title).trim() !== '') step.title = String(a.title);
       const runStep = a.engine == null && core.project?.runStep ? core.project.runStep : ops.run;
-      const res = await runStep(step, { signal: a.signal || null, onProgress: a.onProgress || null, engine: a.engine });
+      const res = await runStep(step, { signal: a.signal || null, onProgress: a.onProgress || null, engine: a.engine, carry });
       /* ⚠ THE DECLARATION RIDES ON A REFUSED STEP. Every refusal js/gis-ops.js makes about a
          parameter names the parameter; what it cannot know is that its caller is a planner who has
          never seen the op's shape. Handing the shape back is what turns one wrong call into one

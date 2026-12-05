@@ -14,7 +14,7 @@
       "id": "SDS:Equatoria@1948",
       "names": {
         "en": "Equatoria Province",
-        "ja": "エクアトリア州（1948–76年）",
+        "ja": "エクアトリア州",
         "local": "مديرية الاستوائية"
       },
       "spans": [
@@ -76,7 +76,7 @@
       "id": "SDS:BahrElGhazal@1948",
       "names": {
         "en": "Bahr el Ghazal Province",
-        "ja": "バハル・アル・ガザール州（1948–76年）",
+        "ja": "バハル・アル・ガザール州",
         "local": "مديرية بحر الغزال"
       },
       "spans": [
@@ -130,7 +130,7 @@
       "id": "SDS:UpperNile@1948",
       "names": {
         "en": "Upper Nile Province",
-        "ja": "上ナイル州（1948–76年）",
+        "ja": "上ナイル州",
         "local": "مديرية أعالي النيل"
       },
       "spans": [
@@ -194,7 +194,7 @@
       "id": "SDS:EasternEquatoria@1976",
       "names": {
         "en": "Eastern Equatoria Province (1976–91, capital Juba)",
-        "ja": "東エクアトリア州（1976–91年）",
+        "ja": "東エクアトリア州",
         "local": "مديرية شرق الاستوائية"
       },
       "spans": [
@@ -245,8 +245,8 @@
     {
       "id": "SDS:WesternEquatoria@1976",
       "names": {
-        "en": "Western Equatoria Province (1976–91)",
-        "ja": "西エクアトリア州（1976–91年）",
+        "en": "Western Equatoria Province",
+        "ja": "西エクアトリア州",
         "local": "مديرية غرب الاستوائية"
       },
       "spans": [
@@ -287,8 +287,8 @@
     {
       "id": "SDS:BahrElGhazal@1976",
       "names": {
-        "en": "Bahr el Ghazal Province (1976–91)",
-        "ja": "バハル・アル・ガザール州（1976–91年）",
+        "en": "Bahr el Ghazal Province",
+        "ja": "バハル・アル・ガザール州",
         "local": "مديرية بحر الغزال"
       },
       "spans": [
@@ -336,8 +336,8 @@
     {
       "id": "SDS:Lakes@1976",
       "names": {
-        "en": "El Buheyrat (Lakes) Province (1976–91)",
-        "ja": "ブハイラート（レイク）州（1976–91年）",
+        "en": "El Buheyrat (Lakes) Province",
+        "ja": "ブハイラート（レイク）州",
         "local": "مديرية البحيرات"
       },
       "spans": [
@@ -385,8 +385,8 @@
     {
       "id": "SDS:UpperNile@1976",
       "names": {
-        "en": "Upper Nile Province (1976–91)",
-        "ja": "上ナイル州（1976–91年）",
+        "en": "Upper Nile Province",
+        "ja": "上ナイル州",
         "local": "مديرية أعالي النيل"
       },
       "spans": [
@@ -438,8 +438,8 @@
     {
       "id": "SDS:Jonglei@1976",
       "names": {
-        "en": "Junglei Province (1976–91)",
-        "ja": "ジョングレイ州（1976–91年）",
+        "en": "Junglei Province",
+        "ja": "ジョングレイ州",
         "local": "مديرية جونقلي"
       },
       "spans": [
@@ -481,8 +481,8 @@
     {
       "id": "SDS:Equatoria@1991",
       "names": {
-        "en": "Equatoria State (1991–94)",
-        "ja": "エクアトリア州（1991–94年）",
+        "en": "Equatoria State",
+        "ja": "エクアトリア州",
         "local": "ولاية الاستوائية"
       },
       "spans": [
@@ -536,8 +536,8 @@
     {
       "id": "SDS:BahrElGhazal@1991",
       "names": {
-        "en": "Bahr al-Ghazal State (1991–94)",
-        "ja": "バハル・アル・ガザール州（1991–94年）",
+        "en": "Bahr al-Ghazal State",
+        "ja": "バハル・アル・ガザール州",
         "local": "ولاية بحر الغزال"
       },
       "spans": [
@@ -589,8 +589,8 @@
     {
       "id": "SDS:UpperNile@1991",
       "names": {
-        "en": "Upper Nile State (1991–94)",
-        "ja": "上ナイル州（1991–94年）",
+        "en": "Upper Nile State",
+        "ja": "上ナイル州",
         "local": "ولاية أعالي النيل"
       },
       "spans": [

@@ -19,7 +19,7 @@ import { IntMapLang } from './lang-registry.js';
 import { IntMapBorderCoast } from './border-coast.js';
 import { jsonWithin, isUnobserved } from './fetch-deadline.js';   /* (hist-era-span-fidelity) the reviewed spans, read under a clock */
 import { clockFor } from './proxy-fetch.js';
-import { nearestSheet, pickSheet, sheetReach as _reachOf, pieceIn, sheetEpoch, sheetReviews } from './hist-sheet-pick.js';
+import { nearestSheet, pickSheet, sheetReach as _reachOf, pieceIn, sheetEpoch, sheetReviews, reviewedClioTitle } from './hist-sheet-pick.js';
 import { ptInPoly } from './routing-ops.js';
 import * as bus from './bus.js';
 import { registerReader, wireLineClick, lineNear, decimalsOf, rowKey, shapesAt, observeBoundarySource } from './border-provenance.js';
@@ -110,7 +110,8 @@ export function timeBorders(HOST){
   /* (hist-border-same-look) every layer this module draws the era with — ONE list, read by `clear()` below
      and by js/app-body.js `_applyBorders` (via `layerIds`), which each kept a hand-typed copy; a casing
      added to one copy and not the other would have stayed on screen after the clock returned to Now. */
-  const _DRAWN_LAYERS=['imtb-fill','imtb-casing','imtb-line','imtb-now-casing','imtb-now-line','imtb-approx-label','imtb-lbl','imtb-lbl2'];
+  const _STROKE_LAYERS=['imtb-casing','imtb-line','imtb-now-casing','imtb-now-line','imtb-approx-label'];
+  const _DRAWN_LAYERS=['imtb-fill',..._STROKE_LAYERS,'imtb-lbl','imtb-lbl2'];
   return (function(){
     if(!GE().hasRenderer()||!GE().hasRenderer()||!IntMapTime) return {};
     /* (#R349) 1815 and 1880 are new. The clock's floor moved to 1850 (js/chronos.js) and CShapes —
@@ -166,44 +167,47 @@ export function timeBorders(HOST){
     let _provWhen=null;   /* (border-provenance) the instant go() was last asked for — the date the card reads the shapes at */
     let _drawnWhen=null;   /* (sales-pro-audiences) the instant the collection ON SCREEN answers — set only when it is applied, so a reader of the shapes (js/border-extract.js) is never handed the next instant while its collection is still loading */
 
-    // A shared frontier can use only the strokes this layer has handed to its renderer
-    // for the same day. A requested day may still be waiting for its country outlines.
+    // Share the accepted dated geometry independently of its paint visibility.
+    // Toggling a tier cannot change the other tier's course.
     const frontierObservers=new Set();
-    let paintedEraStroke=null, paintedModernStroke=null, frontierRevision=0, stopFrontierVisibility=null;
-    function watchFrontierVisibility(day){
-      const review=day!=null&&[...frontierObservers].some(({applies})=>applies(day));
-      if(review&&!stopFrontierVisibility) stopFrontierVisibility=GE().layers.onVisibility?.((id,shown,was)=>{
-        if(shown!==was&&(id==='imtb-line'||id==='imtb-now-line')&&paintedEraStroke)
-          announceFrontierStroke(paintedEraStroke.day);
-      });
-      else if(!review&&stopFrontierVisibility){ stopFrontierVisibility(); stopFrontierVisibility=null; }
-    }
+    let paintedEraStroke=null, paintedModernStroke=null, frontierRevision=0, sharedFrontierCourse=null;
     function announceFrontierStroke(previous){
       const day=paintedEraStroke?.day ?? null;
       if(!frontierObservers.size) return;
-      watchFrontierVisibility(day);
       frontierRevision++;
       for(const {applies,listener} of frontierObservers){
         if((day!=null&&applies(day))||(previous!=null&&applies(previous))) {
-          try{ listener(day,previous); }catch(_){}
+          try{ listener(day,previous); }catch(_) {}
         }
       }
     }
     function clearFrontierStroke(){
       const previous=paintedEraStroke?.day;
-      paintedEraStroke=paintedModernStroke=null;
+      paintedEraStroke=paintedModernStroke=sharedFrontierCourse=null;
       if(previous!=null) announceFrontierStroke(previous);
     }
     function setEraStroke(fc,stroke=_strokeFor(fc)){
       const previous=paintedEraStroke;
+      const day=_drawnWhen==null?null:_whenYmd(_drawnWhen), reference=stroke.features;
+      if(sharedFrontierCourse?.reference===reference && sharedFrontierCourse.day===day)
+        stroke={...stroke,features:sharedFrontierCourse.features};
       try{ GE().layers.setSourceData('imtb-ln-src',stroke); }
       catch(error){ clearFrontierStroke(); throw error; }
-      const day=_drawnWhen==null?null:_whenYmd(_drawnWhen);
       if(day==null){ clearFrontierStroke(); return; }
       const modern=paintedModernStroke?.fc===fc&&paintedModernStroke.day===day?paintedModernStroke.features:null;
       if(previous?.day===day&&previous.fc===fc&&previous.era===stroke.features&&previous.modern===modern) return;
-      paintedEraStroke={fc,day,era:stroke.features,modern};
+      paintedEraStroke={fc,day,reference,era:stroke.features,modern};
       announceFrontierStroke(previous?.day);
+    }
+    function acceptSharedFrontierCourse(day,reference,features){
+      const current=paintedEraStroke;
+      if(!current||current.day!==day||current.reference!==reference||current.era===features) return;
+      const ink=_BC().strokedOnce({type:'FeatureCollection',features});
+      sharedFrontierCourse={day,reference,features:ink.features};
+      repaintFrontierReference(current);
+    }
+    function repaintFrontierReference({fc,reference}){
+      setEraStroke(fc,{type:'FeatureCollection',features:reference});
     }
     function acceptFrontierDay(when){
       const day=_whenYmd(when), previous=paintedEraStroke;
@@ -211,22 +215,24 @@ export function timeBorders(HOST){
       if(paintedModernStroke?.fc===shownFC&&paintedModernStroke.day===previous.day)
         paintedModernStroke={...paintedModernStroke,day};
       paintedEraStroke={...previous,day};
-      announceFrontierStroke(previous.day);
+      if(sharedFrontierCourse?.day===previous.day) {
+        sharedFrontierCourse=null;
+        repaintFrontierReference(previous);
+      } else announceFrontierStroke(previous.day);
     }
     function frontierStrokesAt(day){
       const rendered=paintedEraStroke;
       const L=GE().layers;
       if(!active||!rendered||rendered.day!==day||rendered.fc!==shownFC||
-        !L.hasSource('imtb-ln-src')||!L.has('imtb-line')||L.isVisible?.('imtb-line')===false) return null;
-      const modern=rendered.modern&&L.hasSource('imtb-now-src')&&L.has('imtb-now-line')&&
-        L.isVisible?.('imtb-now-line')!==false;
+        !L.hasSource('imtb-ln-src')||!L.has('imtb-line')) return null;
+      const modern=rendered.modern?.length&&L.hasSource('imtb-now-src')&&L.has('imtb-now-line');
       return {polities:new Set(rendered.fc.features.map(f=>f.properties?._gw??f.properties?._qid).filter(id=>id!=null)),
-        strokes:modern?rendered.era.concat(rendered.modern):rendered.era,revision:frontierRevision};
+        strokes:modern?rendered.era.concat(rendered.modern):rendered.era,reference:rendered.reference,
+        witness:modern&&_prTiles?.fc===rendered.fc?_prTiles.witness:rendered.reference,revision:frontierRevision};
     }
     function onFrontierStrokes(applies,listener){
       const observer={applies,listener}; frontierObservers.add(observer);
-      watchFrontierVisibility(paintedEraStroke?.day);
-      return ()=>{ frontierObservers.delete(observer); watchFrontierVisibility(paintedEraStroke?.day); };
+      return ()=>frontierObservers.delete(observer);
     }
     /* (chronos-prefetch) the receipt (js/chronos.js `drawn`) is an OBSERVATION of the hand-over, so it can never cost the hand-over: a clock that does not take receipts (an older build, a test's partial clock) leaves the borders drawn exactly as before. */
     function _receipt(when){ try{ if(typeof IntMapTime.drawn==='function') IntMapTime.drawn('borders',when); }catch(_){} }
@@ -672,10 +678,11 @@ export function timeBorders(HOST){
          the finest step worth comparing (js/border-same-place.js `stepKm`). */
       const rest=proven?clipLines(pieces,(x,y,p,a,b)=>!proven(x,y,p,a,b),cuts):pieces;
       const zoom=GE().camera?.get?.()?.zoom;
-      const same=samePlace&&region&&rest.length?samePlace(_strokeFor0(shownFC).features,rest,{epsKm:PRESENT_EPS_KM,stepKm:isFinite(zoom)?40075/(512*2**zoom):0,
+      const witness=now.length||(samePlace&&region&&rest.length)?_strokeFor0(shownFC).features:null;
+      const same=samePlace&&region&&rest.length?samePlace(witness,rest,{epsKm:PRESENT_EPS_KM,stepKm:isFinite(zoom)?40075/(512*2**zoom):0,
         excluded:_sameExcluded(region),eligible:f=>SAME_PLACE_RECORDS.has(f.properties?._rec)}):null;
       const used=same?.matchedKm?same:null, drawn=used?.modern.length?now.concat(used.modern):now;
-      _prTiles={fc:shownFC,ledger:continuity,matcher:samePlace,pieces,features:drawn,same:used,near:drawn.length?detailedLineCoverage(drawn):null};
+      _prTiles={fc:shownFC,ledger:continuity,matcher:samePlace,pieces,features:drawn,same:used,near:drawn.length?detailedLineCoverage(drawn):null,witness:drawn.length?witness:null};
       L.setSourceData('imtb-now-src',{type:'FeatureCollection',features:drawn});
       paintedModernStroke={fc:shownFC,day:_drawnWhen==null?null:_whenYmd(_drawnWhen),features:drawn};
       if(L.hasSource('imtb-ln-src')) setEraStroke(shownFC);
@@ -1349,7 +1356,7 @@ export function timeBorders(HOST){
       return {type:'FeatureCollection',features:feats}; }
     /* one Cliopatria row's properties — the map's (`clFC`) and the place timeline's (`placeRecords`), so the two cannot
        disagree about which name a row carries, which it withholds, or which realm it belongs to */
-    function _clProps(f,head){ const m=f[9]||{}, NAME=f[0].en||'';   /* `head`: the bundle's head (its `places` sentences) */
+    function _clProps(f,head){ const m=f[9]||{}, title=reviewedClioTitle(f), own=title?{en:title.nameEn,jp:title.nameJp}:f[0], NAME=own.en||'', qid=title?.qid||f[1];   /* `head`: the bundle's head (its `places` sentences) */
         /* (hist-coverage-expansion) a name scripts/histclio/review.json withholds — the shape is Cliopatria's,
            the name is not drawn before the year history places the polity's beginning or after its end
            (clio-lifespan-review: `ws` says which, `wc` that the year is approximate), or between two lives
@@ -1365,8 +1372,8 @@ export function timeBorders(HOST){
            a derivation, so the card says so (`typeNote`). (clio-year-page-findings) `he`: the ground was the polity's
            from `hs` to `he` between two of its own rows, and the outline is its row of `hy` drawn back over those years */
         const H=m.hy!=null?Object.assign({_heldFrom:m.hs,_heldShape:m.hy,_heldOver:m.ho||''},m.he!=null?{_heldTo:m.he}:{}):null;
-        return Object.assign(W?{NAME:'',_rec:'clio'}:{NAME:NAME,name:NAME,_i18n:hnFor('clio',NAME,f[1],f[0])||f[0],_rec:'clio'},W||{},H||{},
-          f[1]?{_qid:f[1]}:{},(m.w&&!W)?{_wiki:m.w}:{},m.of?{_of:m.of,PARTOF:m.of}:{},m.r?{_realm:1}:{}); }
+        return Object.assign(W?{NAME:'',_rec:'clio'}:{NAME:NAME,name:NAME,_i18n:hnFor('clio',NAME,qid,own)||own,_rec:'clio'},W||{},H||{},
+          qid?{_qid:qid}:{},((title?.wiki||m.w)&&!W)?{_wiki:title?.wiki||m.w}:{},m.of?{_of:m.of,PARTOF:m.of}:{},m.r?{_realm:1}:{}); }
     /* ══ (coast-snap-gaps) THE LAND A RECORD'S COAST LEFT OUT, DRAWN UNDER THE ONE POLITY THAT BOUNDS IT ══════════════
        data/hist-coast-snap.js (scripts/histclio/coast-snap.mjs): at each instant, the pieces of land between a row's copy
        of the coast and the real coast (OpenStreetMap's, the base map's own, for a record whose terms allow it; Natural Earth
@@ -1607,7 +1614,7 @@ export function timeBorders(HOST){
         const s=Math.max(rs,clB[0]), e=Math.min(re,clB[1]); if(!(e>s)) return;
         const w=within(snap,s,e,rs<=clB[0]?'reach':'stated',re>=clB[1]?'reach':'stated');
         const en=(f[0]&&f[0].en)||'';
-        const base={ tier:L[3].tier, file:L[3].file, id:Object.assign({},f[1]?{qid:f[1]}:{},p._wiki?{wiki:p._wiki}:{}), name:p.NAME||'', i18n:p._i18n||null, rawS:rs, rawE:re,
+        const base={ tier:L[3].tier, file:L[3].file, id:Object.assign({},p._qid?{qid:p._qid}:{},p._wiki?{wiki:p._wiki}:{}), name:p.NAME||'', i18n:p._i18n||null, rawS:rs, rawE:re,
           realm:!!p._realm, of:p._of||null, life:(cld&&cld.ids&&en&&cld.ids[en])||null };
         if(p._wName) base.withheld={ name:p._wName, lines:(blankNote({properties:p})||{}).lines||[] };
         if(p._heldShape!=null){ const tn=typeNote({properties:p}); if(tn) base.notes=[tn]; }
@@ -1915,8 +1922,8 @@ export function timeBorders(HOST){
               if(!mid||!kept.every(k=>{ const km=_partMid(k); return km&&_gcKm(mid,km)>_discKm(it.part.km)+_discKm(_partKm2(k)); })) continue;
             }
             /* (hist-fidelity-sweep) `asParts`: hand back the chosen PART as a polygon instead of its pole —
-               the renderer finds the pole itself, in its own worker, once per outer ring, and a part is one
-               ring. The subdivisions ask this way: MEASURED on the shipped tier 1, searching the poles here
+               the subdivision reader can choose its own anchor before the renderer splits the shape
+               into tiles. The subdivisions ask this way: MEASURED on the shipped tier 1, searching the poles here
                took 391 ms for the 794 units in force at 1950-07-01 and 512 ms for the 688 of 1900, on the
                thread that paints; choosing the parts is the cheap half of this function. */
             const pt=asParts?null:_anchor(it.part,i===0?it.geom:null); if(!asParts&&!pt) continue;
@@ -3698,8 +3705,17 @@ export function timeBorders(HOST){
       side.recordName=(typeof r[0]==='string')?r[0]:((r[0]&&r[0].en)||'');
       side.start=[r[2],r[3],r[4]]; side.end=[r[5],r[6],r[7]]; side.endInclusive=row.rec==='cshapes';
       if(row.rec==='cshapes') side.ids.push({kind:'gw',value:r[1]});
-      else if(r[1]) side.ids.push({kind:'wikidata',value:r[1]});
-      if(row.rec==='clio'){ const m=r[9]||{}; if(m.w) side.wiki=m.w; if(m.wq) side.ids.push({kind:'wikidata-withheld',value:m.wq}); }
+      else if(r[1]&&row.rec!=='clio') side.ids.push({kind:'wikidata',value:r[1]});
+      if(row.rec==='clio'){
+        const m=r[9]||{}, title=reviewedClioTitle(r);
+        if(title){
+          side.wiki=title.wiki;
+          side.nameReview={ originalWiki:m.w, originalQid:r[1]||null, sources:title.evidence };
+        }else if(m.w) side.wiki=m.w;
+        const qid=title?.qid||r[1];
+        if(qid) side.ids.push({kind:'wikidata',value:qid});
+        if(m.wq) side.ids.push({kind:'wikidata-withheld',value:m.wq});
+      }
       side.geometry=Object.assign(decimalsOf(r[8].map(poly=>poly.map(ri=>d.rings[ri]))),{tolerance:(d.precision&&d.precision.targetTolerance!=null)?d.precision.targetTolerance:null});
       try{ side.detail=_BC().detailState(d,row.i); }catch(_){}
       try{ const t=at??_tOf.get(_drawnFC()); side.courses=_BC().coursesAt(d,row.i,t!=null?t:_whenYmd()); }catch(_){}
@@ -3767,6 +3783,13 @@ export function timeBorders(HOST){
         const line=features.find(f=>f.layer?.id==='imtb-line');
         const precision=+(line?.properties?.BORDERPRECISION??line?.properties?.borderprecision);
         const course=line?.properties?.course;
+        const survey=line?.properties?.frontierSurvey;
+        if(survey) return {supply:'era',continuity:{kind:'era',precision:'surveyed',source:line.properties.frontierAuthority,survey}};
+        const frontierWay=+line?.properties?.frontierWay;
+        if(Number.isSafeInteger(frontierWay)&&frontierWay>0) return {supply:'era',continuity:{
+          kind:'era',source:e?.source||ERA_BORDER_CREDIT,review:{
+            title:'OpenHistoricalMap',url:'https://www.openhistoricalmap.org/way/'+frontierWay,
+          }}};
         const proof=course&&(e?.review?.id===course?e:
           _localOf.get(_drawnFC())?.applied.find(({c})=>c.id===course)?.proof);
         if(proof) return {supply:'era',continuity:{...proof,precision:line.properties.precision||proof.precision}};
@@ -3805,7 +3828,15 @@ export function timeBorders(HOST){
        already answer?» had no answer — the shape #R575 and #R673 each paid for. It is published
        here so tests/history-era-names-checks.test.mjs (#R686) can hold the bundled table and this one
        apart: a name answered by both would be one judgement in two places (#R536). */
-    return { layerIds:_DRAWN_LAYERS.slice(), settled:()=>_turnP, frontierStrokesAt, onFrontierStrokes, _go:go, _clear:clear, collectionAt, modernAt, boundaryEvidenceAt, current:()=>shownY, active:()=>active, presentCountries, countryNames, coverage, note, typeNote, blankNote, refresh:()=>{ try{ window._applyBorders(); }catch(_){} }, currentFC:()=>_drawnFC(), shapesHolding:(lngLat)=>{ const fc=active?_drawnFC():null; return (fc&&fc.features)?shapesAt(fc.features,lngLat,0):[]; },   /* (exploration-flows) the drawn era shapes holding a point — js/border-provenance.js `shapesAt`, handed out by the layer that draws them so the place card asks the owner of the drawing (js/place-dossier.js `eraPolityAt`). ⚠ Its own name: this object already has `drawnAt` (the instant drawn, for js/map-cite.js), and a second key of that name was overwritten by it. */
+    function showLayers(traveling, bordersOn){
+      const L=GE().layers;
+      for(const id of _DRAWN_LAYERS){
+        if(!L.has(id)) continue;
+        const visible=traveling&&(bordersOn||!_STROKE_LAYERS.includes(id));
+        L.setLayout(id,'visibility',visible?'visible':'none');
+      }
+    }
+    return { layerIds:_DRAWN_LAYERS.slice(), showLayers, settled:()=>_turnP, frontierStrokesAt, onFrontierStrokes, acceptSharedFrontierCourse, _go:go, _clear:clear, collectionAt, modernAt, boundaryEvidenceAt, current:()=>shownY, active:()=>active, presentCountries, countryNames, coverage, note, typeNote, blankNote, refresh:()=>{ try{ window._applyBorders(); }catch(_){} }, currentFC:()=>_drawnFC(), shapesHolding:(lngLat)=>{ const fc=active?_drawnFC():null; return (fc&&fc.features)?shapesAt(fc.features,lngLat,0):[]; },   /* (exploration-flows) the drawn era shapes holding a point — js/border-provenance.js `shapesAt`, handed out by the layer that draws them so the place card asks the owner of the drawing (js/place-dossier.js `eraPolityAt`). ⚠ Its own name: this object already has `drawnAt` (the instant drawn, for js/map-cite.js), and a second key of that name was overwritten by it. */
       geomFor, geomForCode, resolveHist, featureAt, _nearest:nearest, _pickSheet:(y,sheets)=>{ const p=pickSheet(y,sheets,CS_MIN); return p?p.y:null; }, eraLocName:_eraLocName, histNames:histNames, histNameFor:hnFor, histNameForGloss:hnEraGloss, loadHistNames:hnLoad,
              /* (hist-era-span-fidelity) a sheet as the reader's year draws it, and the reviewed spans it is
                 drawn under — a real question about the record («which names does 1600 withhold?»), the same

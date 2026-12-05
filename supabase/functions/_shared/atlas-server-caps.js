@@ -251,10 +251,11 @@ const gisJob = {
   },
 };
 
-const PROGRAM_ENGINES = Object.freeze(["python", "duckdb", "mcp"]);
+const PROGRAM_ENGINES = Object.freeze(["python", "duckdb", "duckdb-spatial", "mcp"]);
 
 function computeTwin(engines) {
   const fileEngines = engines.filter((engine) => engine !== "mcp");
+  const spatial = engines.includes("duckdb-spatial");
   return {
     id: "compute.run",
     needs: ["executor"],
@@ -264,11 +265,13 @@ function computeTwin(engines) {
       output: "versioned structured values, tables and files", stateEffects: "job artifacts only",
       resume: "completed result; MCP task identifier when offered",
       workspace: fileEngines.length ? {
-        language: fileEngines, binaryFiles: true, network: false, geometry: false, persistFiles: true,
-        packages: engines.includes("duckdb") ? ["duckdb"] : [],
+        language: fileEngines, binaryFiles: true, network: false, geometry: spatial, persistFiles: true,
+        ...(spatial && { geometryLanguages: ["duckdb-spatial"] }),
+        packages: spatial ? ["duckdb", "spatial"] : engines.includes("duckdb") ? ["duckdb"] : [],
       } : null,
     },
-    args: '{"engine":"' + engines.join('"|"') + '","code"?:str,"inputs"?:[job output ref,…],"files"?:[{name,encoding,content}],"outputs"?:[file name,…],"tool"?:str,"arguments"?:{…}} — Python can read INPUTS and FILES and assigns result; DuckDB SELECT reads input_0 onward and file_0 onward; MCP uses an operator-approved read-only tool.',
+    args: '{"engine":"' + engines.join('"|"') + '","code"?:str,"inputs"?:[job output ref,…],"files"?:[{name,encoding,content}],"outputs"?:[file name,…],"tool"?:str,"arguments"?:{…}} — Python can read INPUTS and FILES and assigns result; DuckDB SELECT reads input_0 onward and file_0 onward; MCP uses an operator-approved read-only tool.'
+      + (spatial ? " DuckDB Spatial additionally reads input_0_geo onward for GeoJSON collections. Columns are row_index, feature_id, properties, raw_geometry, geometry, and geometry_status. Geometry is planar in the input CRS; check geometry_status before interpreting absent matches. For a file result, declare one .ndjson output." : ""),
     async run(args, ctx) {
       const engine = args.engine || "python";
       if (!engines.includes(engine)) return { ok: false, code: "compute_engine_unavailable", text: "Configured program engines: " + engines.join(", ") };
@@ -286,7 +289,8 @@ function computeTwin(engines) {
       const provenance = { kind: "compute", language: engine, inputs: wire.map((item) => item?.intmap?.version || null),
         external: got.provenance, untrusted: got.untrusted === true };
       const { raw: _externalRaw, resources, ...external } = got;
-      const value = { result: got.result ?? (engine === "mcp" ? external : null), columns: got.columns, files: got.files, stdout: got.stdout };
+      const value = { result: got.result ?? (engine === "mcp" ? external : null), columns: got.columns, files: got.files, stdout: got.stdout,
+        ...(Array.isArray(got.spatialInputs) && { spatialInputs: got.spatialInputs }) };
       provenance.inputVersion = await digestJobPart([engine, args, wire]);
       provenance.outputVersion = await digestJobPart(value);
       const evidence = (args.inputs || []).map((input, index) => ({ input: typeof input === "string" ? input : index, version: wire[index]?.intmap?.version || null }));
@@ -321,9 +325,13 @@ export function makeServerCaps(o) {
   const executor = o?.executor;
   const engines = (executor?.programs || []).filter((name) => PROGRAM_ENGINES.includes(name));
   const registry = engines.length ? { ...SERVER_CAPS, "compute.run": computeTwin(engines) } : SERVER_CAPS;
-  return {
+  const lane = {
     partitionedGis: !!gis,
     independentCompute: typeof executor?.gis === "function",
+    ...(typeof gis?.withFixedRight === "function" && {
+      withFixedRight: (signal, run) => gis.withFixedRight(signal, (execute) =>
+        run((args, context) => lane.run("data.gis", args, { ...context, partitionGis: execute }))),
+    }),
     cancelCompute: executor?.cancel,
     catalogue: () => Object.values(registry).map(({ id, args, placement }) => ({ id, args, ...(placement ? { placement } : {}) })),
     has: (id) => Object.prototype.hasOwnProperty.call(registry, String(id || '')),
@@ -340,9 +348,11 @@ export function makeServerCaps(o) {
       if ((t.needs || []).includes('db') && !(db && typeof db.rpc === 'function')) return { ok: false, code: 'no_db', text: 'This runtime has no database lane for "' + t.id + '".' };
       /* a twin never waits on an upstream without a clock: 20 s (observation: NOAA SWPC answers in under 2 s; this only has to stay inside the 150 s lease). Expires with the lease. */
       const signal = (ctx && ctx.signal) || (typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined);
-      try { return await t.run(args || {}, { fetch: f, signal, db, gis, fetchGeoJson, executor,
+      const runtime = id === "data.gis" && ctx?.partitionGis ? { run: ctx.partitionGis } : gis;
+      try { return await t.run(args || {}, { fetch: f, signal, db, gis: runtime, fetchGeoJson, executor,
         remoteTaskId: ctx?.remoteTaskId, workerJobId: ctx?.workerJobId, partition: ctx?.partition, outputs: (ctx && ctx.outputs) || null }); }
       catch (e) { return { ok: false, code: e?.code || 'twin_threw', text: String(e && e.message || e).slice(0, 300) }; }
     },
   };
+  return lane;
 }

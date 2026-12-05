@@ -1347,6 +1347,7 @@ From a dedicated worktree, `node scripts/heavy-job.mjs hist-clio` first tries to
 
 After updating reviewed administrative dates, run `node scripts/heavy-job.mjs hist-admin-dates --remote` to apply the date ledger to the published tiers and recompute the historical claims and coverage ledgers from the same checkout. Review the resulting changes to coverage and overlapping claims before committing.
 
+Push a clean historical-reconstruction worktree and run `node scripts/heavy-job.mjs hist-recon` to use the cloud by default. Every configured region and each top-level country shard get a runner, with three running at once. The planner keeps a country and its assemblers together and balances shards by the memberships declared in their dossiers. The assembler verifies hashes for each top-level record and requires exactly the expected records before rebuilding the shared catalogue and bundle. The existing atom readers acquire the fixed source archives. A single runner verifies every regional patch and withheld-ground digest against the same request, revision, dependency lock and data manifest. It then combines the withheld ground, refreshes provenance, checks every dossier together, and regenerates the checked delivery tiles. The client verifies and applies the returned patch. The command prints the verified artifact directory under `test-results/developer-build/<request>/`. If monitoring or download was interrupted, use `node scripts/heavy-job.mjs hist-recon --resume <run-id>` from the same revision to continue without dispatching a build. The merged withheld file is `withheld.json` in that directory; copy it to `recon-withheld.json` in a private directory selected by `INTMAP_HISTRECON_WITHHELD_DIR` for subsequent builds. The separate `historical-delivery-tiles` artifact holds the verified tiles, with per-file SHA-256 values and regional and assembly durations in the main receipt. Use `--local` to build in one worktree via the memory queue. When a publisher only serves a moving snapshot, the source reader can retrieve the pinned normalized data from the `histrecon-source-cache` release. Store a gzip JSON file containing `rows` and its `sha256` as `<sha256>.json.gz`. Before uploading with `gh release upload histrecon-source-cache <file>`, recalculate SHA-256 over `JSON.stringify(rows)`, match it to the reviewed source pin, and record the publisher, source date and licence in the release notes. The reader verifies the content of both local and downloaded copies. The 1920 N03 prefectural archives use the SHA-256 list in `scripts/histrecon/n03-1920-lock.json`. The runner reuses verified downloads through a cache keyed to that list. Its source reader retries temporary publisher failures and rejects changed archive bytes. The Meiji source reader checks the N03 2020 file hashes and the paths and contents of the e-Stat ZIP members. The e-Stat publisher creates fresh archives for each delivery. Its fingerprint excludes the ZIP container timestamps and the dBase header’s last-write date. The cloud runner obtains these 39 reviewed e-Stat archives from a checksum-named source release and also verifies the individual shape and attribute files, so a changed live file cannot replace a reviewed input. A regional or country result can be reused only when its tracked inputs, exact toolchain, source locks and relevant dossier files fingerprint identically. The runner checks the cached patch and sidecar bytes before issuing a new receipt, and the final assembly still checks every record. When one or more runs left usable groups, use `node scripts/heavy-job.mjs hist-recon --reuse <run-id>`. Provide comma-separated run numbers to combine partial runs. Only groups that exist in those runs and have unchanged inputs, verified receipts and matching SHA-256 values can be carried forward. A change outside a declared source scope requires regeneration. For a review of selected top-level country codes, run `node scripts/heavy-job.mjs hist-recon-country-ARG-COL-VEN`; the returned `top-shard.json` carries the selected records, their hashes, the source catalogue and withheld ground.
 ## Atlas evaluation — the production Atlas, asked every night (`scripts/atlas-eval.mjs`)
 
 Run the bundled file-delivery cases in an authenticated manual evaluation with `--set delivery`.
@@ -2311,7 +2312,8 @@ measures how contested an era was, not how much of the world a record holds.
 **The residuals, stated rather than implied**:
 
 1. A file that has drifted from the upstream source still passes. Only a rebuild can catch that, and
-   a rebuild needs the network. `tests/history-era-borders-checks.test.mjs` (#R518) narrows it from the other side — it
+   a rebuild needs the network. `tests/hist-polity-brabant-title-checks.test.mjs` は、Cliopatria の原文と時点を保った名称裁定が、描画・地物の選択・地点年代記・欠測集計で一致することを確かめる。
+   `tests/history-era-borders-checks.test.mjs` (#R518) narrows it from the other side — it
    names six polities that exist *only* inside #R518's window (the Confederate States, the Two
    Sicilies, the Papal States, Prussia, Hanover, Russian America), and
    `tests/history-era-borders-checks.test.mjs` (#R690) names seven more that only the widened band can
@@ -2350,9 +2352,9 @@ internal consistency is not geographic accuracy.
 
 ⚠ **こちらは再導出する。** `scripts/build-border-coast.mjs --check` は上流を必要としない——
 入力は `data/` から**発見された**束（現在は17束）と
-`data/coastline.json.gz` だけなので、**全 146,971 リングを判定し直して `data/border-coast.js` と
+`data/coastline.json.gz` だけなので、**全 146,979 リングを判定し直して `data/border-coast.js` と
 バイト単位で突き合わせる**。⚠ **束の母集合そのものも門である**——印されている集合が `data/` の束の集合と一致しなければ落ちるので、束を1つ足して印を忘れることができない（`data/hist-eras.js` は、手で並べた一覧だったころ気づかれずに抜けていた）。⚠ **`npm test` の中の写しは `--sample 8`**
-（#R564。この回で印す対象が 4,830 本から 25,506 本へ一桁増え（束が育った現在は上の 146,971 リング）ので、網羅版は CI の
+（#R564。この回で印す対象が 4,830 本から 25,506 本へ一桁増え（束が育った現在は上の 146,979 リング）ので、網羅版は CI の
 `npm run check:bordercoast` に置き、suite の中は 8 本に 1 本を再導出する。形の検査は
 **全件**を歩いたままなので、抜けるのは「再導出」の母数だけ）。
 上の門が「記録が自分自身と整合するか」を問うのに対し、ここは
@@ -3207,6 +3209,8 @@ fallback を「考え中」にする／`live()` を無効化する／`done()` �
 もう 1 つの欠陥 **doubled** は、国境の線が同じ境界を描く第 1 級区分の線と 1 本にならず、横に並ぶ km（1750・1850・1900・1925・1936 年。
 国境を 1 km ごとに標本化し、区分の線から 0.11 km を超え 25 km 以内なら 2 本。今と同じ区間は除く・`borderAdminSeam`）。同じ台帳で下げる方向だけ・目標 0。
 継ぎ目・掃引・順位の計測は引数なしで走る（何も書かない）。
+`tests/hist-frontier-ownership-checks.test.mjs` は両レイヤーで同じ描線を使う条件を直接検査する。
+同日に確認できる共有辺、並走・交差する区分線、詳細タイルの残余と出典、国境がない場合の保持を確かめる。
 ### `npm run check:histfidelity` — 出荷した歴史地図を、形ではなく**主張**として測る (#R730)
 
 境界照会・区域統計の回帰では、円内の小さな飛地、資料の部分取得、日付変更線をまたぐ分割区域を測る。地点履歴では愛知県の公式年版の共通域と最終観測後の推定を照合し、編入や主権の切替日を確認する。衛星比較では観測率と欠測の意味が、Atlas から GIS の区域統計・書き出し・保存復元まで同じ値を保つことを測る。

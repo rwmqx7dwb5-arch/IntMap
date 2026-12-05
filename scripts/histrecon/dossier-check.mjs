@@ -27,6 +27,24 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 const ISO_ANY = /^\d{4}(-\d{2}(-\d{2})?)?$/;
 const QID = /^Q\d+$/;
+const countryHistory = JSON.parse(fs.readFileSync(new URL('../../data/hist-admin-continuity.json', import.meta.url), 'utf8')).countries;
+const countryLabels = { en: new Intl.DisplayNames('en', { type: 'region' }), ja: new Intl.DisplayNames('ja', { type: 'region' }) };
+const qualifierKey = value => String(value || '').normalize('NFKC').toLowerCase().trim();
+
+/** Recognise editorial parentheses in IntMap's authored names, leaving upstream local names alone. */
+export function nameWithoutQualifier(name, language, dossier) {
+  if (typeof name !== 'string' || !Object.hasOwn(countryLabels, language)) return name;
+  const ending = name.match(/\s*[(（]([^()（）]+)[)）]\s*$/u);
+  if (!ending) return name;
+  const qualifier = qualifierKey(ending[1]);
+  const iso2 = countryHistory[dossier.country]?.iso2;
+  const country = iso2 ? countryLabels[language].of(iso2) : '';
+  const enclosingCountry = [country, dossier.country].some(value => qualifierKey(value) === qualifier);
+  const enclosingColony = /^County of /i.test(name) && qualifierKey(dossier.polityNote).includes(qualifier);
+  const period = /^\d{4}(?:\s*[-–—]\s*\d{2,4})?年?$/u.test(qualifier);
+  const subdivisionChange = /\bbefore (?:the )?\d{4} split\b|\d{4}年\s*分割前/u.test(qualifier);
+  return enclosingCountry || enclosingColony || period || subdivisionChange ? name.slice(0, ending.index).trimEnd() : name;
+}
 
 /** a date as the dossier writes it → the first day it can mean, plus its precision */
 export function norm(d) {
@@ -52,6 +70,33 @@ function windowOf(e, scope) {
   const a = e.from != null ? norm(e.from) : scope.from;
   const b = e.to != null ? norm(e.to) : scope.end;
   return [a < scope.from ? scope.from : a, b > scope.end ? scope.end : b];
+}
+
+function isCalendarDay(value) {
+  if (typeof value !== 'string' || !ISO_DAY.test(value)) return false;
+  const time = Date.parse(value + 'T00:00:00Z');
+  return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === value;
+}
+
+/* Dated documentary placement of an atom omitted by the country outlines. It uses the span's own
+   dates and sources, so it cannot expand the territory or outlast the subdivision the dossier states. */
+function polityEvidenceProblem(span, scope) {
+  const proof = span.polityEvidence;
+  if (proof === undefined) return null;
+  if (!proof || typeof proof !== 'object' || Array.isArray(proof)) return 'must be an object';
+  if (typeof proof.atom !== 'string' || !proof.atom || span.atoms?.length !== 1 || span.atoms[0] !== proof.atom || span.edge || span.clipBounds !== undefined) {
+    return 'must name the span’s single, whole atom';
+  }
+  if (!isCalendarDay(span.from) || !isCalendarDay(span.to) || span.from >= span.to || span.from < scope.from || span.to > scope.end) {
+    return 'needs explicit start and end days within the dossier’s scope';
+  }
+  if (!Number.isSafeInteger(proof.gw) || proof.gw <= 0) return 'needs a positive integer CShapes polity code';
+  const urls = proof.sourceUrls;
+  if (!Array.isArray(urls) || !urls.length || new Set(urls).size !== urls.length ||
+      urls.some((url) => typeof url !== 'string' || !/^https?:\/\//.test(url) || !span.sources?.some((s) => s?.url === url && s.says))) {
+    return 'must cite one or more distinct, documented URLs from this span’s sources';
+  }
+  return null;
 }
 
 /** the atom catalogues a dossier draws on: its own country's, or — for a unit that crosses today's borders (an
@@ -97,12 +142,19 @@ export function checkDossier(D, atomsByCountryIn) {
     unitIds.add(u.id);
     if (!u.names || !u.names.en) E(u.id + ': names.en missing');
     if (!u.names || !u.names.ja) W(u.id + ': names.ja missing');
+    for (const language of ['en', 'ja']) {
+      const name = u.names?.[language];
+      const plain = nameWithoutQualifier(name, language, D);
+      if (name !== plain) E(u.id + ': names.' + language + ' appends context to its name; use «' + plain + '» and keep the context with the unit or date');
+    }
     if (u.wikidata != null && !QID.test(u.wikidata)) E(u.id + ': wikidata not a QID: ' + u.wikidata);
     const spans = (u.spans || []).slice();
     if (!spans.length) E(u.id + ': no spans');
     const ws = [];
     spans.forEach((s, k) => {
       const tag = u.id + ' span ' + k;
+      const polityProblem = polityEvidenceProblem(s, scope);
+      if (polityProblem) E(tag + ': polityEvidence ' + polityProblem);
       try {
         if (s.from == null) throw new Error('from missing');
         if (!ISO_ANY.test(String(s.from)) || (s.to != null && !ISO_ANY.test(String(s.to)))) throw new Error('dates must be YYYY, YYYY-MM or YYYY-MM-DD');

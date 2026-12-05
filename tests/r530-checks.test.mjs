@@ -90,8 +90,9 @@ test('③ the subdivisions actually CHANGE across the clock, and are not empty a
 test('present and historical subdivision layers use the paint for their display level', () => {
   assert.match(APP, /id:'ref-admin1'[^]*?paint:ADMIN_PAINT\(1\)/);
   assert.match(TA, /const PAINT = ADMIN_PAINT\(cfg\.displayLevel\)/);
-  assert.equal((TA.match(/paint: PAINT\b/g) || []).length, 4,
-    'the fallback, historical tiles, gap records, and continuity layers all use the shared paint');
+  assert.match(TA, /function syncLine\(id\)[^]*?filter, paint: ADMIN_PAINT\(rank\)/);
+  assert.match(TA, /addRankedLine\(\{\s*id: tileRemainder,[^]*?paint: PAINT\s*\}, before, true\)/,
+    'a way moved out of the native layer keeps its rank-specific paint');
   assert.match(TA, /function ensureModernDeep\(\)[^]*?paint: ADMIN_PAINT\(displayLevel\)/);
 });
 
@@ -114,7 +115,7 @@ const SWITCHBOARD = () => {
 function runSwitchboard({ traveling, on = true, namesOn = true, vtState = 'live', presentNames = [], present = false }) {
   const seen = {};
   const box = {
-    active: traveling, ensureModernDeep() {}, note: () => 'coverage sentence',
+    active: traveling, FRONTIER_TILES: 'ohm-vt-frontier', ensureModernDeep() {}, note: () => 'coverage sentence',
     /* ⚠ (#R604) THE TIER IS ASKED WHICH SUPPLY ANSWERED. The era line comes from OpenHistoricalMap's
        tiles (`imta-vt-line`); the bundle's `imta-line` is what stands in when they never arrive, and
        the switchboard reads `t.vtState()` to decide. A stub without it made `_applyAdmin1` throw into
@@ -123,8 +124,8 @@ function runSwitchboard({ traveling, on = true, namesOn = true, vtState = 'live'
     /* (hist-admin-continuity) …and whether today's supply is drawing this date (`presentOn`): while it is, the tile
        ways come through the tier's own clipped source and the native layer keeps the tiles loaded */
     TIERS: [{ cfg: { line: 'imta-line', vtLine: 'imta-vt-line', lbl: 'imta-lbl', now: { nowLine: 'imta-now-line', vtoLine: 'imta-vto-line' } },
-              vtState: () => vtState, presentOn: () => present },
-            { cfg: { line: 'imta2-line', vtLine: 'imta2-vt-line', lbl: 'imta2-lbl' }, vtState: () => vtState }],
+              tileRemainder: 'imta-vto-line', vtState: () => vtState, presentOn: () => present },
+            { cfg: { line: 'imta2-line', vtLine: 'imta2-vt-line', lbl: 'imta2-lbl' }, tileRemainder: 'imta2-vto-line', vtState: () => vtState }],
     /* (hist-modern-admin) the switchboard also narrows `ofm-admin1` to today's names where a past date's units are today's */
     T1: { presentNames: () => presentNames }, _a1Filter: undefined,
     GE: () => ({ hasRenderer: () => true, layers: { has: () => true, setLayout: (id, k, v) => { seen[id] = v; }, getFilter: () => ['has', 'name'], setFilter: (id, f) => { seen[id + ':filter'] = f; } } }),
@@ -144,6 +145,10 @@ test('⑤ ⚠ while travelling, today\'s line is the CLIPPED one — the raw mod
   const body = SWITCHBOARD();
   assert.ok(!/window\._applyAdmin1\s*=/.test(APP), 'and it is NOT in the app shell — see the note above');
   const past = runSwitchboard({ traveling: true }), now = runSwitchboard({ traveling: false });
+  const bordersOnly = runSwitchboard({ traveling: true, on: false });
+  assert.equal(bordersOnly['imta-vt-line'], 'none');
+  assert.equal(bordersOnly['ohm-vt-frontier'], 'visible', 'country detail must load with subdivisions hidden');
+  assert.equal(now['ohm-vt-frontier'], 'none', 'the historical guide does not request tiles at Now');
   assert.equal(now['ref-admin1'], 'visible', "today's province line must be drawn at Now");
   assert.equal(past['ref-admin1'], 'none', "the unclipped modern layer must not draw over a past date — #R530's defect");
   const present = runSwitchboard({ traveling: true, present: true });
