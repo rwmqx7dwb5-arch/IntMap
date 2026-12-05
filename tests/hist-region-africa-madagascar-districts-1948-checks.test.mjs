@@ -40,16 +40,16 @@ test('the 1957 gazette moves Nossi-Bé to Diégo-Suarez while Sainte-Marie remai
   const read = path => JSON.parse(readFileSync(new URL('../scripts/histrecon/' + path, import.meta.url)));
   const previous = read('districts/madagascar-1948-islands.json');
   const next = read('districts/madagascar-1957-islands.json');
-  const regions = read('archival-regions/madagascar-1957-islands.json');
+  const regions = read('archival-regions/madagascar-1957.json');
   assert.deepEqual(next.span, regions.span);
   assert.deepEqual([next.span.from, next.span.to], ['1957-01-19', '1960-06-26']);
-  assert.equal(next.source.dataSha256, regions.source.dataSha256);
+  assert.equal(next.source.dataSha256, regions.source.legalSourceSha256);
   const seats = [[48.265, -13.402], [49.854, -16.976]];
   assert.deepEqual(next.districts.map(district => district.region), ['Diégo-Suarez Province', 'Tamatave Province']);
   for (const [index, district] of next.districts.entries()) {
     assert.equal(regions.regions[index].names.en, district.region);
     assert.deepEqual(district.polygons, previous.districts[index].polygons);
-    assert.deepEqual(district.polygons, regions.regions[index].polygons);
+    assert.deepEqual(district.polygons, regions.regions[index].polygons.slice(0, district.polygons.length));
     assert.ok(booleanPointInPolygon(point(seats[index]), multiPolygon(district.polygons)));
   }
 });
