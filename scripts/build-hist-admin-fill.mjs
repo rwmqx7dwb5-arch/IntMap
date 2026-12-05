@@ -178,7 +178,7 @@ export const LOCATED_MIN = 0.60;
 export const OVERLAP_MIN = 0.25;
 export const MAX_SAMPLE = 240;
 /* diagnosis: build one country and print why each of its units was kept or withheld */
-const ONLY = argOf('--only', null);
+const ONLY = new Set(argOf('--only', '').split(',').filter(Boolean));
 const DIAG = args.includes('--diagnose');
 
 /* ══ ⚠⚠ (#R730) NATURAL EARTH'S OWN PLACEHOLDER IS STILL AN IDENTIFIER ═══════════════════════
@@ -966,7 +966,7 @@ async function main() {
 
   let done = 0;
   for (const iso3 of admitted) {
-    if (ONLY && iso3 !== ONLY) continue;
+    if (ONLY.size && !ONLY.has(iso3)) continue;
     console.error('  ' + iso3 + ' (' + (++done) + '/' + admitted.length + ')');
     const live = [];
     for (const u of byCountry.get(iso3).all) {

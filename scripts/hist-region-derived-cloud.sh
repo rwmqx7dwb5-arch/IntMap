@@ -19,10 +19,7 @@ node scripts/build-hist-admin1.mjs --withdrawn
 node scripts/hist-region-inputs-cloud.mjs compare-dates "$RUNNER_TEMP"
 node scripts/hist-region-compose-cloud.mjs "$RUNNER_TEMP/hist-compose.json"
 
-for country in ARG VEN; do
-  node scripts/build-hist-admin-recon.mjs --region top-level --only "$country" \
-    --scope-withheld "$RUNNER_TEMP/hist-withheld-$country.json" --report "$RUNNER_TEMP/hist-report-$country.json"
-done
+
 node scripts/build-hist-admin-recon.mjs --region top-level --only CHL \
   --scope-out "$RUNNER_TEMP/hist-chile-reconstruction.js" --scope-withheld "$RUNNER_TEMP/hist-chile-withheld.json" \
   --report "$RUNNER_TEMP/hist-chile-report.json"
@@ -31,8 +28,8 @@ node scripts/hist-region-withheld-cloud.mjs "$RUNNER_TEMP/hist-withheld-config.j
 cp "$RUNNER_TEMP/hist-recon-combined/reconstruction.js" data/hist-admin-recon.js
 cp "$RUNNER_TEMP/hist-recon-combined/merge-receipt.json" "$out/merge-receipt.json"
 node scripts/build-hist-admin-recon.mjs --check
-node scripts/build-hist-admin-fill.mjs
-node scripts/hist-region-fill-cloud.mjs keep-unrelated
+node scripts/build-hist-admin-fill.mjs --only FRA,CHL,COL --out "$RUNNER_TEMP/hist-scoped-fill.js"
+node scripts/hist-region-fill-compose-cloud.mjs "$RUNNER_TEMP/hist-scoped-fill.js" FRA,CHL,COL
 node scripts/build-hist-admin-fill.mjs --check
 node scripts/build-hist-admin-changes.mjs
 node scripts/build-border-coast.mjs
@@ -45,23 +42,34 @@ node scripts/hist-fidelity.mjs --update
 node scripts/hist-continuity.mjs --update
 node scripts/data-governance.mjs --update
 
-find data/border-detail/ -maxdepth 1 -type f -printf '%f\n' | sort > "$RUNNER_TEMP/hist-baseline-detail.txt"
 node scripts/data-assets.mjs materialize border-detail
+find data/border-detail/ -maxdepth 1 -type f -printf '%f\n' | sort > "$RUNNER_TEMP/hist-baseline-detail.txt"
 cp "$RUNNER_TEMP/hist-recon-combined/detail/"*.json data/border-detail/
-node scripts/build-border-detail.mjs --sets hist-admin-fill
-node scripts/build-border-detail.mjs --check
+node --input-type=module <<'JS'
+import { readFileSync, readdirSync, unlinkSync } from 'node:fs';
+import { join } from 'node:path';
+const directory = 'data/border-detail';
+const index = JSON.parse(readFileSync(join(directory, 'index-hist-admin-recon.json')));
+const active = new Set(Object.values(index.sets.__HISTADMRECON).flatMap(entry => entry[1].map(([name]) => name)));
+for (const name of readdirSync(directory)) {
+  if (/^hist-admin-recon-[a-f0-9]{16}\.json$/.test(name) && !active.has(name)) unlinkSync(join(directory, name));
+}
+JS
+node scripts/build-border-detail.mjs --sets hist-admin-fill,hist-admin-surveys
+node --input-type=module -e 'import { check } from "./scripts/build-border-detail.mjs"; check();'
 
 mkdir -p "$out/detail"
 find data/border-detail/ -maxdepth 1 -type f -printf '%f\n' | sort > "$out/detail-files.txt"
 comm -13 "$RUNNER_TEMP/hist-baseline-detail.txt" "$out/detail-files.txt" | while IFS= read -r name; do
   cp "data/border-detail/$name" "$out/detail/"
 done
-cp data/border-detail/index-hist-admin-recon.json data/border-detail/index-hist-admin-fill.json "$out/detail/"
+cp data/border-detail/index-hist-admin-recon.json data/border-detail/index-hist-admin-fill.json data/border-detail/index-hist-admin-surveys.json "$out/detail/"
 (
   cd "$out"
   sha256sum detail/*.json > detail-sha256.txt
 )
-node scripts/hist-line-precision.mjs
+node --input-type=module -e 'import { digestOf } from "./scripts/data-assets.mjs"; console.log(JSON.stringify(digestOf("data/border-detail","dir")));' > "$out/content-digest.json"
+node scripts/hist-line-precision.mjs --check
 node scripts/data-governance.mjs --check
 node --test tests/hist-region-americas-chile-checks.test.mjs tests/hist-region-americas-colombia-checks.test.mjs \
   tests/hist-region-europe-commune-transfers-checks.test.mjs tests/hist-admin-changes-checks.test.mjs
