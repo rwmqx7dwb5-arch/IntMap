@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import { featureFilter } from '@maplibre/maplibre-gl-style-spec';
 import { makeContinuity, evidenceOf, statedEdge, nearLines, linesOf, pieces, trackedGround, CONTINUITY_TOL_KM } from '../js/admin-continuity.js';
 import { clipLines } from '../js/admin-present.js';
-import { classify } from '../scripts/build-hist-admin-continuity.mjs';
+import { classify, isoTracking } from '../scripts/build-hist-admin-continuity.mjs';
 
 const sq = (w, s, e, n) => ({ type: 'Polygon', coordinates: [[[w, s], [e, s], [e, n], [w, n], [w, s]]] });
 const unit = (g, open) => ({ type: 'Feature', geometry: g, properties: { _open: open ? 1 : 0 } });
@@ -95,6 +95,15 @@ test('⑦ which ISO 3166-2 changes alter the set — ISO\'s own wording, not a c
   assert.equal(classify('Subdivisions deleted: XX-QQ Old Province.', codes, id).why, 'removed');
   assert.equal(classify('Subdivisions added: XX-OLD New.', codes, (c) => (c === 'XX-OLD' ? 'XX-AA' : c)).why, 'added', 'a code later changed is read as today\'s');
   assert.equal(classify('Parent changes: XX-AA XX-P1 -> XX-P2.', codes, id).why, 're-parented');
+});
+
+test('a geographical grouping correction leaves a province with the same code traceable', () => {
+  const tracked = isoTracking({ ID: [
+    { 'Date Issued': '2002-05-21', Change: 'Subdivisions added: ID-MU Maluku Utara.' },
+    { 'Date Issued': '2011-12-13', Change: 'Codes: Maluku (geographical unit) ID-MA -> ID-ML; Codes: ID-IJ Irian Jaya (province) -> ID-PA Papua.' },
+  ] }, new Map(['ID-MA', 'ID-MU', 'ID-IJ', 'ID-PA'].map(code => [code, 'IDN']))).IDN;
+  assert.equal(tracked.isoFrom, '2002-05-21');
+  assert.deepEqual(tracked.unverifiedIsoCodes, { 'ID-IJ': 'replaced' });
 });
 
 test('⑧ the tile layer and the bundle are switched by today\'s supply, and the tolerance carries its three facts', () => {

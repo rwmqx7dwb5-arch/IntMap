@@ -128,6 +128,7 @@ export function classify(text, todayCodes, forward) {
    outline. ISO publication dates order the notices; they do not date the
    legal creation or abolition of a unit. */
 const ISO_CODE = '[A-Z]{2}-[A-Z0-9]{1,3}';
+const GEOGRAPHICAL_UNIT_RECODE = new RegExp(`\\(geographical units?\\)\\s+${ISO_CODE}\\s*(?:->|to)\\s*${ISO_CODE}\\b`, 'gi');
 const ID_HEADING = /\b(?:Subdivisions? (?:added|deleted|removed)|Codes? (?:added|deleted|removed|changed)|(?:Added|Deleted|Removed) codes?|(?:Addition|Deletion|Removal) of (?:subdivision )?codes?|Codes?|Deleted|Removed|Added)\s*:|\bChange (?:of )?subdivision codes?\s*:?\s*(?:from\s+)?/gi;
 const OTHER_HEADING = /\b(?:Names? (?:changed|changes?)|Change of (?:subdivision )?name|Category changes?|Parent changes?|Subdivision layout|Spelling changes?|Remark(?: part \d+)?|Update (?:List|Code) Source)\s*:/gi;
 
@@ -188,7 +189,7 @@ function unverifiedIsoCodes(entries, todayCodes, iso2) {
     const at = ymd(e['Date Issued']);
     if (!at || at < ymd(ISO_FIRST)) continue;
     if (!byDay.has(at)) byDay.set(at, []);
-    byDay.get(at).push(identifierEvents(e.Change));
+    byDay.get(at).push(identifierEvents(e.administrativeChange));
   }
   const status = new Map();
   for (const [, issues] of [...byDay].sort(([a], [b]) => a - b)) {
@@ -214,7 +215,7 @@ export function isoTracking(isoData, units) {
   const countriesFile = path.join(ROOT, 'data', 'ne-countries', 'ne_50m_admin_0_countries.json.gz');
   const canon = fs.existsSync(countriesFile) ? countryNameIndex(countriesFile).a2to3 : new Map();
   const countries = {};
-  for (const [a2, entries] of Object.entries(isoData)) {
+  for (const [a2, notices] of Object.entries(isoData)) {
     const parents = groups.get(a2);
     if (!parents) continue;
     /* The ISO country identifier belongs to the parent declared by the admin-0 ISO record.
@@ -223,16 +224,21 @@ export function isoTracking(isoData, units) {
     const i3 = canonicalParent ?? (parents.size === 1 ? [...parents][0] : null);
     if (!parents.has(i3)) continue;
     const todayCodes = new Set([...units].filter(([, parent]) => parent === i3).map(([code]) => code));
+    // One newsletter can reuse an administrative code for a geographical grouping.
+    // A correction to the grouping does not withdraw the province's identifier.
+    const entries = notices.map(notice => ({
+      ...notice, administrativeChange: String(notice.Change || '').replace(GEOGRAPHICAL_UNIT_RECODE, '(geographical unit)'),
+    }));
     /* code changes the history states, oldest first, so an old code is read as today's */
     const map = new Map();
     for (const e of [...entries].sort((x, y) => String(x['Date Issued']).localeCompare(String(y['Date Issued'])))) {
-      for (const m of String(e.Change || '').matchAll(/\b([A-Z]{2}-[A-Z0-9]{1,3})\s*->\s*([A-Z]{2}-[A-Z0-9]{1,3})\b/g)) map.set(m[1], m[2]);
+      for (const m of e.administrativeChange.matchAll(/\b([A-Z]{2}-[A-Z0-9]{1,3})\s*->\s*([A-Z]{2}-[A-Z0-9]{1,3})\b/g)) map.set(m[1], m[2]);
     }
     const forward = (c) => { let k = c, n = 0; while (map.has(k) && n++ < 10) k = map.get(k); return k; };
     const changes = [];
     for (const e of entries) {
       const at = ymd(e['Date Issued']); if (!at || at < ymd(ISO_FIRST)) continue;
-      const k = classify(e.Change, todayCodes, forward);
+      const k = classify(e.administrativeChange, todayCodes, forward);
       if (k) changes.push([iso(at), k.why, k.codes, String(e.Change || e['Description of Change']).slice(0, 300)]);
     }
     changes.sort((x, y) => x[0].localeCompare(y[0]));
