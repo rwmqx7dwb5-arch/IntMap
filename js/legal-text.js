@@ -209,7 +209,7 @@ window.IntMapLegalText = (function () {
   /* (worldbank-cors-relay) Privacy §4: THE WORLD BANK MAY BE READ THROUGH fetch-relay. When the World Bank's CDN serves a copy the
      browser cannot read (no Access-Control-Allow-Origin), js/wb-indicators.js asks the same query through our own relay. Same
      recipient (Supabase), the same codes; a new path, stated in both languages. */
-  var LEGAL_DATE = '2026-12-04';
+  var LEGAL_DATE = '2026-12-05';
 
   var TERMS_JA = `
     <h3 style="margin:0 0 4px;font-size:17px;">利用規約</h3><p style="color:var(--text-muted);font-size:11.5px;margin:0 0 12px;">最終更新日: ${LEGAL_DATE}</p>
