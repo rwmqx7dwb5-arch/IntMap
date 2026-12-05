@@ -2274,6 +2274,8 @@ data/hist-admin-surveys.js        **出版元が測って日付を述べた**第
                                   Nejjar（1896 のオスマン／1926 のフランス委任統治）・Pelagios MAGIS（ローマの属州 117 と 303–324 頃）。
                                   行ごとに出版元の日付と精度（`dates`。導出した端は根拠つき）を持つ。derived ではない記録。
                                   生成は scripts/build-hist-admin-surveys.mjs、門は `npm run check:histsurveys`（docs/MAP-LAYERS.md §7.7）
+data/hist-admin-surveys-qing-1898.js  1898 年の清・江西省。原図を位置合わせした省境。
+data/hist-admin-surveys-bourbon-spain.js  1787 年のスペインの県・フエロ領。国立地理院原図の管轄輪郭。
 data/hist-admin-surveys-saint-domingue.js 1777 年のフランス領サン＝ドマングの3軍管区。現代の海岸線を含む ODbL 1.0 の独立バンドル。
 data/hist-admin-surveys-apostle-islands.js ウィスコンシン州昇格法による16島の州級所属と現代湖岸の輪郭。
 data/hist-admin-surveys-nc.js     同じ形で、**CC BY-NC-SA 4.0** の条件を負う出版元だけ（`window.__HISTADMSURVEYNC`・

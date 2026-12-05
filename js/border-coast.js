@@ -80,6 +80,8 @@ export const HIST_ADMIN_GAPS = [
   { file: 'data/hist-admin-surveys-transcultural.js', global: '__HISTADMSURVEYTRANSCULTURAL', set: 'histadmsurveytranscultural', derived: false, surveyPublisher: 'transcultural', fullGeometry: true },
   { file: 'data/hist-admin-surveys-ohm-rsfsr.js', global: '__HISTADMSURVEYOHMRSFSR', set: 'histadmsurveyohmrsfsr', derived: false, surveyPublisher: 'ohm-rsfsr', fullGeometry: true },
   { file: 'data/hist-admin-surveys-apostle-islands.js', global: '__HISTADMSURVEYAPOSTLEISLANDS', set: 'histadmsurveyapostleislands', derived: false, surveyPublisher: 'apostle-islands', fullGeometry: true },
+  { file: 'data/hist-admin-surveys-qing-1898.js', global: '__HISTADMSURVEYQING1898', set: 'histadmsurveyqing1898', derived: false, surveyPublisher: 'stanford-qing-1898', fullGeometry: true },
+  { file: 'data/hist-admin-surveys-bourbon-spain.js', global: '__HISTADMSURVEYBOURBONSPAIN', set: 'histadmsurveybourbonspain', derived: false, surveyPublisher: 'cnig-bourbon-spain', fullGeometry: true },
   { file: 'data/hist-admin-surveys-saint-domingue.js', global: '__HISTADMSURVEYSAINTDOMINGUE', set: 'histadmsurveysaintdomingue', derived: false, surveyPublisher: 'jcb-saint-domingue-1777', fullGeometry: true, licence: 'ODbL 1.0' },
   { file: 'data/hist-admin-fill.js',       global: '__HISTADMFILL',     set: 'histadmfill',     derived: true, todayOutline: true },
   { file: 'data/hist-admin-recon.js',      global: '__HISTADMRECON',    set: 'histadmrecon',    derived: true, reconstructed: true, withheld: true },

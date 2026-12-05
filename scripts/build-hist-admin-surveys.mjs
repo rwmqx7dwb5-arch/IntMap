@@ -63,7 +63,7 @@ export const GOVERNANCE = {
     /* (describes.*) The method in this file's header, and the committed bundle measured. The claim is each
        publisher's own; no accuracy figure is declared because each publisher's survey states its own and none is restated here. */
     period: { start: '-0059', end: '1950' },
-    extent: '284 first-level unit rows from eleven sources: Roman Republic in 60 BCE (3), later Roman provinces (28), Brabant in 1374 (6), France in 1789 (25), Bourbon Spain in 1787 (27), Canada (9), France 1870–1940 (95), Palestine and Syria–Lebanon (6), Russian Empire in 1897 (45), Qing Jiangxi in 1898 (1), Republican China (39); dates reach 1950',
+    extent: '256 first-level unit rows from nine sources: Roman Republic in 60 BCE (3), later Roman provinces (28), Brabant in 1374 (6), France in 1789 (25), Canada (9), France 1870–1940 (95), Palestine and Syria–Lebanon (6), Russian Empire in 1897 (45), Republican China (39); dates reach 1950',
     method: 'Published outlines of first-level units or reconstructions from a dated source, with the evidence for the dates and geometry carried beside the rows; identical consecutive snapshot rows are collapsed into one span; nothing is interpolated; every row yields to OpenHistoricalMap wherever an in-force OpenHistoricalMap unit already covers a quarter of its ground',
     resolution: 'unit outlines simplified to a 0.004 degree tolerance with four decimals; dates as the publisher gave them, with exclusive ends',
     completeness: 'Regions and reference years covered by the named sources, with existing OpenHistoricalMap coverage taking precedence',
@@ -94,15 +94,6 @@ export const GOVERNANCE = {
         "attribution": true,
         "creditRequired": true,
         "paidBy": "Gay, Gobbi and Goñi — Généralités and associated territories of France in 1789 (CC BY 4.0)"
-      },
-      {
-        "publisher": "Instituto Geográfico Nacional (Spain), Atlas Nacional de España",
-        "url": "https://centrodedescargas.cnig.es/CentroDescargas/busquedaRedirigida.do?ruta=PUBLICACION_CNIG_DATOS_VARIOS%2FaneTematico%2FEspana_Organizacion-administrativa-y-territorial-borbonica_1700-1799_mapa_14003_spa.zip",
-        "licence": "CC BY 4.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
-        "attribution": true,
-        "creditRequired": true,
-        "paidBy": "Instituto Geográfico Nacional — Bourbon Spain, 1787 (CC BY 4.0)"
       },
       {
         "publisher": "Ancient World Mapping Center & Pedar Foss (MAGIS), via Pelagios; dates and Latin names from Pleiades",
@@ -139,15 +130,6 @@ export const GOVERNANCE = {
         "attribution": false,
         "creditRequired": false,
         "paidBy": "Electronic Repository of Russian Historical Statistics (RISTAT) — Russian Empire Historical GIS Maps, 1897 (CC0 1.0)"
-      },
-      {
-        "publisher": "Edward Stanford Ltd.",
-        "url": "https://www.loc.gov/item/2006458459/",
-        "licence": "Public domain",
-        "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
-        "attribution": false,
-        "creditRequired": false,
-        "paidBy": "Edward Stanford Ltd. — Map of China (1898, public domain)"
       },
       {
         "publisher": "Victor Gay, TRF-GIS (Toulouse School of Economics and IAST)",
@@ -292,6 +274,46 @@ export const GOVERNANCE = {
     accuracy: 'Positions exactly as published for each reviewed OHM relation; dates checked against the reorganization decrees.',
     schema: 'scripts/build-hist-admin-surveys.mjs --check',
     quality: { rows: 3, missing: 0, outOfRange: 0, duplicates: 0 },
+    builtBy: 'scripts/build-hist-admin-surveys.mjs',
+  },
+  'data/hist-admin-surveys-qing-1898.js': {
+    period: { start: '1898', end: '1898' },
+    extent: 'Jiangxi in the Qing Empire on Stanford’s Map of China',
+    method: 'Georeference the full measured provincial outline using the printed Greenwich graticule and check the affiliations against the Qing gazetteer and a separate 1896 map.',
+    resolution: 'Source map at approximately 1:3,168,000, without an additional overview simplification.',
+    completeness: 'The one province reviewed on the map.',
+    publisher: 'Edward Stanford Ltd.',
+    url: 'https://www.loc.gov/item/2006458459/',
+    licence: 'Public domain',
+    licenceUrl: 'https://creativecommons.org/publicdomain/mark/1.0/',
+    attribution: false, creditRequired: false,
+    paidBy: 'Edward Stanford Ltd. — Map of China (1898, public domain)',
+    cadence: 'static',
+    cadenceBasis: { kind: 'measured', observed: 'the fixed scan was georeferenced and checked against a separate 1896 map on 2026-12-05', expires: 'when a more precise verified outline of 1898 is available', canon: 'scripts/histsurveys/stanford-qing-1898.mjs' },
+    retrievedAt: '2026-12-05',
+    accuracy: 'Approximate provincial boundary. The source scale and a separate 1896 edition constrain local precision.',
+    schema: 'scripts/build-hist-admin-surveys.mjs --check',
+    quality: { rows: 1, missing: 0, outOfRange: 0, duplicates: 0 },
+    builtBy: 'scripts/build-hist-admin-surveys.mjs',
+  },
+  'data/hist-admin-surveys-bourbon-spain.js': {
+    period: { start: '1787', end: '1787' },
+    extent: 'Civil provinces and chartered territories on Spanish national atlas sheet 14003',
+    method: 'Join the atlas fragments keyed by the map labels and check the assignments against the Floridablanca census and the royal register.',
+    resolution: 'Source map at 1:6,500,000, without an additional overview simplification.',
+    completeness: 'Twenty-seven admissible units on the atlas. The generalized outline for Seville and the unidentified North African aggregate were withheld.',
+    publisher: 'Instituto Geográfico Nacional (Spain), Atlas Nacional de España',
+    url: 'https://centrodedescargas.cnig.es/CentroDescargas/busquedaRedirigida.do?ruta=PUBLICACION_CNIG_DATOS_VARIOS%2FaneTematico%2FEspana_Organizacion-administrativa-y-territorial-borbonica_1700-1799_mapa_14003_spa.zip',
+    licence: 'CC BY 4.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    attribution: true, creditRequired: true,
+    paidBy: 'Instituto Geográfico Nacional — Bourbon Spain, 1787 (CC BY 4.0)',
+    cadence: 'static',
+    cadenceBasis: { kind: 'measured', observed: 'sheet 14003 was checked against the printed atlas and the historical register on 2026-12-05', expires: 'when a more precise verified outline of 1787 is available', canon: 'scripts/histsurveys/cnig-bourbon-spain.mjs' },
+    retrievedAt: '2026-12-05',
+    accuracy: 'Generalized administrative outlines on the source map. Dates represent the reference year.',
+    schema: 'scripts/build-hist-admin-surveys.mjs --check',
+    quality: { rows: 27, missing: 0, outOfRange: 0, duplicates: 0 },
     builtBy: 'scripts/build-hist-admin-surveys.mjs',
   },
   'data/hist-admin-surveys-saint-domingue.js': {
