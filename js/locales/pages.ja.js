@@ -763,6 +763,7 @@ window.IntMapPageI18N.define('ja', {
     "Nejjar (University of Oxford) — Palestine 1896 and Syria and Lebanon 1926 administrative boundaries (CC0 1.0)": "1896 年のオスマン帝国のエルサレムとレバノン山の自治県、および 1926 年のフランス委任統治下の諸国。その年に限り、OpenHistoricalMap に記録が無い土地で描く。",
     "Pelagios MAGIS — Pleiades Regions (Roman provinces digitised by Pedar Foss from the Barrington Atlas; CC BY) with Pleiades (CC BY 3.0)": "ローマの属州。バリントン・アトラスが描く西暦 117 年の姿と、ヴェローナ表が示す 303〜324 年ごろの姿の 2 時点に限って描く。",
     "Ancient World Mapping Center — Roman Republic, 60 BCE (ODbL 1.0)": "紀元前60年の共和政ローマの一部の属州を描いた概略境界です。属州の編成は共和政の行政史研究と照合しました。",
+    "Belgian State Archives — 1374 charters of Brabant": "ベルギー国立公文書館の文書目録が記録するブラバントの公爵称号を、Chronos で当時の政体名を確認する典拠に使います。",
     "Oostindiër and Stapel — Fiscal quarters of Brabant in 1374 (CC BY-SA 4.0)": "1374年の成人数調査に基づく研究で、所属が確認できる地方区分を結合して復元したブラバント公領の6課税管区です。",
     "Gay, Gobbi and Goñi — Généralités and associated territories of France in 1789 (CC BY 4.0)": "著者らが作成した1789年フランスの地方裁判管区の図を結合して復元した財務管区と関連地域です。",
     "HGIS de las Indias (Werner Stangl, University of Graz) — Territorial gazetteer for Spanish America, 1701-1808": "スペイン領アメリカの州（1701–1808 年、年ごとに）。CC BY-NC-SA のため、非商用の別ファイルに分けて持つ。",

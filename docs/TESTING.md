@@ -2311,7 +2311,8 @@ measures how contested an era was, not how much of the world a record holds.
 **The residuals, stated rather than implied**:
 
 1. A file that has drifted from the upstream source still passes. Only a rebuild can catch that, and
-   a rebuild needs the network. `tests/history-era-borders-checks.test.mjs` (#R518) narrows it from the other side — it
+   a rebuild needs the network. `tests/hist-polity-brabant-title-checks.test.mjs` は、Cliopatria の原文と時点を保った名称裁定が、描画・地物の選択・地点年代記・欠測集計で一致することを確かめる。
+   `tests/history-era-borders-checks.test.mjs` (#R518) narrows it from the other side — it
    names six polities that exist *only* inside #R518's window (the Confederate States, the Two
    Sicilies, the Papal States, Prussia, Hanover, Russian America), and
    `tests/history-era-borders-checks.test.mjs` (#R690) names seven more that only the widened band can
@@ -2350,9 +2351,9 @@ internal consistency is not geographic accuracy.
 
 ⚠ **こちらは再導出する。** `scripts/build-border-coast.mjs --check` は上流を必要としない——
 入力は `data/` から**発見された**束（現在は17束）と
-`data/coastline.json.gz` だけなので、**全 146,971 リングを判定し直して `data/border-coast.js` と
+`data/coastline.json.gz` だけなので、**全 146,979 リングを判定し直して `data/border-coast.js` と
 バイト単位で突き合わせる**。⚠ **束の母集合そのものも門である**——印されている集合が `data/` の束の集合と一致しなければ落ちるので、束を1つ足して印を忘れることができない（`data/hist-eras.js` は、手で並べた一覧だったころ気づかれずに抜けていた）。⚠ **`npm test` の中の写しは `--sample 8`**
-（#R564。この回で印す対象が 4,830 本から 25,506 本へ一桁増え（束が育った現在は上の 146,971 リング）ので、網羅版は CI の
+（#R564。この回で印す対象が 4,830 本から 25,506 本へ一桁増え（束が育った現在は上の 146,979 リング）ので、網羅版は CI の
 `npm run check:bordercoast` に置き、suite の中は 8 本に 1 本を再導出する。形の検査は
 **全件**を歩いたままなので、抜けるのは「再導出」の母数だけ）。
 上の門が「記録が自分自身と整合するか」を問うのに対し、ここは
@@ -2966,6 +2967,13 @@ boot——本物の `js/geodesy.js` をブラウザと同じように評価し�
 その陰に **#R743 で入った未訳の 1 文字列が 1 ラウンド隠れていた**（今回 40 件増えて分母が動いた瞬間に出た）。
 ⚠ **閾値は動かしていない**——直したのは欠けのほうである。丸めが「ほぼ 100%」を「100%」と読ませる構造は
 残っており、件数（`6339/6339`）で述べれば消える。
+
+### `tests/gis-query-semantics-checks.test.mjs`
+
+Atlas 照会は、取得済みの行を処理し終えても、部分取得や古い入力版を結果に残す。
+退避済みチャンクを用い、属性照会では形状を読まないことと、座標照会では非同期で読み戻せることを測る。
+GIS の通常の演算・保存経路を通し、大整数の識別子、左右同名列の単位と数量、タイムゾーン宣言と
+夏時間の欠落・重複を検査する。
 
 ### `tests/geo-gis-geotiff-checks.test.mjs` (#R749)
 
