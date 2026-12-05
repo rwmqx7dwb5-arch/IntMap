@@ -41,10 +41,12 @@ const JOBS = Object.freeze({
   },
   'hist-polity': {
     script: 'scripts/build-hist-clio.mjs',
-    outputs: ['data/hist-clio.js', 'data/hist-eras-rest.js', 'scripts/histclio/review.json', 'data/hist-coast-snap.js'],
+    before: [['scripts/build-hist-admin1.mjs', '--withdrawn']],
+    outputs: ['data/hist-admin1.js', 'data/hist-clio.js', 'data/hist-eras-rest.js', 'scripts/histclio/review.json', 'data/hist-coast-snap.js', 'data/polity-arcs.json'],
     // Use the reviewed late OHM bundle in the checkout. Refreshing OHM is a separate source update.
     steps: [['--fetch-shapes'], [], ['--coast-snap']],
     verify: ['--check'],
+    after: [['scripts/build-hist-admin1.mjs', '--check'], ['scripts/build-polity-arcs.mjs']],
   },
   'hist-derived': {
     script: 'scripts/build-hist-derived.mjs',
