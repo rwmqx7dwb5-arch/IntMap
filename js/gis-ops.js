@@ -5017,6 +5017,13 @@ export function makeGisOps() {
       return { execution, structuralIntegrity, spatialIntegrity, semanticIntegrity };
     }
 
+    function resampleLayout(aDs, bDs, rule) {
+      if (rule != null && String(rule) !== '') return warpKernel().align(aDs, bDs, { rule: String(rule) });
+      // Input B's lattice is the target when no common-grid rule was stated.
+      const { west, north, pixelLng, pixelLat } = bDs.grid || {};
+      return { ok: true, target: { west, north, pixelLng, pixelLat, width: bDs.width, height: bDs.height } };
+    }
+
     async function runResample(aDs, bDs, params, ctx, step) {
       const WK = warpKernel();
       const method = String(params.method == null ? '' : params.method);
@@ -5029,21 +5036,9 @@ export function makeGisOps() {
         return fail('missing-param', vals ? { param: 'method', values: vals } : { param: 'method' });
       }
 
-      let target;
-      const rule = (params.rule == null || String(params.rule) === '') ? null : String(params.rule);
-      if (rule) {
-        /* The COMMON lattice. Which grid's resolution won is in `from`, so the answer has an author. */
-        const al = WK.align(aDs, bDs, { rule: rule });
-        if (!al || !al.ok) return al || fail('align-failed');
-        target = al.target;
-      } else {
-        /* ⚠ THE PLAIN READING OF TWO INPUTS: put a onto b. `align(b, b, …)` is not used here even
-           though it would give the same lattice — b's grid IS the answer, and asking align for it
-           would make an intersection (align clips to where the two overlap) stand in for a statement
-           the reader already made by choosing b. */
-        const g = bDs.grid || {};
-        target = { west: g.west, north: g.north, pixelLng: g.pixelLng, pixelLat: g.pixelLat, width: bDs.width, height: bDs.height };
-      }
+      const layout = resampleLayout(aDs, bDs, params.rule);
+      if (!layout?.ok) return layout || fail('align-failed');
+      const { target } = layout;
 
       /* WARNING (#R756) ctx IS THE CANCEL PATH, AND IT WAS NOT BEING HANDED OVER. js/gis-warp.js has
          had a per-row 'may I continue' since #R749 and js/gis-raster.js has one per slice since
@@ -7356,8 +7351,11 @@ export function makeGisOps() {
               const sourceBytes = cellBytes * bands;
               const windows = typeof record.readRegion === 'function';
               parts.coordinates += windows ? Math.min(sourceBytes, worker.budgetBytes()) : sourceBytes;
-              const target = datasets[1];
-              parts.output += target.width * target.height * Float64Array.BYTES_PER_ELEMENT * bands;
+              const layout = resampleLayout(record, datasets[1], params.rule);
+              if (layout?.ok) {
+                const { target } = layout;
+                parts.output += target.width * target.height * Float64Array.BYTES_PER_ELEMENT * bands;
+              }
             }
           } else {
             parts.coordinates += cellBytes * (SINGLE_BAND_OPERATIONS.has(op) ? 1 : (record.bands?.length || 1));

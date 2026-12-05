@@ -210,3 +210,32 @@ test('mosaic reserves its union grid without a transfer that the local kernel do
     delete globalThis.IntMapGisScale;
   }
 });
+
+test('resample reserves its chosen common lattice rather than the entire reference grid', async () => {
+  globalThis.IntMapGisScale = { jobBudgetBytes: 700000 };
+  const runtime = makeGisRuntime({ scope: {} });
+  assert.equal(runtime.ok, true);
+  const { data, ops, worker } = runtime.gis;
+  const add = (width, height, value) => {
+    const cells = new Float64Array(width * height).fill(value);
+    return data.add({
+      kind: 'raster', width, height, grid: { west: 0, north: 1, pixelLng: 1 / 128, pixelLat: 1 / 128 },
+      bands: [{ name: 'height' }], read: i => i === 0 ? cells : null,
+    });
+  };
+  const input = add(128, 128, 3), reference = add(512, 512, 7);
+  try {
+    const run = await ops.run({
+      op: 'resample', inputs: [input.id, reference.id], params: { rule: 'first', method: 'nearest' },
+    });
+    assert.equal(run.ok, true, JSON.stringify(run.detail));
+    assert.deepEqual([run.dataset.width, run.dataset.height], [128, 128]);
+    assert.equal(run.dataset.read(0)[128 * 128 - 1], 3);
+    assert.equal(run.stats.jobMemory.parts.output, 128 * 128 * 8);
+    assert.equal(worker.status().jobMemory.live, 0);
+  } finally {
+    data.clear();
+    makeGisRuntime.release(runtime.context.id);
+    delete globalThis.IntMapGisScale;
+  }
+});
