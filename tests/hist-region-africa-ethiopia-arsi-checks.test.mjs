@@ -23,7 +23,7 @@ test('the documented Arsi region covers the capitals of its three 1976 Awrajas',
     const place = point(coordinates);
     assert.ok(booleanPointInPolygon(place, parent), name);
     const matches = districts.districts.filter((unit, index) => booleanPointInPolygon(place, shapes[index]));
-    assert.deepEqual(matches.map(unit => [unit.names.en, unit.region]), [[name, region.id]]);
+    assert.deepEqual(matches.map(unit => [unit.names.en, unit.region]), [[name, region.names.en]]);
   }
   for (const coordinates of [[38.48, 7.06], [40.0, 7.01], [39.27, 8.54]]) {
     assert.equal(booleanPointInPolygon(point(coordinates), parent), false);

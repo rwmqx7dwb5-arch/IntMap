@@ -629,7 +629,7 @@
         ]
       ],
       "measuredAreaKm2": 10128.29,
-      "region": "ethiopia-arsi-1975",
+      "region": "Arsi Region",
       "sourceLabel": "Chilalo"
     },
     {
@@ -933,7 +933,7 @@
         ]
       ],
       "measuredAreaKm2": 5566.66,
-      "region": "ethiopia-arsi-1975",
+      "region": "Arsi Region",
       "sourceLabel": "Arbagugu"
     },
     {
@@ -1325,7 +1325,7 @@
         ]
       ],
       "measuredAreaKm2": 8401.39,
-      "region": "ethiopia-arsi-1975",
+      "region": "Arsi Region",
       "sourceLabel": "Ticho"
     }
   ]
