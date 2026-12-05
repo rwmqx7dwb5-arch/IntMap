@@ -12,7 +12,7 @@ export const GOVERNANCE = {
     extent: 'First-level archival subdivisions of Ethiopia, Kenya, Madagascar, Persia and Iran, and Saudi Arabia, in their individually documented periods',
     method: 'Trace reviewed internal boundaries on the contemporary maps and check administrative rank and membership in the official records. For coastal subdivisions, close the reviewed interior joins on an independently documented coastline.',
     resolution: 'Shared archival lines at the scale of each source and the independent Natural Earth 1:10,000,000 coast',
-    completeness: 'Arsi in 1975–1976, Arsi and Shewa in 1979, nine federal Ethiopian regions and two city administrations in 1995–2000, the 1924 Northern Frontier Province, Hormuz in 1900–1908 and the documented 1910 mainland of Astarabad, two Iranian subdivisions, three Saudi mainland provinces and the two main Farasan Islands of Jazan during their reviewed dates, reviewed Malagasy regions and provinces in 1937 and 1947–1951, and the two main islands with province assignments in 1957–1960.',
+    completeness: 'Arsi in 1975–1976, Arsi and Shewa in 1979, nine federal Ethiopian regions and two city administrations in 1995–2000, the 1924 Northern Frontier Province, Hormuz in 1900–1908 and the documented 1910 mainland of Astarabad, two Iranian subdivisions, three Saudi mainland provinces and the two main Farasan Islands of Jazan during their reviewed dates, reviewed Malagasy regions and provinces in 1937 and 1947–1951, and Madagascar’s six provinces including both main offshore islands in 1957–1960.',
     upstreams: [
       {
         publisher: 'John M. Cohen, The Scandinavian Institute of African Studies',
@@ -34,6 +34,13 @@ export const GOVERNANCE = {
         publisher: 'Journal officiel de Madagascar et dépendances',
         url: 'https://www.rfnum.org/ark:/12148/bpt6k6477656q/f4.item',
         licence: 'Public domain',
+        attribution: false,
+        creditRequired: false,
+      },
+      {
+        publisher: 'Hubert Deschamps, ORSTOM, archived by the Internet Archive',
+        url: 'https://web.archive.org/web/20240412180938/https://horizon.documentation.ird.fr/exl-doc/pleins_textes/divers11-03/15847.pdf#page=21',
+        licence: 'Source map rights retained',
         attribution: false,
         creditRequired: false,
       },

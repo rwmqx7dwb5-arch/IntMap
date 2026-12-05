@@ -11,7 +11,7 @@
       "id": "BFA:dept-Sahel@1974",
       "names": {
         "en": "Sahel Department",
-        "ja": "サヘル県（1974）",
+        "ja": "サヘル県",
         "local": "Département du Sahel"
       },
       "spans": [
@@ -77,7 +77,7 @@
       "id": "BFA:dept-Nord@1974",
       "names": {
         "en": "Nord Department",
-        "ja": "ノール県（1974）",
+        "ja": "ノール県",
         "local": "Département du Nord"
       },
       "spans": [
@@ -1423,7 +1423,7 @@
       "id": "BFA:dept-Centre@1974",
       "names": {
         "en": "Centre Department",
-        "ja": "中央県（1974）",
+        "ja": "中央県",
         "local": "Département du Centre"
       },
       "spans": [
@@ -1514,7 +1514,7 @@
       "id": "BFA:dept-Centre-Est@1974",
       "names": {
         "en": "Centre-Est Department",
-        "ja": "中東部県（1974）",
+        "ja": "中東部県",
         "local": "Département du Centre-Est"
       },
       "spans": [
@@ -1559,7 +1559,7 @@
       "id": "BFA:dept-Centre-Nord@1974",
       "names": {
         "en": "Centre-Nord Department",
-        "ja": "中北部県（1974）",
+        "ja": "中北部県",
         "local": "Département du Centre-Nord"
       },
       "spans": [
@@ -1639,7 +1639,7 @@
       "id": "BFA:dept-Centre-Ouest@1974",
       "names": {
         "en": "Centre-Ouest Department",
-        "ja": "中西部県（1974）",
+        "ja": "中西部県",
         "local": "Département du Centre-Ouest"
       },
       "spans": [
@@ -1723,7 +1723,7 @@
       "id": "BFA:dept-Est@1974",
       "names": {
         "en": "Est Department",
-        "ja": "東部県（1974）",
+        "ja": "東部県",
         "local": "Département de l'Est"
       },
       "spans": [
@@ -1807,7 +1807,7 @@
       "id": "BFA:dept-Hauts-Bassins@1974",
       "names": {
         "en": "Hauts-Bassins Department",
-        "ja": "オー・バッサン県（1974）",
+        "ja": "オー・バッサン県",
         "local": "Département des Hauts-Bassins"
       },
       "spans": [
@@ -1895,7 +1895,7 @@
       "id": "BFA:dept-Sud-Ouest@1974",
       "names": {
         "en": "Sud-Ouest Department",
-        "ja": "南西部県（1974）",
+        "ja": "南西部県",
         "local": "Département du Sud-Ouest"
       },
       "spans": [
@@ -1941,7 +1941,7 @@
       "id": "BFA:dept-Volta-Noire@1974",
       "names": {
         "en": "Volta-Noire Department",
-        "ja": "ヴォルタ・ノワール県（1974）",
+        "ja": "ヴォルタ・ノワール県",
         "local": "Département de la Volta-Noire"
       },
       "spans": [
@@ -2027,7 +2027,7 @@
       "id": "BFA:dept-Centre@1960",
       "names": {
         "en": "Centre Department",
-        "ja": "中央県（1960）",
+        "ja": "中央県",
         "local": "Département du Centre"
       },
       "spans": [
@@ -2119,7 +2119,7 @@
       "id": "BFA:dept-Volta-Noire@1960",
       "names": {
         "en": "Volta-Noire Department",
-        "ja": "ヴォルタ・ノワール県（1960）",
+        "ja": "ヴォルタ・ノワール県",
         "local": "Département de la Volta-Noire"
       },
       "spans": [
@@ -2206,7 +2206,7 @@
       "id": "BFA:dept-Est@1960",
       "names": {
         "en": "Est Department",
-        "ja": "東部県（1960）",
+        "ja": "東部県",
         "local": "Département de l'Est"
       },
       "spans": [
@@ -2247,7 +2247,7 @@
       "id": "BFA:dept-Hauts-Bassins@1960",
       "names": {
         "en": "Hauts-Bassins Department",
-        "ja": "オー・バッサン県（1960）",
+        "ja": "オー・バッサン県",
         "local": "Département des Hauts-Bassins"
       },
       "spans": [
@@ -2292,7 +2292,7 @@
       "id": "BFA:dept-Sahel@1967",
       "names": {
         "en": "Sahel Department (capital Ouahigouya)",
-        "ja": "サヘル県（1967）",
+        "ja": "サヘル県",
         "local": "Département du Sahel"
       },
       "spans": [

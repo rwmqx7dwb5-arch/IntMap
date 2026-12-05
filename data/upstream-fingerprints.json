@@ -1,6 +1,6 @@
 {
  "note": "The last fingerprint of each upstream URL the builders declare (scripts/upstream-change.mjs). Validators are what the SERVER stated; nothing here is a hash of a body or an inferred value. `unobserved` means no run has yet been able to look. A recorded row is the answer of the last time somebody looked, not a claim about today.",
- "generatedAt": "2026-12-05T09:56:25.688Z",
+ "generatedAt": "2026-12-05T10:20:59.540Z",
  "declaredBy": "scripts/upstream-change.mjs",
  "upstreams": {
   "http://tdc-www.harvard.edu/catalogs/bsc5.dat.gz": {
@@ -1298,6 +1298,18 @@
    "observedAt": "2026-11-24T05:57:40.764Z",
    "subjects": [
     "data/plateau-cities.json"
+   ]
+  },
+  "https://web.archive.org/web/20240412180938/https://horizon.documentation.ird.fr/exl-doc/pleins_textes/divers11-03/15847.pdf#page=21": {
+   "state": "observed",
+   "etag": null,
+   "lastModified": null,
+   "contentLength": 4206016,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-05T10:20:59.540Z",
+   "subjects": [
+    "data/hist-admin-archival-regions.js"
    ]
   },
   "https://webservices.volcano.si.edu/geoserver/GVP-VOTW/ows": {
