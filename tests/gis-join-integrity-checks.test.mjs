@@ -101,7 +101,7 @@ test('both spatial join variants stream right rows above the materialization cei
 
 
 test('zero-distance joins include both meridian spellings and polar longitudes', async (t) => {
-  const { data, geometry, ops } = await boot(t);
+  const { window, data, geometry, index, ops } = await boot(t);
   const left = data.add({ features: [point('left seam', [180, 0]), point('left pole', [0, 90])] });
   const right = data.add({ features: [point('right seam', [-180, 0]), point('right pole', [120, 90])] });
   const r = await ops.run({ op: 'spatialJoin', inputs: [left.id, right.id],
@@ -110,13 +110,22 @@ test('zero-distance joins include both meridian spellings and polar longitudes',
   assert.deepEqual(r.dataset.features().map(f => f.properties.right_id), ['right seam', 'right pole']);
   assert.deepEqual(r.dataset.features().map(f => f.properties._distanceKm), [0, 0]);
   for (let i = 0; i < left.count; i++) assert.equal(geometry.attempt.distanceKm(left.features()[i].geometry, right.features()[i].geometry).value, 0);
-  const filter = await ops.run({ op: 'relate', inputs: [left.id, right.id], params: { predicate: 'nearer-than', maxKm: 0 } });
+  let builds = 0;
+  window.IntMapGisIndex = { ...index, build(...args) { builds++; return index.build(...args); } };
+  const carry = {};
+  const relate = (subject) => ops.run({ op: 'relate', inputs: [subject.id, right.id],
+    params: { predicate: 'nearer-than', maxKm: 0 } }, { carry });
+  const filter = await relate(left);
   assert.equal(filter.ok, true, JSON.stringify(filter));
   assert.deepEqual(filter.dataset.features().map(f => f.properties._distanceKm), [0, 0]);
   assert.deepEqual(filter.stats.distanceAccuracy, {
     datum: 'sphere', line: 'great-circle', polygonBoundary: 'linear-in-degrees', edgeInteriorToleranceKm: 1e-6,
   });
   assert.deepEqual(r.stats.distanceAccuracy, filter.stats.distanceAccuracy);
+  const next = await relate(data.add({ features: [point('another spelling', [180, 0])] }));
+  assert.equal(next.ok, true, JSON.stringify(next));
+  assert.deepEqual(next.dataset.features().map(f => f.properties._distanceKm), [0]);
+  assert.equal(builds, 1);
 });
 
 const square = (x, y = 0, width = 1) => [[x, y], [x + width, y], [x + width, y + 1], [x, y + 1], [x, y]];

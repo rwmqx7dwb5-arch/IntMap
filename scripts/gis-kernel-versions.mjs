@@ -153,8 +153,8 @@ export const KERNELS = {
   /* (duckdb-equivalence) ops-14 HASH ONLY: the API also exposes `engineDomain` (js/gis-engine-domain.js) for a registered engine's `accepts` to ask; nothing is registered by default, so every run, row and refusal is unchanged. */
   /* (atlas-completion-verdict) ops-14 HASH ONLY: run() states the inputs it read (`datasetsRead`: id, version, op, ok) beside the result it already returned — no value of the result changes */
   /* (atlas-gis-coordinate-integrity) Mosaic chooses a wrapped union and preserves aligned values by direct placement, with sampled integrity on registered results. */
-  /* ops-19 preserves attribute filtering, quantities, time and column lineage. ops-20 adds original join rows, partitioned spatial operations and coverage conditions. */
-  'js/gis-ops.js': { version: 'ops-20', sha256: '1f8c5935272ed887396c852f6cd294a1720ca1a40fa524dccda42f23930fbb86' },
+  /* ops-19 preserves attribute filtering, quantities, time and column lineage and reuses the right input of staged relate/aggregate. ops-20 adds original join rows, partitioned spatial operations and coverage conditions. */
+  'js/gis-ops.js': { version: 'ops-20', sha256: 'afdf465bb639c713533b640bdcd68bc970796802a5ceb36e1d9b956a225fa215' },
   /* `geom-1` likewise: validate() and repair() are new doors, and the boolean engine behind union,
      intersection and difference was measured unchanged over 800,000 pairs. */
     /* (#R783) geom-1 -> geom-2: MultiPolygon validity grew its THIRD stage (parts-overlap /

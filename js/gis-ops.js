@@ -1623,6 +1623,7 @@ export function makeGisOps() {
            [[intmap-sync-loop-cannot-be-cancelled]] records, one level down. */
         signal: sig,
         onProgress: onp,
+        carry: o.carry,
         /* true = keep going, false = the reader asked to stop. */
         async tick(units, total) {
           done += (typeof units === 'number' && isFinite(units)) ? units : 1;
@@ -2092,9 +2093,10 @@ export function makeGisOps() {
     }
 
     function materializedJoinRight(bDs, GG, kit, timed, ctx) {
+      const ends = timed ? kit.ends : null;
       let right = ctx.carry?.rightJoinPlan;
-      if (!right || right.dataset !== bDs) {
-        right = { ...prepareJoinRight(bDs.features(), 0, GG, kit, timed), dataset: bDs };
+      if (!right || right.dataset !== bDs || right.ends !== ends) {
+        right = { ...prepareJoinRight(bDs.features(), 0, GG, kit, timed), dataset: bDs, ends };
         if (ctx.carry) ctx.carry.rightJoinPlan = right;
       }
       return right;
@@ -3094,7 +3096,7 @@ export function makeGisOps() {
       }
       const spanState = (s) => ({ state: s ? 'span' : 'unstated', start: s ? s.start : null, endEx: s ? s.endEx : null });
       return {
-        ok: true, when: when, active: active, watching: watching,
+        ok: true, when: when, ends, active: active, watching: watching,
         spanA: (f) => win.span || (aRead ? aRead.read(f) : null),
         spanB: (f) => (bRead ? bRead.read(f) : null),
         /* The time condition. A row whose period cannot be read is not a partner of every window —
@@ -4589,8 +4591,11 @@ export function makeGisOps() {
         if (maxKm == null) return fail('missing-param', { param: 'maxKm' });
         if (!(maxKm >= 0)) return fail('bad-param', { param: 'maxKm', value: params.maxKm });
       }
-      const { rows: others, candidates: cand } = prepareJoinRight(bDs.features(), 0, GG, null, false);
+      const { rows: others, candidates: cand } = materializedJoinRight(bDs, GG, null, false, ctx);
       if (!others.length) return fail('no-features', { input: 1 });
+
+      /* The distance is handed on in kilometres. An angular padding here would
+         use the same degrees at every latitude and could omit valid pairs. */
       const pad = (predicate === 'nearer-than') ? maxKm : 0;
       const subjects = aDs.features();
       const out = [];
@@ -4750,30 +4755,35 @@ export function makeGisOps() {
          points, which counted a single record as several). A feature is one thing the reader
          counted, whatever shape it has. Read once with its box so a 50,000-row dataset is not
          walked through its geometry accessors again for every polygon. */
-      const members = [];
-      const memberRows = memberDs.features();
-      for (let row = 0; row < memberRows.length; row++) {
-        const f = memberRows[row];
-        const g = f && f.geometry;
-        if (!g) continue;
-        /* (#R783) 面積は、使う stat のときだけ測る。It is the member's OWN ground area and it does
-           not depend on the zone, so it is measured once per member rather than once per pair.
-           ⚠ (#R819) AND ONLY FOR THE BASIS THAT ASKS FOR IT. The intersection's area DOES depend
-           on the zone, so it cannot be measured here at all — and measuring the member's own as well
-           would be a clip's worth of arithmetic nothing reads. */
-        members.push({
-          /* `row` is input 1's own order — the tie rule of `majority` reads it, never the order the
-             index happened to visit in. */
-          row: row, span: timed ? kit.spanB(f) : null,
-          geometry: g, bbox: bboxOf(g), raw: (field ? props(f)[field] : null),
-          areaKm2: (stat === 'areaWeightedMean' && weightBy === 'memberArea') ? areaKm2(g) : null,
-        });
-      }
+      let right = ctx.carry?.rightAggregate;
+      if (right?.dataset !== memberDs) {
+        const members = [];
+        const memberRows = memberDs.features();
+        for (let row = 0; row < memberRows.length; row++) {
+          const f = memberRows[row];
+          const g = f && f.geometry;
+          if (!g) continue;
+          /* (#R783) 面積は、使う stat のときだけ測る。It is the member's OWN ground area and it does
+             not depend on the zone, so it is measured once per member rather than once per pair.
+             ⚠ (#R819) AND ONLY FOR THE BASIS THAT ASKS FOR IT. The intersection's area DOES depend
+             on the zone, so it cannot be measured here at all — and measuring the member's own as well
+             would be a clip's worth of arithmetic nothing reads. */
+          members.push({
+            /* `row` is input 1's own order — the tie rule of `majority` reads it, never the order the
+               index happened to visit in. */
+            row: row, span: timed ? kit.spanB(f) : null,
+            geometry: g, bbox: bboxOf(g), raw: (field ? props(f)[field] : null),
+            areaKm2: (stat === 'areaWeightedMean' && weightBy === 'memberArea') ? areaKm2(g) : null,
+          });
+        }
 
-      /* ⚠ THE PAIRS ARE NO LONGER ENUMERATED (#R735). This was 「面をループ × member をループ」, and
-         the file's own note on boxesMeet said what that meant: the box test turns the constant down
-         and leaves O(n·m). js/gis-index.js is asked once for the members and queried per polygon. */
-      const cand = candidateSource(members);
+        /* ⚠ THE PAIRS ARE NO LONGER ENUMERATED (#R735). This was 「面をループ × member をループ」, and
+           the file's own note on boxesMeet said what that meant: the box test turns the constant down
+           and leaves O(n·m). js/gis-index.js is asked once for the members and queried per polygon. */
+        right = { dataset: memberDs, candidates: candidateSource(members) };
+        if (ctx.carry) ctx.carry.rightAggregate = right;
+      }
+      const cand = right.candidates;
       const zones = polyDs.features();
       const led = makeGeoLedger();
       const out = [];
