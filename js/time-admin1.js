@@ -114,6 +114,7 @@ import { IntMapLang } from './lang-registry.js';
 /* (#R564) which edges are border; (hist-coverage-depth) and the records spliced in beside OpenHistoricalMap —
    ONE list, read by this file, scripts/hist-fidelity.mjs and the builders that yield to the records (see GAPS below) */
 import { IntMapBorderCoast, HIST_ADMIN_GAPS } from './border-coast.js';
+import { boxOf } from './routing-ops.js';
 /* (hist-coverage) the subdivision line's colour from its owner (the hatch and the coverage label are drawn in it),
    and the one clock on a read with the host's own budget for it */
 import booleanPointInPolygon from '@turf/boolean-point-in-polygon';
@@ -653,6 +654,58 @@ export function timeAdmin1(HOST) {
         if (drawnDay != null && (day === undefined || day === drawnDay || previous === drawnDay))
           refreshFrontier(shownFC, drawnDay, shownSeq);
       }
+      let memberWayModule, memberWayLoading, drawnMemberWays = null;
+      const memberWayRecords = new WeakMap();
+      function memberRecordsFor(fc) {
+        const cached = memberWayRecords.get(fc);
+        if (cached) return cached;
+        const pools = dataFor(fc)?.gapPools || [];
+        const records = fc.features.flatMap(f => {
+          const { _gapSet, _gapIx } = f.properties || {};
+          const entry = cfg.gaps[_gapSet];
+          if (!entry?.memberWays) return [];
+          const view = pools[_gapSet]?.view;
+          const record = view?.feats?.[_gapIx];
+          const bbox = boxOf(f.geometry);
+          return record && bbox ? [{ bbox, source: entry.surveyPublisher, claim: record[11] }] : [];
+        });
+        memberWayRecords.set(fc, records);
+        return records;
+      }
+      function memberWaysFor(fc, day) {
+        if (!cfg.gaps || !cfg.now) return null;
+        const { coords, layers, camera } = GE();
+        const bounds = camera.getBounds?.();
+        const reachesView = ({ bbox: [a, b, c, d] }) => {
+          if (!bounds?.getWest) return true;
+          const w = bounds.getWest(), e = bounds.getEast();
+          const shift = 360 * Math.ceil((w - c) / 360);
+          return b <= bounds.getNorth() && d >= bounds.getSouth() && a + shift <= (e < w ? e + 360 : e);
+        };
+        const records = memberRecordsFor(fc).filter(reachesView);
+        if (!records.length) return null;
+        if (!memberWayModule) {
+          memberWayLoading ||= import('./hist-admin-member-ways.js').then(module => {
+            memberWayModule = module;
+            schedulePresent();
+          }).catch(() => { memberWayLoading = null; });
+          return null;
+        }
+        const eligible = new Set(records.flatMap(({ source, claim }) =>
+          (memberWayModule.memberSpansFor(source, claim) || []).map(([id]) => id)));
+        if (!eligible.size) return null;
+        const visibleLayers = [cfg.vtLine, cfg.now.vtoLine].flatMap(lineIds).filter(id => layers.has(id) && layers.getLayout(id, 'visibility') !== 'none');
+        const filter = ['in', ['get', 'osm_id'], ['literal', [...eligible]]];
+        const tiles = visibleLayers.length ? coords.queryRenderedFeatures(undefined, { layers: visibleLayers, filter }) : [];
+        const date = _dec(Math.trunc(day / 10000), Math.trunc(day / 100) % 100, day % 100);
+        const visible = memberWayModule.visibleMemberWays(tiles || [], date, cfg.hi, eligible);
+        const index = memberWayModule.visibleMemberWays(ownPieces([...visible.values()].flat(), { exactTileEdges: true }), date, cfg.hi);
+        // Three z/x/y quantisation steps allow for the native tile's rounding and simplification.
+        // Cap the match at the measured tolerance of the OHM administrative outlines.
+        const epsKm = Math.min(0.65, 3 * 40075 / (2048 * 2 ** Math.floor(camera.getZoom())));
+        const key = Array.from(index, ([id, lines]) => `${id}:${shapeKey(lines)}`).sort().join('|');
+        return key && Number.isFinite(epsKm) ? { fc, index, epsKm, key } : null;
+      }
       function gapLinesFor(fc, day, my) {
         const evidence = frontierEvidence(fc, day, my);
         /* ⚠ AND IT IS NOT THE POLYGON EITHER. Stroking these rings whole draws the record's own copy
@@ -682,7 +735,17 @@ export function timeAdmin1(HOST) {
             for (const poly of polys) for (const ring of poly) mine.push({ type: 'Feature', geometry: { type: 'LineString', coordinates: ring }, properties: { _lvl: f.properties._lvl } });
           }
           const source = evidence ? K?.feats?.[f.properties._gapIx]?.[10] : null;
-          for (const x of eraPart(f, mine)) feats.push(source == null ? x :
+          let strokes = eraPart(f, mine);
+          if (drawnMemberWays?.fc === fc && cfg.gaps[gi]?.memberWays) {
+            const { index, epsKm } = drawnMemberWays;
+            const record = K?.feats?.[f.properties._gapIx];
+            const members = memberWayModule.memberSpansFor(cfg.gaps[gi].surveyPublisher, record?.[11]);
+            if (members) {
+              const coordinates = record[8].map(polygon => polygon.map(ring => K.rings[ring]));
+              strokes = memberWayModule.alignMemberWayInk(strokes, { type: 'MultiPolygon', coordinates }, members, index, epsKm);
+            }
+          }
+          for (const x of strokes) feats.push(source == null ? x :
             { ...x, properties: { ...x.properties, _frontierSet: cfg.gaps[gi].set, _frontierSource: source } });
         }
         let lines = changes ? changes.lines(feats, fc, true) : feats;
@@ -1112,7 +1175,11 @@ export function timeAdmin1(HOST) {
           if (was !== on || linesMoved || (reviseGap && vtState === 'absent')) {
             try { L.setSourceData(cfg.lnSrc, linesFor(shownFC)); } catch (_) {}
           }
-          if (cfg.gaps && (was !== on || linesMoved || reviseGap || revision !== changes?.revision(shownFC))) refreshGap(fc, day, my);
+          const memberWays = memberWaysFor(fc, day);
+          const sharedMembersMoved = memberWays?.key !== drawnMemberWays?.key ||
+            memberWays?.epsKm !== drawnMemberWays?.epsKm || memberWays?.fc !== drawnMemberWays?.fc;
+          if (sharedMembersMoved) drawnMemberWays = memberWays;
+          if (cfg.gaps && (was !== on || linesMoved || reviseGap || sharedMembersMoved || revision !== changes?.revision(shownFC))) refreshGap(fc, day, my);
           if (namesMoved || was !== on) _applyNow();
         } catch (_) {}
       }

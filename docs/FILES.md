@@ -946,6 +946,8 @@ hist-country-courses.js           条約等が日付を示す国境変更を両�
 admin-display-hierarchy.js        出典・管轄域・有効日に基づき、行政区分の境界線と歴史地名の表示階層を決める
 admin-present.js                  過去の日付の**国境**が今と同じ所を決める純関数（`makeRegion`・`PRESENT_EPS_KM`）と、線を切る道具
                                   （`clipLines`・`ownPieces`・`rowIsToday`）。time-borders.js（国境）がそこを現在の線で描く（docs/MAP-LAYERS.md §7.7）
+js/hist-admin-member-ways.js      同じ OHM way と同梱リングの対応を使い、表示中のタイルと確認済み区間の座標を共有。
+                                  data/hist-admin-member-ways.json の頂点参照は scripts/histsurveys/member-way-spans.mjs が元のスナップショットから生成。
 admin-continuity.js               過去の日付の**地方区分**で今の線を描く土地を決める純関数——変更を追跡している資料がその土地を対象にし
                                   （`trackedGround`・台帳 data/hist-admin-continuity.json）、変わったという記録が無い所（`evidenceOf`・
                                   `makeContinuity`・`nearLines`・`CONTINUITY_TOL_KM`）。time-admin1.js と scripts/hist-continuity.mjs
