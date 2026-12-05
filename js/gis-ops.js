@@ -5573,10 +5573,13 @@ export function makeGisOps() {
 
     /* ── rasterize: features onto a lattice the reader stated (#R752) ──────────────────────────── */
 
+    function rasterizeDimensions(params) {
+      return { width: Math.round(Number(params.width)), height: Math.round(Number(params.height)) };
+    }
+
     async function runRasterize(ds, params, R, ctx) {
       const RK = rasterKernel();
-      const width = Math.round(Number(params.width));
-      const height = Math.round(Number(params.height));
+      const { width, height } = rasterizeDimensions(params);
       if (!Number.isInteger(width) || width <= 0) return fail('bad-param', { param: 'width', value: params.width });
       if (!Number.isInteger(height) || height <= 0) return fail('bad-param', { param: 'height', value: params.height });
       const stat = (params.stat == null || String(params.stat) === '') ? 'first' : String(params.stat);
@@ -7335,7 +7338,7 @@ export function makeGisOps() {
     // Registration inventories the input so queued jobs do not unpack or clone it.
     const INDEXED_OPERATIONS = new Set(['aggregate', 'clip', 'difference', 'intersect', 'join', 'nearestJoin', 'relate', 'spatialJoin', 'timeJoin', 'union']);
     const SINGLE_BAND_OPERATIONS = new Set(['sample', 'zonal', 'rasterMask', 'rasterDiff', 'rasterCalc', 'mosaic', 'polygonize', 'profile']);
-    const GRID_OUTPUT_OPERATIONS = new Set(['rasterMask', 'rasterDiff', 'rasterCalc', 'mosaic']);
+    const GRID_OUTPUT_OPERATIONS = new Set(['rasterMask', 'rasterDiff', 'rasterCalc']);
     function jobEstimate(op, datasets, params, worker) {
       const scale = PACKED?.limits();
       const parts = { attributes: 0, coordinates: 0, index: 0, candidates: 0, output: 0, transfer: 0 };
@@ -7372,6 +7375,21 @@ export function makeGisOps() {
           parts.candidates += record.count * 48;
         }
       }
+      if (op === 'mosaic') {
+        const WK = warpKernel();
+        const layout = WK.mosaicGrid(datasets[0], datasets[1], params.rule == null ? 'first' : String(params.rule));
+        if (layout.ok) {
+          const { target } = layout;
+          // Warped inputs stay live until the union grid has been filled.
+          const warped = datasets.filter(record => !WK.placement(record, target)).length;
+          parts.output = target.width * target.height * Float64Array.BYTES_PER_ELEMENT * (warped + 1);
+        }
+        return parts;
+      }
+      if (op === 'rasterize') {
+        const { width, height } = rasterizeDimensions(params);
+        if (width > 0 && height > 0) parts.output += width * height * Float64Array.BYTES_PER_ELEMENT * 2;
+      }
       if (first) {
         const right = datasets[1]?.operationFootprint?.();
         const rightColumns = indexed ? (right?.attributes || 0) / Math.max(1, datasets[1]?.count) : 0;
@@ -7384,7 +7402,7 @@ export function makeGisOps() {
             ? Math.min(positions * 16, scale.residentBytes) + Math.min(positions * 108, worker.budgetBytes()) : positions * 108;
         } else if (mapped) {
           outputGeometry = Math.min(first.positions * 16, scale?.residentBytes ?? 0) + groupSize(first) * (direct ? 0 : 16);
-        } else if (!['filter', 'compute', 'join', 'spatialJoin', 'nearestJoin', 'timeJoin', 'timeWindow'].includes(op)) {
+        } else if (!['filter', 'compute', 'join', 'spatialJoin', 'nearestJoin', 'timeJoin', 'timeWindow', 'rasterize'].includes(op)) {
           outputGeometry = first.positions * 108;
         }
         parts.output += outputAttributes + outputGeometry;

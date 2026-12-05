@@ -148,3 +148,65 @@ test('the real sampler reserves memory for its selected band only', async () => 
     delete globalThis.IntMapGisScale;
   }
 });
+
+test('rasterize charges the accumulator and count grids before allocating them', async () => {
+  const budgetBytes = 1024 * 1024;
+  globalThis.IntMapGisScale = { jobBudgetBytes: budgetBytes };
+  const runtime = makeGisRuntime({ scope: {} });
+  assert.equal(runtime.ok, true);
+  const { data, ops, worker } = runtime.gis;
+  const input = data.add({ features: [
+    { type: 'Feature', geometry: { type: 'Point', coordinates: [1, 1] }, properties: {} },
+  ] });
+  try {
+    const run = (width, height) => ops.run({
+      op: 'rasterize', inputs: [input.id], params: { width, height, stat: 'count' },
+    });
+    const raster = await run(64, 64);
+    assert.equal(raster.ok, true, JSON.stringify(raster.detail));
+    assert.equal(raster.dataset.read(0).byteLength, 64 * 64 * 8);
+    assert.ok(raster.stats.jobMemory.parts.output >= 64 * 64 * 16);
+    const oversized = await run(1024, 1024);
+    assert.equal(oversized.why, 'job-memory-budget');
+    assert.ok(oversized.detail.parts.output >= 1024 * 1024 * 16);
+    assert.equal(worker.status().jobMemory.live, 0);
+  } finally {
+    data.clear();
+    makeGisRuntime.release(runtime.context.id);
+    delete globalThis.IntMapGisScale;
+  }
+});
+
+test('mosaic reserves its union grid without a transfer that the local kernel does not use', async () => {
+  globalThis.IntMapGisScale = { jobBudgetBytes: 600000 };
+  const runtime = makeGisRuntime({ scope: {} });
+  assert.equal(runtime.ok, true);
+  const { data, ops, worker } = runtime.gis;
+  const width = 128, height = 128;
+  const add = (west, value) => {
+    const cells = new Float64Array(width * height).fill(value);
+    return data.add({
+      kind: 'raster', width, height, grid: { west, north: 1, pixelLng: 1 / width, pixelLat: 1 / height },
+      bands: [{ name: 'height' }], read: i => i === 0 ? cells : null,
+    });
+  };
+  const a = add(0, 1), b = add(1, 2);
+  try {
+    const mosaic = await ops.run({
+      op: 'mosaic', inputs: [a.id, b.id], params: { overlap: 'first', method: 'nearest' },
+    });
+    assert.equal(mosaic.ok, true, JSON.stringify(mosaic.detail));
+    const { parts, bytes } = mosaic.stats.jobMemory;
+    assert.equal(parts.coordinates, 2 * 128 * 128 * 8);
+    assert.equal(parts.output, 256 * 128 * 8);
+    assert.equal(parts.transfer, 0);
+    assert.equal(bytes, parts.coordinates + parts.output);
+    assert.equal(mosaic.dataset.width, 256);
+    assert.deepEqual([...mosaic.dataset.read(0).slice(127, 129)], [1, 2]);
+    assert.equal(worker.status().jobMemory.live, 0);
+  } finally {
+    data.clear();
+    makeGisRuntime.release(runtime.context.id);
+    delete globalThis.IntMapGisScale;
+  }
+});
