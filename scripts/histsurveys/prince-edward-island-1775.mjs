@@ -29,7 +29,7 @@ export const GOVERNANCE = {
         licenceUrl: 'https://www.princeedwardisland.ca/en/information/finance/open-government-licence-prince-edward-island',
         attribution: true,
         creditRequired: true,
-        paidBy: 'Government of Prince Edward Island — Lot Township Zones (Open Government Licence – Prince Edward Island)',
+        paidBy: 'Government of Prince Edward Island — Lot Township Zones',
       },
     ],
     cadence: 'static',

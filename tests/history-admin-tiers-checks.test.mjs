@@ -22,7 +22,9 @@
  *  calls (#R680: a hand list drops the third tier the day it is added).
  * ==========================================================================*/
 import { rowIsToday } from '../js/admin-present.js';
-import { ADMIN1_COLOR, ADMIN_PAINT } from '../js/border-style.js';
+import { ADMIN1_COLOR, ADMIN_PAINT, ADMIN_MIN_ZOOM } from '../js/border-style.js';
+import * as displayHierarchy from '../js/admin-display-hierarchy.js';
+import booleanPointInPolygon from '@turf/boolean-point-in-polygon';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -33,7 +35,7 @@ import { createExpression } from '@maplibre/maplibre-gl-style-spec';
 import { asClassicScript } from './app-source.mjs';
 import { importModule, langRegistry } from './helpers/import-module.mjs';
 import { clockStub } from './helpers/clock-stub.mjs';
-import { HIST_ADMIN_GAPS } from '../js/border-coast.js';
+import { HIST_ADMIN_GAPS, HIST_ADMIN_COUNTY_GAPS } from '../js/border-coast.js';
 import { administrativeTransfers } from '../js/hist-admin-changes.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -326,8 +328,8 @@ function tierHarness(opts = {}) {
   };
   const win = {}; win.window = win; win.addEventListener = () => {};
   win.IntMapGeoEngine = GE;
-  Object.assign(win, { ADMIN1_COLOR, ADMIN_PAINT });
-  win.HIST_ADMIN_GAPS = HIST_ADMIN_GAPS;   /* the HIST_ADMIN_GAPS import edge of js/border-coast.js, handed in like the others */
+  Object.assign(win, { ADMIN1_COLOR, ADMIN_PAINT, ADMIN_MIN_ZOOM, displayHierarchy, booleanPointInPolygon });
+  Object.assign(win, { HIST_ADMIN_GAPS, HIST_ADMIN_COUNTY_GAPS });   /* the HIST_ADMIN_GAPS import edge of js/border-coast.js, handed in like the others */
   win.IntMapTime = clockStub({ on: (f) => { win.__clock = f; }, min: 1 });
   win.IntMapLang = { pickArgs: () => ((...a) => a), pick: () => ({ arr: (a) => a[0] }), htmlTag: () => 'en' };
   win.IntMapMemBudget = { deviceIsPhone: () => true };
@@ -352,7 +354,7 @@ function tierHarness(opts = {}) {
      `Date.now` (above), and an imported module would share the process's `Date`. So js/time-admin1.js
      runs as a classic script (tests/app-source.mjs asClassicScript): its four imports bind to the
      stubs on `window` above, and its exported factory is a top-level function of the context. */
-  vm.runInContext(asClassicScript(TA), ctx, { filename: 'time-admin1.js' });
+  vm.runInContext(asClassicScript(TA) + '\nhierarchy = window.displayHierarchy;', ctx, { filename: 'time-admin1.js' });
   assert.equal(typeof ctx.timeAdmin1, 'function', 'js/time-admin1.js must export its factory timeAdmin1');
   const mod = ctx.timeAdmin1({ canDraw: () => true, lang: 'en', isMobile: () => true });
   return {
@@ -656,7 +658,7 @@ async function orderHarness(n, counted) {
       'js/border-coast.js': { IntMapBorderCoast: { marks: () => null, lineGeom: () => null, load: () => Promise.resolve(null),
                                                    onArrive: () => {}, wholeLines: () => ({ type: 'FeatureCollection', features: [] }) },
                               /* (hist-coverage-depth) the gap list is this module's other export: the real one */
-                              HIST_ADMIN_GAPS },
+                              HIST_ADMIN_GAPS, HIST_ADMIN_COUNTY_GAPS },
     },
   });
   const mod = timeAdmin1({ canDraw: () => true, lang: 'en', isMobile: () => true });
@@ -755,7 +757,7 @@ test('#R707 ④ 両方の層が、同じ feature に同じ順位を与える', a
 test('#R707 ⑤ 順位は絞り込みではない——有効な区分は1件も減らない', async () => {
   const n = 9;
   for (const { t, spec, feats } of await drawn()) {
-    assert.equal(spec.filter, undefined, `${t.lbl}: 名前の層に filter が付いた——順位は何を描くかを変えてはならない`);
+    assert.ok(!spec.filter || JSON.stringify(spec.filter).includes('"zoom"'), 'a display tier can only delay a label by zoom');
     assert.equal(feats.length, n, `${t.lbl}: 合成記録の ${n} 件のうち ${feats.length} 件しか届いていない`);
   }
 });

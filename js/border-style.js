@@ -40,6 +40,7 @@ export function ADMIN_PAINT(displayLevel) {
     'line-opacity': Array.isArray(opacity) ? structuredClone(opacity) : opacity,
   };
 }
+export const ADMIN_MIN_ZOOM = [0, 6, 8];
 /* (hist-border-same-look) THE WHOLE LINE, NOT ONLY ITS COLOUR AND WIDTH.
    「歴史地図は、現在の地図の国境や地方区分境界線と、ちょっと違う…見た目を同じにしろ」(2026-10-06).
    #R212 shared the colour and the ladder, but the rest of the stroke stayed written per layer, and it
