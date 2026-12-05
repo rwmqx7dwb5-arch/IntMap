@@ -1251,13 +1251,16 @@ export function timeAdmin1(HOST) {
           if (!hasTileStyle()) { vtAt = null; vtState = 'absent'; vtFallback = true; tileEvidence = null; return; }
           if (vtAt === t) return;
           vtAt = null;
-          nativeClipped = presentOn();
+          nativeClipped = drawnPresentAt === t && presentOn();
           setRankedFilter(cfg.vtLine, nativeVt(vtF, nativeClipped));
           writeTileRemainder([]);
           vtAt = t; if (!vtSince) vtSince = Date.now();
           vtState = vtFallback ? 'absent' : 'unknown';
           tileEvidence = null;
           excludedWays = '';
+          // The renderer must be able to load and paint this layer before
+          // rendered evidence or the independent label and fallback bundle arrives.
+          _applyNow();
           schedulePresent();
           vtPoll();
         } catch (_) {}
@@ -1667,7 +1670,7 @@ export function timeAdmin1(HOST) {
 
       return {
         cfg, tileRemainder, load, go, clear, refreshLines, relocalize, matchUpperDay, reconcileCountryRank, needsStyle, reassert, ensure, vtProbe,
-        vtState: () => vtState, vtFallback: () => vtFallback, tilesAt,
+        vtState: () => vtState, vtFallback: () => vtFallback && current(shownSeq), tilesAt,
         frontierWitnesses(day, ways) {
           // Every level uses the same active reconstruction and review.
           if (day !== drawnDay || !shownFC) return null;

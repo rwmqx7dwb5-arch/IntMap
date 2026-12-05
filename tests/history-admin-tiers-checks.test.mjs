@@ -330,9 +330,10 @@ function tierHarness(opts = {}) {
   };
   const win = {}; win.window = win; win.addEventListener = () => {};
   win.IntMapGeoEngine = GE;
-  if (opts.countryFrame) win.IntMapTimeBorders = {
+  if (opts.countryFrame || opts.waitForCountry) win.IntMapTimeBorders = {
     drawnAt: () => ({ y: state.year, m: 6, d: 15 }),
     currentFC: () => opts.countryFrame,
+    settled: opts.waitForCountry,
   };
   Object.assign(win, { ADMIN1_COLOR, ADMIN_PAINT, ADMIN_MIN_ZOOM, displayHierarchy, booleanPointInPolygon,
     clipLines, detailedLineCoverage, ownPieces, rowIsToday, PRESENT_EPS_KM, decimalsOf, shapesAt });
@@ -468,6 +469,24 @@ test('rendered multiline fragments certify each component without filling the ga
   assert.equal(index(10.3, 40), false);
   assert.equal(index(10.5, 40), true);
   assert.equal(index.mayCover([10.4, 40], [10.55, 40]), true);
+});
+
+test('zooming to a new tier makes its dated vector stroke visible before its bundle arrives', async () => {
+  let countryPending;
+  let releaseCountry;
+  const deep = tiers().find(t => t.displayLevel === 2);
+  const h = tierHarness({ zoom: deep.minZ - 1, waitForCountry: () => countryPending });
+  h.travel(1900);
+  await settle(32);
+  assert.equal(h.vis(deep.vtLine), null);
+  countryPending = new Promise(resolve => { releaseCountry = resolve; });
+  try {
+    h.state.zoom = deep.minZ + 0.2;
+    h.bus.emit('zoomend');
+    await settle(32);
+    assert.equal(h.vis(deep.vtLine), 'visible', 'waiting for the bundle must not keep the requested native tile layer hidden');
+    assert.equal(h.vis(deep.line), 'none', 'the bundle fallback has not arrived');
+  } finally { releaseCountry(); }
 });
 
 test('#R700 ③ 深い層は縮尺で閉じている——2本の束の線が同時に出る条件の一つ', async () => {
