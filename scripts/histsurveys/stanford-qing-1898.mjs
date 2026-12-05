@@ -52,7 +52,7 @@ function locate([x, y], { conicParameters, latitudePolynomial }) {
   return [lon, lat];
 }
 
-function outline(unit, graticule) {
+export function outline(unit, graticule) {
   const sections = Object.values(unit.sectionsInScanPixels);
   for (const [i, section] of sections.entries()) {
     const next = sections[(i + 1) % sections.length];

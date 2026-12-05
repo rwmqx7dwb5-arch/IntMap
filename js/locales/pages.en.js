@@ -785,6 +785,7 @@ window.IntMapPageI18N.define('en', {
     "Belgian State Archives — 1374 charters of Brabant": "The archive’s inventories record the style of the dukes of Brabant. Chronos uses them as evidence for the polity’s historical title.",
     "Oostindiër and Stapel — Fiscal quarters of Brabant in 1374 (CC BY-SA 4.0)": "Six fiscal quarters reconstructed from the local jurisdictions assigned to them in the study of the 1374 count.",
     "Edward Stanford Ltd. — Map of China (1898)": "The 1898 map supplies the approximate outline of the Qing province of Jiangxi. The map’s own longitude and latitude grid locates the outline.",
+    "Edward Stanford Ltd. — Map of China (1900)": "The 1900 map supplies the approximate boundaries of Hunan and Jiangxi. Their common line follows the same trace.",
     "Instituto Geográfico Nacional — Bourbon Spain, 1787": "Historic provinces and chartered territories at the atlas’s 1:6,500,000 scale. The dated boundary layer, the Floridablanca census and the 1789 royal register support the 1787 cross-section.",
     "John Carter Brown Library — Saint-Domingue provincial commands": "Three 1777 commands traced from a manuscript and checked against the ordinance and treaty survey. The outline uses a modern coastline.",
     "Gay, Gobbi and Goñi — Généralités and associated territories of France in 1789 (CC BY 4.0)": "Fiscal districts and associated territories reconstructed by joining the judicial districts in the authors’ map of France in 1789.",
