@@ -84,6 +84,18 @@ test('the matched OHM import carries through its legal last day and retains its 
   assert.equal(revised.dates[100].newberry, undefined);
 });
 
+test('the Camden boundary editions meet on the effective date of the 1926 transfer', () => {
+  const text = readFileSync(new URL('../data/hist-admin2.js', import.meta.url), 'utf8');
+  const data = JSON.parse(text.slice(text.indexOf('=') + 1).trimEnd().slice(0, -1));
+  const edition = relation => data.feats.find(row => row[10] === relation);
+  assert.deepEqual(edition(2781017).slice(5, 8), [1926, 3, 15]);
+  assert.deepEqual(edition(2797404).slice(2, 5), [1926, 3, 15]);
+  const dates = data.dates[2797404];
+  assert.equal(dates.start.upstreamRaw, '1926-03-14');
+  assert.equal(dates.newberry.version, 4);
+  assert.match(dates.newberry.reviewedStart.law, /1926, pp\. 67/);
+});
+
 test('both reviewed Alaska snapshots map the incorporated borough with its dated evidence', () => {
   const text = readFileSync(new URL('../data/hist-admin-newberry-counties.js', import.meta.url), 'utf8');
   const data = JSON.parse(text.slice(text.indexOf('=') + 1).trimEnd().slice(0, -1));
