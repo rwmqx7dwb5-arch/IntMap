@@ -47,6 +47,7 @@ export function militaryDistrictBundle(parent) {
   };
   const line = {
     certainty: 'approximate',
+    basis: 'historical-map',
     note: 'Traced from the 1920 survey map. Coast and handover edges follow the dated Northern Sakhalin record.',
   };
   for (const [index, row] of parent.feats.entries()) {

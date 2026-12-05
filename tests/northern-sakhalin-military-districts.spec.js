@@ -59,6 +59,7 @@ test('Chronos renders the two Northern Sakhalin military districts within the oc
   await expect(provenance).toContainText('Administration');
   await expect(provenance).toContainText('Sovereignty');
   await expect(provenance).toContainText('Military Administration District');
+  await expect(provenance).toContainText('Approximate historical map trace');
   if (process.env.INTMAP_DISTRICT_EVIDENCE)
     await page.screenshot({ path: testInfo.outputPath('northern-sakhalin-1924-source.png') });
   await provenance.locator('button.maplibregl-popup-close-button').click();
