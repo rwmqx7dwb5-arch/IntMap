@@ -2268,10 +2268,10 @@ export function timeAdmin1(HOST) {
         };
       },
       layers: () => active ? TIERS.filter(t => t.isActive() && t.fc()).flatMap(t => [t.cfg.vtLine, t.cfg.now?.vtoLine, t.cfg.now?.nowLine, t.cfg.line, t.cfg.gapLine].filter(Boolean).flatMap(t.lineIds)) : [],
-      sidesAt: async (lngLat, rDeg) => {
+      sidesAt: (lngLat, rDeg) => {
         if (!active) return [];
-        return (await Promise.all(TIERS.filter(t => t.isActive() && t.when()).map(t =>
-          provenanceSides(t, t.fc(), lngLat, rDeg, _ymd(...partsOfDay(t.when())))))).flat();
+        return Promise.all(TIERS.filter(t => t.isActive() && t.when()).map(t =>
+          provenanceSides(t, t.fc(), lngLat, rDeg, _ymd(...partsOfDay(t.when()))))).then(rows => rows.flat());
       },
       lineFacts: (features, point) => {
         const ids = new Set((features || []).map(f => f && f.layer && f.layer.id));
