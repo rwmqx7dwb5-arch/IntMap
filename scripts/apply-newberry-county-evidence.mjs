@@ -5,6 +5,9 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readCountyRows, SOURCE } from './histsurveys/newberry-counties.mjs';
 
+// A source ID can be retained on an OHM split whose outline actually reflects
+// the next version. This review only admits rows checked against both polygons.
+const reviewedTransitions = JSON.parse(readFileSync(new URL('./histsurveys/newberry-county-reviewed-transitions.json', import.meta.url), 'utf8'));
 const DBF_DIGEST = 'f27c21271836030f0d9f1fc155b84de8a665fa4b5b131d9c00cf7864d785dd6f';
 const OHM_DIGEST = 'b292357f8add152c349fa9d025eee76e1027b1b90d95ae38ee9e9ea307589a8b';
 const OHM_QUERY = 'https://overpass-api.openhistoricalmap.org/api/interpreter?data=%5Bout%3Ajson%5D%5Btimeout%3A60%5D%3Brel%5B%22nl_ahcb%3Aid%22%5D%5B%22boundary%22%3D%22administrative%22%5D%3Bout%20tags%3B';
@@ -20,7 +23,13 @@ const successor = iso => {
 };
 
 function storeEvidence(bundle, row, evidence, stats) {
-  bundle.dates[row[10]].newberry = evidence;
+  const dates = bundle.dates[row[10]];
+  dates.newberry = evidence;
+  if (evidence.reviewedStart) {
+    const {effective, law} = evidence.reviewedStart;
+    row.splice(2, 3, ...edge(effective));
+    dates.start = { ...dates.start, raw: effective, upstreamRaw: dates.start.upstreamRaw || dates.start.raw, basis: law };
+  }
   if (evidence.corrected) {
     const end = edge(successor(evidence.through));
     if (end.some((part, i) => part !== row[5 + i])) {
@@ -38,7 +47,7 @@ export function carryReviewedCountyEvidence(bundle, previous) {
   const stats = { ...previous.newberry, linked: 0, includedLastDay: 0, adjustedEndpoints: 0, otherAreas: 0 };
   for (const row of bundle.feats) {
     const id = row[10], was = previous.dates[id], now = bundle.dates[id];
-    if (!was?.newberry || !now || now.start?.raw !== was.start?.raw || now.end?.raw !== was.end?.raw) continue;
+    if (!was?.newberry || !now || now.start?.raw !== (was.start?.upstreamRaw || was.start?.raw) || now.end?.raw !== was.end?.raw) continue;
     storeEvidence(bundle, row, was.newberry, stats);
   }
   bundle.newberry = stats;
@@ -55,11 +64,30 @@ export function applyCountyEvidence(bundle, rows, relations) {
   const seen = new Set();
   const result = { source: SOURCE, ohmSource: OHM_QUERY, ohmSnapshot: relations.osm3s.timestamp_osm_base,
     dbfSha256: DBF_DIGEST, ohmSha256: OHM_DIGEST, linked: 0, includedLastDay: 0, adjustedEndpoints: 0, otherAreas: 0 };
+  const reviewed = new Map(reviewedTransitions.map(review => [review.relation, review]));
   for (const row of bundle.feats) {
     const relation = row[10], tags = imports.get(relation), dates = bundle.dates[relation];
     if (!tags || seen.has(relation) || !dates?.start) continue;
-    const source = official.get(+tags['nl_ahcb:id']);
-    if (!source || source.id !== tags['nl_ahcb:id_text'] || source.version !== +tags['nl_ahcb:version']) continue;
+    const imported = official.get(+tags['nl_ahcb:id']);
+    if (!imported || imported.id !== tags['nl_ahcb:id_text'] || imported.version !== +tags['nl_ahcb:version']) continue;
+    const review = reviewed.get(relation);
+    const replacement = review && official.get(review.successorId);
+    const matchesReview = replacement?.category === 'county-equivalent' && imported.idNum === review.importedId &&
+      imported.id === replacement.id && replacement.version === imported.version + 1 &&
+      tags.start_date === imported.lastDay && dates.start.raw === imported.lastDay &&
+      tags.end_date === review.upstreamEnd && dates.end?.raw === review.upstreamEnd &&
+      replacement.start === imported.end;
+    if (matchesReview) {
+      seen.add(relation);
+      storeEvidence(bundle, row, {
+        id: replacement.idNum, version: replacement.version, parent: replacement.parent,
+        type: replacement.countyType, category: replacement.category,
+        through: replacement.lastDay, citation: replacement.citation, change: replacement.change,
+        stateIndex: review.stateIndex, reviewedStart: { effective: replacement.start, law: review.law, url: review.lawSource },
+      }, result);
+      continue;
+    }
+    const source = imported;
     if (tags.start_date !== source.start || dates.start.raw !== source.start) continue;
     const verifiedEnd = tags.end_date === source.lastDay && dates.end?.raw === source.lastDay;
     const ongoingAtSourceEnd = !tags.end_date && !dates.end?.raw && source.lastDay === COVERAGE_END;

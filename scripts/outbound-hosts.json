@@ -23,6 +23,11 @@
       "link": "a documentation link in the Bourbon Spain dataset credit. The map loads its prepared boundaries from IntMap."
     },
     {
+      "host": "dspace.njstatelib.org",
+      "what": "New Jersey State Library legal history",
+      "link": "A reader-opened citation to the legal survey of the Camden–Gloucester county transfer."
+    },
+    {
       "host": "agatha.arch.be",
       "what": "Belgian State Archives charter inventory",
       "link": "Only a reader-opened citation in the historical polity provenance card; the map does not fetch archive records."

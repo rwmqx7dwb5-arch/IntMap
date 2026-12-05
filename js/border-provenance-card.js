@@ -263,6 +263,8 @@ export const BorderProvenanceCard = (function () {
       const chronologies = n.stateIndex ? 'https://publications.newberry.org/ahcb/documents/' + n.stateIndex + '_Individual_County_Chronologies.htm' : n.source.url;
       row(T('Law and records', '法令と史料'), html`${n.citation}<br>${link(chronologies, n.source.publisher)} · ${link(n.source.licenceUrl, n.source.licence)}`);
       if (n.change) row(T('Recorded change', '記録された変更'), n.change);
+      if (n.reviewedStart) row(T('Effective date', '発効日'),
+        html`${n.reviewedStart.effective}<br>${link(n.reviewedStart.url, n.reviewedStart.law)}`);
       row(T('Last day in the source', '出典で確認できる最終日'), n.through);
     }
     const did = dossier ? 'bp-d' + Math.random().toString(36).slice(2, 9) : null;
