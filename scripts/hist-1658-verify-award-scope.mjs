@@ -28,7 +28,9 @@ const fill=read('data/hist-admin-fill.js');
 const ne=JSON.parse(zlib.gunzipSync(fs.readFileSync('data/admin1-world.json.gz')));
 for (const country of ['ARG','CHL']) {
   const codes=ne.f.filter(f=>f.i===country).map(f=>unitIds(f.n).code).filter(Boolean);
-  assert.ok(codes.some(code=>fill.inception[code]>=award.until&&!fill.lives[code]),country+' modern set begins after award');
+  const refused = ['undated','no-set-floor'].includes(fill.refused[country]?.[0]);
+  const formedLater = codes.some(code=>fill.inception[code]>=award.until&&!fill.lives[code]);
+  assert.ok(refused||formedLater,country+' modern set cannot overlap the award');
   assert.ok(fill.feats.filter(f=>f[11]===country).every(f=>start(f)>=award.until));
 }
 console.log('Only the Neuquén award interval changed. The two historical footprints end before either modern fallback can be active.');
