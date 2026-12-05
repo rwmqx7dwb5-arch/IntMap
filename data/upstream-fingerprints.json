@@ -1,6 +1,6 @@
 {
  "note": "The last fingerprint of each upstream URL the builders declare (scripts/upstream-change.mjs). Validators are what the SERVER stated; nothing here is a hash of a body or an inferred value. `unobserved` means no run has yet been able to look. A recorded row is the answer of the last time somebody looked, not a claim about today.",
- "generatedAt": "2026-12-05T09:55:14.673Z",
+ "generatedAt": "2026-12-05T10:44:36.668Z",
  "declaredBy": "scripts/upstream-change.mjs",
  "upstreams": {
   "http://tdc-www.harvard.edu/catalogs/bsc5.dat.gz": {
@@ -885,6 +885,19 @@
    "observedAt": "2026-11-23T16:48:33.861Z",
    "subjects": [
     "data/siting-jp.json"
+   ]
+  },
+  "https://maps.gsi.go.jp/development/vt_expt.html": {
+   "state": "observed",
+   "etag": "\"31738b5e1e893138e41608be177a8b3c\"",
+   "lastModified": "Fri, 07 Mar 2025 07:44:04 GMT",
+   "contentLength": 10121,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-05T10:44:36.668Z",
+   "subjects": [
+    "data/hist-admin-recon-east-asia-a2.js",
+    "data/hist-admin-recon-east-asia-a3.js"
    ]
   },
   "https://mobilitydatabase.org/": {
