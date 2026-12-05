@@ -118,6 +118,7 @@ const JOBS = Object.freeze({
     steps: [['--region', 'siberia', '--records-only']],
     verify: ['--check'],
   },
+  'northern-sakhalin-district-browser': { script: 'cloud-input/verify-district-browser.mjs', outputs: [], steps: [[]] },
   'static-checks': { script: 'scripts/static-checks.mjs', outputs: [], steps: [[]] },
   [RECON]: { script: RECON_SCRIPT, outputs: RECON_OUTPUTS, steps: [[]], verify: ['--check'] },
 });
