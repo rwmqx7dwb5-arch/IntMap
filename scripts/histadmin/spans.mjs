@@ -32,9 +32,13 @@ const mark = (r) => ({ at: r.at, by: LEDGER + ' spans', source: (r.sources[0] ||
 
 /** the tile lines a tier must carry for the reviewed spans of the levels it draws */
 export function spanLines(levels, ledger) {
-  return (ledger.spans || []).filter((r) => levels.includes(r.tileLevel ?? r.level))
-    .map((r) => ({ id: r.id, edge: r.edge, raw: r.tileRaw ?? r.raw, at: r.at, ways: r.ways,
-      ...(r.tileLevel == null ? {} : { level: r.tileLevel, opposite: r.tileOpposite }) }));
+  return (ledger.spans || []).flatMap(r => {
+    if (r.tileMatches) return r.tileMatches.filter(match => levels.includes(match.level))
+      .map(match => ({ id: r.id, edge: r.edge, at: r.at, ...match }));
+    if (!levels.includes(r.tileLevel ?? r.level)) return [];
+    return [{ id: r.id, edge: r.edge, raw: r.tileRaw ?? r.raw, at: r.at, ways: r.ways,
+      ...(r.tileLevel == null ? {} : { level: r.tileLevel, opposite: r.tileOpposite }) }];
+  });
 }
 
 /**
@@ -75,6 +79,9 @@ export function spanProblems(bundles, ledger, historyNames) {
     if (!(Array.isArray(r.ways) && r.ways.length && r.ways.every(Number.isInteger) && typeof r.tiles === 'string' && r.tiles.length > 30)) out.push(['span-tiles', tag + ': name the member ways the tiles draw it with and say what was measured there (historical-verification.md §2b)']);
     if ((r.tileLevel != null || r.tileRaw != null) && (!Number.isInteger(r.tileLevel) || !r.tileOpposite))
       out.push(['span-tile-identity', tag + ': a separate tile identity needs its observed level and opposite date']);
+    if (r.tileMatches && !(r.tileMatches.length && r.tileMatches.every(m => Number.isInteger(m.level) && m.raw && m.opposite
+        && m.ways?.length && m.ways.every(way => r.ways.includes(way)))))
+      out.push(['span-tile-identity', tag + ': each tile match needs the observed level and dates, and only member ways']);
     const [y, m, d] = dayOf(r.at), k = r.edge === 'start' ? 2 : 5;
     let seen = false;
     for (const { file, b } of bundles) for (const f of b.feats) {

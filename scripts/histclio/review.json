@@ -2,6 +2,17 @@
  "note": "Reviewed lifespans for data/hist-clio.js (Cliopatria). The machine FINDS (scripts/build-hist-clio.mjs: a row drawn more than FINDING_SLACK years outside the lifespan Wikidata states for a QID shown to be that polity) and this file JUDGES. `rows` act on the map: before `s`, from the year after `e`, and inside each `gaps` span [from, to] (astronomical; `s`, `e` and the years outside a gap are inside; `from` and `to` themselves are in the gap — two lives under one name with the years between them belonging to neither) the shape is drawn without the name, and its card says which name Cliopatria gives and the year the historical record (`history`) places the beginning or the end (`circa`: that year is approximate) — the bound is history's, `wd` is the Wikidata item for the polity that states the same or a nearby year. `refuted` are findings examined and NOT applied, with the reason (`why`: date-disputed, other-identity or name-not-claim); a `side` limits one to that side. A finding is judged by name and side; a `gaps` span judges the end side (the item ended where the gap begins, and the name after it is a second life). `pending` are findings not yet judged: they are drawn as Cliopatria states them, and the gate fails on any finding in none of the three lists — so a new one arrives counted. Gate: npm run check:histclio. `ground` judges the opposite case (scripts/build-hist-clio.mjs `heldFindingsOf`): a polity whose verified start lies years before Cliopatria's first row for it, while a row that goes on being drawn afterwards holds that first row's ground in between. `ground.rows` apply: from 1 January of `s` (history's year) until the first row, what the rows in `over` draw inside the first row's outline is drawn under the polity's name instead and says which year's outline it is; those rows keep the rest, and the realms they are members of lose the same ground. Nothing is drawn where no `over` row drew. A `ground.rows` entry that also states `e` judges the same question between two of the polity's own rows: from 1 January of `s` to 1 January of `e + 1` (the years history places the ground under the polity while the `over` rows draw it), the outline of the polity's first row from `e + 1` is drawn back under its name in the same way, and the row says which years (`he`). The line is whether the state of the `over` row governed that ground in those years (a garrison, a governor, an administration): where it did not — a tributary claim, a province lost to a rising, a claim given up — the ground is the polity's. `ground.refuted` are findings not applied (`why`: ruled — the `over` state did govern there; not-its-ground — the ground the finding measures, what is left of the first row after the records above, is not land the polity held; date-disputed; name-not-claim); `ground.pending` are not yet judged, drawn as Cliopatria states and counted. `places` judge a name that is right on part of a row and wrong on the rest (scripts/build-hist-clio.mjs applyPlaces): over [1 January of `s`, 1 January of `e + 1`) every polygon of the named rows whose outer ring lies wholly inside `within` is drawn without the name (withheld, side `place`), and its card says what the historical record places there (`note`, en + jp, shipped in the bundle's `places`); a polygon partly inside fails the build.",
  "rows": [
   {
+   "name": "Gojoseon",
+   "e": -108,
+   "endYear": -107,
+   "wd": "Q28405",
+   "history": "Wiman Gojoseon's capital Wanggeomseong fell after the death of King Ugeo in the summer of 108 BCE (Han Shu, Korea chapter, Yuanfeng 3). The year-granularity map draws the fall in 108 BCE; the annual breakpoint does not date the event to 1 January.",
+   "sources": [
+    "https://db.history.go.kr/ancient/level.do?levelId=jo_002r_0010_0010_0110",
+    "https://contents.history.go.kr/resources/common/pdf/A%20History%20of%20Korea_The%20Understanding%20Korea%20Series.pdf#page=16"
+   ]
+  },
+  {
    "name": "Byzantine Empire",
    "e": 1453,
    "wd": "Q12544",
@@ -810,6 +821,118 @@
  "pending": [],
  "ground": {
   "rows": [
+   {
+    "name": "Han Dynasty",
+    "wd": "Q7209",
+    "over": [
+     "Gojoseon"
+    ],
+    "s": -107,
+    "e": -107,
+    "history": "Han replaced Wiman Gojoseon in 108 BCE. The Lelang, Lintun and Zhenfan commanderies document the new administration that year. The Geography Treatise dates Xuantu to the next year.",
+    "admin": {
+     "ids": [
+      2889901,
+      2889902,
+      2890027
+     ],
+     "note": {
+      "en": "Han took Wanggeomseong in 108 BCE. This outline uses the mapped extent of Lelang, Lintun and Zhenfan within the preceding Gojoseon outline. The founding year is known. The individual borders are approximate, and Zhenfan's location remains disputed.",
+      "jp": "漢は紀元前108年に王険城を攻略しました。この輪郭は、古朝鮮の直前の輪郭内にある楽浪郡・臨屯郡・真番郡の推定範囲を示します。設置年まで確認できます。郡境は概略で、真番郡の位置には諸説あります。"
+     },
+     "sources": [
+      {
+       "url": "https://contents.history.go.kr/resources/common/pdf/A%20History%20of%20Korea_The%20Understanding%20Korea%20Series.pdf#page=16",
+       "labelEn": "National Institute of Korean History, A History of Korea",
+       "labelJp": "韓国国史編纂委員会『A History of Korea』"
+      },
+      {
+       "url": "https://db.history.go.kr/ancient/level.do?levelId=jo_002r_0010_0010_0110",
+       "labelEn": "Han Shu, Korea chapter, Yuanfeng 3",
+       "labelJp": "『漢書』朝鮮伝、元封3年"
+      },
+      {
+       "url": "https://www.accesson.kr/rks/assets/pdf/7614/journal-10-4-211.pdf#page=14",
+       "labelEn": "The Review of Korean Studies, on the commanderies",
+       "labelJp": "The Review of Korean Studies、漢郡の位置"
+      },
+      {
+       "url": "https://www.openhistoricalmap.org/relation/2889901",
+       "labelEn": "OpenHistoricalMap, Lelang outline",
+       "labelJp": "OpenHistoricalMap、楽浪郡の輪郭"
+      },
+      {
+       "url": "https://www.openhistoricalmap.org/relation/2889902",
+       "labelEn": "OpenHistoricalMap, Lintun outline",
+       "labelJp": "OpenHistoricalMap、臨屯郡の輪郭"
+      },
+      {
+       "url": "https://www.openhistoricalmap.org/relation/2890027",
+       "labelEn": "OpenHistoricalMap, Zhenfan outline",
+       "labelJp": "OpenHistoricalMap、真番郡の輪郭"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Han Dynasty",
+    "wd": "Q7209",
+    "over": [
+     "Gojoseon"
+    ],
+    "s": -106,
+    "e": -91,
+    "history": "The Geography Treatise of the Han Shu dates the establishment of Xuantu Commandery to 107 BCE. It joins the three earlier commanderies in the mapped Han administration before Cliopatria's next Han snapshot, in 91 BCE.",
+    "admin": {
+     "ids": [
+      2889901,
+      2889902,
+      2889923,
+      2890027
+     ],
+     "note": {
+      "en": "The Geography Treatise of the Han Shu places the establishment of Xuantu in 107 BCE. This outline uses the mapped extent of all four commanderies within the preceding Gojoseon outline. The commandery borders are approximate, and the locations of some early seats remain disputed.",
+      "jp": "『漢書』地理志は玄菟郡の設置を紀元前107年とします。この輪郭は、古朝鮮の直前の輪郭内にある四郡の推定範囲を示します。郡境は概略で、当初の郡治の位置には諸説が残ります。"
+     },
+     "sources": [
+      {
+       "url": "https://db.history.go.kr/ancient/level.do?levelId=jo_016_0010_0010_0010",
+       "labelEn": "Han Shu, Geography Treatise",
+       "labelJp": "『漢書』地理志"
+      },
+      {
+       "url": "https://db.history.go.kr/ancient/level.do?levelId=jo_002r_0010_0010_0110",
+       "labelEn": "National Institute of Korean History, annotated Han Shu",
+       "labelJp": "韓国国史編纂委員会『漢書』注釈"
+      },
+      {
+       "url": "https://www.accesson.kr/rks/assets/pdf/7614/journal-10-4-211.pdf#page=14",
+       "labelEn": "The Review of Korean Studies, on the commanderies",
+       "labelJp": "The Review of Korean Studies、漢郡の位置"
+      },
+      {
+       "url": "https://www.openhistoricalmap.org/relation/2889901",
+       "labelEn": "OpenHistoricalMap, Lelang outline",
+       "labelJp": "OpenHistoricalMap、楽浪郡の輪郭"
+      },
+      {
+       "url": "https://www.openhistoricalmap.org/relation/2889902",
+       "labelEn": "OpenHistoricalMap, Lintun outline",
+       "labelJp": "OpenHistoricalMap、臨屯郡の輪郭"
+      },
+      {
+       "url": "https://www.openhistoricalmap.org/relation/2889923",
+       "labelEn": "OpenHistoricalMap, Xuantu outline",
+       "labelJp": "OpenHistoricalMap、玄菟郡の輪郭"
+      },
+      {
+       "url": "https://www.openhistoricalmap.org/relation/2890027",
+       "labelEn": "OpenHistoricalMap, Zhenfan outline",
+       "labelJp": "OpenHistoricalMap、真番郡の輪郭"
+      }
+     ]
+    }
+   },
    {
     "name": "Ryukyu Kingdom",
     "s": 1521,

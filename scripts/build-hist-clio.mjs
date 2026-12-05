@@ -92,6 +92,7 @@ await heavyEntry(import.meta.url, { elastic: true });   /* queue with every othe
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'data', 'hist-clio.js');
+const ADMIN1_BASIS = 'data/hist-admin1.js';
 const REST = join(ROOT, 'data', 'hist-eras-rest.js');
 const HB = join(ROOT, 'data', 'hist-borders.js');
 const ER = join(ROOT, 'data', 'hist-eras.js');
@@ -574,6 +575,7 @@ function applyReview(rows, review) {
       if (!z.side) { out.push({ ...r, s, e }); continue; }
       const wm = { ...r.meta, wn: r.name, ws: z.side, wy: z.y }; if (z.side === 'gap') wm.wz = z.y2;
       if (R.wd) wm.wq = R.wd; if (R.circa && z.side !== 'gap') wm.wc = 1;
+      if (z.side === 'end' && R.endYear != null) wm.we = R.endYear;
       out.push({ ...r, name: '', qid: null, meta: wm, s, e });
     }
   }
@@ -790,6 +792,7 @@ export function meanWidthKm(p) {
 export const heldWhole = (inside, outside, rec = '__HISTCLIO') => !!inside && (!outside || outside.every((q) => meanWidthKm(q) < inlandKmFor(rec)));
 function applyHeld(rows, G) {
   let out = rows;
+  const admin = (G?.rows || []).some(rule => rule.admin) ? evalBundle(join(ROOT, ADMIN1_BASIS), '__HISTADM1') : null;
   for (const R of (G && G.rows) || []) {
     /* the polity's OWN rows — not rows another judgement already carried back under its name (hist-findings-sweep:
        Denmark is judged twice, Greenland 1941–1945 and the Faroe Islands 1941–1944, and the second must take the outline
@@ -801,10 +804,12 @@ function applyHeld(rows, G) {
     const { S, T, E, firsts } = span;
     if (!(S < E)) continue;
     let polys = firsts[0].polys;
-    if (firsts.length > 1) { try { polys = cleanPolys(fromPC(pc.union(...firsts.map((r) => toPC(r.polys))))); } catch (e) { polys = firsts.flatMap((r) => r.polys); } }
+    if (R.admin) polys = adminGround(R, admin, S, E);
+    else if (firsts.length > 1) { try { polys = cleanPolys(fromPC(pc.union(...firsts.map((r) => toPC(r.polys))))); } catch (e) { polys = firsts.flatMap((r) => r.polys); } }
     const meta = { ...firsts[0].meta, hy: unymd(T)[0], hs: R.s, ho: R.over.join(', ') };
     if (R.e != null) meta.he = R.e;
     if (R.reference) meta.hp = R.reference.point;
+    if (R.admin) meta.ha = R.admin.ids;
     const next = [], realms = new Set(out.filter((r) => R.over.includes(r.name) && r.meta && r.meta.of).map((r) => r.meta.of)), takes = takesGround(R, realms);
     /* (coast-snap-gaps) the `over` rows first, polygon by polygon (`heldWhole`); what a polygon taken whole had outside the
        outline is also taken from the realms over the same years */
@@ -816,15 +821,15 @@ function applyHeld(rows, G) {
         const inside = cut('intersection', [p], polys);
         if (!inside) { keep.push(p); continue; }
         const outside = cut('difference', [p], polys);
-        if (R.reference ? !outside : heldWhole(inside, outside)) { held.push(p); if (outside) extra.push({ s: Math.max(r.s, S), e: Math.min(r.e, E), polys: outside }); }
+        if (R.reference || R.admin ? !outside : heldWhole(inside, outside)) { held.push(p); if (outside) extra.push({ s: Math.max(r.s, S), e: Math.min(r.e, E), polys: outside }); }
         else { held.push(...inside); if (outside) keep.push(...outside); }
       }
-      if (held.length || !R.reference) split.set(r, { keep, held });
+      if (held.length || !(R.reference || R.admin)) split.set(r, { keep, held });
     }
     if (extra.length) console.error(`ground: «${R.name}» over ${R.over.join(', ')} ${R.s}–${R.e ?? ''}: ${extra.length} polygon(s) of the over rows taken whole (only pieces narrower than the record's band lay outside the outline)`);
     for (const r of out) {
       const sp = split.get(r);
-      if (!takes(r) || r.e <= S || r.s >= E || (R.reference && !sp && (!r.meta?.r || !meets(r.bb, bboxOf(polys))))) { next.push(r); continue; }
+      if (!takes(r) || r.e <= S || r.s >= E || ((R.reference || R.admin) && !sp && (!r.meta?.r || !meets(r.bb, bboxOf(polys))))) { next.push(r); continue; }
       if (r.s < S) next.push({ ...r, e: S });
       const s0 = Math.max(r.s, S), e0 = Math.min(r.e, E);
       let g, h = null;
@@ -843,6 +848,34 @@ function applyHeld(rows, G) {
     out = next;
   }
   return out;
+}
+
+/* Dated administrative outlines can document a successor before its next polity snapshot.
+   Intersect them with the predecessor in applyHeld so neighbouring or disputed ground stays unassigned. */
+function adminGround(rule, bundle, start, end) {
+  const { ids, note, sources } = rule.admin;
+  if (!Array.isArray(ids) || !ids.length || new Set(ids).size !== ids.length || !ids.every(Number.isInteger)
+      || !note?.en || !note.jp || !sources?.length || !sources.every(s => /^https:\/\//.test(s.url) && s.labelEn && s.labelJp)) {
+    throw new Error(`ground «${rule.name}»: administrative evidence needs relation IDs, a bilingual note and citations`);
+  }
+  const records = ids.map(id => {
+    const rows = bundle.feats.filter(f => f[10] === id && ymd(...f.slice(2, 5)) <= start && ymd(...f.slice(5, 8)) >= end);
+    if (rows.length !== 1) throw new Error(`ground «${rule.name}»: expected one administrative row r${id} for the whole reviewed period`);
+    return rows[0][8].map(poly => poly.map(i => bundle.rings[i]));
+  });
+  return cleanPolys(fromPC(pc.union(...records.map(toPC))));
+}
+
+const adminEvidenceKey = rule => `${rule.name}|${rule.s}`;
+function adminEvidence(rules) {
+  const reviewed = rules.filter(rule => rule.admin);
+  if (!reviewed.length) return {};
+  const bundle = evalBundle(join(ROOT, ADMIN1_BASIS), '__HISTADM1');
+  return Object.fromEntries(reviewed.map(rule => {
+    const shape = adminGround(rule, bundle, ymd(rule.s, 1, 1), ymd(rule.e + 1, 1, 1));
+    const sha256 = createHash('sha256').update(JSON.stringify(shape)).digest('hex');
+    return [adminEvidenceKey(rule), { ...rule.admin, sha256 }];
+  }));
 }
 
 /* ── the neighbours ──────────────────────────────────────────────────────── */
@@ -1448,7 +1481,9 @@ async function build({ measure } = {}) {
       /* name → [first, last] astronomical year Cliopatria draws it over before 1886: the span its QID was verified on */
       ids: Object.fromEntries(Object.keys(raw.ids).sort().map((k) => [k, raw.ids[k]])),
       /* (hist-findings-sweep) what the card says on a piece review.json `places` withholds (`wp` indexes this) */
-      places: (review.places || []).map((R) => ({ en: R.note.en, jp: R.note.jp })) };
+      places: (review.places || []).map((R) => ({ en: R.note.en, jp: R.note.jp })),
+      lifespanEvidence: Object.fromEntries(review.rows.filter(rule => rule.sources?.length).map(rule => [rule.name, rule.sources])),
+      adminEvidence: adminEvidence(review.ground.rows) };
     const body = 'window.__HISTCLIO=' + JSON.stringify({ ...head, rings, feats }) + ';\n';
     writeFileSync(OUT, body);
     /* the findings nobody has judged yet are listed as pending — counted, drawn as Cliopatria states them */
@@ -1561,6 +1596,8 @@ export function check() {
       ok(early.length === 0, R.name + ' is still named before ' + R.s + ', the year scripts/histclio/review.json places its beginning');
       ok(/^Q\d+$/.test(String(R.wd || '')), R.name + ': a reviewed row must name the Wikidata item (wd) of the polity it bounds');
       ok(typeof R.history === 'string' && R.history.length > 20, R.name + ': a reviewed row must say what history states');
+      if (R.endYear != null) ok(R.endYear === R.e + 1 && R.sources?.length,
+        R.name + ': an event at year precision can end the named interval in its own year when the event has sources');
     }
     /* …and the other way: every withheld shipped row names a side a reviewed row states, with that row's
        years — a gap's bounds are the last year of the first life and the first of the second */
@@ -1568,7 +1605,7 @@ export function check() {
     const stray = d.feats.filter((f) => { const m = f[9] || {}; if (!m.wn || m.ws == null) return false;
       if (m.ws === 'place') { const P = (review.places || [])[m.wp]; return !(P && P.name === m.wn); }
       const R = byName.get(m.wn); if (!R) return false;
-      if (m.ws === 'start') return m.wy !== R.s; if (m.ws === 'end') return m.wy !== R.e;
+      if (m.ws === 'start') return m.wy !== R.s; if (m.ws === 'end') return m.wy !== R.e || m.we !== R.endYear;
       if (m.ws === 'gap') return !(R.gaps || []).some(([a, b]) => m.wy === a - 1 && m.wz === b + 1);
       return true; });
     ok(stray.length === 0, stray.length + ' withheld Cliopatria row(s) carry a side or year no reviewed row states: ' + stray.slice(0, 3).map((f) => f[9].wn + ' ' + f[9].ws + ' ' + f[9].wy).join(', '));
@@ -1592,7 +1629,7 @@ function checkGround(d, review, ok) {
   const k0 = (f) => ymd(f[2], f[3], f[4]), k1 = (f) => ymd(f[5], f[6], f[7]);
   const twice = [], once = new Set();
   for (const R of [...G.rows, ...G.refuted]) for (const key of heldKeys(R)) {
-    const k = R.reference ? key + '|' + R.reference.point : key;
+    const k = R.reference ? key + '|' + R.reference.point : R.admin ? key + '|' + R.s : key;
     if (once.has(k)) twice.push(k);
     once.add(k);
   }
@@ -1607,8 +1644,11 @@ function checkGround(d, review, ok) {
   }
   const polysF = (f) => f[8].map((p) => p.map((i) => d.rings[i]));
   const cellsF = (f) => cellsOf(polysF(f));
+  const evidence = adminEvidence(G.rows);
+  ok(JSON.stringify(d.adminEvidence || {}) === JSON.stringify(evidence), 'data/hist-clio.js was built from other reviewed administrative outlines or citations');
   const carries = (f, R) => f[0].en === R.name && f[9] && f[9].hy != null && f[9].hs === R.s
-    && (f[9].he ?? null) === (R.e ?? null) && String(f[9].hp || '') === String(R.reference?.point || '');
+    && (f[9].he ?? null) === (R.e ?? null) && String(f[9].hp || '') === String(R.reference?.point || '')
+    && String(f[9].ha || '') === String(R.admin?.ids || '');
   for (const R of G.rows) {
     const tag = 'ground: «' + R.name + '»';
     ok(Number.isInteger(R.s) && Array.isArray(R.over) && R.over.length > 0, tag + ' must state the year history gives (s) and the rows the ground is taken from (over)');
