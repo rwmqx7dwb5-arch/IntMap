@@ -342,7 +342,7 @@ export function makeGisWarp() {
        pixel per band — so without a cache a 512×512 warp would decode a quarter of a million times.
        The cache is the proxy's own `read`, so js/gis-raster.js still measures the length of every
        band against width·height and still names `read-failed` / `read-length-mismatch` itself. */
-    function prepareSource(g, opts) {
+    async function prepareSource(g, opts) {
       if (!g || typeof g !== 'object') return refuse('raster-invalid', { field: 'raster' });
       if (!isInt(g.width) || g.width <= 0) return refuse('raster-invalid', { field: 'width', value: g.width });
       if (!isInt(g.height) || g.height <= 0) return refuse('raster-invalid', { field: 'height', value: g.height });
@@ -413,6 +413,47 @@ export function makeGisWarp() {
       }
 
       const cache = [];
+      const [, dx, skewX, , skewY, dy] = aff.affine;
+      const geographic = CRS()?.isWgs84(g.crs);
+      const windowSource = typeof g.readRegion === 'function' && (opts?.windowSource || g.source?.ranged) &&
+        (!geographic || (dx > 0 && dy < 0 && skewX === 0 && skewY === 0));
+      let sourceWindow = null;
+      if (windowSource) {
+        for (let i = 0; i < g.bands.length; i++) {
+          cache[i] = new Proxy({ length: g.width * g.height }, {
+            get(target, key) {
+              if (key === 'length') return target.length;
+              if (typeof key !== 'string' || !sourceWindow?.values[i]) return undefined;
+              const at = Number(key), col = at % g.width - sourceWindow.x, row = Math.floor(at / g.width) - sourceWindow.y;
+              if (col < 0 || col >= sourceWindow.width || row < 0 || row >= sourceWindow.height) return undefined;
+              return sourceWindow.values[i][row * sourceWindow.width + col];
+            },
+          });
+        }
+      }
+      // This reader and its values are live only for the destination block
+      // being sampled. Coordinates stay in the full source lattice.
+      async function loadWindow(x, y, width, height) {
+        sourceWindow = { x, y, width, height, values: [] };
+        if (!width || !height) return { ok: true, bytes: 0 };
+        const window = { x, y, width, height, signal: opts?.signal ?? opts?.ctx?.signal };
+        if (typeof g.readRegions === 'function') {
+          const r = await g.readRegions(window);
+          if (!r.ok) return r;
+          sourceWindow.values = r.valuesByBand;
+        } else {
+          for (let band = 0; band < g.bands.length; band++) {
+            const r = await g.readRegion({ ...window, band });
+            if (!r.ok) return r;
+            sourceWindow.values.push(r.region?.values);
+          }
+        }
+        if (sourceWindow.values?.length !== g.bands.length ||
+            sourceWindow.values.some(values => values?.length !== width * height)) {
+          return refuse('read-length-mismatch', { width, height, bands: g.bands.length });
+        }
+        return { ok: true, bytes: sourceWindow.values.reduce((n, v) => n + (v.byteLength ?? v.length * 8), 0) };
+      }
       /* ⚠ (#R819) AND WHAT THE CACHE COSTS IS MEASURED HERE, where the arrays are in hand. It is the
          largest FIXED term in the residency `runWarp` reports — a decoded 4096² float64 band is
          128 MiB and it is held for the whole warp — and a number nobody measured is why the budget
@@ -420,8 +461,14 @@ export function makeGisWarp() {
          bytes per member is what a Float64Array of the same values would cost, which is the number
          the reader is comparing against a budget. */
       let sourceBytes = 0;
-      for (let i = 0; i < g.bands.length; i++) {
-        try { cache[i] = g.read(i); } catch (e) { return refuse('read-failed', { bandIndex: i, error: String((e && e.message) || e) }); }
+      for (let i = 0; !windowSource && i < g.bands.length; i++) {
+        try {
+          if (g.source?.ranged && typeof g.readAll === 'function') {
+            const result = await g.readAll(i, opts);
+            if (!result.ok) return result;
+            cache[i] = result.values;
+          } else cache[i] = g.read(i);
+        } catch (e) { return refuse('read-failed', { bandIndex: i, error: String((e && e.message) || e) }); }
         const v = cache[i];
         if (v && typeof v.byteLength === 'number') sourceBytes += v.byteLength;
         else if (v && typeof v.length === 'number') sourceBytes += v.length * 8;
@@ -447,7 +494,7 @@ export function makeGisWarp() {
            singular means. */
         affine: aff.affine, det: aff.det, inverse: makeInverse(aff.affine, aff.det),
         bandCount: g.bands.length,
-        sourceBytes: sourceBytes, footprint: fp.plan, areaTolerance: areaTolerance,
+        sourceBytes, ...(windowSource && { loadWindow }), footprint: fp.plan, areaTolerance: areaTolerance,
       };
     }
 
@@ -860,6 +907,13 @@ export function makeGisWarp() {
       const sinkDoor = readSink(S.opts);
       if (sinkDoor && sinkDoor.bad) return sinkDoor.bad;
       const sink = sinkDoor ? sinkDoor.sink : null;
+      const outputRows = S.opts.outputRows;
+      if (outputRows !== undefined && (!sink || !Array.isArray(outputRows) || !outputRows.length ||
+        outputRows.some(({ row0, rows }, i) => !Number.isInteger(row0) || !Number.isInteger(rows) ||
+          row0 < (i ? outputRows[i - 1].row0 + outputRows[i - 1].rows : 0) || rows < 1 || row0 + rows > H))) {
+        return refuse('warp-sink-invalid', { reason: 'invalid-output-rows' });
+      }
+
       if (sink && bud.bytes == null) return refuse('warp-budget-not-stated', { reason: 'sink-offered', from: ['opts.budgetBytes', 'opts.worker.budgetBytes()'] });
 
       const outRowBytes = W * S.bandCount * 8;
@@ -1054,17 +1108,21 @@ export function makeGisWarp() {
 
       /* The points strictly between a and b, in order, or null when a position on the edge would
          not transform — 「この footprint は分からない」, which is not 「この footprint は小さい」. */
-      const refineEdge = (a, pa, b, pb, depth, into) => {
+      const refineEdge = (a, pa, b, pb, depth, into, measure = true) => {
         const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
         const pm = toSrc(m[0], m[1]);
         if (!pm) return false;
         const dev = Math.hypot(pm[0] - (pa[0] + pb[0]) / 2, pm[1] - (pa[1] + pb[1]) / 2);
-        if (dev > devMax) devMax = dev;
+        if (measure && dev > devMax) devMax = dev;
         if (dev <= S.footprint.tolerance) return true;
-        if (depth >= MAX_REFINE_DEPTH) { depthLimited++; into.push([pm[0], -pm[1]]); return true; }
-        if (!refineEdge(a, pa, m, pm, depth + 1, into)) return false;
+        if (depth >= MAX_REFINE_DEPTH) {
+          if (measure) depthLimited++;
+          into.push([pm[0], -pm[1]]);
+          return true;
+        }
+        if (!refineEdge(a, pa, m, pm, depth + 1, into, measure)) return false;
         into.push([pm[0], -pm[1]]);
-        return refineEdge(m, pm, b, pb, depth + 1, into);
+        return refineEdge(m, pm, b, pb, depth + 1, into, measure);
       };
 
       /* ⚠ PROXY COORDINATES (header): 「lng」 is the fractional column and 「lat」 is the NEGATED
@@ -1073,21 +1131,21 @@ export function makeGisWarp() {
       const countPoints = (lists) => { let n = 0; for (const l of lists) n += l.length; return n; };
 
       /* The intermediate points of the W horizontal edges along output row boundary r. */
-      const hEdgeRow = (r, corners) => {
+      const hEdgeRow = (r, corners, measure) => {
         const lat = out.north - out.pixelLat * r;
         const rows = [];
         for (let c = 0; c < W; c++) {
           const into = [];
           const pa = [corners[c * 2], corners[c * 2 + 1]], pb = [corners[c * 2 + 2], corners[c * 2 + 3]];
           if (edgeNum(pa[0]) && edgeNum(pb[0])) {
-            if (!refineEdge([out.west + out.pixelLng * c, lat], pa, [out.west + out.pixelLng * (c + 1), lat], pb, 1, into)) into.push(null);
+            if (!refineEdge([out.west + out.pixelLng * c, lat], pa, [out.west + out.pixelLng * (c + 1), lat], pb, 1, into, measure)) into.push(null);
           }
           rows.push(into);
         }
         return rows;
       };
       /* …and of the W+1 vertical edges down output row r. */
-      const vEdgeRow = (r, top, bot) => {
+      const vEdgeRow = (r, top, bot, measure) => {
         const latT = out.north - out.pixelLat * r, latB = out.north - out.pixelLat * (r + 1);
         const cols = [];
         for (let c = 0; c <= W; c++) {
@@ -1095,7 +1153,7 @@ export function makeGisWarp() {
           const pa = [top[c * 2], top[c * 2 + 1]], pb = [bot[c * 2], bot[c * 2 + 1]];
           if (edgeNum(pa[0]) && edgeNum(pb[0])) {
             const lng = out.west + out.pixelLng * c;
-            if (!refineEdge([lng, latT], pa, [lng, latB], pb, 1, into)) into.push(null);
+            if (!refineEdge([lng, latT], pa, [lng, latB], pb, 1, into, measure)) into.push(null);
           }
           cols.push(into);
         }
@@ -1226,7 +1284,13 @@ export function makeGisWarp() {
           /* the previous row's bottom edge IS this row's top edge — the saving the corner row exists
              for, kept exactly as the nested loop had it. ⚠ A BLOCKED RUN HAS NO CORNER ROWS HERE:
              the worker computed the boxes themselves, and it reused the same edge the same way. */
-          if (curRow >= 0 && areal && !geom) { topCorners = botCorners; if (exact) hTop = hBot; }
+          if (areal && !geom && row !== curRow + 1) {
+            topCorners = cornerRow(row);
+            if (exact) hTop = hEdgeRow(row, topCorners);
+          } else if (curRow >= 0 && areal && !geom) {
+            topCorners = botCorners;
+            if (exact) hTop = hBot;
+          }
           curRow = row;
           lat = out.north - out.pixelLat * (row + 0.5);
           base = row * W;
@@ -1377,19 +1441,115 @@ export function makeGisWarp() {
          this path is blocked ONLY when there is a sink to hand a window to. Without one there is
          nothing a split could release, and it would change the order in which floats are produced
          for no gain. */
+      // Cover every input sample that the north-up block may touch, including
+      // interpolation neighbours and any wrapped column at the longitude seam.
+      let sourceWindowPeak = 0;
+      const halo = S.method === 'cubic' ? 2 : S.method === 'bilinear' ? 1 : 0;
+      const limit = bud.bytes ?? 8 * 1024 * 1024;
+      const clamped = (value, max) => Math.min(max, Math.max(0, value));
+      const clip = (left, top, right, bottom) => {
+        const x = clamped(Math.floor(left) - halo, sw);
+        const y = clamped(Math.floor(top) - halo, sh);
+        return {
+          x, y,
+          width: Math.max(0, clamped(Math.floor(right) + 1 + halo, sw) - x),
+          height: Math.max(0, clamped(Math.floor(bottom) + 1 + halo, sh) - y),
+        };
+      };
+      const horizontal = (() => {
+        if (!S.loadWindow || !P.wgs84) return null;
+        const [west, dx] = S.affine;
+        const span = out.pixelLng * W;
+        const centre = west + sw * dx / 2;
+        const lo = unwrapTo(centre, out.west), hi = lo + span;
+        const wrapped = hi > centre + 180;
+        const wholeWidth = wrapped || (S.proxy.grid.periodicColumns && (lo - dx * halo < west || hi + dx * halo > west + sw * dx));
+        return wholeWidth ? [0, sw - 1] : [(lo - west) / dx, (hi - west) / dx];
+      })();
+      function projectedWindow(row0, rows) {
+        let west = Infinity, east = -Infinity, north = Infinity, south = -Infinity;
+        function visit(px, py) {
+          if (!(isNum(px) && isNum(py))) return;
+          west = Math.min(west, px); east = Math.max(east, px);
+          north = Math.min(north, py); south = Math.max(south, py);
+        }
+        function edges(lists) {
+          for (const vertices of lists) for (const pt of vertices) if (pt) visit(pt[0], -pt[1]);
+        }
+        let prior = null;
+        for (let row = row0; row <= row0 + rows; row++) {
+          if (ctx?.aborted?.()) return null;
+          if (areal) {
+            const corners = cornerRow(row);
+            for (let i = 0; i < corners.length; i += 2) visit(corners[i], corners[i + 1]);
+            if (exact) {
+              edges(hEdgeRow(row, corners, false));
+              if (prior) edges(vEdgeRow(row - 1, prior, corners, false));
+            }
+            prior = corners;
+          } else if (row < row0 + rows) {
+            const lat = out.north - out.pixelLat * (row + 0.5);
+            for (let col = 0; col < W; col++) {
+              const px = toSrc(out.west + out.pixelLng * (col + 0.5), lat);
+              if (px) visit(px[0], px[1]);
+            }
+          }
+        }
+        return clip(west, north, east, south);
+      }
+      function nativeWindow(row, rows) {
+        const sy = S.affine[3], dy = -S.affine[5];
+        const y = (sy - (out.north - out.pixelLat * row)) / dy;
+        const end = (sy - (out.north - out.pixelLat * (row + rows))) / dy;
+        return clip(horizontal[0], y, horizontal[1], end);
+      }
+      async function walkRows(r0, rows) {
+        if (!S.loadWindow) return walk(r0 * W, rows * W);
+        // Source and destination footprints can have different shapes.
+        // Size the candidate block by bytes, then measure its source span.
+        const sourceWidth = horizontal ? clip(horizontal[0], 0, horizontal[1], 0).width : W;
+        const perRow = Math.max(1, sourceWidth) * S.bandCount * 8;
+        const sourceRows = Math.max(1, Math.floor(limit / perRow) - 2 * halo);
+        const block = horizontal ? Math.max(1, Math.floor(sourceRows * (-S.affine[5]) / out.pixelLat)) : sourceRows;
+        const footprint = horizontal ? nativeWindow : projectedWindow;
+        for (let row = r0; row < r0 + rows;) {
+          if (ctx?.aborted?.()) return S.R.cancelled(walked, N);
+          let length = Math.min(block, r0 + rows - row), src = footprint(row, length);
+          while (src && src.width * src.height * S.bandCount * 8 > limit && length > 1) {
+            length = Math.floor(length / 2);
+            src = footprint(row, length);
+          }
+          if (!src) return S.R.cancelled(walked, N);
+          const loaded = await S.loadWindow(src.x, src.y, src.width, src.height);
+          if (!loaded.ok) return loaded;
+          sourceWindowPeak = Math.max(sourceWindowPeak, loaded.bytes);
+          const result = await walk(row * W, length * W);
+          if (result !== undefined) return result;
+          row += length;
+        }
+        return undefined;
+      }
       const here = async () => {
         reset(false);
         const b = await beginSink();
         if (b !== undefined) return b;
-        if (!sink) return walk(0, N);
-        for (let r0 = 0; r0 < H; r0 += windowRows) {
-          const rows = Math.min(windowRows, H - r0);
+        if (!sink) return walkRows(0, H);
+        const computeRows = async (r0, rows) => {
           const bad = openWindow(r0, rows);
           if (bad) return bad;
-          const v = await walk(r0 * W, rows * W);
-          if (v !== undefined) return v;
-          const f = await flushWindow();
-          if (f !== undefined) return f;
+          const v = await walkRows(r0, rows);
+          return v === undefined ? flushWindow() : v;
+        };
+        if (outputRows) {
+          for (const { row0, rows } of outputRows) {
+            const result = await computeRows(row0, rows);
+            if (result !== undefined) return result;
+          }
+        } else {
+          for (let r0 = 0; r0 < H; r0 += windowRows) {
+            const result = await computeRows(r0, Math.min(windowRows, H - r0));
+            if (result !== undefined) return result;
+          }
         }
         return undefined;
       };
@@ -1502,7 +1662,7 @@ export function makeGisWarp() {
 
       let note = door ? (door.note || null) : null;
       let ended;
-      if (door && door.worker) {
+      if (door && door.worker && !outputRows && !S.loadWindow) {
         const r = await there(door.worker);
         if (r.retry) { note = r.retry; ended = await here(); }
         else { note = r.note || note; ended = r.ended; }
@@ -1561,10 +1721,10 @@ export function makeGisWarp() {
       const geomBlockBytes = (workerNote && workerNote.used === true && workerNote.rowsPerBlock) ? workerNote.rowsPerBlock * geomRowBytes : 0;
       const windowBytes = sink ? Math.min(windowRows, H) * outRowBytes : 0;
       const edgeBytes = edgePointsPeak * 2 * 8;
-      const peakBytes = fixedBytes + residentOutBytes + geomBlockBytes + windowBytes + edgeBytes;
+      const peakBytes = fixedBytes + sourceWindowPeak + residentOutBytes + geomBlockBytes + windowBytes + edgeBytes;
       rep.memory = {
         budgetBytes: bud.bytes, budgetFrom: bud.from,
-        sourceBytes: S.sourceBytes, latAxisBytes: latAxisBytes, cornerRowBytes: cornerRowBytes,
+        sourceBytes: S.sourceBytes + sourceWindowPeak, sourceHeld: S.loadWindow ? 'window' : 'whole', latAxisBytes: latAxisBytes, cornerRowBytes: cornerRowBytes,
         footprintEdgeBytes: edgeBytes,
         geometryBlockBytes: geomBlockBytes,
         outputBytes: residentOutBytes || windowBytes,
@@ -1572,7 +1732,8 @@ export function makeGisWarp() {
         peakBytes: peakBytes,
         overBudget: bud.bytes == null ? null : (peakBytes > bud.bytes),
         reason: (bud.bytes != null && peakBytes > bud.bytes)
-          ? (sink ? 'window-minimum-is-one-row' : 'output-resident-no-sink')
+          ? sourceWindowPeak > bud.bytes ? 'source-footprint-exceeds-budget'
+            : (sink ? 'window-minimum-is-one-row' : 'output-resident-no-sink')
           : null,
       };
       if (sink) {
@@ -1645,11 +1806,58 @@ export function makeGisWarp() {
       }
     }
 
+    // When the file already matches the geographic raster contract, keep
+    // its read windows through registration. The full plane remains available
+    // to consumers that explicitly load it.
+    function retainNorthUp(source, code) {
+      if (!source.source?.ranged || !CRS()?.isWgs84(code) || typeof source.readRegion !== 'function') return null;
+      const affine = affineOf(source);
+      if (!affine.ok) return null;
+      const [west, pixelLng, skewX, north, skewY, rowStep] = affine.affine;
+      const pixelLat = -rowStep, { width, height, bands } = source;
+      if (skewX !== 0 || skewY !== 0 || pixelLng <= 0 || pixelLat <= 0 ||
+          pixelLng * width > 360 + pixelLng * COUNT_EPS || north > 90 || north - pixelLat * height < -90) return null;
+      const grid = { west, north, pixelLng, pixelLat };
+      const resident = new Map(), loading = new Map();
+      return {
+        width, height, bands, grid, crs: WGS84, sourceCrs: code,
+        read: (i = 0) => resident.get(i) ?? null,
+        readRegion: source.readRegion,
+        loadBand(i = 0) {
+          if (resident.has(i)) return Promise.resolve(resident.get(i));
+          if (!loading.has(i)) loading.set(i, source.readAll(i).then(result => {
+            if (!result.ok) throw new Error(result.why);
+            resident.set(i, result.values);
+            return result.values;
+          }).finally(() => loading.delete(i)));
+          return loading.get(i);
+        },
+        async readPreview(band, maxWidth, maxHeight, signal) {
+          const w = Math.min(width, maxWidth), h = Math.min(height, maxHeight);
+          const target = { west, north, width: w, height: h, pixelLng: width * pixelLng / w, pixelLat: height * pixelLat / h };
+          const requested = source.levelFor({ dx: target.pixelLng, dy: target.pixelLat, fullResolution: categoricalRasterBand(bands[band]) });
+          if (!requested.ok) return requested;
+          const level = await source.levelAt(requested.level);
+          if (!level.ok) return level;
+          const file = level.grid;
+          const previewSource = { ...file, crs: code, bands: [file.bands[band]],
+            readRegion: window => file.readRegion({ ...window, band }) };
+          const result = await resample(previewSource, target, { method: 'nearest', signal });
+          if (!result.ok) return result;
+          const measured = RAS().describeBands(result.grid, 0);
+          if (!measured.ok) return measured;
+          const stats = [];
+          stats[band] = measured.bands[0];
+          return { ok: true, width: w, height: h, values: result.grid.read(0), stats };
+        },
+      };
+    }
+
     /* ── to4326 ───────────────────────────────────────────────────────────────────────────────── */
 
     async function to4326(g, opts) {
       const o = opts || {};
-      const S = prepareSource(g, o);
+      const S = await prepareSource(g, o);
       if (!S.ok) return S;
       S.opts = o;
       const P = await projector(g.crs);
@@ -1716,7 +1924,7 @@ export function makeGisWarp() {
       const o = opts || {};
       const tv = validTarget(target);
       if (!tv.ok) return tv;
-      const S = prepareSource(g, o);
+      const S = await prepareSource(g, o);
       if (!S.ok) return S;
       S.opts = o;
       const C = CRS();
@@ -1884,10 +2092,10 @@ export function makeGisWarp() {
        the day it is reopened, and until this round nothing recorded which one that was — #R749 built
        both this file and the version machinery and did not connect them. The keeper is
        scripts/gis-kernel-versions.mjs; js/gis-project.js records it beside the ops version. */
-    const KERNEL_VERSION = 'warp-4';
+    const KERNEL_VERSION = 'warp-5';
     const API = {
       /* which implementation answered — see KERNEL_VERSION above */
-      version: () => KERNEL_VERSION,
+      version: () => KERNEL_VERSION, retainNorthUp,
       methods, to4326, resample, align, mosaicGrid, placement,
       /* the vocabularies, published for the same reason js/gis-raster.js publishes its condition
          ops: a UI reads the declaration rather than keeping a hand-written copy of it */

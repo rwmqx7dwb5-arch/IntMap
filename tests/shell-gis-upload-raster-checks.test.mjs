@@ -219,21 +219,51 @@ test('R749 ② the painter looks its rows up from the engine rather than steppin
 
 /* ══ ③ 尺度の無いバンドは、発明した尺度で塗らずに名前で断る ════════════════════════════════ */
 
-test('R749 ③ a band with no scale in it is refused by name rather than painted', async () => {
+test('R749 ③ a constant band has a single swatch and an empty band is refused', async () => {
   const { UP } = await bootUpload();
   const flat = UP.classifyRaster({ name: 'v', unit: null, nodata: null, min: 7, max: 7, count: 100, nodataCount: 0 }, {});
-  assert.equal(flat.ok, false, 'a band whose every cell holds one value has no ramp to draw');
-  assert.equal(flat.why, 'raster-band-constant');
+  assert.equal(flat.ok, true);
+  assert.equal(flat.legend.method, 'constant');
+  assert.deepEqual(flat.legend.classes.map(c => c.value), [7]);
   const empty = UP.classifyRaster({ name: 'v', unit: null, nodata: null, min: null, max: null, count: 0, nodataCount: 100 }, {});
   assert.equal(empty.ok, false);
   assert.equal(empty.why, 'raster-band-empty');
   /* ⚠ and the two are DIFFERENT answers: 「全部欠損」 and 「全部同じ値」 send the reader to different
      places, and folding them into one code is the shape #R743 removed from the geometry kernel. */
-  assert.notEqual(flat.why, empty.why);
   /* a category colouring must be TOLD its categories — integers are not evidence of a classification */
   const guess = UP.classifyRaster({ name: 'v', unit: null, nodata: null, min: 1, max: 5, count: 9, nodataCount: 0 }, { mode: 'categorical' });
   assert.equal(guess.ok, false);
   assert.equal(guess.why, 'raster-categories-not-stated');
+});
+
+test('native raster detail uses the current viewport and removes both images', async () => {
+  const {R, UP} = await bootUpload({noRows: true});
+  const bounds = {getWest: () => 0.1, getEast: () => 0.2, getSouth: () => 0.7, getNorth: () => 0.8};
+  R.api.camera.getBounds = () => bounds;
+  R.api.events.off = () => {};
+  R.api.layers.setDynamicImageCoords = () => true;
+  R.api.layers.touchDynamicImage = () => true;
+  R.api.layers.setDynamicImageOpacity = () => true;
+  const windows = [];
+  const ds = {id:'detail', title:'detail', kind:'raster', width:3000, height:4,
+    grid:{west:0, north:1, pixelLng:0.001, pixelLat:0.1}, bands:[{name:'v'}],
+    read:() => { throw new Error('the preview and detail already have data'); },
+    async readRegion({x, y, width, height}) {
+      windows.push({x, y, width, height});
+      return {ok:true, region:{values:new Float64Array(width * height).fill(7)}};
+    },
+  };
+  const overlay = UP.addRaster(ds, ds.title, {fit:false, stats:[{name:'v', min:7, max:7, count:12000, nodataCount:0}],
+    preview:{width:2048, height:4, values:new Float64Array(2048 * 4).fill(7)}});
+  await Promise.resolve();
+  const detail = R.images.get(overlay.sid+'-detail');
+  assert.ok(detail);
+  assert.equal(windows.length, 1);
+  assert.ok(windows[0].width >= 100 && windows[0].width <= 102);
+  assert.equal(detail.width, windows[0].width);
+  assert.notEqual(detail.painted.data[3], 0);
+  UP.remove(overlay.n);
+  assert.equal(R.images.size, 0);
 });
 
 /* ══ ④ 凡例は、絵を塗ったその 1 つの snapshot ══════════════════════════════════════════════ */

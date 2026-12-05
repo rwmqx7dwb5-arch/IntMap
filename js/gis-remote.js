@@ -965,8 +965,8 @@ export function makeGisRemote(deps) {
         const url = asset.href, uk = 'url:' + url;
         const width = Math.max(1, Math.round(o.width * (window.e - window.w) / spanTotal));
         const height = Math.max(1, Math.round(o.height * (window.n - window.s) / (box.n - box.s)));
-        const observation = { collection: key, item: item.id, asset: asset.key, datetime: asset.datetime, datetimeSource: asset.datetimeSource, cloud: item.cloud, gsd: matches.gsd, gsdSource: matches.gsdSource };
-        const selection = { bounds: boundsOf(window), width, height, band: o.band, observation };
+        const observation = { collection: key, item: item.id, asset: asset.key, datetime: asset.datetime, datetimeSource: asset.datetimeSource, cloud: item.cloud, ...(item.quality && {sceneQuality: item.quality}), gsd: matches.gsd, gsdSource: matches.gsdSource };
+        const selection = { bounds: boundsOf(window), width, height, band: o.band, ...(o.quality && {quality:o.quality}), observation };
         const ledgerKey = P.begin(uk, selection);
         const part = newPart(label, window, ledgerKey);
         Object.assign(part, { item: item.id, asset: asset.key, ref: uk, datetime: asset.datetime, datetimeSource: asset.datetimeSource, cloud: item.cloud, gsd: matches.gsd, sceneGsd: item.gsd, matches: { cloud: matches.cloud, resolution: matches.resolution, temporal: matches.temporal } });

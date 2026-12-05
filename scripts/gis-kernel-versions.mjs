@@ -153,7 +153,7 @@ export const KERNELS = {
   /* (duckdb-equivalence) ops-14 HASH ONLY: the API also exposes `engineDomain` (js/gis-engine-domain.js) for a registered engine's `accepts` to ask; nothing is registered by default, so every run, row and refusal is unchanged. */
   /* (atlas-completion-verdict) ops-14 HASH ONLY: run() states the inputs it read (`datasetsRead`: id, version, op, ok) beside the result it already returned — no value of the result changes */
   /* (atlas-gis-coordinate-integrity) Mosaic chooses a wrapped union and preserves aligned values by direct placement, with sampled integrity on registered results. */
-  'js/gis-ops.js': { version: 'ops-19', sha256: 'f9dc94030b3b6c625e275c6e6a743ca9ea13a57813d259f9e32b99aaf38559e8' },
+  'js/gis-ops.js': { version: 'ops-20', sha256: 'fd1fe74c5bea3b3f2ebfa1c845f28ce07efbbbcf87fccb7c12403119cbd5df59' },
   /* `geom-1` likewise: validate() and repair() are new doors, and the boolean engine behind union,
      intersection and difference was measured unchanged over 800,000 pairs. */
     /* (#R783) geom-1 -> geom-2: MultiPolygon validity grew its THIRD stage (parts-overlap /
@@ -244,7 +244,7 @@ export const KERNELS = {
      east/south edges as closed, so positions that answered `outside` now answer a value. */
   /* (atlas-gis-coordinate-integrity) The raster kernel keeps pixel and projected axes non-periodic and preserves band declarations through masks and compatible merges. */
   /* Component windows let the same split zone answer with pixels where its raw envelope was refused. */
-  'js/gis-raster.js': { version: 'raster-8', sha256: 'b08d33058f78452e02fd522d30306ff36ce2eb8dca629508ddcac6fb964cde6f' },
+  'js/gis-raster.js': { version: 'raster-10', sha256: '8827ad96b84bf44fee7d39de3cbbe1dcc28a0aad6e56730fc54f00f8cc076118' },
   /* (#R774) A FIRST DECLARATION. js/gis-units.js decides whether two quantities may be combined and
      what the conversion is; every caller above asks it, so a change to the table or to the
      expression walk changes what a replayed recipe answers or refuses. */
@@ -275,7 +275,7 @@ export const KERNELS = {
      are reached only by a caller that states them; a recipe that states none takes the same
      path. ⚠ Measured against #R783 ① — six methods, on-thread and off — byte for byte. */
   /* (atlas-gis-coordinate-integrity) Wide inverse sampling no longer repeats source columns. Geographic warps handle the longitude seam before converting to pixels. */
-  'js/gis-warp.js': { version: 'warp-4', sha256: '39d54f4be04c69c34d35f7736aeb8c5058fe8fe1bf056fa4cd6a33daa5a9d58f' },
+  'js/gis-warp.js': { version: 'warp-5', sha256: '24462008b4006211ee2d63b8b43c9688682dd0045afb95b6f0e2ea6f2155115d' },
     /* (#R783) HASH ONLY: every function in FUNCS now declares what it does to a unit (keeps /
      dimensionless / no-unit / changes) so js/gis-units.js can ASK instead of guessing. The
      evaluator is untouched — the same expression over the same rows returns the same numbers. */
