@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { featureFilter } from '@maplibre/maplibre-gl-style-spec';
-import { makeContinuity, evidenceOf, statedEdge, nearLines, linesOf, pieces, trackedGround, CONTINUITY_TOL_KM } from '../js/admin-continuity.js';
+import { makeContinuity, evidenceOf, statedEdge, nearLines, linesOf, pieces, trackedGround, matchedSurveyLabels, CONTINUITY_TOL_KM } from '../js/admin-continuity.js';
 import { clipLines } from '../js/admin-present.js';
 import { classify } from '../scripts/build-hist-admin-continuity.mjs';
 import { codeOnly } from '../scripts/code-only.mjs';
@@ -183,4 +183,14 @@ test('⑩ eraWhole answers for a whole box only when keepEra would keep every po
   const src = fs.readFileSync(new URL('../js/time-admin1.js', import.meta.url), 'utf8');
   assert.match(src, /eraKept\.get\(f\)/, 'a unit\'s clipped line is kept until the rule or the zoom step changes');
   assert.match(src, /nearModern\.reaches\(w, s, e, n\)/, 'only the units today\'s lines reach are asked again');
+});
+
+
+test('an open survey keeps its label until the modern layer names the same unit at its location', () => {
+  const surveys = [{ id: 1, names: ['Green County', 'Grüne Kreis'], geometry: sq(0, 0, 1, 1) }];
+  const label = (x, y) => ({ geometry: { type: 'Point', coordinates: [x, y] },
+    properties: { name_de: 'Grüne Kreis' } });
+  assert.deepEqual([...matchedSurveyLabels(surveys, [])], []);
+  assert.deepEqual([...matchedSurveyLabels(surveys, [label(2, 0.5)])], []);
+  assert.deepEqual([...matchedSurveyLabels(surveys, [label(0.5, 0.5)])], [1]);
 });

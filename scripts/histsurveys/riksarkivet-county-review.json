@@ -1,0 +1,28 @@
+{
+  "firstYear": 1811,
+  "firstBasis": "First whole calendar year after the 1809 Treaty of Fredrikshamn and the creation of Norrbottens län on 21 May 1810 (Riksarkivet, HLA/1030008). The archive has only annual geometry for those two changes.",
+  "names": {
+    "SE/020000000": {
+      "name": "Stockholms stad",
+      "basis": "Statistics Sweden population register documentation (2002), p. 79: city and county were separate until 1968."
+    },
+    "SE/120000000": {
+      "name": "Malmöhus län",
+      "basis": "Statistics Sweden LISA (1990–2017), p. 468: Malmöhus and Kristianstad became Skåne in 1997."
+    },
+    "SE/140000000": {
+      "name": "Göteborgs och Bohus län",
+      "basis": "Statistics Sweden LISA (1990–2017), p. 468: Göteborgs och Bohus, Älvsborg and Skaraborg became Västra Götaland in 1998."
+    },
+    "SE/200000000": {
+      "name": "Kopparbergs län",
+      "basis": "Statistics Sweden population register documentation (2002), p. 79: Kopparbergs län was renamed Dalarnas län on 1 January 1997."
+    }
+  },
+  "inclusiveEnds": {
+    "12485": {
+      "year": 1968,
+      "basis": "histmaps has two Kalmar outlines for 1969. Statistics Sweden, Sveriges kommuner 1952–1986, p. 24 and Riksdag record 1968:44 document the Algutsboda transfer from Kronoberg on 1 January 1969. The new outline includes the transferred 476.53 km²."
+    }
+  }
+}
