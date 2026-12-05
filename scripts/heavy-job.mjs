@@ -117,6 +117,27 @@ const JOBS = Object.freeze({
     steps: [['--region', 'siberia', '--records-only']],
     verify: ['--check'],
   },
+
+  'hist-premodern-unified': {
+    ...adminDerived,
+    before: [
+      ['scripts/build-border-coast.mjs'],
+      ['scripts/build-hist-courses.mjs', '--rebasis'],
+      ['scripts/build-border-provenance.mjs', '--gaps'],
+      ['scripts/build-border-provenance.mjs', '--check'],
+      ['scripts/hist-line-precision.mjs', '--check', '--update'],
+      ['scripts/build-hist-admin-surveys.mjs', '--check'],
+    ],
+    after: [
+      ...adminDerived.after,
+      ['scripts/hist-continuity.mjs', '--update'],
+      ['scripts/hist-region-cover.mjs', '--update'],
+      ['scripts/data-governance.mjs', '--rule=ledger-shrinks'],
+      ['scripts/data-governance.mjs', '--update'],
+      ['scripts/data-governance.mjs', '--check'],
+    ],
+    outputs: [...adminDerivedOutputs, 'scripts/hist-region-cover-ledger.json'],
+  },
   'static-checks': { script: 'scripts/static-checks.mjs', outputs: [], steps: [[]] },
   'newberry-county-audit': { script: 'scripts/audit-newberry-counties.mjs', outputs: [], steps: [[]] },
   'newberry-county-shards': {
