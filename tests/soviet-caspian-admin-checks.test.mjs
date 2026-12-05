@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { area } from '@turf/area';
 import { ptInPoly } from '../js/routing-ops.js';
 import {
   caspianAdmin1979, guryevAdmin1938, locateBuzachi, locateGuryev, navalChart38,
-  sourceAdministrativeArea, reviewedAreaWithAdditionalLand,
+  sourceAdministrativeArea, reviewedAreaWithAdditionalLand, reviewedShoreSplice,
 } from '../scripts/histadmin/caspian-survey-plates.mjs';
 
 test('the 1950 naval chart recovers dry land inside the observed historical coast', () => {
@@ -74,4 +75,29 @@ test('the 1979 state atlas separates Guryev and Mangyshlak along one shared boun
   const guryev = [51.91, 47.23];
   assert.ok(ptInPoly(guryev, Guryev.geometry));
   assert.ok(!ptInPoly(guryev, Mangyshlak.geometry));
+});
+
+test('the 1950 review patches the republic shoreline and restores the whole observed province', () => {
+  const loadReview = name => JSON.parse(readFileSync(new URL(
+    '../scripts/histadmin/geometry-reviews/buzachi-shore-' + name + '-1950.json', import.meta.url), 'utf8'));
+  const republicReview = loadReview('kazakh-ssr'), oblastReview = loadReview('guryev');
+  const shore = locateBuzachi(), parent = sourceAdministrativeArea(2697958);
+  const republic = reviewedAreaWithAdditionalLand(parent, shore.geometry).geometry;
+  const splice = reviewedShoreSplice(parent, republic);
+  const { kind, ...delivered } = republicReview.spans.buzachi[0];
+  assert.equal(kind, 'shoreline');
+  assert.equal(JSON.stringify(delivered), JSON.stringify(splice));
+  const historicOblast = locateGuryev();
+  const closureCentres = shore.closure.slice(0, -1)
+    .map((p, i) => p.map((x, j) => (x + shore.closure[i + 1][j]) / 2));
+  assert.ok(closureCentres.every(p => ptInPoly(p, historicOblast)));
+  const oldOblast = sourceAdministrativeArea(2739572);
+  assert.ok(closureCentres.some(p => !ptInPoly(p, oldOblast)));
+  const whole = reviewedAreaWithAdditionalLand(historicOblast, shore.geometry).geometry;
+  assert.deepEqual(oblastReview.components.reviewedOblast.polygons, whole.coordinates);
+  for (const point of navalChart38.landReview.confirmedCentres) {
+    assert.ok(ptInPoly(point, republic));
+    assert.ok(ptInPoly(point, whole));
+  }
+  assert.ok(!ptInPoly([52.3, 46.35], whole));
 });

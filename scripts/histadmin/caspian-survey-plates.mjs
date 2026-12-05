@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import clipping from 'polygon-clipping';
@@ -56,4 +57,40 @@ export function sourceAdministrativeArea(relation, f = new URL('../../data/hist-
 export function reviewedAreaWithAdditionalLand(existing, land) {
   const added = clipping.difference(land.coordinates, existing.coordinates);
   return { geometry: polygon(clipping.union(existing.coordinates, added)), added: polygon(added) };
+}
+
+const pointKey = point => point.join(',');
+const signedRingArea = ring => ring.reduce((sum, point, i) => {
+  const next = ring[(i + 1) % ring.length];
+  return sum + point[0] * next[1] - next[0] * point[1];
+}, 0);
+
+/** Identify the local shore edit while retaining the original coordinates outside its anchors. */
+export function reviewedShoreSplice(existing, reviewed) {
+  if (existing.coordinates.length !== 1 || reviewed.coordinates.length !== 1 ||
+      existing.coordinates[0].length !== 1 || reviewed.coordinates[0].length !== 1) {
+    throw new Error('A shore splice requires a verified connected outline without interior rings');
+  }
+  const original = existing.coordinates[0][0];
+  const newRing = reviewed.coordinates[0][0].slice(0, -1);
+  if (signedRingArea(original) * signedRingArea(newRing) < 0) newRing.reverse();
+  const newKeys = new Map(newRing.map((point, i) => [pointKey(point), i]));
+  const changes = original.flatMap((point, i) => newKeys.has(pointKey(point)) ? [] : [i]);
+  const first = changes[0] - 1, last = changes.at(-1) + 1;
+  if (!(first >= 0 && last < original.length - 1)) {
+    throw new Error('The shore edit must leave anchors on either side of the affected original coast');
+  }
+  const anchors = [original[first], original[last]];
+  const start = newKeys.get(pointKey(anchors[0])), end = newKeys.get(pointKey(anchors[1]));
+  const before = original.slice(last, -1).concat(original.slice(0, first + 1));
+  const unchanged = newRing.slice(end).concat(newRing.slice(0, start + 1));
+  if (end <= start || unchanged.length !== before.length ||
+      before.some((point, i) => pointKey(point) !== pointKey(unchanged[i]))) {
+    throw new Error('The traced shore also changes unrelated geometry');
+  }
+  return {
+    anchors,
+    coordinates: newRing.slice(start, end + 1),
+    originalSha256: createHash('sha256').update(JSON.stringify(original.slice(first, last + 1))).digest('hex'),
+  };
 }
