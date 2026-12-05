@@ -5,40 +5,78 @@ on:
   workflow_dispatch:
     inputs:
       job:
-        description: Named build from scripts/heavy-job.mjs
         required: true
         type: string
       request:
-        description: Request identifier from the local build command
+        required: true
+        type: string
+      revision:
+        required: true
+        type: string
+      basis:
+        required: true
+        type: string
+      approved_detail:
         required: true
         type: string
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  build:
+  historical-integration:
+    if: inputs.job == 'hist-regional-integration'
     runs-on: ubuntu-latest
-    timeout-minutes: 90  # hard ceiling for checkout, generation and artifact upload
+    timeout-minutes: 90
+    env:
+      REQUEST: ${{ inputs.request }}
+      REVISION: ${{ inputs.revision }}
+      BASIS: ${{ inputs.basis }}
+      PRIOR: ${{ inputs.approved_detail }}
+      INTMAP_DATA_STORE: ${{ runner.temp }}/intmap-data
+      NODE_OPTIONS: --max-old-space-size=10000
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci --ignore-scripts
+      - name: Confirm the input revision and locked sources
+        run: |
+          test "$GITHUB_SHA" = "$REVISION"
+          test "${REVISION:0:24}" = "$REQUEST"
+          git merge-base --is-ancestor "$BASIS" "$GITHUB_SHA"
+          git merge-base --is-ancestor "$PRIOR" "$GITHUB_SHA"
+          git diff --quiet "$BASIS" HEAD -- data-assets.json
       - uses: ./.github/actions/data-assets
-      - name: Build and verify the versioned inputs
-        timeout-minutes: ${{ inputs.job == 'hist-polity' && 90 || 60 }}
+      - name: Verify and publish the combined high-resolution archive
         env:
-          JOB: ${{ inputs.job }}
-          REQUEST: ${{ inputs.request }}
-        run: node scripts/heavy-job.mjs produce "$JOB" "$RUNNER_TEMP/intmap-dev-job" "$REQUEST"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/compose-1694-detail-cloud.mjs "$PRIOR" "$BASIS" "$RUNNER_TEMP"
+          node scripts/data-assets.mjs publish border-detail
+      - name: Rebuild all downstream records once
+        run: |
+          node scripts/build-hist-derived.mjs
+          node scripts/build-hist-admin-recon.mjs --check
+          node scripts/build-hist-admin-archives.mjs --check
+          node scripts/build-hist-courses.mjs --check
+          node scripts/build-border-provenance.mjs --check
+          node scripts/build-border-coast.mjs --check
+          npm run check:docs
+      - name: Record the release patch and per-file hashes
+        run: |
+          mkdir -p "$RUNNER_TEMP/intmap-integrated-release"
+          git diff --check
+          git diff --binary HEAD > "$RUNNER_TEMP/intmap-integrated-release/result.patch"
+          node scripts/record-1694-integration.mjs "$RUNNER_TEMP/intmap-integrated-release"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: developer-build
-          path: ${{ runner.temp }}/intmap-dev-job
+          name: historical-integration
+          path: ${{ runner.temp }}/intmap-integrated-release
           if-no-files-found: error
-          retention-days: 3
+          retention-days: 5
