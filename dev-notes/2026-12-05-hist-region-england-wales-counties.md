@@ -14,4 +14,15 @@ date: 2026-12-05
 
 [1981年の地区別原図](https://www.data.gov.uk/dataset/5a4103a9-a9e7-4c5f-9840-a6ff9c8f1b8b/districts-1981-boundaries-ew) は403面を収録する。シリー諸島の法定管轄は州級で既に扱うため、残り402地区を州級の一段下に配置した。原図の重複は南オックスフォードシャーとヴェール・オブ・ホワイト・ホース間の7.43 m²で、双方から除いた。変更簿に地区間の実際の移管がある場合、その施行前に1981年の輪郭を使わない。改称と選挙区の変更は行政界の変更から区別した。[イングランドの地区を定める命令](https://www.legislation.gov.uk/uksi/1972/2039/pdfs/uksi_19722039_en.pdf)・[ウェールズの地区名命令](https://www.legislation.gov.uk/uksi/1973/34/pdfs/uksi_19730034_en.pdf)
 
-1975年6月15日の原図・法令照合では375地区が有効。ケンブリッジ、リヴァプール、ノッティンガムの原図は各都市の地点を含む。1971年の前身と比較した面積 IoU は99.999998%、99.957445%、99.999999%だった。リヴァプールの最大差は当時造成中だったシーフォース灯台南の埠頭にあり、1972年の開業と1974年からのセフトン所属をセフトン自治体の史料で照合した。[セフトン自治体の地域史](https://sefton-digital-archive.org/archive/sefton-looking-back/townships/seaforth?ipage=1)
+1975年6月15日の原図・法令照合では375地区が有効で、原図の151,224.324 km²を分母にすると140,939.412 km²、93.199%を占める。ケンブリッジ、リヴァプール、ノッティンガムの原図は各都市の地点を含む。1971年の前身と比較した面積 IoU は99.999998%、99.957445%、99.999999%だった。リヴァプールの最大差は当時造成中だったシーフォース灯台南の埠頭にあり、1972年の開業と1974年からのセフトン所属をセフトン自治体の史料で照合した。[セフトン自治体の地域史](https://sefton-digital-archive.org/archive/sefton-looking-back/townships/seaforth?ipage=1)
+
+
+## スコットランドの地域と地区
+
+[スコットランド国立記録局の1991年国勢調査原図](https://www.data.gov.uk/dataset/33b0c436-dfe2-448e-a61c-bb9b1449d15c/census-1991-output-areas) と [当時の地区コードの対応表](https://sls.lscs.ac.uk/guides-resources/resources-for-online-sls-users/) を照合した。3万8,099面のうち3万8,098面を法定区分に割り当て、地域・島嶼地域12面、地区53面に集成した。国勢調査原図が持つ全陸域78,106.165 km²のうち行政所属が得られるのは77,956.479 km²、99.808%。149.686 km²の島・小片を含むコード999には地区の指定がないので保留した。1975年6月15日には、境界を保持できる島嶼地域3面（5,426.002 km²）と地区10面（10,885.659 km²）が有効。
+
+[法定変更の一覧](https://www.boundaries.scot/wp-content/uploads/2025/09/Local_government_Scotland_1974_1996_1758892799.pdf#page=14) と陸地測量部の登録簿から、各原図が成立していた期間を割り当てた。1977年の Greenrigg・Westcraigs 命令は議会が効力発生前に取り消した。スコットランドの境界委員会と陸地測量部の記録から1990年の同名地域の別移管を区別した。[1977年2月25日の庶民院議事録](https://hansard.parliament.uk/Commons/1977-02-25/debates/2be27e0e-524f-4316-884e-3a294f1fd6c9/OrdersOfTheDay)・[1990年の原令](https://www.legislation.gov.uk/uksi/1990/368/pdfs/uksi_19900368_en.pdf)
+
+1991年の形を使えるロージアン地域の範囲は1990年4月1日から1993年3月末までで、エディンバラ地区は1990年4月1日から1992年3月末まで。1977年の約960エーカーの Drumshoreland 移管や1985年施行の約7,900エーカーの Monynut・Bothwell 移管を反映した1975年の輪郭は、この候補と別に検証する。
+
+1975年当時の全国図を実際の海岸と区分の接点で地理参照した。6点のうち1点を外して算出した誤差は最大2.93 kmに達し、地区の精密境界としての採用は保留した。Monynut の附図の旧線から復元した領域は35.760 km²で、令の約7,900エーカー（31.970 km²）との照合を継続する。[1975年の政府刊行図](https://escoe-website.s3.amazonaws.com/wp-content/uploads/2021/02/17214124/Statistical-News-No.39-November-1977.pdf#page=24)・[Monynutの原令と附図](https://www.legislation.gov.uk/uksi/1984/1855/pdfs/uksi_19841855_en.pdf)

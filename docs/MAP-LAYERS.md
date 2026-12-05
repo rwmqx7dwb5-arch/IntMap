@@ -2097,6 +2097,7 @@ API ホストを含むか目録を import するファイルの行表（`{id:'<k
   | Natural Resources Canada（Open Government Licence – Canada） | カナダの州・準州 | 1867–2003 の年ごとの図 |
   | [英国国家統計局と陸地測量部](https://www.data.gov.uk/dataset/8d7d2583-3848-4959-99e7-46c86988a8a7/administrative-counties-1971-boundaries-ew)（Open Government Licence 3.0） | イングランド・ウェールズの行政州、独立した州級市、シリー諸島。ロンドンの統計区分は当時の大ロンドンの管轄に統合 | 1921・1961・1971年の国勢調査から各年末まで。1974年の制度改編から1982年4月の境界変更までの各行政州は、1981年の線を法令で確認できる日から表示 |
   | [英国国家統計局の1981年地区境界](https://www.data.gov.uk/dataset/5a4103a9-a9e7-4c5f-9840-a6ff9c8f1b8b/districts-1981-boundaries-ew)（Open Government Licence 3.0） | イングランド・ウェールズの法定地区。独立したシリー諸島は州級のまま表示 | 1974年の改編から1982年4月まで。各地区の原図の境界や名称が法的に有効になった日で区切る |
+  | [スコットランド国立記録局](https://www.data.gov.uk/dataset/33b0c436-dfe2-448e-a61c-bb9b1449d15c/census-1991-output-areas) | 1991年国勢調査原図を当時の9地域・3島嶼地域・53地区に集成 | 1975年5月から1996年4月までのうち、各行政面の1991年原図が成立していた期間 |
   | Virtual Shanghai（ENP-China・CC0） | 中華民国の省 | 1912–1949、出版元が区切る期間ごと |
   | RISTAT（CC0・帰属の依頼つき） | ロシア帝国の県・州・郡、RSFSR のクルスク県 | 1897 年。ウラリスクとクルスクは境界の連続を確認した期間にも使用。郡は北樺太などの復元にも使用 |
   | Rusmap（ODbL 1.0） | 欧露・シベリアの県の概略輪郭 | 地図と管轄の変更記録で確認した期間 |

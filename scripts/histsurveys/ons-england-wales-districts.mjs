@@ -22,7 +22,7 @@ export async function harvest() {
   const {units, extent} = convertOnsInputs(inputs, EDITION, '--districts');
   const records = units.flatMap(({id, name, coordinates}) => {
     const [earliest, changeEvidence] = edition.earliest[id] ?? [edition.start, null];
-    const [before, changed] = edition.names[id] ?? [];
+    const [before, changed, after = name] = edition.names[id] ?? [];
     const base = {sovereign: 'GBR', peerLevels: [7], sovereignBounds: extent, coords: coordinates};
     const row = (localName, start, end, startBasis, endBasis) => ({
       ...base, id: id + ':' + start, name: localName, names: {en: localName},
@@ -33,8 +33,8 @@ export async function harvest() {
     const nameBasis = 'District name changed as recorded in the statutory or council registers.';
     const finishBasis = 'The next round of boundary orders began on 1 April 1982.';
     return changed && changed > earliest
-      ? [row(before, earliest, changed, startBasis, nameBasis), row(name, changed, edition.end, nameBasis, finishBasis)]
-      : [row(name, earliest, edition.end, startBasis, finishBasis)];
+      ? [row(before, earliest, changed, startBasis, nameBasis), row(after, changed, edition.end, nameBasis, finishBasis)]
+      : [row(after, earliest, edition.end, startBasis, finishBasis)];
   });
   return {units: records, dropped: [
     'The Isles of Scilly are independently administered and are already represented at the county tier.',

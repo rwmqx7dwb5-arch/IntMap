@@ -77,6 +77,8 @@ export const HIST_ADMIN_GAPS = [
   { file: 'data/hist-admin-surveys-counties.js', global: '__HISTADMSURVEYCOUNTIES', set: 'histadmsurveycounties', derived: false, level: 5, surveyPublisher: 'ons-england-wales-counties' },
   { file: 'data/hist-admin-surveys-districts.js', global: '__HISTADMSURVEYDISTRICTS', set: 'histadmsurveydistricts', derived: false, level: 7, surveyPublisher: 'ons-england-wales-districts' },
   { file: 'data/hist-admin-surveys-nc.js', global: '__HISTADMSURVEYNC', set: 'histadmsurveync', derived: false, nonCommercial: true },
+  { file: 'data/hist-admin-surveys-scotland-regions.js', global: '__HISTADMSURVEYSCOREG', set: 'histadmsurveyscoreg', derived: false, level: 5, surveyPublisher: 'scotland-census-regions' },
+  { file: 'data/hist-admin-surveys-scotland-districts.js', global: '__HISTADMSURVEYSCODIST', set: 'histadmsurveyscodist', derived: false, level: 7, surveyPublisher: 'scotland-census-districts' },
   { file: 'data/hist-admin-surveys-rusmap.js', global: '__HISTADMSURVEYRUSMAP', set: 'histadmsurveyrusmap', derived: false, surveyPublisher: 'rusmap', fullGeometry: true, licence: 'ODbL 1.0' },
   { file: 'data/hist-admin-surveys-ristat-rsfsr.js', global: '__HISTADMSURVEYRISTATRSFSR', set: 'histadmsurveyristatrsfsr', derived: false, surveyPublisher: 'ristat-rsfsr', fullGeometry: true },
   { file: 'data/hist-admin-surveys-transcultural.js', global: '__HISTADMSURVEYTRANSCULTURAL', set: 'histadmsurveytranscultural', derived: false, surveyPublisher: 'transcultural', fullGeometry: true },
