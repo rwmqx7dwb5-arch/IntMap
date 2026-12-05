@@ -138,6 +138,21 @@ test('⑦ the place timeline ends the Tierra del Fuego sheet piece on the day th
   assert.ok(pieces.some((p) => p.tier === 'ohm' && p.name === 'Chile' && p.s === handover));
 });
 
+test('the Han succeeds Gojoseon at Pyongyang in 108 BCE and reaches the Xuantu footprint in 107 BCE', async () => {
+  const { api } = await timeBorders({ lang: 'en', fetch: repoFetch });
+  const [capital, xuantu, seoul] = await Promise.all([
+    api.placeRecords(125.753, 39.019), api.placeRecords(126.6, 40.969), api.placeRecords(126.978, 37.566),
+  ]);
+  const at = (record, date) => record.pieces.filter(p => p.s <= date && date < p.e).map(p => p.name);
+  const previousYearEnd = ymd(-108, 12, 31), fallYearStart = ymd(-107, 1, 1), xuantuYearStart = ymd(-106, 1, 1);
+  assert.ok(at(capital, previousYearEnd).includes('Gojoseon'));
+  assert.ok(at(capital, fallYearStart).includes('Han Dynasty'));
+  assert.ok(!at(capital, fallYearStart).includes('Gojoseon'));
+  assert.ok(!at(xuantu, fallYearStart).includes('Han Dynasty'));
+  assert.ok(at(xuantu, xuantuYearStart).includes('Han Dynasty'));
+  assert.ok(!at(seoul, xuantuYearStart).includes('Han Dynasty'));
+});
+
 test('⑧ Okinawa Island retains the Ryukyu polity across the false Maynila and Tokugawa assignments', () => {
   const shuri = [127.719, 26.217], manila = [120.977, 14.592], amami = [129.42, 28.36];
   const at = (y, point) => politiesAt(y).filter(p => p.polys.some(poly =>
