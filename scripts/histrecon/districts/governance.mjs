@@ -13,8 +13,8 @@ const NORTHERN_COAST = {
 const CODH = {
   publisher: 'ROIS-DS Center for Open Data in the Humanities (CODH)',
   url: 'https://geoshape.ex.nii.ac.jp/city/',
-  licence: 'CC BY 4.0',
-  licenceUrl: 'https://creativecommons.org/licenses/by/4.0/',
+  licence: 'CC BY-SA 4.0',
+  licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
   attribution: true,
   creditRequired: true,
   paidBy: 'CODH — Historical Administrative Areas Dataset Beta',
@@ -146,8 +146,8 @@ export const GOVERNANCE = {
   'data/hist-admin-recon-east-asia-a3.js': {
     ...CHISHIMA,
     ...DISTRICT_GOVERNANCE_FACTS['data/hist-admin-recon-east-asia-a3.js'],
-    licence: 'CC BY 4.0',
-    licenceUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    licence: 'CC BY-SA 4.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
     creditRequired: true,
     paidBy: 'IntMap — Chishima village data',
     extent: 'Source-supported historical municipal divisions of the southern Chishima Islands.',

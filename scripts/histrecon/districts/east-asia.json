@@ -22,9 +22,9 @@
         "title": "GeoShape Historical Administrative Area Dataset — 斜古丹村",
         "publisher": "Center for Open Data in the Humanities, ROIS-DS",
         "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19241231/01/01B0380001.geojson",
-        "licence": "Creative Commons Attribution 4.0 International",
-        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
-        "citation": "Historical Administrative Area Dataset (Center for Open Data in the Humanities, data DOI 10.20676/00000447), CC BY 4.0. IntMap assigned independently documented effective dates, retained the published municipality geometry, and repacked its rings.",
+        "licence": "Creative Commons Attribution-ShareAlike 4.0 International",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "citation": "Historical Administrative Areas Dataset (CODH/NII, DOI 10.20676/00000447), adapted from the Administrative Boundaries Transition Database (Yuji Murayama Laboratory, University of Tsukuba), CC BY-SA 4.0. IntMap assigned independently documented effective dates, retained the published municipality geometry, and repacked its rings.",
         "parts": [
           {
             "dataset": "GeoShape Historical Administrative Area Dataset",
@@ -36,7 +36,7 @@
           }
         ],
         "titleJp": "CODH 歴史的行政区域データセット — 斜古丹村",
-        "citationJp": "人文学オープンデータ共同利用センターの歴史的行政区域データセット（DOI 10.20676/00000447、CC BY 4.0）。IntMapが官報の施行期間を付け、公開形状を維持して格納形式を変更しました。"
+        "citationJp": "筑波大学大学院・村山祐司研究室「行政界変遷データベース（地図データ）」を国立情報学研究所が加工したCODHの歴史的行政区域データセット（DOI 10.20676/00000447、CC BY-SA 4.0）。IntMapが官報の施行期間を付け、公開形状を維持して格納形式を変更しました。"
       }
     },
     "codh-01696a1968": {
@@ -46,9 +46,9 @@
         "title": "GeoShape Historical Administrative Area Dataset — 泊村",
         "publisher": "Center for Open Data in the Humanities, ROIS-DS",
         "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19241231/01/01696A1968.geojson",
-        "licence": "Creative Commons Attribution 4.0 International",
-        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
-        "citation": "Historical Administrative Area Dataset (Center for Open Data in the Humanities, data DOI 10.20676/00000447), CC BY 4.0. IntMap assigned independently documented effective dates, retained the published municipality geometry, and repacked its rings.",
+        "licence": "Creative Commons Attribution-ShareAlike 4.0 International",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "citation": "Historical Administrative Areas Dataset (CODH/NII, DOI 10.20676/00000447), adapted from the Administrative Boundaries Transition Database (Yuji Murayama Laboratory, University of Tsukuba), CC BY-SA 4.0. IntMap assigned independently documented effective dates, retained the published municipality geometry, and repacked its rings.",
         "parts": [
           {
             "dataset": "GeoShape Historical Administrative Area Dataset",
@@ -60,7 +60,7 @@
           }
         ],
         "titleJp": "CODH 歴史的行政区域データセット — 泊村",
-        "citationJp": "人文学オープンデータ共同利用センターの歴史的行政区域データセット（DOI 10.20676/00000447、CC BY 4.0）。IntMapが官報の施行期間を付け、公開形状を維持して格納形式を変更しました。"
+        "citationJp": "筑波大学大学院・村山祐司研究室「行政界変遷データベース（地図データ）」を国立情報学研究所が加工したCODHの歴史的行政区域データセット（DOI 10.20676/00000447、CC BY-SA 4.0）。IntMapが官報の施行期間を付け、公開形状を維持して格納形式を変更しました。"
       }
     },
     "codh-01697a1968": {
@@ -70,9 +70,9 @@
         "title": "GeoShape Historical Administrative Area Dataset — 留夜別村",
         "publisher": "Center for Open Data in the Humanities, ROIS-DS",
         "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19241231/01/01697A1968.geojson",
-        "licence": "Creative Commons Attribution 4.0 International",
-        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
-        "citation": "Historical Administrative Area Dataset (Center for Open Data in the Humanities, data DOI 10.20676/00000447), CC BY 4.0. IntMap assigned independently documented effective dates, retained the published municipality geometry, and repacked its rings.",
+        "licence": "Creative Commons Attribution-ShareAlike 4.0 International",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "citation": "Historical Administrative Areas Dataset (CODH/NII, DOI 10.20676/00000447), adapted from the Administrative Boundaries Transition Database (Yuji Murayama Laboratory, University of Tsukuba), CC BY-SA 4.0. IntMap assigned independently documented effective dates, retained the published municipality geometry, and repacked its rings.",
         "parts": [
           {
             "dataset": "GeoShape Historical Administrative Area Dataset",
@@ -84,7 +84,7 @@
           }
         ],
         "titleJp": "CODH 歴史的行政区域データセット — 留夜別村",
-        "citationJp": "人文学オープンデータ共同利用センターの歴史的行政区域データセット（DOI 10.20676/00000447、CC BY 4.0）。IntMapが官報の施行期間を付け、公開形状を維持して格納形式を変更しました。"
+        "citationJp": "筑波大学大学院・村山祐司研究室「行政界変遷データベース（地図データ）」を国立情報学研究所が加工したCODHの歴史的行政区域データセット（DOI 10.20676/00000447、CC BY-SA 4.0）。IntMapが官報の施行期間を付け、公開形状を維持して格納形式を変更しました。"
       }
     },
     "codh-01698a1968": {
@@ -94,9 +94,9 @@
         "title": "GeoShape Historical Administrative Area Dataset — 留別村",
         "publisher": "Center for Open Data in the Humanities, ROIS-DS",
         "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19241231/01/01698A1968.geojson",
-        "licence": "Creative Commons Attribution 4.0 International",
-        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
-        "citation": "Historical Administrative Area Dataset (Center for Open Data in the Humanities, data DOI 10.20676/00000447), CC BY 4.0. IntMap assigned independently documented effective dates, retained the published municipality geometry, and repacked its rings.",
+        "licence": "Creative Commons Attribution-ShareAlike 4.0 International",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "citation": "Historical Administrative Areas Dataset (CODH/NII, DOI 10.20676/00000447), adapted from the Administrative Boundaries Transition Database (Yuji Murayama Laboratory, University of Tsukuba), CC BY-SA 4.0. IntMap assigned independently documented effective dates, retained the published municipality geometry, and repacked its rings.",
         "parts": [
           {
             "dataset": "GeoShape Historical Administrative Area Dataset",
@@ -108,7 +108,7 @@
           }
         ],
         "titleJp": "CODH 歴史的行政区域データセット — 留別村",
-        "citationJp": "人文学オープンデータ共同利用センターの歴史的行政区域データセット（DOI 10.20676/00000447、CC BY 4.0）。IntMapが官報の施行期間を付け、公開形状を維持して格納形式を変更しました。"
+        "citationJp": "筑波大学大学院・村山祐司研究室「行政界変遷データベース（地図データ）」を国立情報学研究所が加工したCODHの歴史的行政区域データセット（DOI 10.20676/00000447、CC BY-SA 4.0）。IntMapが官報の施行期間を付け、公開形状を維持して格納形式を変更しました。"
       }
     },
     "codh-01699a1968": {
@@ -118,9 +118,9 @@
         "title": "GeoShape Historical Administrative Area Dataset — 紗那村",
         "publisher": "Center for Open Data in the Humanities, ROIS-DS",
         "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19241231/01/01699A1968.geojson",
-        "licence": "Creative Commons Attribution 4.0 International",
-        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
-        "citation": "Historical Administrative Area Dataset (Center for Open Data in the Humanities, data DOI 10.20676/00000447), CC BY 4.0. IntMap assigned independently documented effective dates, retained the published municipality geometry, and repacked its rings.",
+        "licence": "Creative Commons Attribution-ShareAlike 4.0 International",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "citation": "Historical Administrative Areas Dataset (CODH/NII, DOI 10.20676/00000447), adapted from the Administrative Boundaries Transition Database (Yuji Murayama Laboratory, University of Tsukuba), CC BY-SA 4.0. IntMap assigned independently documented effective dates, retained the published municipality geometry, and repacked its rings.",
         "parts": [
           {
             "dataset": "GeoShape Historical Administrative Area Dataset",
@@ -132,7 +132,7 @@
           }
         ],
         "titleJp": "CODH 歴史的行政区域データセット — 紗那村",
-        "citationJp": "人文学オープンデータ共同利用センターの歴史的行政区域データセット（DOI 10.20676/00000447、CC BY 4.0）。IntMapが官報の施行期間を付け、公開形状を維持して格納形式を変更しました。"
+        "citationJp": "筑波大学大学院・村山祐司研究室「行政界変遷データベース（地図データ）」を国立情報学研究所が加工したCODHの歴史的行政区域データセット（DOI 10.20676/00000447、CC BY-SA 4.0）。IntMapが官報の施行期間を付け、公開形状を維持して格納形式を変更しました。"
       }
     },
     "codh-01700a1968": {
@@ -142,9 +142,9 @@
         "title": "GeoShape Historical Administrative Area Dataset — 蘂取村",
         "publisher": "Center for Open Data in the Humanities, ROIS-DS",
         "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19241231/01/01700A1968.geojson",
-        "licence": "Creative Commons Attribution 4.0 International",
-        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
-        "citation": "Historical Administrative Area Dataset (Center for Open Data in the Humanities, data DOI 10.20676/00000447), CC BY 4.0. IntMap assigned independently documented effective dates, retained the published municipality geometry, and repacked its rings.",
+        "licence": "Creative Commons Attribution-ShareAlike 4.0 International",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "citation": "Historical Administrative Areas Dataset (CODH/NII, DOI 10.20676/00000447), adapted from the Administrative Boundaries Transition Database (Yuji Murayama Laboratory, University of Tsukuba), CC BY-SA 4.0. IntMap assigned independently documented effective dates, retained the published municipality geometry, and repacked its rings.",
         "parts": [
           {
             "dataset": "GeoShape Historical Administrative Area Dataset",
@@ -156,7 +156,7 @@
           }
         ],
         "titleJp": "CODH 歴史的行政区域データセット — 蘂取村",
-        "citationJp": "人文学オープンデータ共同利用センターの歴史的行政区域データセット（DOI 10.20676/00000447、CC BY 4.0）。IntMapが官報の施行期間を付け、公開形状を維持して格納形式を変更しました。"
+        "citationJp": "筑波大学大学院・村山祐司研究室「行政界変遷データベース（地図データ）」を国立情報学研究所が加工したCODHの歴史的行政区域データセット（DOI 10.20676/00000447、CC BY-SA 4.0）。IntMapが官報の施行期間を付け、公開形状を維持して格納形式を変更しました。"
       }
     },
     "codh-01695a1968": {
@@ -166,9 +166,9 @@
         "title": "GeoShape Historical Administrative Area Dataset — 色丹村",
         "publisher": "Center for Open Data in the Humanities, ROIS-DS",
         "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19331231/01/01695A1968.geojson",
-        "licence": "Creative Commons Attribution 4.0 International",
-        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
-        "citation": "Historical Administrative Area Dataset (Center for Open Data in the Humanities, data DOI 10.20676/00000447), CC BY 4.0. IntMap assigned independently documented effective dates, retained the published municipality geometry, and repacked its rings.",
+        "licence": "Creative Commons Attribution-ShareAlike 4.0 International",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "citation": "Historical Administrative Areas Dataset (CODH/NII, DOI 10.20676/00000447), adapted from the Administrative Boundaries Transition Database (Yuji Murayama Laboratory, University of Tsukuba), CC BY-SA 4.0. IntMap assigned independently documented effective dates, retained the published municipality geometry, and repacked its rings.",
         "parts": [
           {
             "dataset": "GeoShape Historical Administrative Area Dataset",
@@ -180,7 +180,7 @@
           }
         ],
         "titleJp": "CODH 歴史的行政区域データセット — 色丹村",
-        "citationJp": "人文学オープンデータ共同利用センターの歴史的行政区域データセット（DOI 10.20676/00000447、CC BY 4.0）。IntMapが官報の施行期間を付け、公開形状を維持して格納形式を変更しました。"
+        "citationJp": "筑波大学大学院・村山祐司研究室「行政界変遷データベース（地図データ）」を国立情報学研究所が加工したCODHの歴史的行政区域データセット（DOI 10.20676/00000447、CC BY-SA 4.0）。IntMapが官報の施行期間を付け、公開形状を維持して格納形式を変更しました。"
       }
     },
     "south-kuril-coast": {
