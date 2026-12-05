@@ -877,9 +877,13 @@ export function makeGisDatasets() {
         read: src.read,
         raster: () => rec,
       };
+      for (const name of ['readRegion', 'readPreview']) {
+        if (typeof src[name] === 'function') Object.defineProperty(rec, name, { value: src[name] });
+      }
       if (typeof src.loadBand === 'function') Object.defineProperties(rec, {
         loadBand: { value: src.loadBand },
         recoveryBodyId: { value: src.recoveryBodyId },
+        recoveryFingerprint: { value: src.recoveryFingerprint },
       });
       return registerRecord(rec, spec?.checkpointState);
     }

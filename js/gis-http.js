@@ -144,10 +144,22 @@ export function stacRasterBands(asset, item) {
     }
     return null;
   };
+  function classifications(object) {
+    const classes = object?.['classification:classes'];
+    const bitfields = object?.['classification:bitfields'];
+    const stated = {
+      ...(Array.isArray(classes) && classes.length && { classes }),
+      ...(Array.isArray(bitfields) && bitfields.length && { bitfields }),
+    };
+    return Object.keys(stated).length ? stated : null;
+  }
+  // Asset-scope classes describe the single band of an asset. Item-scope
+  // classifications can describe a model rather than any raster at all.
+  const assetClassification = !Array.isArray(bands) || bands.length <= 1 ? classifications(asset) : null;
   const defaults = Object.fromEntries(Object.entries(fields).map(([field, keys]) => [field, pick(asset, keys, field)]));
   const inherited = Object.fromEntries(Object.entries(fields).map(([field, keys]) => [field, pick(item, keys, field)]));
   if ((!Array.isArray(bands) || !bands.length) &&
-      Object.values(defaults).every(v => v === null) && Object.values(inherited).every(v => v === null)) return null;
+      !assetClassification && Object.values(defaults).every(v => v === null) && Object.values(inherited).every(v => v === null)) return null;
   return (Array.isArray(bands) && bands.length ? bands : [null]).map(band => {
     const resolved = { name: band?.name ?? null }, sources = {};
     for (const [field, keys] of Object.entries(fields)) {
@@ -155,6 +167,12 @@ export function stacRasterBands(asset, item) {
       const bandOverride = assetBands != null ? own : null;
       resolved[field] = bandOverride ?? defaults[field] ?? own ?? inherited[field];
       if (resolved[field] != null) sources[field] = bandOverride != null ? 'band' : defaults[field] != null ? 'asset' : own != null ? 'item-band' : 'item';
+    }
+    const bandClassification = classifications(band);
+    const classification = assetBands != null ? bandClassification ?? assetClassification : assetClassification ?? bandClassification;
+    if (classification) {
+      resolved.classification = classification;
+      sources.classification = classification === assetClassification ? 'asset' : assetBands != null ? 'band' : 'item-band';
     }
     return { ...resolved, sources, ...(!Array.isArray(bands) || !bands.length ? { defaultsOnly: true } : {}) };
   });

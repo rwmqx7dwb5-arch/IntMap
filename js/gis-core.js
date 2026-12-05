@@ -426,6 +426,15 @@ function mount(scope, HOST, CONTEXT) {
     const band = Math.max(0, Math.round(Number(opts && opts.band) || 0));
     const bands = Array.isArray(ds.bands) ? ds.bands.length : 0;
     if (!(band < bands)) return { ok: false, why: 'band-out-of-range', detail: { bandIndex: band, bands: bands } };
+    if (ds.readPreview && !ds.read(band) && typeof GU.rasterPreviewSize === 'function') {
+      const { width, height } = GU.rasterPreviewSize();
+      return ds.readPreview(band, width, height, opts?.signal).then(preview => {
+        if (!preview.ok) return preview;
+        if (opts?.signal?.aborted) return { ok: false, why: 'cancelled' };
+        if (data.get(ds.id) !== ds || ds.stale) return { ok: false, why: 'input-missing' };
+        return paintRaster(ds, GU, opts, band, preview);
+      }, error => ({ ok: false, why: 'read-failed', detail: { bandIndex: band, error: String(error.message || error) } }));
+    }
     if (ds.loadBand && !ds.read(band)) return ds.loadBand(band).then(() => {
       if (opts?.signal?.aborted) return { ok: false, why: 'cancelled' };
       if (data.get(ds.id) !== ds || ds.stale) return { ok: false, why: 'input-missing' };
@@ -435,14 +444,14 @@ function mount(scope, HOST, CONTEXT) {
     return paintRaster(ds, GU, opts, band);
   }
 
-  function paintRaster(ds, GU, opts, band) {
+  function paintRaster(ds, GU, opts, band, preview) {
     const sourceImage = ds.provenance?.kind === 'map-source-overlay';
-    const stats = sourceImage ? null : raster.describeBands(ds, band);
+    const stats = sourceImage ? null : preview ? { ok: true, bands: preview.stats } : raster.describeBands(ds, band);
     if (stats && !stats.ok) return stats;
     if (opts?.signal?.aborted) return { ok: false, why: 'cancelled' };
     let put = null;
     try {
-      put = GU.addRaster(ds, ds.title, { datasetId: ds.id, band, stats: stats?.bands, spec: opts?.spec || null, fit: opts?.fit, sourceImage });
+      put = GU.addRaster(ds, ds.title, { datasetId: ds.id, band, stats: stats?.bands, spec: opts?.spec || null, fit: opts?.fit, sourceImage, preview });
     } catch (e) { return { ok: false, why: 'map-unavailable', detail: { message: e && e.message } }; }
     /* Same rule as the vector arm (#R739): 「描けた」 is what the renderer reported, never the
        absence of a throw. */
