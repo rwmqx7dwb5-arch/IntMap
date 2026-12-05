@@ -24,7 +24,8 @@ if (mode === 'select-detail' || mode === 'install-detail') {
   for (const name of chosen) copyFileSync(join(root, name), join(target, name));
   process.exit(0);
 }
-const country = ['ARG', 'COL', 'VEN'];
+const country = mode === 'assemble' && process.argv.length > 4 ? process.argv.slice(4) : ['ARG', 'COL', 'VEN'];
+for (const code of country) assert.match(code, /^[A-Z]{3}$/);
 const scopes = country.map(code => ({
   code, dir: join(root, code), report: read(join(root, code, 'report.json')),
 }));

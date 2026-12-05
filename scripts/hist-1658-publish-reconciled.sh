@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
-basis=07a1d279e50a6119a8277b2476ddc0e4debc1d24
 IFS=: read -r artifact digest expected <<< "$REQUEST"
-[[ $artifact =~ ^[0-9]+$ && $digest =~ ^[a-f0-9]{64}$ && $expected == "$basis" ]]
-git diff --exit-code "$basis" HEAD -- . ':(exclude).github/workflows/developer-build.yml' ':(exclude)scripts/hist-1658-publish-reconciled.sh'
+[[ $artifact =~ ^[0-9]+$ && $digest =~ ^[a-f0-9]{64}$ && $expected =~ ^[a-f0-9]{40}$ ]]
+git merge-base --is-ancestor "$expected" HEAD
+git diff --exit-code "$expected" HEAD -- . ':(exclude).github/workflows/developer-build.yml' ':(exclude)scripts/hist-1658-publish-reconciled.sh'
 root="$RUNNER_TEMP/publish-reconciled"
 out="$RUNNER_TEMP/reconciled-publication"
 mkdir -p "$root/source" "$out"
@@ -12,8 +12,8 @@ printf '%s  %s\n' "$digest" "$root/artifact.zip" | sha256sum -c -
 unzip -q "$root/artifact.zip" -d "$root/source"
 [[ $(cat "$root/source/verified-revision.txt") == "$expected" ]]
 (cd "$root/source"; sha256sum --quiet -c detail-sha256.txt)
-git apply --check "$root/source/derived.patch"
-git apply "$root/source/derived.patch"
+git apply --check "$root/source/final.patch"
+git apply "$root/source/final.patch"
 node scripts/data-assets.mjs materialize border-detail
 find data/border-detail -maxdepth 1 -type f -printf '%f\n' | sort > "$root/baseline-files.txt"
 comm -23 "$root/baseline-files.txt" "$root/source/detail-files.txt" | while IFS= read -r name; do
@@ -34,4 +34,4 @@ node scripts/data-assets.mjs publish border-detail
 mv -- data/border-detail "$root/published-detail"
 INTMAP_DATA_STORE="$root/independent-data-store" node scripts/data-assets.mjs pull --set border-detail
 INTMAP_DATA_STORE="$root/independent-data-store" node scripts/build-border-detail.mjs --check
-cp data-assets.json "$root/source/"{derived.patch,merge-receipt.json,content-digest.json,verified-revision.txt} "$out/"
+cp data-assets.json "$root/source/"{final.patch,merge-receipt.json,content-digest.json,verified-revision.txt} "$out/"
