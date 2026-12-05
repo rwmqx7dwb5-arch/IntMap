@@ -546,7 +546,7 @@
    "id": "NGA:Western@1967",
    "names": {
     "en": "Western State",
-    "ja": "西部州 (ナイジェリア)",
+    "ja": "西部州",
     "local": "Western State"
    },
    "wikidata": "Q7988329",
@@ -879,7 +879,7 @@
    "names": {
     "en": "North-Central State",
     "local": "North-Central State",
-    "ja": "北中部州 (ナイジェリア)"
+    "ja": "北中部州"
    },
    "wikidata": null,
    "spans": [
@@ -974,7 +974,7 @@
    "id": "NGA:NorthEastern@1967",
    "names": {
     "en": "North-Eastern State",
-    "ja": "北東部州 (ナイジェリア)",
+    "ja": "北東部州",
     "local": "North-Eastern State"
    },
    "wikidata": "Q9294802",
@@ -4932,7 +4932,7 @@
    "id": "NGA:Kwara67@1967",
    "names": {
     "en": "Kwara State (1967 extent)",
-    "ja": "クワラ州（1967）",
+    "ja": "クワラ州",
     "local": "Kwara State"
    },
    "spans": [
@@ -5098,7 +5098,7 @@
    "id": "NGA:Rivers67@1967",
    "names": {
     "en": "Rivers State (1967 extent)",
-    "ja": "リバーズ州（1967）",
+    "ja": "リバーズ州",
     "local": "Rivers State"
    },
    "spans": [

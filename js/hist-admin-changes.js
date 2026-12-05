@@ -11,7 +11,10 @@ const OHM_LINE_REVIEWS = [{
   way: 201136884, level: 4, startDate: '1958-01-10', endDate: '1976-02-27',
   from: 19580410, until: 19760228, source: 'recon:MAR',
   units: ['MAR:Tarfaya@1958', 'MAR:Southern@1971'],
-  latitude: 27 + 40 / 60, bbox: [-13.260, 27.611, -8.810, 27.667],
+  latitude: 27 + 40 / 60, bbox: [-13.260, 27.611, -8.810, 27.667], surveyStartsAtWestCoast: true,
+  frontierSurvey: { title: 'Franco-Spanish Convention of 1904, article 6', url: 'https://mjp.univ-perp.fr/constit/ma1904.htm' },
+  // The dated Morocco outline in CShapes is up to 0.88 km from the surveyed coastal end.
+  frontierScope: { record: 'cshapes', owner: 600, epsKm: 1 },
 }];
 const PARALLEL_EPSILON = 0.0001;
 
@@ -50,7 +53,7 @@ function outside(features, change, contacts, accepts) {
   const result = [];
   for (const f of features) {
     if (accepts && !accepts(f.properties)) { result.push(f); continue; }
-    if (f.properties?.admin_level != null && +f.properties.admin_level !== change.level) { result.push(f); continue; }
+    if (change.level != null && f.properties?.admin_level != null && +f.properties.admin_level !== change.level) { result.push(f); continue; }
     let bounds = geometryBounds.get(f.geometry);
     if (!bounds) { bounds = boxOf(f.geometry); geometryBounds.set(f.geometry, bounds); }
     if (!bounds || !overlaps(bbox, bounds)) { result.push(f); continue; }
@@ -119,15 +122,18 @@ function reviewWindows(features, day, pools) {
       return row?.[10] === review.source && review.units.includes(row[11]);
     });
     const [west, south, east, north] = review.bbox;
-    return alongParallel(reference, review.latitude).flatMap(([a, b]) => {
-      const lo = Math.max(a, west), hi = Math.min(b, east);
-      return lo < hi ? [{ ...review, bbox: [lo, south, hi, north] }] : [];
+    const spans = alongParallel(reference, review.latitude)
+      .map(([a, b]) => [Math.max(a, west), Math.min(b, east)]).filter(([lo, hi]) => lo < hi);
+    return spans.map(([lo, hi], i) => {
+      // A course ending at the sea has no continuation from the displaced way offshore.
+      const clipWest = i === 0 && review.surveyStartsAtWestCoast ? west : lo;
+      return { ...review, bbox: [clipWest, south, hi, north], span: [lo, hi] };
     });
   });
 }
 
-function reviewedWay(p, review) {
-  return !!p && +p.osm_id === review.way && +p.admin_level === review.level
+function reviewedWay(p, review, crossTier = false) {
+  return !!p && +p.osm_id === review.way && (crossTier || +p.admin_level === review.level)
     && p.start_date === review.startDate && p.end_date === review.endDate;
 }
 
@@ -181,6 +187,20 @@ export function administrativeTransfers(record) {
   upstreamLines(features, fc) {
     for (const review of windows.get(fc) || []) features = outside(features, review, null, p => reviewedWay(p, review));
     return features;
+  },
+  frontierWitnesses(ways, fc) {
+    const surveyed = [];
+    for (const review of windows.get(fc) || []) {
+      if (!review.frontierSurvey) continue;
+      // OHM can publish one way at several levels. A displaced version cannot
+      // become a country course via its copy at a different level.
+      const { bbox, span: [west, east], latitude, frontierSurvey: { title, url } } = review;
+      ways = outside(ways, { bbox }, null, p => reviewedWay(p, review, true));
+      surveyed.push({ type: 'Feature', frontierScope: review.frontierScope, geometry: { type: 'LineString',
+        coordinates: [[west, latitude], [east, latitude]] },
+        properties: { frontierSurvey: url, frontierAuthority: title } });
+    }
+    return { ways, surveyed };
   },
   lines(features, fc, includeSurvey = false, live = false) {
     const active = at(fc?.adminChangeDay);

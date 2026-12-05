@@ -13,7 +13,7 @@
   {
    "id": "AUS:VIC-county:Anglesey",
    "names": {
-    "en": "County of Anglesey (Victoria)",
+    "en": "County of Anglesey",
     "ja": "アングルシー郡"
    },
    "spans": [
@@ -69,7 +69,7 @@
   {
    "id": "AUS:VIC-county:Benambra",
    "names": {
-    "en": "County of Benambra (Victoria)",
+    "en": "County of Benambra",
     "ja": "ベナンブラ郡"
    },
    "spans": [
@@ -125,7 +125,7 @@
   {
    "id": "AUS:VIC-county:Bendigo",
    "names": {
-    "en": "County of Bendigo (Victoria)",
+    "en": "County of Bendigo",
     "ja": "ベンディゴ郡"
    },
    "spans": [
@@ -311,7 +311,7 @@
   {
    "id": "AUS:VIC-county:Bogong",
    "names": {
-    "en": "County of Bogong (Victoria)",
+    "en": "County of Bogong",
     "ja": "ボゴン郡"
    },
    "spans": [
@@ -367,7 +367,7 @@
   {
    "id": "AUS:VIC-county:Borung",
    "names": {
-    "en": "County of Borung (Victoria)",
+    "en": "County of Borung",
     "ja": "ボルング郡"
    },
    "spans": [
@@ -423,7 +423,7 @@
   {
    "id": "AUS:VIC-county:Bourke",
    "names": {
-    "en": "County of Bourke (Victoria)",
+    "en": "County of Bourke",
     "ja": "バーク郡"
    },
    "spans": [
@@ -558,7 +558,7 @@
   {
    "id": "AUS:VIC-county:Buln_Buln",
    "names": {
-    "en": "County of Buln Buln (Victoria)",
+    "en": "County of Buln Buln",
     "ja": "バルン・バルン郡"
    },
    "spans": [
@@ -744,7 +744,7 @@
   {
    "id": "AUS:VIC-county:Croajingolong",
    "names": {
-    "en": "County of Croajingolong (Victoria)",
+    "en": "County of Croajingolong",
     "ja": "クロアジンゴロン郡"
    },
    "spans": [
@@ -800,7 +800,7 @@
   {
    "id": "AUS:VIC-county:Dalhousie",
    "names": {
-    "en": "County of Dalhousie (Victoria)",
+    "en": "County of Dalhousie",
     "ja": "ダルハウジー郡"
    },
    "spans": [
@@ -856,7 +856,7 @@
   {
    "id": "AUS:VIC-county:Dargo",
    "names": {
-    "en": "County of Dargo (Victoria)",
+    "en": "County of Dargo",
     "ja": "ダーゴ郡"
    },
    "spans": [
@@ -912,7 +912,7 @@
   {
    "id": "AUS:VIC-county:Delatite",
    "names": {
-    "en": "County of Delatite (Victoria)",
+    "en": "County of Delatite",
     "ja": "デラタイト郡"
    },
    "spans": [
@@ -968,7 +968,7 @@
   {
    "id": "AUS:VIC-county:Dundas",
    "names": {
-    "en": "County of Dundas (Victoria)",
+    "en": "County of Dundas",
     "ja": "ダンダス郡"
    },
    "spans": [
@@ -1024,7 +1024,7 @@
   {
    "id": "AUS:VIC-county:Evelyn",
    "names": {
-    "en": "County of Evelyn (Victoria)",
+    "en": "County of Evelyn",
     "ja": "イーヴリン郡"
    },
    "spans": [
@@ -1080,7 +1080,7 @@
   {
    "id": "AUS:VIC-county:Follett",
    "names": {
-    "en": "County of Follett (Victoria)",
+    "en": "County of Follett",
     "ja": "フォレット郡"
    },
    "spans": [
@@ -1136,7 +1136,7 @@
   {
    "id": "AUS:VIC-county:Gladstone",
    "names": {
-    "en": "County of Gladstone (Victoria)",
+    "en": "County of Gladstone",
     "ja": "グラッドストン郡"
    },
    "spans": [
@@ -1192,7 +1192,7 @@
   {
    "id": "AUS:VIC-county:Grant",
    "names": {
-    "en": "County of Grant (Victoria)",
+    "en": "County of Grant",
     "ja": "グラント郡"
    },
    "spans": [
@@ -1327,7 +1327,7 @@
   {
    "id": "AUS:VIC-county:Grenville",
    "names": {
-    "en": "County of Grenville (Victoria)",
+    "en": "County of Grenville",
     "ja": "グレンヴィル郡"
    },
    "spans": [
@@ -1450,7 +1450,7 @@
   {
    "id": "AUS:VIC-county:Gunbower",
    "names": {
-    "en": "County of Gunbower (Victoria)",
+    "en": "County of Gunbower",
     "ja": "ガンバウアー郡"
    },
    "spans": [
@@ -1506,7 +1506,7 @@
   {
    "id": "AUS:VIC-county:Hampden",
    "names": {
-    "en": "County of Hampden (Victoria)",
+    "en": "County of Hampden",
     "ja": "ハムデン郡"
    },
    "spans": [
@@ -1562,7 +1562,7 @@
   {
    "id": "AUS:VIC-county:Heytesbury",
    "names": {
-    "en": "County of Heytesbury (Victoria)",
+    "en": "County of Heytesbury",
     "ja": "ヘイツベリー郡"
    },
    "spans": [
@@ -1748,7 +1748,7 @@
   {
    "id": "AUS:VIC-county:Kara_Kara",
    "names": {
-    "en": "County of Kara Kara (Victoria)",
+    "en": "County of Kara Kara",
     "ja": "カラ・カラ郡"
    },
    "spans": [
@@ -1804,7 +1804,7 @@
   {
    "id": "AUS:VIC-county:Karkarooc",
    "names": {
-    "en": "County of Karkarooc (Victoria)",
+    "en": "County of Karkarooc",
     "ja": "カーカルーク郡"
    },
    "spans": [
@@ -1860,7 +1860,7 @@
   {
    "id": "AUS:VIC-county:Lowan",
    "names": {
-    "en": "County of Lowan (Victoria)",
+    "en": "County of Lowan",
     "ja": "ローワン郡"
    },
    "spans": [
@@ -1916,7 +1916,7 @@
   {
    "id": "AUS:VIC-county:Millewa",
    "names": {
-    "en": "County of Millewa (Victoria)",
+    "en": "County of Millewa",
     "ja": "ミレワ郡"
    },
    "spans": [
@@ -1972,7 +1972,7 @@
   {
    "id": "AUS:VIC-county:Moira",
    "names": {
-    "en": "County of Moira (Victoria)",
+    "en": "County of Moira",
     "ja": "モイラ郡"
    },
    "spans": [
@@ -2028,7 +2028,7 @@
   {
    "id": "AUS:VIC-county:Mornington",
    "names": {
-    "en": "County of Mornington (Victoria)",
+    "en": "County of Mornington",
     "ja": "モーニントン郡"
    },
    "spans": [
@@ -2214,7 +2214,7 @@
   {
    "id": "AUS:VIC-county:Normanby",
    "names": {
-    "en": "County of Normanby (Victoria)",
+    "en": "County of Normanby",
     "ja": "ノーマンビー郡"
    },
    "spans": [
@@ -2349,7 +2349,7 @@
   {
    "id": "AUS:VIC-county:Polwarth",
    "names": {
-    "en": "County of Polwarth (Victoria)",
+    "en": "County of Polwarth",
     "ja": "ポルワース郡"
    },
    "spans": [
@@ -2535,7 +2535,7 @@
   {
    "id": "AUS:VIC-county:Ripon",
    "names": {
-    "en": "County of Ripon (Victoria)",
+    "en": "County of Ripon",
     "ja": "リポン郡"
    },
    "spans": [
@@ -2591,7 +2591,7 @@
   {
    "id": "AUS:VIC-county:Rodney",
    "names": {
-    "en": "County of Rodney (Victoria)",
+    "en": "County of Rodney",
     "ja": "ロドニー郡"
    },
    "spans": [
@@ -2647,7 +2647,7 @@
   {
    "id": "AUS:VIC-county:Talbot",
    "names": {
-    "en": "County of Talbot (Victoria)",
+    "en": "County of Talbot",
     "ja": "トールボット郡"
    },
    "spans": [
@@ -2770,7 +2770,7 @@
   {
    "id": "AUS:VIC-county:Tambo",
    "names": {
-    "en": "County of Tambo (Victoria)",
+    "en": "County of Tambo",
     "ja": "タンボ郡"
    },
    "spans": [
@@ -2826,7 +2826,7 @@
   {
    "id": "AUS:VIC-county:Tanjil",
    "names": {
-    "en": "County of Tanjil (Victoria)",
+    "en": "County of Tanjil",
     "ja": "タンジル郡"
    },
    "spans": [
@@ -2882,7 +2882,7 @@
   {
    "id": "AUS:VIC-county:Tatchera",
    "names": {
-    "en": "County of Tatchera (Victoria)",
+    "en": "County of Tatchera",
     "ja": "タッチェラ郡"
    },
    "spans": [
@@ -2938,7 +2938,7 @@
   {
    "id": "AUS:VIC-county:Villiers",
    "names": {
-    "en": "County of Villiers (Victoria)",
+    "en": "County of Villiers",
     "ja": "ヴィリアーズ郡"
    },
    "spans": [
@@ -2994,7 +2994,7 @@
   {
    "id": "AUS:VIC-county:Weeah",
    "names": {
-    "en": "County of Weeah (Victoria)",
+    "en": "County of Weeah",
     "ja": "ウィーア郡"
    },
    "spans": [
@@ -3050,7 +3050,7 @@
   {
    "id": "AUS:VIC-county:Wonnangatta",
    "names": {
-    "en": "County of Wonnangatta (Victoria)",
+    "en": "County of Wonnangatta",
     "ja": "ウォナンガッタ郡"
    },
    "spans": [

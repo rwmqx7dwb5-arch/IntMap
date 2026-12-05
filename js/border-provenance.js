@@ -132,6 +132,41 @@ function ringEdges(ring, visit) {
   }
   return false;
 }
+/* A reconciled line carries the portion of its source outline represented by
+ * the displayed course. A map click reads the original records at that
+ * outline; arbitrary point and Atlas queries still use their input point. */
+export function frontierSourcePoint(point, features) {
+  if (!features?.some(f => f.properties?._frontierOrigin)) return point;
+  const lng = +point.lng, lat = +point.lat, k = Math.cos(lat * RAD);
+  const closest = paths => {
+    let distance = Infinity, position = null;
+    for (const path of paths) for (let i = 1; i < path.length; i++) {
+      const a = path[i - 1], b = path[i];
+      const ax = nearTurn(a[0], lng), bx = nearTurn(b[0], ax);
+      const dx = (bx - ax) * k, dy = b[1] - a[1];
+      const scale = dx * dx + dy * dy;
+      const t = scale ? Math.max(0, Math.min(1, ((lng - ax) * k * dx + (lat - a[1]) * dy) / scale)) : 0;
+      const x = ax + (bx - ax) * t, y = a[1] + (b[1] - a[1]) * t;
+      const d = ((x - lng) * k) ** 2 + (y - lat) ** 2;
+      if (d < distance) { distance = d; position = { lng: x, lat: y }; }
+    }
+    return { distance, position };
+  };
+  let selected = null, distance = Infinity;
+  for (const feature of features) {
+    const g = feature.geometry;
+    const paths = g?.type === 'LineString' ? [g.coordinates] : g?.type === 'MultiLineString' ? g.coordinates : [];
+    const near = closest(paths).distance;
+    if (near < distance) { distance = near; selected = feature; }
+  }
+  const source = selected?.properties?._frontierOrigin;
+  if (!source) return point;
+  try {
+    const path = typeof source === 'string' ? JSON.parse(source) : source;
+    return closest([path]).position || point;
+  } catch (_) { return point; }
+}
+
 function extentOfRing(ring) {
   let box = _ringExtents.get(ring);
   if (box) return box;
