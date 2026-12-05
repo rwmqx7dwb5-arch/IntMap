@@ -63,7 +63,17 @@
         "at": "1925-10-16",
         "source": "https://docs.historyrussia.org/ru/nodes/399226"
       },
-      "spans": "westernBefore"
+      "spans": "westernBefore",
+      "geometrySources": [
+        {
+          "cite": "1925-10-16 RSFSR–Ukrainian SSR boundary transfer",
+          "url": "https://docs.historyrussia.org/ru/nodes/399226"
+        },
+        {
+          "cite": "OpenHistoricalMap r2852409",
+          "url": "https://www.openhistoricalmap.org/relation/2852409"
+        }
+      ]
     },
     {
       "id": 2964079,
@@ -78,7 +88,17 @@
         "at": "1929-01-14",
         "source": "https://gaao29.ru/fondy/%D0%90%D0%B4%D0%BC%D0%B8%D0%BD%D0%B8%D1%81%D1%82%D1%80%D0%B0%D1%82%D0%B8%D0%B2%D0%BD%D0%BE-%D1%82%D0%B5%D1%80%D1%80%D0%B8%D1%82%D0%BE%D1%80%D0%B8%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D0%B5%20%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%2018-20%20%D0%B2%D0%B2.pdf#page=88"
       },
-      "spans": "westernAfter"
+      "spans": "westernAfter",
+      "geometrySources": [
+        {
+          "cite": "1925-10-16 RSFSR–Ukrainian SSR boundary transfer",
+          "url": "https://docs.historyrussia.org/ru/nodes/399226"
+        },
+        {
+          "cite": "OpenHistoricalMap r2964079",
+          "url": "https://www.openhistoricalmap.org/relation/2964079"
+        }
+      ]
     },
     {
       "id": 2852408,
@@ -97,7 +117,21 @@
         "franzJosef",
         "victoriaRemoved"
       ],
-      "spans": "westernAfter"
+      "spans": "westernAfter",
+      "geometrySources": [
+        {
+          "cite": "1925-10-16 RSFSR–Ukrainian SSR boundary transfer",
+          "url": "https://docs.historyrussia.org/ru/nodes/399226"
+        },
+        {
+          "cite": "Море Баренцево. Карта № 1063",
+          "url": "https://etomesto.com/map-arhangelsk_barentsevo-1930/"
+        },
+        {
+          "cite": "Natural Earth 1:10m coastline, v5.1.2",
+          "url": "https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-coastline/"
+        }
+      ]
     },
     {
       "id": 2852408,
@@ -115,7 +149,25 @@
         "franzJosef",
         "victoria"
       ],
-      "spans": "westernAfter"
+      "spans": "westernAfter",
+      "geometrySources": [
+        {
+          "cite": "1925-10-16 RSFSR–Ukrainian SSR boundary transfer",
+          "url": "https://docs.historyrussia.org/ru/nodes/399226"
+        },
+        {
+          "cite": "Море Баренцево. Карта № 1063",
+          "url": "https://etomesto.com/map-arhangelsk_barentsevo-1930/"
+        },
+        {
+          "cite": "Natural Earth 1:10m coastline, v5.1.2",
+          "url": "https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-coastline/"
+        },
+        {
+          "cite": "OpenHistoricalMap Victoria Island coastline way 27318622",
+          "url": "https://www.openhistoricalmap.org/way/27318622"
+        }
+      ]
     }
   ],
   "components": {

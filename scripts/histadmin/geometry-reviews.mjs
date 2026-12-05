@@ -81,6 +81,7 @@ export function applyReviewedSuccession(data, review) {
       refs = refs.concat((component.polygons || []).map(p => p.map(put)));
     }
     const date = { start: edge(from), end: edge(to),
+      ...(phase.geometrySources ? { geometrySources: phase.geometrySources } : {}),
       ...(components ? { detail: components.map(({ bounds, polygons }) => ({ bounds, useBundle: !!polygons })) } : {}) };
     if (!variants.has(id)) variants.set(id, {});
     variants.get(id)[from.at] = date;

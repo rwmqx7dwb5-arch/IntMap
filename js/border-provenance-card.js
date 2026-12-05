@@ -223,6 +223,9 @@ export const BorderProvenanceCard = (function () {
     if (side.sheet != null) row(T('Dates', '日付'), T('none — this shape belongs to the sheet for ' + w.year(side.sheet) + '; the map shows the sheet nearest to the date', 'なし — この形は ' + w.year(side.sheet) + ' の年代図のもので、地図はその日付に最も近い年代図を示している'));
     else if (side.start) { row(T('From', 'から'), edgeText(side, 'start', ixr, w)); row(T('Until', 'まで'), edgeText(side, 'end', ixr, w)); }
     const geo = geometryLines(side, set, w); if (geo.length) row(T('Geometry', '幾何'), br(geo));
+    const geometrySources = side.dates?.geometrySources || [];
+    if (geometrySources.length) row(T('Reviewed geometry sources', '輪郭の照合資料'),
+      br(geometrySources.map(({ cite, url }) => link(url, cite))));
     /* (hist-coverage-approx-line) a span whose dossier says the unit is stated but its LINE is today's carried back */
     if (side.dates && side.dates.line && side.dates.line.certainty === 'approximate') row(T('Outline', '輪郭'), br([T('approximate — the unit and its dates are stated; the line is today\'s outline carried back and is not established as it ran then', '近似 — 単位と日付は述べられているが、線は今日の輪郭を遡らせたもので、当時の線としては確定していない'), side.dates.line.note]));
     /* (coast-snap-gaps) the press fell on the land between this row's copy of the coast and the real coastline */
@@ -475,8 +478,13 @@ export const BorderProvenanceCard = (function () {
       if (c && c.source) provenance.push({ kind: 'line', what: [boundaryWords(c, 'en'), boundaryWords(c, 'jp')], source: c.source, ...(c.survey ? { url: c.survey } : {}), date: iso, at: pt || prov.at || null });
       if (c && c.dateSource) provenance.push({ kind: 'line', what: LA('Transfer date', '編入日'), source: LA('Transfer record', '編入の記録'), url: c.dateSource, date: iso, at: pt || prov.at || null });
       if (c && c.review && c.review.url) provenance.push({ kind: 'line', what: LA('Reviewed boundary segment', '照合した境界区間'), source: c.review.source, url: c.review.url, date: iso, at: pt || prov.at || null });
-      for (const sd of s.sides || []) provenance.push({ kind: 'line', what: sd.name || LA('The border here', 'ここの境界'),
-        source: [recordName(sd, en), recordName(sd, jp)], date: iso, at: pt || prov.at || null });
+      for (const sd of s.sides || []) {
+        const what = sd.name || LA('The border here', 'ここの境界'), at = pt || prov.at || null;
+        provenance.push({ kind: 'line', what, source: [recordName(sd, en), recordName(sd, jp)], date: iso, at });
+        for (const { cite, url } of sd.dates?.geometrySources || []) {
+          provenance.push({ kind: 'line', what, source: cite, url, date: iso, at });
+        }
+      }
     }
     return R(true, html`${card}`, { exec, meta: {
       code: unavailable ? 'SOURCE_UNREADABLE' : 'OK', category: unavailable ? 'upstream' : 'ok',

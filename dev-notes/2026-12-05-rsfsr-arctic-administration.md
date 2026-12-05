@@ -14,3 +14,5 @@ newsjp: Chronos がロシア・ソビエト連邦社会主義共和国の西部�
 ## 生成と照合
 
 既存束を控え、`build-hist-admin1.mjs --reviewed-geometry` のあとに `build-border-detail.mjs --reindex-reviewed hist-admin1 --was <既存束>` を実行する。西部の詳細線は旧束の両端の実測点に接続し、変更範囲の外側の詳細線を再利用する。原典の抽出ハッシュ、接続点、対象の旧リングと構成線を `scripts/histadmin/geometry-reviews/rsfsr-western-handover.json` に記録した。
+
+境界の資料カードと Atlas の回答には、その日付の輪郭に使った資料のリンクが付く。ヴィクトリア島の海岸線は行政編入以後の時期にだけ載せる。

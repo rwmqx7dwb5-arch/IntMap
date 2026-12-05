@@ -58,6 +58,15 @@ test('Franz Josef Land and Victoria Island have separate administrative dates', 
   assert.deepEqual(at(19330302, sea), []);
 });
 
+test('each geometry variant carries the sources used for that phase', () => {
+  const handover = data.dates[2964079].geometrySources;
+  assert.ok(handover.some(source => source.url.endsWith('/2964079')));
+  const arctic = data.dates[2852408].variants;
+  assert.ok(arctic['1929-01-14'].geometrySources.some(source => source.url.includes('naturalearthdata.com')));
+  assert.ok(!arctic['1929-01-14'].geometrySources.some(source => source.url.endsWith('/27318622')));
+  assert.ok(arctic['1933-03-02'].geometrySources.some(source => source.url.endsWith('/27318622')));
+});
+
 test('high-resolution corrections preserve the detailed line outside the source anchors', () => {
   const lines = [[[0, 0], [1, 0], [2, 0]], [[2, 0], [3, 0], [4, 0]]];
   const spans = [{ coordinates: [[1, 0], [2, 0.1], [3, 0]] }];
