@@ -323,7 +323,10 @@ window.IntMapHistScale = (function () {
       (r.level == null || r.level === Number(p.admin_level)) && (r.opposite == null || r.opposite === p[other])) return r;
     return null;
   }
-  const decAt = (at) => { const [y, m, d] = String(at).split('-').map(Number); return decYear(y, m, d); };
+  const decAt = (at) => {
+    const [, year, month, day] = /^(-?\d+)-(\d{2})-(\d{2})$/.exec(at);
+    return decYear(+year, +month, +day);
+  };
   function revisedClause(rev, edge, t, clause) {
     let out = clause;
     const other = edge === 'start' ? 'end_date' : 'start_date';

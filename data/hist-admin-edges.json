@@ -3272,6 +3272,39 @@
  ],
  "spans": [
   {
+   "id": 2889923,
+   "name": "玄菟郡",
+   "level": 4,
+   "edge": "start",
+   "raw": "-0107",
+   "at": "-0106-01-01",
+   "history": "The Han Shu Geography Treatise dates the first Xuantu Commandery to Emperor Wu’s Yuanfeng 4 (107 BCE). The map uses the first day of the attested year.",
+   "sources": [{ "cite": "Han Shu, Geography Treatise, Xuantu Commandery (Yuanfeng 4)", "url": "https://db.history.go.kr/ancient/level.do?levelId=jo_016_0010_0010_0010" }],
+   "ways": [201828366, 201828358, 201828357, 201828361, 201828362, 201828364, 201828372],
+   "tiles": "Decoded land_ohm_lines in the northern Korean peninsula at zooms 6–8. The Xuantu-only ways retain a separate tile identity. Shared level-4 ways still draw for the active commandery.",
+   "tileMatches": [
+    { "level": 4, "raw": "0108-01-01", "opposite": "0076-12-31", "ways": [201828366] },
+    { "level": 4, "raw": "0108-01-01", "opposite": "0106-12-31", "ways": [201828358, 201828361] },
+    { "level": 4, "raw": "0108-01-01", "opposite": "0319-12-31", "ways": [201828357] }
+   ]
+  },
+  {
+   "id": 2890028,
+   "name": "幽州",
+   "level": 3,
+   "edge": "start",
+   "raw": "-0107",
+   "at": "-0105-01-01",
+   "history": "The Han Shu dates the establishment of the regular regional inspectors to Emperor Wu’s Yuanfeng 5 (106 BCE). Youzhou here designates its northern inspection district. The map uses the first day of the attested year.",
+   "sources": [{ "cite": "Han Shu, Table of the Hundred Officials (juan 19A, Yuanfeng 5)", "url": "https://www.shidianguji.com/zh/mid-page/7430936624441245734" }],
+   "ways": [201824706, 201824702, 201824703, 201824646, 201824697, 201824698, 201824701, 201824642, 201824707, 201824645, 201824737, 201824738, 198643039, 198643040, 198643055, 198643058, 198643041, 198643042, 198643060, 198643043, 198643017, 198643050, 198643037, 198643059, 201824736, 201828368, 201828370, 201824733, 202095902, 201824728, 201824729, 201824730, 201828367, 201828365, 201828366, 201828358, 201828360, 201828355, 201828352, 201828354, 201828353, 203352752, 202222030, 201816948, 201816733, 201816949, 201816742, 201816746, 201816745, 201816744, 201816741, 201816748, 201824695],
+   "tiles": "Decoded land_ohm_lines in northern Korea and northeastern China at zooms 6–8. The level-3 ways carry a shared tile start and two different end strings. These identities leave level-4 commandery lines intact.",
+   "tileMatches": [
+    { "level": 3, "raw": "0108-01-01", "opposite": "0030-12-31", "ways": [198643017, 198643037, 198643039, 198643040, 198643041, 198643042, 198643043, 198643050, 198643055, 198643058, 198643059, 198643060, 201816733, 201816741, 201816742, 201816744, 201816745, 201816746, 201816748, 201816948, 201816949, 201824642, 201824645, 201824646, 201824695, 201824697, 201824698, 201824701, 201824702, 201824703, 201824706, 201824707, 201824728, 201824729, 201824730, 201824733, 201824736, 201824737, 201824738, 201828352, 201828353, 201828354, 201828355, 201828358, 201828360, 201828365, 201828367, 201828368, 201828370, 202095902, 202222030, 203352752] },
+    { "level": 3, "raw": "0108-01-01", "opposite": "0076-12-31", "ways": [201828366] }
+   ]
+  },
+  {
    "id": 2889972,
    "name": "Bolshoy Ussuriysky Island dispute",
    "level": 4,

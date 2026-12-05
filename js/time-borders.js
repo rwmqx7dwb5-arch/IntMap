@@ -1357,6 +1357,7 @@ export function timeBorders(HOST){
            first of the second), and the card says so (`blankNote`, the same lane the sheets' withheld names use) */
         const W=m.wn?{_wName:m.wn,_wSide:m.ws||'end',_wYear:m.wy,_wQ:m.wq||'',_wBy:'history',_wCirca:m.wc?1:0}:null;
         if(W&&m.ws==='gap') W._wYear2=m.wz;
+        if(W&&m.we!=null) W._wEventYear=m.we;
         /* (hist-findings-sweep) a name review.json `places` withholds on ground that was not that polity's — the card's
            sentence is the reviewed one, shipped in the bundle's `places` (`wp` indexes it) */
         if(W&&m.ws==='place'){ const P=((head&&head.places)||[])[m.wp]; if(P){ W._wNoteEn=P.en; W._wNoteJp=P.jp||P.en; } }
@@ -1365,7 +1366,9 @@ export function timeBorders(HOST){
            a derivation, so the card says so (`typeNote`). (clio-year-page-findings) `he`: the ground was the polity's
            from `hs` to `he` between two of its own rows, and the outline is its row of `hy` drawn back over those years */
         const H=m.hy!=null?Object.assign({_heldFrom:m.hs,_heldShape:m.hy,_heldOver:m.ho||''},m.he!=null?{_heldTo:m.he}:{}):null;
+        const A=m.ha&&head?.adminEvidence?.[NAME+'|'+m.hs]?.note;
         return Object.assign(W?{NAME:'',_rec:'clio'}:{NAME:NAME,name:NAME,_i18n:hnFor('clio',NAME,qid,own)||own,_rec:'clio'},W||{},H||{},
+          A?{_heldNoteEn:A.en,_heldNoteJp:A.jp}:{},
           qid?{_qid:qid}:{},((title?.wiki||m.w)&&!W)?{_wiki:title?.wiki||m.w}:{},m.of?{_of:m.of,PARTOF:m.of}:{},m.r?{_realm:1}:{}); }
     /* ══ (coast-snap-gaps) THE LAND A RECORD'S COAST LEFT OUT, DRAWN UNDER THE ONE POLITY THAT BOUNDS IT ══════════════
        data/hist-coast-snap.js (scripts/histclio/coast-snap.mjs): at each instant, the pieces of land between a row's copy
@@ -3549,6 +3552,7 @@ export function timeBorders(HOST){
          card says what was changed and on which treaty, beside anything else it says */
       const rn=String(p._csNoteEn||'').trim();
       if(rn) return _LTB.arr(LA(rn,String(p._csNoteJp||'').trim()||rn))+(precision?' · '+precision:'');
+      if(p._heldNoteEn) return _LTB.arr(LA(p._heldNoteEn,p._heldNoteJp))+(precision?' · '+precision:'');
       /* (sudan-mahdist-1886) the outline is carried back: review.json `ground` (scripts/build-hist-clio.mjs) */
       if(p._heldShape!=null&&isFinite(+p._heldShape)&&isFinite(+p._heldFrom)){
         const hs=_yTxt(+p._heldFrom), hy=_yTxt(+p._heldShape), ov=String(p._heldOver||'').trim();
@@ -3630,6 +3634,12 @@ export function timeBorders(HOST){
                    lines:lines }; }
         /* (hist-coverage-expansion) a Cliopatria name withheld after the end the historical record places */
         if(p._wSide==='end'&&p._wBy==='history'){
+          if(p._wEventYear!=null){
+            const E=_yTxt(+p._wEventYear);
+            lines.push(_LTB.arr(LA('The historical record dates the end of this polity to '+E+'. The timeline switches in that year. The remaining outline is inherited from the source, and its holder is unconfirmed.',
+                                    '史料はこの政体の終焉を '+E+' としています。年単位の地図はその年に切り替わります。残った輪郭は上流データの形で、その範囲を誰が領有したかは確定していません。')));
+            return {title:_LTB.arr(LA('Former territory of '+wn,wn+' の旧領域')),lines};
+          }
           const Bc=p._wCirca?_LTB.arr(LA('c. '+B,B+'頃')):B;
           lines.push(_LTB.arr(LA('The historical record places the end of this polity '+(p._wCirca?'at about ':'in ')+B+', so the name is not drawn after that year'+(q?' (Wikidata: '+id+')':'')+'. The shape is drawn as the record drew it.',
                                   '史実はこの政体の終焉を '+Bc+' に置く。そのためその年より後はこの名前を描かない'+(q?'（Wikidata: '+id+'）':'')+'。形は記録が描いたとおりに描いている。')));
@@ -3705,6 +3715,8 @@ export function timeBorders(HOST){
           side.wiki=title.wiki;
           side.nameReview={ originalWiki:m.w, originalQid:r[1]||null, sources:title.evidence };
         }else if(m.w) side.wiki=m.w;
+        if(m.ha) side.adminEvidence=d.adminEvidence?.[side.recordName+'|'+m.hs]?.sources;
+        if(m.wn) side.lifespanEvidence=d.lifespanEvidence?.[m.wn];
         const qid=title?.qid||r[1];
         if(qid) side.ids.push({kind:'wikidata',value:qid});
         if(m.wq) side.ids.push({kind:'wikidata-withheld',value:m.wq});

@@ -94,3 +94,19 @@ test('⑤ every dispute row the first tier ships is either judged or left as ups
   const judged = new Set((ledger.spans || []).map((r) => r.id));
   assert.ok(judged.has(B));
 });
+
+test('BCE administrative corrections preserve the earlier commandery lines on shared ways', () => {
+  const spans = ledger.spans.filter(r => [2889923, 2890028].includes(r.id));
+  const lines = spanLines([3, 4], { spans });
+  const draws = (properties, t) => featureFilter(HS.ohmFilter(3, 4, t, lines), 'layers[imta-vt-line].filter')
+    .filter({ zoom: 8 }, { type: 2, properties });
+  const tile = { type: 'administrative', start_date: '0108-01-01', start_decdate: -106.99863 };
+  const xuantu = { ...tile, admin_level: 4, osm_id: 201828366, end_date: '0076-12-31', end_decdate: -74.00137 };
+  const youzhou = { ...xuantu, admin_level: 3 };
+  const lelang = { ...tile, admin_level: 4, osm_id: 201828362, end_date: '0313-12-31', end_decdate: 313.99863 };
+  for (const [line, expected] of [[lelang, [true, true, true]], [xuantu, [false, true, true]], [youzhou, [false, false, true]]]) {
+    const instants = [-107, -106, -105].map(y => HS.decYear(y, 7, 1));
+    assert.deepEqual(instants.map(t => draws(line, t)), expected);
+    assert.deepEqual(instants.map(t => HS.inForce(line, 3, 4, t, lines)), expected);
+  }
+});
