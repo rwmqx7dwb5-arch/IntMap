@@ -163,8 +163,8 @@ export const GOVERNANCE = (() => {
        ⚠ THIS IS IntMap'S OWN RECONSTRUCTION and the method says so; no accuracy figure is stated because none has been
        measured across the whole record (the dossiers are checked for internal consistency, not scored against a survey). */
     period: { start: '1727', end: '2020' },
-    extent: '3,660 first-level unit rows from 138 top-level reconstruction dossiers. The earliest row starts in 1727 and the latest ends in 2020 (measured on the bundle).',
-    method: 'Reconstruction by IntMap, not a surveyed record: a unit on a span is a union of finer atoms (Natural Earth admin-1, RISTAT 1897 uyezds, geoBoundaries, Japanese N03 1920 and e-Stat 2020 areas, Amasyali kazas, colonial Australian county layers) that carry the line for the period, with unverified geometry marked approximate. Each membership is a stated fact with a citation in a dossier; nothing is drawn by hand, smoothed or interpolated. A span is drawn only if the ground lay in one polity of the era map on that date, and it yields to OpenHistoricalMap and to every publisher\'s dated record',
+    extent: '3,664 first-level unit rows from 138 top-level reconstruction dossiers. The earliest row starts in 1727 and the latest ends in 2020 (measured on the bundle).',
+    method: 'Reconstruction by IntMap, not a surveyed record: a unit on a span is a union of finer atoms (Natural Earth admin-1, RISTAT 1897 uyezds, geoBoundaries, Japanese N03 1920 and e-Stat 2020 areas, Amasyali kazas, colonial Australian county layers) that carry the line for the period, with unverified geometry marked approximate. Each membership is a stated fact with a citation in a dossier; nothing is drawn by hand, smoothed or interpolated. A span draws ground in one polity of the era map on that date, or records the documented affiliation of an island outside its polygons under the cited evidence; it yields to OpenHistoricalMap and to every publisher\'s dated record',
     resolution: 'the precision of each atom set as its publisher released it, simplified to a 0.004 degree tolerance with four decimals for the overview; spans are dated to the day, with exclusive ends',
     completeness: 'Only units whose membership could be established from cited facts on atoms with a documented basis for the line; a line no supported atom carries is not drawn and is listed as unresolved in the dossier, and a span withheld by a test is reported with its reason, so absence here is not a statement that the unit did not exist',
     upstreams: [
@@ -615,6 +615,14 @@ export function spanOutline(span, union, label, applyEdge = polys => polys) {
 
 /* the era map and the records the reconstruction yields to, read once however many regions one run builds */
 let ERA = null, REC = null;
+
+/* A source can place omitted ground inside a polity only while that polity is in force. Direct or
+   nearby era observations take precedence, even if those observations do not resolve the ground. */
+export function documentedPolityAt(evidence, rows, { from, to, located, nearby }) {
+  return !!evidence && from >= evidence.from && to <= evidence.to && from < to && located === 0 && nearby === 0 &&
+    rows.some((r) => r.rec === 'cs' && r.gw === evidence.gw && r.s <= from && r.e >= to);
+}
+
 async function build(region = TOP) {
   const regionKey = region === TOP ? null : region;
   const gap = gapOfRegion(region);
@@ -660,6 +668,7 @@ async function build(region = TOP) {
   }
 
   const rows = [], report = { built: new Date().toISOString().slice(0, 10), records: {} };
+  let eraPolities;
   for (const grp of groups) {
     const t0 = Date.now();
     const R = report.records[grp.key] = { country: grp.country, file: grp.file, units: grp.units, spans: 0, drawn: 0, withheld: [], yielded: 0, unresolved: grp.unresolved };
@@ -671,7 +680,11 @@ async function build(region = TOP) {
       const box = bboxOf(polys);
       /* test 3 — the era map must place this ground in one polity on the span */
       const near = era.meeting(box);
-      let nearWide = null;
+      const evidence = s.polityEvidence ? { ...s.polityEvidence, from, to } : null;
+      const wideBox = [box[0] - ERA_RES, box[1] - ERA_RES, box[2] + ERA_RES, box[3] + ERA_RES];
+      let nearWide = evidence ? era.meeting(wideBox) : null;
+      const documentaryRows = evidence ? (eraPolities ??= era.meeting([-180, -90, 180, 90]))
+        .filter((r) => r.rec === 'cs' && r.gw === evidence.gw) : [];
       const hits = near.map((eu) => { const m = hitMask(eu.polys, pts); let n = 0; for (let i = 0; i < m.length; i++) n += m[i]; return { n, m }; });
       /* the same points moved by the era outline's own resolution — asked only where the era map places none of
          this ground (below) */
@@ -682,9 +695,13 @@ async function build(region = TOP) {
         return shifted.get(q);
       };
       const bps = new Set();
-      for (const eu of near) { if (eu.s > from && eu.s < to) bps.add(eu.s); if (eu.e > from && eu.e < to) bps.add(eu.e); }
+      for (const eu of [...(nearWide || near), ...documentaryRows]) {
+        if (eu.s > from && eu.s < to) bps.add(eu.s);
+        if (eu.e > from && eu.e < to) bps.add(eu.e);
+      }
       if (era.present > from && era.present < to) bps.add(era.present);
       let alive = [], cur = from, last = null;
+      const documentaryWindows = [];
       for (const stop of [...bps].sort((p, q) => p - q).concat([to])) {
         const present = cur >= era.present;
         let located = 0, best = 0;
@@ -705,13 +722,21 @@ async function build(region = TOP) {
            points moved by ERA_RES (twice the era outline's vertex spacing) in eight directions are asked; if exactly
            one polity in force answers, the ground is read as that polity's. Two answering is not resolved this way:
            a unit the coarse lines put between two polities stays withheld (straddle is decided only on real hits). */
+        let nearby = 0;
         if (!present && located === 0) {
           const by = new Set();
-          nearWide ??= era.meeting([box[0] - ERA_RES, box[1] - ERA_RES, box[2] + ERA_RES, box[3] + ERA_RES]);
+          nearWide ??= era.meeting(wideBox);
           for (let q = 0; q < nearWide.length; q++) if (nearWide[q].s <= cur && nearWide[q].e > cur && nearBy(q)) by.add(nearWide[q].id);
-          if (by.size === 1) { answered = true; ok = true; }
+          nearby = by.size;
+          if (nearby === 1) { answered = true; ok = true; }
         }
         if (answered) last = ok;
+        else if (documentedPolityAt(evidence, documentaryRows, { from: cur, to: stop, located, nearby })) {
+          ok = true;
+          const previous = documentaryWindows.at(-1);
+          if (previous?.[1] === cur) previous[1] = stop;
+          else documentaryWindows.push([cur, stop]);
+        }
         if (ok) alive.push([cur, stop]);
         else R.withheld.push({ unit: u.id, span: k, from: isoOf(cur), to: isoOf(stop), why: answered ? 'the era map divides this ground between polities (straddle ' + Math.round((located - best) / located * 100) + '%)' : 'the era map places no polity on this ground', test: 3 });
         cur = stop;
@@ -762,7 +787,12 @@ async function build(region = TOP) {
       /* the overview outline, simplified once here so the full-precision union is not held until write() (see unionMemo) */
       const shown = alive.length ? (gap.fullGeometry ? polys : overviewPolys(polys, OVERVIEW.tol, OVERVIEW.dec)) : null;
       for (const [p, q] of alive) {
-        rows.push({ country: grp.country, key: grp.key, unit: u, span: s, k, a: p, b: q, polys: shown, dossier: grp.file, parts: grp.parts || [], edge: s.edge ? grp.edge : null, dates: c.dates || null, startStated: p === from, endStated: q === to && s.to != null });
+        const polityEvidence = documentaryWindows.filter(([a, b]) => a < q && b > p).map(([a, b]) => ({
+          atom: evidence.atom, gw: evidence.gw, sourceUrls: evidence.sourceUrls, from: isoOf(Math.max(a, p)), to: isoOf(Math.min(b, q)),
+        }));
+        if (polityEvidence.length) (R.polityEvidence ??= []).push({ unit: u.id, span: k, evidence: polityEvidence });
+        rows.push({ country: grp.country, key: grp.key, unit: u, span: s, k, a: p, b: q, polys: shown, dossier: grp.file, parts: grp.parts || [], edge: s.edge ? grp.edge : null, dates: c.dates || null, startStated: p === from, endStated: q === to && s.to != null,
+          ...(polityEvidence.length ? { polityEvidence } : {}) });
         R.drawn++;
       }
     }
@@ -995,6 +1025,7 @@ function write(rows, file, tol, dec, gap = G) {
       ...(r.unit.iso ? { iso: r.unit.iso } : {}),
       /* (hist-coverage-approx-line) the span declared its outline approximate: carried to the reader and to Atlas as data */
       ...(r.span.line ? { line: { certainty: r.span.line.certainty, note: r.span.line.note } } : {}),
+      ...(r.polityEvidence ? { polityEvidence: r.polityEvidence } : {}),
       ...(r.span.authorities ? { authorities: r.span.authorities } : {}),
     };
   });
