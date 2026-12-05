@@ -70,6 +70,15 @@ export const GOVERNANCE = {
     completeness: 'The regions and dates covered by the named sources, with sufficient OpenHistoricalMap coverage taking precedence',
     upstreams: [
       {
+        "publisher": "Statistics Norway (SSB), Historical Changes Report 99/13, and Kartverket",
+        "url": "https://www.ssb.no/a/publikasjoner/pdf/rapp_9913/rapp_9913.pdf#page=87",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": true,
+        "creditRequired": true,
+        "paidBy": "Statistics Norway and Kartverket — County continuity, 1972–1985 (CC BY 4.0)"
+      },
+      {
         "publisher": "Statistics Norway (SSB) and Norwegian Mapping Authority (Kartverket)",
         "url": "https://www.ssb.no/natur-og-miljo/geodata",
         "licence": "CC BY 4.0",

@@ -31,10 +31,14 @@ export async function fetchRaw() {
   await Promise.all(FILES.map(([file, url, sha256]) => pinnedFile(cache(file), { url, sha256, timeoutMs: 480_000 })));
 }
 
-export async function harvest() {
-  const rows = JSON.parse(execFileSync(process.env.PYTHON || 'python',
-    ['-B', CONVERTER, ...FILES.map(([file]) => cache(file))],
+export function annualCountyRows(...years) {
+  return JSON.parse(execFileSync(process.env.PYTHON || 'python',
+    ['-B', CONVERTER, ...FILES.map(([file]) => cache(file)), ...years.map(String)],
     { encoding: 'utf8', maxBuffer: 320 * 1024 * 1024 }));
+}
+
+export async function harvest() {
+  const rows = annualCountyRows();
   const units = rows.map(({ id, name, start, end, coords }) => ({
     id, name, names: { nb: name }, sovereign: 'NOR', sovereignBounds: [4, 57.7, 32, 71.4], coords,
     start, startRaw: start, startPrecision: 'day', startDerived: true,

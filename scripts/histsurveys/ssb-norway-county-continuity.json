@@ -1,0 +1,34 @@
+{
+  "begin": "1972-01-01",
+  "sample": "1986-01-01",
+  "roster": {
+    "url": "https://data.ssb.no/api/klass/v1/classifications/104/codesAt.json?date=1972-01-01",
+    "sha256": "0cee68f09c37e039d67bd15de78982612f29b0c86a58f8e93af0c0df897d857b"
+  },
+  "register": {
+    "url": "https://www.ssb.no/a/publikasjoner/pdf/rapp_9913/rapp_9913.pdf",
+    "sha256": "929ab2332a44ddb95547728eb29c075f6582bb9fc1408b9a13e4d2ae4547a3dd",
+    "citation": "Dag Juvkam, Statistics Norway Reports 1999/13, pp. 87–89"
+  },
+  "changes": [
+    {
+      "effective": "1980-01-01",
+      "countyCodes": [
+        "02",
+        "03"
+      ],
+      "transfer": "Skedsmo to Oslo",
+      "authority": "https://lovdata.no/dokument/LFO/forskrift/1985-06-14-319"
+    },
+    {
+      "effective": "1984-01-01",
+      "countyCodes": [
+        "02",
+        "03"
+      ],
+      "transfer": "Danielshøgde and Sandungen from Nittedal to Oslo",
+      "authority": "https://www.ssb.no/a/publikasjoner/pdf/rapp_9913/rapp_9913.pdf#page=89"
+    }
+  ],
+  "founding": "https://lovdata.no/dokument/LF/forskrift/1971-04-02-4"
+}
