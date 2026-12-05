@@ -2,7 +2,7 @@
   "geometry": {
     "wa-nullagine-1898": {
       "path": "scripts/histrecon/districts/wa-nullagine-1898.geojson",
-      "sha256": "03e6e34c9a75d2f7dad6be952b98888c7e0a3ae215c8abf53618fae722c3c82b",
+      "sha256": "f8b4a4adfb6615d9dd962ebb88a1152606d7355fe5d65b7ef9bc5a574c11dc1e",
       "inputSha256": "23ca170d3f7dd8b5daef1850999c29a682f12ba73a0bb59d8e70af0a34bdf579",
       "attribution": {
         "title": "Nullagine Road District, 1898 government map and gazetted limits",
@@ -10,8 +10,8 @@
         "publisher": "IntMap, from the Western Australian Government records and the State Library of Western Australia",
         "url": "https://purl.slwa.wa.gov.au/slwa_b1785522_3",
         "licence": "IntMap reconstruction from historical cartographic facts",
-        "citation": "IntMap digitised the approximate boundary from the historical map held by the State Library of Western Australia and used the gazetted meridian and the period mean Tropic for the eastern and southern edges.",
-        "citationJp": "IntMapが西オーストラリア州立図書館所蔵の官製図から概略の境界を転記し、東境には官報の経線、南境には当時の平均回帰線を使いました。",
+        "citation": "IntMap digitised the approximate western limits from the historical map held by the State Library of Western Australia. The two founding gazettes and the Landgate Edgar point establish the due-east shared boundary. The eastern and southern limits use the gazetted meridian and period mean Tropic.",
+        "citationJp": "IntMapが西オーストラリア州立図書館所蔵の官製図から西側境界の概略を転記しました。両道路区の設置官報とLandgateのエドガー測量点により、真東へ延びる共有境を定めています。東境と南境には官報の経線と当時の平均回帰線を使用しています。",
         "parts": [
           {
             "title": "Department of Lands and Surveys, Road Board District map, 31 December 1898",
@@ -37,6 +37,75 @@
             "title": "Western Australia Government Gazette, 18 March 1904, p. 763, Nullagine district amendment (Schedule 3)",
             "titleJp": "西オーストラリア官報、1904年3月18日763頁、ヌラジン道路区の境界改訂（第3附表）",
             "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1904_016a.pdf/%24FILE/Gg1904_016a.pdf?OpenElement=#page=13"
+          },
+          {
+            "title": "Western Australia Government Gazette, 4 September 1896, p. 1477, Bamboo district designation and limits",
+            "titleJp": "西オーストラリア官報、1896年9月4日1477頁、バンブー道路区の指定と境界",
+            "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1896_046.pdf/%24FILE/Gg1896_046.pdf?OpenElement=#page=9"
+          },
+          {
+            "title": "Landgate survey control register, Edgar, station 113770 (GDA2020)",
+            "titleJp": "Landgate測量点台帳、エドガー113770（GDA2020）",
+            "url": "https://gola.es.landgate.wa.gov.au/gola/gola.exe/stationsummary?PointNo=113770&Option=View"
+          },
+          {
+            "title": "Western Australia Government Gazette, 22 July 1898, p. 2140, Nullagine limits reprinted",
+            "titleJp": "西オーストラリア官報、1898年7月22日2140頁、ヌラジン境界の再掲",
+            "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1898_041.pdf/%24FILE/Gg1898_041.pdf?OpenElement=#page=24"
+          },
+          {
+            "title": "Western Australia Government Gazette, 29 July 1898, p. 2183, Nullagine limits reprinted",
+            "titleJp": "西オーストラリア官報、1898年7月29日2183頁、ヌラジン境界の再掲",
+            "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1898_042a.pdf/%24FILE/Gg1898_042a.pdf?OpenElement=#page=3"
+          }
+        ]
+      }
+    },
+    "wa-bamboo-1896": {
+      "path": "scripts/histrecon/districts/wa-bamboo-1896.geojson",
+      "sha256": "61a65aa62fdf5718781bbc368024f090958edc4706c8128420710bd9837928f3",
+      "inputSha256": "bd7ac750ffccff446ae95e64391b1909cc605b50af272e5b9883ba3e17f7f5fa",
+      "attribution": {
+        "title": "Bamboo Road District, 1896 gazetted limits and mainland coastal proxy",
+        "titleJp": "バンブー道路区の1896年官報境界と本土海岸資料",
+        "publisher": "IntMap, from Western Australian Government records, Landgate and Geoscience Australia",
+        "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1896_046.pdf/%24FILE/Gg1896_046.pdf?OpenElement=#page=9",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "citation": "IntMap used the gazetted parallels and meridians with Landgate station coordinates. The mainland shoreline adapts Geoscience Australia GEODATA COAST 100K 2004 (CC BY 4.0) as a geographic proxy.",
+        "citationJp": "IntMapが官報の緯線・経線とLandgateの測量点座標から境界を定め、本土海岸の代替地形としてGeoscience Australia GEODATA COAST 100K 2004（CC BY 4.0）を使用しました。",
+        "parts": [
+          {
+            "title": "Western Australia Government Gazette, 4 September 1896, p. 1477, Bamboo district designation and limits",
+            "titleJp": "西オーストラリア官報、1896年9月4日1477頁、バンブー道路区の指定と境界",
+            "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1896_046.pdf/%24FILE/Gg1896_046.pdf?OpenElement=#page=9"
+          },
+          {
+            "title": "Western Australia Government Gazette, 8 July 1898, p. 1993, Nullagine district designation and limits",
+            "titleJp": "西オーストラリア官報、1898年7月8日1993頁、ヌラジン道路区の指定と境界",
+            "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1898_039.pdf/%24FILE/Gg1898_039.pdf?OpenElement=#page=27"
+          },
+          {
+            "title": "Landgate survey control register, Edgar, station 113770 (GDA2020)",
+            "titleJp": "Landgate測量点台帳、エドガー113770（GDA2020）",
+            "url": "https://gola.es.landgate.wa.gov.au/gola/gola.exe/stationsummary?PointNo=113770&Option=View"
+          },
+          {
+            "title": "Landgate survey control register, B 24, station 113102 (GDA2020)",
+            "titleJp": "Landgate測量点台帳、B24 113102（GDA2020）",
+            "url": "https://gola.es.landgate.wa.gov.au/gola/gola.exe/stationsummary?PointNo=113102&Option=View"
+          },
+          {
+            "title": "Geoscience Australia, GEODATA COAST 100K 2004, Western Australia mainland",
+            "titleJp": "Geoscience Australia、GEODATA COAST 100K 2004、西オーストラリア本土海岸",
+            "url": "https://ecat.ga.gov.au/geonetwork/srv/api/records/a05f7892-eae3-7506-e044-00144fdd4fa6",
+            "licence": "CC BY 4.0",
+            "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          {
+            "title": "Western Australia Government Gazette, 18 March 1904, p. 763, new Marble Bar and Nullagine boundaries (Schedules 2–3)",
+            "titleJp": "西オーストラリア官報、1904年3月18日763頁、マーブルバーとヌラジンの新境界（第2・3附表）",
+            "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1904_016a.pdf/%24FILE/Gg1904_016a.pdf?OpenElement=#page=13"
           }
         ]
       }
@@ -59,13 +128,13 @@
           "runs": [
             [
               0,
-              106
+              21
             ]
           ]
         }
       ],
-      "note": "The northern and western edges are approximate readings of the red district line on the 1898 government map. The northern bends are 15.7 km from the possible B1 survey point and 8.6 km from the gazetteer Mount Edgar. The point one mile south of the old Yandicoogina settlement is 10.1 km from the mapped line and lies east of the Mount Edgar meridian, contrary to the sequence in the notice. The trace keeps the original bends. The eastern edge uses the statutory 129° E meridian, about 0.2–0.5 km east of the map's eastern endpoints. The southern edge approximates the gazetted Tropic of Capricorn with the mean parallel for 31 December 1898 (23°27′08.71″ S). On the map, the red district edge and black Tropic differ by about 1.1–3.4 km. The revised eastern and southern edges together differ from the traced outline by up to 5.0 km.",
-      "noteJp": "北境と西境は1898年官製図の赤い区境から読んだ概略です。北境の屈曲は測量点B1の候補と15.7 km、地名辞典のマウント・エドガーと8.6 km離れます。旧ヤンディクージナ集落の真南1マイルの地点は原図の線から10.1 km離れ、マウント・エドガーの経線より東にあるため官報の記述順と合いません。原図の屈曲を保持しました。東境は法定の東経129度で、原図の東端2点より約0.2〜0.5 km東です。南境は官報が定めた南回帰線を1898年12月31日の平均回帰線（南緯23度27分08.71秒）で近似しています。原図の赤い区境と南回帰線の黒破線には約1.1〜3.4 kmの差があり、東・南を置き換えた輪郭は原図のトレースから最大約5.0 km離れます。",
+      "note": "West of Mount Edgar the outline follows the approximate red district line on the 1898 government map. The mapped bends are 16.11 km from the B1 control and 8.62 km from the Edgar control. The point one mile south of old Yandicoogina lies 10.1 km from the mapped line and east of the Mount Edgar meridian, contrary to the sequence in the notice. From the traced line the boundary runs north on that meridian to Landgate station 113770, then due east to 129° E on the parallel shared with Bamboo. The southern edge approximates the gazetted Tropic using the mean 1898 parallel (23°27′08.71″ S).",
+      "noteJp": "マウント・エドガーより西は、1898年官製図の赤い区境を転記した概略です。図の屈曲と測量点の距離はB1で16.11 km、エドガーで8.62 kmです。旧ヤンディクージナ集落の真南1マイルの地点は原図の線から10.1 km離れ、エドガーの経線より東にあるため官報の記述順と合いません。転記線からエドガーの経線に沿って北のLandgate測量点113770に達し、そこからバンブーと同じ緯線を東経129度までたどります。南境は官報の南回帰線を1898年末の平均位置（南緯23度27分08.71秒）で近似しています。",
       "evidence": [
         {
           "title": "Western Australia Government Gazette, 8 July 1898, p. 1993, Nullagine district creation and boundaries",
@@ -101,6 +170,26 @@
           "title": "Western Australia Municipality Boundary Amendments Register, Nullagine Road District",
           "titleJp": "西オーストラリア自治体境界変更台帳、ヌラジン道路区",
           "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg2011_191.pdf/%24FILE/Gg2011_191.pdf?OpenElement=#page=99"
+        },
+        {
+          "title": "Western Australia Government Gazette, 4 September 1896, p. 1477, Bamboo district designation and limits",
+          "titleJp": "西オーストラリア官報、1896年9月4日1477頁、バンブー道路区の指定と境界",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1896_046.pdf/%24FILE/Gg1896_046.pdf?OpenElement=#page=9"
+        },
+        {
+          "title": "Landgate survey control register, Edgar, station 113770 (GDA2020)",
+          "titleJp": "Landgate測量点台帳、エドガー113770（GDA2020）",
+          "url": "https://gola.es.landgate.wa.gov.au/gola/gola.exe/stationsummary?PointNo=113770&Option=View"
+        },
+        {
+          "title": "Western Australia Government Gazette, 22 July 1898, p. 2140, Nullagine limits reprinted",
+          "titleJp": "西オーストラリア官報、1898年7月22日2140頁、ヌラジン境界の再掲",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1898_041.pdf/%24FILE/Gg1898_041.pdf?OpenElement=#page=24"
+        },
+        {
+          "title": "Western Australia Government Gazette, 29 July 1898, p. 2183, Nullagine limits reprinted",
+          "titleJp": "西オーストラリア官報、1898年7月29日2183頁、ヌラジン境界の再掲",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1898_042a.pdf/%24FILE/Gg1898_042a.pdf?OpenElement=#page=3"
         }
       ],
       "level": 4,
@@ -125,13 +214,13 @@
           "runs": [
             [
               0,
-              106
+              21
             ]
           ]
         }
       ],
-      "note": "The northern and western edges are approximate readings of the red district line on the 1898 government map. The northern bends are 15.7 km from the possible B1 survey point and 8.6 km from the gazetteer Mount Edgar. The point one mile south of the old Yandicoogina settlement is 10.1 km from the mapped line and lies east of the Mount Edgar meridian, contrary to the sequence in the notice. The trace keeps the original bends. The eastern edge uses the statutory 129° E meridian, about 0.2–0.5 km east of the map's eastern endpoints. The southern edge approximates the gazetted Tropic of Capricorn with the mean parallel for 31 December 1898 (23°27′08.71″ S). On the map, the red district edge and black Tropic differ by about 1.1–3.4 km. The revised eastern and southern edges together differ from the traced outline by up to 5.0 km.",
-      "noteJp": "北境と西境は1898年官製図の赤い区境から読んだ概略です。北境の屈曲は測量点B1の候補と15.7 km、地名辞典のマウント・エドガーと8.6 km離れます。旧ヤンディクージナ集落の真南1マイルの地点は原図の線から10.1 km離れ、マウント・エドガーの経線より東にあるため官報の記述順と合いません。原図の屈曲を保持しました。東境は法定の東経129度で、原図の東端2点より約0.2〜0.5 km東です。南境は官報が定めた南回帰線を1898年12月31日の平均回帰線（南緯23度27分08.71秒）で近似しています。原図の赤い区境と南回帰線の黒破線には約1.1〜3.4 kmの差があり、東・南を置き換えた輪郭は原図のトレースから最大約5.0 km離れます。",
+      "note": "West of Mount Edgar the outline follows the approximate red district line on the 1898 government map. The mapped bends are 16.11 km from the B1 control and 8.62 km from the Edgar control. The point one mile south of old Yandicoogina lies 10.1 km from the mapped line and east of the Mount Edgar meridian, contrary to the sequence in the notice. From the traced line the boundary runs north on that meridian to Landgate station 113770, then due east to 129° E on the parallel shared with Bamboo. The southern edge approximates the gazetted Tropic using the mean 1898 parallel (23°27′08.71″ S).",
+      "noteJp": "マウント・エドガーより西は、1898年官製図の赤い区境を転記した概略です。図の屈曲と測量点の距離はB1で16.11 km、エドガーで8.62 kmです。旧ヤンディクージナ集落の真南1マイルの地点は原図の線から10.1 km離れ、エドガーの経線より東にあるため官報の記述順と合いません。転記線からエドガーの経線に沿って北のLandgate測量点113770に達し、そこからバンブーと同じ緯線を東経129度までたどります。南境は官報の南回帰線を1898年末の平均位置（南緯23度27分08.71秒）で近似しています。",
       "evidence": [
         {
           "title": "Western Australia Government Gazette, 8 July 1898, p. 1993, Nullagine district creation and boundaries",
@@ -167,6 +256,26 @@
           "title": "Western Australia Municipality Boundary Amendments Register, Nullagine Road District",
           "titleJp": "西オーストラリア自治体境界変更台帳、ヌラジン道路区",
           "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg2011_191.pdf/%24FILE/Gg2011_191.pdf?OpenElement=#page=99"
+        },
+        {
+          "title": "Western Australia Government Gazette, 4 September 1896, p. 1477, Bamboo district designation and limits",
+          "titleJp": "西オーストラリア官報、1896年9月4日1477頁、バンブー道路区の指定と境界",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1896_046.pdf/%24FILE/Gg1896_046.pdf?OpenElement=#page=9"
+        },
+        {
+          "title": "Landgate survey control register, Edgar, station 113770 (GDA2020)",
+          "titleJp": "Landgate測量点台帳、エドガー113770（GDA2020）",
+          "url": "https://gola.es.landgate.wa.gov.au/gola/gola.exe/stationsummary?PointNo=113770&Option=View"
+        },
+        {
+          "title": "Western Australia Government Gazette, 22 July 1898, p. 2140, Nullagine limits reprinted",
+          "titleJp": "西オーストラリア官報、1898年7月22日2140頁、ヌラジン境界の再掲",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1898_041.pdf/%24FILE/Gg1898_041.pdf?OpenElement=#page=24"
+        },
+        {
+          "title": "Western Australia Government Gazette, 29 July 1898, p. 2183, Nullagine limits reprinted",
+          "titleJp": "西オーストラリア官報、1898年7月29日2183頁、ヌラジン境界の再掲",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1898_042a.pdf/%24FILE/Gg1898_042a.pdf?OpenElement=#page=3"
         }
       ],
       "level": 6,
@@ -174,6 +283,162 @@
       "to": "1904-03-18",
       "startBasis": "Western Australia became a state at federation.",
       "startBasisJp": "連邦発足により西オーストラリアは州になりました。"
+    },
+    {
+      "id": "AUS:WA:bamboo:road-district",
+      "names": {
+        "en": "Bamboo Road District",
+        "ja": "バンブー道路区"
+      },
+      "country": "AUS",
+      "source": "district:AUS-wa-bamboo",
+      "geometry": "wa-bamboo-1896",
+      "landEdges": [
+        {
+          "part": 0,
+          "ring": 0,
+          "runs": [
+            [
+              0,
+              4
+            ],
+            [
+              295,
+              296
+            ]
+          ]
+        }
+      ],
+      "note": "The mainland extent follows the 1896 gazette: north at 19°30′ S where the limit leaves the coast, east at 129° E, south along the Mount Edgar parallel, and west on the meridian through B 24. This shares the 916.883 km parallel from Edgar to 129° E with Nullagine from 8 July 1898. The coastline uses the Geoscience Australia 2004 mainland outline as a geographic proxy. The marked land borders follow the gazetted lines.",
+      "noteJp": "本土の範囲は1896年官報に従います。北は海岸を離れる地点から南緯19度30分、東は東経129度、南はマウント・エドガーの緯線、西は測量点B24の経線です。1898年7月8日以降、エドガーから東経129度までの916.883 kmはヌラジンと同じ緯線です。海岸形状にはGeoscience Australiaの2004年本土海岸線を代用し、道路区の陸上境界は官報の線を描きます。",
+      "evidence": [
+        {
+          "title": "Western Australia Government Gazette, 4 September 1896, p. 1477, Bamboo district designation and limits",
+          "titleJp": "西オーストラリア官報、1896年9月4日1477頁、バンブー道路区の指定と境界",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1896_046.pdf/%24FILE/Gg1896_046.pdf?OpenElement=#page=9"
+        },
+        {
+          "title": "Western Australia Government Gazette, 8 July 1898, p. 1993, Nullagine district designation and limits",
+          "titleJp": "西オーストラリア官報、1898年7月8日1993頁、ヌラジン道路区の指定と境界",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1898_039.pdf/%24FILE/Gg1898_039.pdf?OpenElement=#page=27"
+        },
+        {
+          "title": "Landgate survey control register, Edgar, station 113770 (GDA2020)",
+          "titleJp": "Landgate測量点台帳、エドガー113770（GDA2020）",
+          "url": "https://gola.es.landgate.wa.gov.au/gola/gola.exe/stationsummary?PointNo=113770&Option=View"
+        },
+        {
+          "title": "Landgate survey control register, B 24, station 113102 (GDA2020)",
+          "titleJp": "Landgate測量点台帳、B24 113102（GDA2020）",
+          "url": "https://gola.es.landgate.wa.gov.au/gola/gola.exe/stationsummary?PointNo=113102&Option=View"
+        },
+        {
+          "title": "Geoscience Australia, GEODATA COAST 100K 2004, Western Australia mainland",
+          "titleJp": "Geoscience Australia、GEODATA COAST 100K 2004、西オーストラリア本土海岸",
+          "url": "https://ecat.ga.gov.au/geonetwork/srv/api/records/a05f7892-eae3-7506-e044-00144fdd4fa6",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+        },
+        {
+          "title": "Western Australia Government Gazette, 1 January 1901, p. 5, state Letters Patent and limits",
+          "titleJp": "西オーストラリア官報、1901年1月1日5頁、州勅許状と管轄の範囲",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1901_001.pdf/%24FILE/Gg1901_001.pdf?OpenElement=#page=5"
+        },
+        {
+          "title": "Western Australia Government Gazette, 18 March 1904, p. 763, new Marble Bar and Nullagine boundaries (Schedules 2–3)",
+          "titleJp": "西オーストラリア官報、1904年3月18日763頁、マーブルバーとヌラジンの新境界（第2・3附表）",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1904_016a.pdf/%24FILE/Gg1904_016a.pdf?OpenElement=#page=13"
+        },
+        {
+          "title": "Western Australia Municipality Boundary Amendments Register, Marble Bar (Bamboo) Road District",
+          "titleJp": "西オーストラリア自治体境界変更台帳、マーブルバー（バンブー）道路区",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg2011_191.pdf/%24FILE/Gg2011_191.pdf?OpenElement=#page=22"
+        }
+      ],
+      "level": 4,
+      "from": "1896-09-04",
+      "to": "1901-01-01",
+      "endBasis": "At federation the same road district continued below the State of Western Australia.",
+      "endBasisJp": "連邦発足後は西オーストラリア州の下で、同じ道路区が続きます。"
+    },
+    {
+      "id": "AUS:WA:bamboo:road-district",
+      "names": {
+        "en": "Bamboo Road District",
+        "ja": "バンブー道路区"
+      },
+      "country": "AUS",
+      "source": "district:AUS-wa-bamboo",
+      "geometry": "wa-bamboo-1896",
+      "landEdges": [
+        {
+          "part": 0,
+          "ring": 0,
+          "runs": [
+            [
+              0,
+              4
+            ],
+            [
+              295,
+              296
+            ]
+          ]
+        }
+      ],
+      "note": "The mainland extent follows the 1896 gazette: north at 19°30′ S where the limit leaves the coast, east at 129° E, south along the Mount Edgar parallel, and west on the meridian through B 24. This shares the 916.883 km parallel from Edgar to 129° E with Nullagine from 8 July 1898. The coastline uses the Geoscience Australia 2004 mainland outline as a geographic proxy. The marked land borders follow the gazetted lines.",
+      "noteJp": "本土の範囲は1896年官報に従います。北は海岸を離れる地点から南緯19度30分、東は東経129度、南はマウント・エドガーの緯線、西は測量点B24の経線です。1898年7月8日以降、エドガーから東経129度までの916.883 kmはヌラジンと同じ緯線です。海岸形状にはGeoscience Australiaの2004年本土海岸線を代用し、道路区の陸上境界は官報の線を描きます。",
+      "evidence": [
+        {
+          "title": "Western Australia Government Gazette, 4 September 1896, p. 1477, Bamboo district designation and limits",
+          "titleJp": "西オーストラリア官報、1896年9月4日1477頁、バンブー道路区の指定と境界",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1896_046.pdf/%24FILE/Gg1896_046.pdf?OpenElement=#page=9"
+        },
+        {
+          "title": "Western Australia Government Gazette, 8 July 1898, p. 1993, Nullagine district designation and limits",
+          "titleJp": "西オーストラリア官報、1898年7月8日1993頁、ヌラジン道路区の指定と境界",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1898_039.pdf/%24FILE/Gg1898_039.pdf?OpenElement=#page=27"
+        },
+        {
+          "title": "Landgate survey control register, Edgar, station 113770 (GDA2020)",
+          "titleJp": "Landgate測量点台帳、エドガー113770（GDA2020）",
+          "url": "https://gola.es.landgate.wa.gov.au/gola/gola.exe/stationsummary?PointNo=113770&Option=View"
+        },
+        {
+          "title": "Landgate survey control register, B 24, station 113102 (GDA2020)",
+          "titleJp": "Landgate測量点台帳、B24 113102（GDA2020）",
+          "url": "https://gola.es.landgate.wa.gov.au/gola/gola.exe/stationsummary?PointNo=113102&Option=View"
+        },
+        {
+          "title": "Geoscience Australia, GEODATA COAST 100K 2004, Western Australia mainland",
+          "titleJp": "Geoscience Australia、GEODATA COAST 100K 2004、西オーストラリア本土海岸",
+          "url": "https://ecat.ga.gov.au/geonetwork/srv/api/records/a05f7892-eae3-7506-e044-00144fdd4fa6",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+        },
+        {
+          "title": "Western Australia Government Gazette, 1 January 1901, p. 5, state Letters Patent and limits",
+          "titleJp": "西オーストラリア官報、1901年1月1日5頁、州勅許状と管轄の範囲",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1901_001.pdf/%24FILE/Gg1901_001.pdf?OpenElement=#page=5"
+        },
+        {
+          "title": "Western Australia Government Gazette, 18 March 1904, p. 763, new Marble Bar and Nullagine boundaries (Schedules 2–3)",
+          "titleJp": "西オーストラリア官報、1904年3月18日763頁、マーブルバーとヌラジンの新境界（第2・3附表）",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1904_016a.pdf/%24FILE/Gg1904_016a.pdf?OpenElement=#page=13"
+        },
+        {
+          "title": "Western Australia Municipality Boundary Amendments Register, Marble Bar (Bamboo) Road District",
+          "titleJp": "西オーストラリア自治体境界変更台帳、マーブルバー（バンブー）道路区",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg2011_191.pdf/%24FILE/Gg2011_191.pdf?OpenElement=#page=22"
+        }
+      ],
+      "level": 6,
+      "from": "1901-01-01",
+      "to": "1904-03-18",
+      "startBasis": "Western Australia became a state at federation.",
+      "startBasisJp": "連邦発足により西オーストラリアは州になりました。",
+      "endBasis": "The gazette renamed Bamboo to Marble Bar and redefined the boundaries in Schedule 2.",
+      "endBasisJp": "官報はバンブーをマーブルバーに改称し、第2附表で境界を改めました。"
     }
   ]
 }

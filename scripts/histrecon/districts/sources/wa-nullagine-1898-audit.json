@@ -1037,5 +1037,60 @@
       "simple": true,
       "valid": true
     }
+  },
+  "sharedBambooBoundary": {
+    "sourceSHA256": "03e6e34c9a75d2f7dad6be952b98888c7e0a3ae215c8abf53618fae722c3c82b",
+    "candidateSHA256": "d42bed2324b5164be3f9d66e31e83fca4610f61eef48789ca1d289a34b97ebe7",
+    "sharedKm": 916.8827273521439,
+    "areaKm2": 235252.89960180648,
+    "previousKm2": 227572.11823540172,
+    "differenceKm2": 7680.781520467324,
+    "overlapKm2": 0,
+    "preservedWestOfEdgar": true,
+    "northAxisCoordinates": [
+      120.16698606,
+      -21.24213416,
+      129,
+      -21.24213416
+    ],
+    "method": "WGS84 ellipsoid with reported straight lon-lat edges subdivided at maximum 0.025 degrees, preserving parallels",
+    "gainedKm2": 7680.781520467324,
+    "reducedKm2": 0,
+    "bambooKm2": 178854.76598039354,
+    "geometrySha256": "f8b4a4adfb6615d9dd962ebb88a1152606d7355fe5d65b7ef9bc5a574c11dc1e",
+    "vertices": 22,
+    "northMeridian": {
+      "title": "Landgate survey control register, Edgar, station 113770 (GDA2020)",
+      "titleJp": "Landgate測量点台帳、エドガー113770（GDA2020）",
+      "url": "https://gola.es.landgate.wa.gov.au/gola/gola.exe/stationsummary?PointNo=113770&Option=View"
+    },
+    "endsAtMeridian": 129,
+    "references": [
+      {
+        "title": "Western Australia Government Gazette, 8 July 1898, p. 1993, Nullagine district designation and limits",
+        "titleJp": "西オーストラリア官報、1898年7月8日1993頁、ヌラジン道路区の指定と境界",
+        "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1898_039.pdf/%24FILE/Gg1898_039.pdf?OpenElement=#page=27"
+      },
+      {
+        "title": "Western Australia Government Gazette, 22 July 1898, p. 2140, Nullagine limits reprinted",
+        "titleJp": "西オーストラリア官報、1898年7月22日2140頁、ヌラジン境界の再掲",
+        "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1898_041.pdf/%24FILE/Gg1898_041.pdf?OpenElement=#page=24"
+      },
+      {
+        "title": "Western Australia Government Gazette, 29 July 1898, p. 2183, Nullagine limits reprinted",
+        "titleJp": "西オーストラリア官報、1898年7月29日2183頁、ヌラジン境界の再掲",
+        "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1898_042a.pdf/%24FILE/Gg1898_042a.pdf?OpenElement=#page=3"
+      },
+      {
+        "title": "Western Australia Government Gazette, 4 September 1896, p. 1477, Bamboo district designation and limits",
+        "titleJp": "西オーストラリア官報、1896年9月4日1477頁、バンブー道路区の指定と境界",
+        "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1896_046.pdf/%24FILE/Gg1896_046.pdf?OpenElement=#page=9"
+      },
+      {
+        "title": "Western Australia Government Gazette, 18 March 1904, p. 763, new Marble Bar and Nullagine boundaries (Schedules 2–3)",
+        "titleJp": "西オーストラリア官報、1904年3月18日763頁、マーブルバーとヌラジンの新境界（第2・3附表）",
+        "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1904_016a.pdf/%24FILE/Gg1904_016a.pdf?OpenElement=#page=13"
+      }
+    ]
   }
 }

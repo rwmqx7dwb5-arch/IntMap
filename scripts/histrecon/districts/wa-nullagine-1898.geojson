@@ -6,19 +6,22 @@
       "properties": {
         "title": "Nullagine Roads Board District",
         "mapDate": "1898-12-31",
-        "status": "review-candidate",
-        "variant": "fixed-129-and-tropic",
+        "status": "reviewed-reconstruction",
+        "variant": "fixed-axes-with-edgar-parallel",
         "verifiedExactLegalSurvey": false,
         "detail": {
-          "en": "Approximate outline traced from the red roads-board lines on the Western Australian government map for 31 December 1898. The published 129° E meridian and the Tropic of Capricorn govern the long east and south limits. On this chart the red southern line is visibly offset from the dashed Tropic in places. The estimated 1898 mean astronomical parallel is an independent sensitivity check. Historical sources place B1 and Mount Edgar away from the mapped bends. The independently identified old Yandicoogina town is east of the modern Mount Edgar meridian, which conflicts with the sequence in the gazette. The trace neither relocates these controls nor establishes a resolved legal line at survey accuracy.",
-          "ja": "西オーストラリア官庁の1898年12月31日道路区図の赤線を転記した概略。東の法定境は東経129度、南の法定境は南回帰線。赤の区界は地図の南回帰線の破線と一部離れ、1898年末の天文平均回帰線は別の比較に用いた。別史料のB1とマウント・エドガーは原図の屈曲とずれ、当時のヤンディクージナ集落は現在のマウント・エドガー経線より東にあるため官報に書かれた順序と整合しない。通過点を補正しておらず、測量精度を主張しない。"
+          "en": "West of Mount Edgar the outline follows the approximate red district line on the 1898 government map. The mapped bends are 16.11 km from the B1 control and 8.62 km from the Edgar control. The point one mile south of old Yandicoogina lies 10.1 km from the mapped line and east of the Mount Edgar meridian, contrary to the sequence in the notice. From the traced line the boundary runs north on that meridian to Landgate station 113770, then due east to 129° E on the parallel shared with Bamboo. The southern edge approximates the gazetted Tropic using the mean 1898 parallel (23°27′08.71″ S).",
+          "ja": "マウント・エドガーより西は、1898年官製図の赤い区境を転記した概略です。図の屈曲と測量点の距離はB1で16.11 km、エドガーで8.62 kmです。旧ヤンディクージナ集落の真南1マイルの地点は原図の線から10.1 km離れ、エドガーの経線より東にあるため官報の記述順と合いません。転記線からエドガーの経線に沿って北のLandgate測量点113770に達し、そこからバンブーと同じ緯線を東経129度までたどります。南境は官報の南回帰線を1898年末の平均位置（南緯23度27分08.71秒）で近似しています。"
         },
         "publishedSources": {
           "1898-07-08 Gazette p1993": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1898_039.pdf/%24FILE/Gg1898_039.pdf?OpenElement=#page=27",
           "1898 State Library road board map": "https://purl.slwa.wa.gov.au/slwa_b1785522_3",
           "1901 state Letters Patent p5": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1901_001.pdf/%24FILE/Gg1901_001.pdf?OpenElement=#page=5",
           "boundary amendment register Nullagine": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg2011_191.pdf/%24FILE/Gg2011_191.pdf?OpenElement=#page=99",
-          "USNO Circular 179 mean obliquity formula": "https://aa.usno.navy.mil/downloads/Circular_179.pdf"
+          "USNO Circular 179 mean obliquity formula": "https://aa.usno.navy.mil/downloads/Circular_179.pdf",
+          "1896-09-04 Bamboo Gazette p1477": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1896_046.pdf/%24FILE/Gg1896_046.pdf?OpenElement=#page=9",
+          "1904-03-18 Gazette p763": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1904_016a.pdf/%24FILE/Gg1904_016a.pdf?OpenElement=#page=13",
+          "Landgate Edgar station 113770": "https://gola.es.landgate.wa.gov.au/gola/gola.exe/stationsummary?PointNo=113770&Option=View"
         },
         "coordinateReference": "WGS 84 coordinates estimated from historical map graticule",
         "northernAccuracy": "Archival map trace. Named control points disagree and the legal line is unsettled.",
@@ -29,14 +32,6 @@
         "coordinates": [
           [
             [
-              119.5540403,
-              -21.748191
-            ],
-            [
-              119.7172866,
-              -21.6801737
-            ],
-            [
               119.8865711,
               -21.6193922
             ],
@@ -45,367 +40,27 @@
               -21.5586107
             ],
             [
-              120.2184052,
-              -21.5050651
+              120.16698606,
+              -21.52198722527287
             ],
             [
-              120.2192622,
-              -21.3024602
-            ],
-            [
-              120.425082,
-              -21.3053546
-            ],
-            [
-              120.6246767,
-              -21.3053546
-            ],
-            [
-              120.8242722,
-              -21.3082489
-            ],
-            [
-              121.0238486,
-              -21.3138774
-            ],
-            [
-              121.223191,
-              -21.3154319
-            ],
-            [
-              121.422538,
-              -21.3169852
-            ],
-            [
-              121.6218987,
-              -21.3199829
-            ],
-            [
-              121.821246,
-              -21.3200884
-            ],
-            [
-              122.0206204,
-              -21.3230828
-            ],
-            [
-              122.2199883,
-              -21.324631
-            ],
-            [
-              122.4193962,
-              -21.3290647
-            ],
-            [
-              122.6187777,
-              -21.3306096
-            ],
-            [
-              122.8181638,
-              -21.3321533
-            ],
-            [
-              123.0176184,
-              -21.3349384
-            ],
-            [
-              123.2174619,
-              -21.33422
-            ],
-            [
-              123.4173032,
-              -21.333502
-            ],
-            [
-              123.6171733,
-              -21.3342248
-            ],
-            [
-              123.8170124,
-              -21.3335072
-            ],
-            [
-              124.0168847,
-              -21.3342296
-            ],
-            [
-              124.2166842,
-              -21.332073
-            ],
-            [
-              124.4165961,
-              -21.3342345
-            ],
-            [
-              124.6163472,
-              -21.3306401
-            ],
-            [
-              124.8162635,
-              -21.3328009
-            ],
-            [
-              125.0161336,
-              -21.3319068
-            ],
-            [
-              125.2164527,
-              -21.3289836
-            ],
-            [
-              125.4168641,
-              -21.3289354
-            ],
-            [
-              125.6171237,
-              -21.3245811
-            ],
-            [
-              125.8174787,
-              -21.3231005
-            ],
-            [
-              126.0177772,
-              -21.3201873
-            ],
-            [
-              126.2180699,
-              -21.317277
-            ],
-            [
-              126.4183567,
-              -21.3143695
-            ],
-            [
-              126.6186955,
-              -21.3128967
-            ],
-            [
-              126.8190314,
-              -21.3114253
-            ],
-            [
-              127.0191951,
-              -21.308484
-            ],
-            [
-              127.218332,
-              -21.3051606
-            ],
-            [
-              127.4175227,
-              -21.3032679
-            ],
-            [
-              127.6166394,
-              -21.2999456
-            ],
-            [
-              127.8157448,
-              -21.2966239
-            ],
-            [
-              128.0149115,
-              -21.2947326
-            ],
-            [
-              128.2262796,
-              -21.2881668
-            ],
-            [
-              128.4130707,
-              -21.2880922
-            ],
-            [
-              128.611894,
-              -21.2804851
-            ],
-            [
-              128.8111847,
-              -21.2814543
+              120.16698606,
+              -21.24213416
             ],
             [
               129,
-              -21.2799513
-            ],
-            [
-              129,
-              -21.5
-            ],
-            [
-              129,
-              -21.75
-            ],
-            [
-              129,
-              -22.0
-            ],
-            [
-              129,
-              -22.25
-            ],
-            [
-              129,
-              -22.5
-            ],
-            [
-              129,
-              -22.75
-            ],
-            [
-              129,
-              -23.0
-            ],
-            [
-              129,
-              -23.25
+              -21.24213416
             ],
             [
               129,
               -23.4524192
             ],
             [
-              128.75,
+              120.16698606,
               -23.4524192
             ],
             [
-              128.5,
-              -23.4524192
-            ],
-            [
-              128.25,
-              -23.4524192
-            ],
-            [
-              128.0,
-              -23.4524192
-            ],
-            [
-              127.75,
-              -23.4524192
-            ],
-            [
-              127.5,
-              -23.4524192
-            ],
-            [
-              127.25,
-              -23.4524192
-            ],
-            [
-              127.0,
-              -23.4524192
-            ],
-            [
-              126.75,
-              -23.4524192
-            ],
-            [
-              126.5,
-              -23.4524192
-            ],
-            [
-              126.25,
-              -23.4524192
-            ],
-            [
-              126.0,
-              -23.4524192
-            ],
-            [
-              125.75,
-              -23.4524192
-            ],
-            [
-              125.5,
-              -23.4524192
-            ],
-            [
-              125.25,
-              -23.4524192
-            ],
-            [
-              125.0,
-              -23.4524192
-            ],
-            [
-              124.75,
-              -23.4524192
-            ],
-            [
-              124.5,
-              -23.4524192
-            ],
-            [
-              124.25,
-              -23.4524192
-            ],
-            [
-              124.0,
-              -23.4524192
-            ],
-            [
-              123.75,
-              -23.4524192
-            ],
-            [
-              123.5,
-              -23.4524192
-            ],
-            [
-              123.25,
-              -23.4524192
-            ],
-            [
-              123.0,
-              -23.4524192
-            ],
-            [
-              122.75,
-              -23.4524192
-            ],
-            [
-              122.5,
-              -23.4524192
-            ],
-            [
-              122.25,
-              -23.4524192
-            ],
-            [
-              122.0,
-              -23.4524192
-            ],
-            [
-              121.75,
-              -23.4524192
-            ],
-            [
-              121.5,
-              -23.4524192
-            ],
-            [
-              121.25,
-              -23.4524192
-            ],
-            [
-              121.0,
-              -23.4524192
-            ],
-            [
-              120.75,
-              -23.4524192
-            ],
-            [
-              120.5,
-              -23.4524192
-            ],
-            [
-              120.25,
-              -23.4524192
-            ],
-            [
-              120.0,
+              120,
               -23.4524192
             ],
             [
@@ -446,7 +101,7 @@
             ],
             [
               119.5595611,
-              -22.0
+              -22
             ],
             [
               119.554994,
@@ -455,6 +110,14 @@
             [
               119.5540403,
               -21.748191
+            ],
+            [
+              119.7172866,
+              -21.6801737
+            ],
+            [
+              119.8865711,
+              -21.6193922
             ]
           ]
         ]

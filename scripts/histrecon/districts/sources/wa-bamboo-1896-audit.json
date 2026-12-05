@@ -1,0 +1,79 @@
+{
+  "geometrySha256": "61a65aa62fdf5718781bbc368024f090958edc4706c8128420710bd9837928f3",
+  "candidateSha256": "e1ad20adc2576e909b331b7f9c4714d3c4f1f40f2c253e1eeeb888d6a3e1e151",
+  "coastInputSha256": "bd7ac750ffccff446ae95e64391b1909cc605b50af272e5b9883ba3e17f7f5fa",
+  "areaKm2": 178854.76598039354,
+  "areaMethod": "WGS84 ellipsoid with reported straight lon-lat edges subdivided at maximum 0.025 degrees, preserving parallels",
+  "sharedBoundary": {
+    "kilometreLength": 916.8827273521439,
+    "overlapKm2": 0,
+    "axisCoordinates": [
+      120.16698606,
+      -21.24213416,
+      129,
+      -21.24213416
+    ]
+  },
+  "legalControls": {
+    "northLatitude": -19.5,
+    "eastLongitude": 129,
+    "westB24": [
+      119.91623885,
+      -20.78429057
+    ],
+    "southEdgar": [
+      120.16698606,
+      -21.24213416
+    ]
+  },
+  "coastSelection": {
+    "scope": "mainland only",
+    "sourceFeature": "AE00051131",
+    "sourceDatum": "GDA94",
+    "controlDatum": "GDA2020",
+    "use": "Shoreline proxy, unmarked along the coast"
+  },
+  "references": [
+    {
+      "title": "Western Australia Government Gazette, 4 September 1896, p. 1477, Bamboo district designation and limits",
+      "titleJp": "西オーストラリア官報、1896年9月4日1477頁、バンブー道路区の指定と境界",
+      "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1896_046.pdf/%24FILE/Gg1896_046.pdf?OpenElement=#page=9"
+    },
+    {
+      "title": "Western Australia Government Gazette, 8 July 1898, p. 1993, Nullagine district designation and limits",
+      "titleJp": "西オーストラリア官報、1898年7月8日1993頁、ヌラジン道路区の指定と境界",
+      "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1898_039.pdf/%24FILE/Gg1898_039.pdf?OpenElement=#page=27"
+    },
+    {
+      "title": "Landgate survey control register, B 24, station 113102 (GDA2020)",
+      "titleJp": "Landgate測量点台帳、B24 113102（GDA2020）",
+      "url": "https://gola.es.landgate.wa.gov.au/gola/gola.exe/stationsummary?PointNo=113102&Option=View"
+    },
+    {
+      "title": "Landgate survey control register, Edgar, station 113770 (GDA2020)",
+      "titleJp": "Landgate測量点台帳、エドガー113770（GDA2020）",
+      "url": "https://gola.es.landgate.wa.gov.au/gola/gola.exe/stationsummary?PointNo=113770&Option=View"
+    },
+    {
+      "title": "Geoscience Australia, GEODATA COAST 100K 2004, Western Australia mainland",
+      "titleJp": "Geoscience Australia、GEODATA COAST 100K 2004、西オーストラリア本土海岸",
+      "url": "https://ecat.ga.gov.au/geonetwork/srv/api/records/a05f7892-eae3-7506-e044-00144fdd4fa6",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "title": "Western Australia Government Gazette, 18 March 1904, p. 763, new Marble Bar and Nullagine boundaries (Schedules 2–3)",
+      "titleJp": "西オーストラリア官報、1904年3月18日763頁、マーブルバーとヌラジンの新境界（第2・3附表）",
+      "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1904_016a.pdf/%24FILE/Gg1904_016a.pdf?OpenElement=#page=13"
+    }
+  ],
+  "topology": {
+    "change": "The repository ring preserves the frozen reviewed Bamboo coordinate sequence, with one collinear vertex inserted between its two southern-segment endpoints.",
+    "insertedVertex": [
+      120.16698606,
+      -21.24213416
+    ],
+    "insertedAt": 2,
+    "invariant": "Removing this vertex reproduces the reviewed ring exactly. Polygon symmetric difference is empty and area is unchanged. Both districts now store the same undirected Edgar–129° E segment."
+  }
+}
