@@ -221,7 +221,7 @@ function selectSurveySources(job, keys) {
     const surveySources = selected.map(gap => gap.surveyPublisher).join(',');
     if (job.surveyDetail) {
       const detailSets = selected.map(gap => basename(gap.file, '.js'));
-      return {...job, surveySources, detailSets, outputs: [], steps: [['--sets', detailSets.join(',')]]};
+      return {...job, surveySources, detailSets, outputs: [], steps: [['--sets', detailSets.join(','), '--fetch-survey-sources']]};
     }
     return {...job, surveySources, outputs: selected.map(gap => gap.file),
       steps: [['--only', surveySources, '--fetch']], verify: ['--check', '--only', surveySources]};

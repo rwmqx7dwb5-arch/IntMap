@@ -260,7 +260,7 @@ export function reuseSurveyDetail(previous, global, data, rowKeys, wanted, entri
   return { sources, decimals: provenance.decimals };
 }
 
-async function build(names = null, appendSurveySources = false) {
+async function build(names = null, {appendSurveySources = false, fetchSurveySources = appendSurveySources} = {}) {
   const previous = names === null ? null : existsSync(join(OUT, 'index.json')) ? loadIndex(OUT) : null;
   const { index, selected } = planDetailBuild(previous, names);
   if (appendSurveySources && (!names || selected.some(([, , , gap]) => gap?.derived !== false))) {
@@ -329,7 +329,7 @@ async function build(names = null, appendSurveySources = false) {
     if (gap) {
       /* ══ THE PUBLISHER'S OUTLINE, PROVEN TO BE THE SOURCE OF THE SHIPPED ONE ═══════════════════════
          Each row names its publisher (col 10) and that publisher's own id for the unit (col 11). The
-         harvester is asked again (it reads only its local cache) and the unit with that id is taken —
+         harvester is asked again (the cloud job first fetches the pinned inputs) and the unit with that id is taken —
          and accepted only if simplifying it EXACTLY as scripts/build-hist-admin-surveys.mjs does (the
          bundle's own tolerance and decimals) reproduces the shipped geometry byte for byte. That is the
          proof that the fine outline is the one the coarse was made from; a unit that does not reproduce
@@ -347,7 +347,7 @@ async function build(names = null, appendSurveySources = false) {
           } else {
             const h = harvesters.get(key);
             if (!h) throw new Error(file + ': no harvester in scripts/histsurveys/ declares SOURCE.key ' + key);
-            if (appendSurveySources) await h.fetchRaw();
+            if (fetchSurveySources) await h.fetchRaw();
             units = (await h.harvest()).units;
           }
           for (const u of units) { if (!byId.has(u.id)) byId.set(u.id, []); byId.get(u.id).push(u); }
@@ -643,6 +643,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     outsideGit();
     const at = process.argv.indexOf('--sets');
     const names = at < 0 ? null : String(process.argv[at + 1] || '').split(',').map(s => s.trim());
-    await build(names, process.argv.includes('--append-survey-sources'));
+    const appendSurveySources = process.argv.includes('--append-survey-sources');
+    await build(names, {appendSurveySources,
+      fetchSurveySources: appendSurveySources || process.argv.includes('--fetch-survey-sources')});
   }
 }
