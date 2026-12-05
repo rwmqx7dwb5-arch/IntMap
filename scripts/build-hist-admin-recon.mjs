@@ -36,6 +36,7 @@
  * Usage:  node scripts/build-hist-admin-recon.mjs [--region <region>|top-level] [--only ISO3] [--report <file.json>]
  *           (a region's dossiers are scripts/histrecon/dossiers/<region>/*.json; its file data/hist-admin-recon-<region>.js)
  *         node scripts/build-hist-admin-recon.mjs --check      verify dossiers + every committed bundle, offline (atom ids from the catalogue locks)
+ *         node scripts/build-hist-admin-recon.mjs --region <region> --records-only   produce the regional bundle and lock without merging the local withheld cache
  *         node scripts/build-hist-admin-recon.mjs --lock [--region <region>]   rewrite only the catalogue lock(s) (reads the atom sets)
  *         node scripts/build-hist-admin-recon.mjs --refresh-governance [--region <region>]   restamp existing regional bundles without rebuilding shapes
  * ========================================================================== */
@@ -67,6 +68,7 @@ const ATOMS = path.join(ROOT, 'scripts', 'histrecon', 'atoms');
 const args = process.argv.slice(2);
 const argOf = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const ONLY = argOf('--only', null);
+const RECORDS_ONLY = args.includes('--records-only');
 /* ══ ONE FILE PER REGION (hist-recon-regions) ════════════════════════════════════════════════════════════════
    The dossiers of a region live in scripts/histrecon/dossiers/<region>/ and build data/hist-admin-recon-<region>.js
    (its entry in HIST_ADMIN_GAPS, js/border-coast.js RECON_REGIONS); the top-level dossiers build the record without a
@@ -161,8 +163,8 @@ export const GOVERNANCE = (() => {
        ⚠ THIS IS IntMap'S OWN RECONSTRUCTION and the method says so; no accuracy figure is stated because none has been
        measured across the whole record (the dossiers are checked for internal consistency, not scored against a survey). */
     period: { start: '1727', end: '2020' },
-    extent: '3,904 first-level unit rows from 138 top-level reconstruction dossiers and two assembled records. The earliest row starts in 1727 and the latest ends in 2020 (measured on the bundle).',
-    method: 'Reconstruction by IntMap, not a surveyed record: a unit on a span is a union of finer atoms (Natural Earth admin-1, RISTAT 1897 uyezds, geoBoundaries, Japanese N03 1920 and e-Stat 2020 areas, Amasyali kazas, colonial Australian county layers) that carry the line for the period, with unverified geometry marked approximate. Each membership is a stated fact with a citation in a dossier; nothing is drawn by hand, smoothed or interpolated. A span is drawn only if the ground lay in one polity of the era map on that date, and it yields to OpenHistoricalMap and to every publisher\'s dated record',
+    extent: '3,908 first-level unit rows from 138 top-level reconstruction dossiers and two assembled records. The earliest row starts in 1727 and the latest ends in 2020 (measured on the bundle).',
+    method: 'Reconstruction by IntMap, not a surveyed record: a unit on a span is a union of finer atoms (Natural Earth admin-1, RISTAT 1897 uyezds, geoBoundaries, Japanese N03 1920 and e-Stat 2020 areas, Amasyali kazas, colonial Australian county layers) that carry the line for the period, with unverified geometry marked approximate. Each membership is a stated fact with a citation in a dossier; nothing is drawn by hand, smoothed or interpolated. A span draws ground in one polity of the era map on that date, or records the documented affiliation of an island outside its polygons under the cited evidence; it yields to OpenHistoricalMap and to every publisher\'s dated record',
     resolution: 'the precision of each atom set as its publisher released it, simplified to a 0.004 degree tolerance with four decimals for the overview; spans are dated to the day, with exclusive ends',
     completeness: 'Only units whose membership could be established from cited facts on atoms with a documented basis for the line; a line no supported atom carries is not drawn and is listed as unresolved in the dossier, and a span withheld by a test is reported with its reason, so absence here is not a statement that the unit did not exist',
     upstreams: [
@@ -255,6 +257,9 @@ export function regionDirs() {
 }
 /** a dossier's region: the directory it sits in under scripts/histrecon/dossiers/, or null at the top level */
 export function regionOf(file) { const d = path.dirname(path.resolve(file)); return d === path.resolve(DOSSIERS) ? null : path.basename(d); }
+const spanRegion = (file, span) => span.delivery || regionOf(file);
+const dossierDeliversTo = (file, dossier, region) => regionOf(file) === region ||
+  (dossier.units || []).some(unit => (unit.spans || []).some(span => spanRegion(file, span) === region));
 /** what the region layout must satisfy — a region directory needs its file in RECON_REGIONS (else its rows would be built
     into no bundle), a declared region needs its directory, and a record key (a dossier's basename) names one dossier only */
 export function regionProblems(files = dossierFiles(), regions = RECON_REGIONS, dirs = regionDirs()) {
@@ -369,7 +374,7 @@ export async function loadDossiers({ fromLock = false, region } = {}) {
   if (region === undefined) bad.push(...regionProblems());
   const want = region === undefined ? null : (region === TOP ? null : region);
   const read = dossierFiles().map((f) => ({ f, D: JSON.parse(fs.readFileSync(f, 'utf8')) }))
-    .filter(({ f, D }) => (!ONLY || D.country === ONLY) && (region === undefined || regionOf(f) === want));
+    .filter(({ f, D }) => (!ONLY || D.country === ONLY) && (region === undefined || dossierDeliversTo(f, D, want)));
   /* an atom set is asked only for the countries its dossiers name (geoBoundaries has 459 datasets) */
   const countriesOf = new Map();
   for (const { D } of read) { if (!countriesOf.has(D.atomSet)) countriesOf.set(D.atomSet, new Set()); for (const c of atomCountriesOf(D)) countriesOf.get(D.atomSet).add(c); }
@@ -386,6 +391,9 @@ export async function loadDossiers({ fromLock = false, region } = {}) {
   for (const { f, D } of read) {
     const r = checkDossier(D, mods.get(D.atomSet).cat);
     if (r.err.length) bad.push(path.basename(f) + ': ' + r.err.slice(0, 5).join(' | '));
+    for (const u of D.units) for (const span of u.spans) {
+      if (span.delivery !== undefined && !RECON_REGIONS.includes(span.delivery)) bad.push(u.id + ': unknown delivery region ' + span.delivery);
+    }
     for (const p of edgeProblems(D, (set) => (mods.get(set) || {}).cat)) bad.push(path.basename(f) + ': ' + p);
     out.push({ file: f, D });
   }
@@ -595,9 +603,28 @@ export function clipSpanBounds(polys, bounds, label) {
   return clipped;
 }
 
+export function spanOutline(span, union, label, applyEdge = polys => polys) {
+  if (!span.clipAtoms) return clipSpanBounds(applyEdge(withUsableRings(union(span.atoms))), span.clipBounds, label);
+  const selected = new Set(span.clipAtoms);
+  const keep = span.atoms.filter(id => !selected.has(id));
+  const clipped = clipSpanBounds(union(span.clipAtoms), span.clipBounds, label);
+  const outline = keep.length ? robustUnion([clipped, union(keep)], label) : clipped;
+  return applyEdge(withUsableRings(outline));
+}
+
 /* the era map and the records the reconstruction yields to, read once however many regions one run builds */
 let ERA = null, REC = null;
+
+/* A source can place omitted ground inside a polity only while that polity is in force. Direct or
+   nearby era observations take precedence, even if those observations do not resolve the ground. */
+export function documentedPolityAt(evidence, rows, { from, to, located, nearby }) {
+  return !!evidence && from >= evidence.from && to <= evidence.to && from < to && located === 0 && nearby === 0 &&
+    rows.some((r) => r.rec === 'cs' && r.gw === evidence.gw && r.s <= from && r.e >= to);
+}
+
 async function build(region = TOP) {
+  const regionKey = region === TOP ? null : region;
+  const gap = gapOfRegion(region);
   const { dossiers, mods, bad } = await loadDossiers({ region });
   const layout = regionProblems();
   if (bad.length || layout.length) { console.error('✖ dossiers refused:\n  ' + bad.concat(layout).join('\n  ')); process.exit(1); }
@@ -625,12 +652,10 @@ async function build(region = TOP) {
     const list = [];
     let ectx = null;
     for (const u of D.units) for (const [k, s] of u.spans.entries()) {
+      if (spanRegion(file, s) !== regionKey) continue;
       list.push({ unit: u, span: s, k, from: ymd(norm(s.from)), to: ymd(s.to != null ? norm(s.to) : scopeEnd),
-        polys: () => {
-          const own = withUsableRings(unionOf(D.atomSet, s.atoms));
-          const outline = s.edge ? edgePolys(own, s, ectx ??= edgeContext(D, geomOf, (set) => mods.get(set).cat)) : own;
-          return clipSpanBounds(outline, s.clipBounds, u.id + ' span ' + k);
-        } });
+        polys: () => spanOutline(s, ids => unionOf(D.atomSet, ids), u.id + ' span ' + k,
+          s.edge ? polys => edgePolys(polys, s, ectx ??= edgeContext(D, geomOf, (set) => mods.get(set).cat)) : undefined) });
     }
     groups.push({ key: path.basename(file, '.json'), country: D.country, file: path.relative(ROOT, file).split(path.sep).join('/'), units: D.units.length, unresolved: (D.unresolved || []).length, list, parts: gbDatasetsOf(D), edge: D.clipTo ? D.clipTo.atomSet : null });
   }
@@ -642,6 +667,7 @@ async function build(region = TOP) {
   }
 
   const rows = [], report = { built: new Date().toISOString().slice(0, 10), records: {} };
+  let eraPolities;
   for (const grp of groups) {
     const t0 = Date.now();
     const R = report.records[grp.key] = { country: grp.country, file: grp.file, units: grp.units, spans: 0, drawn: 0, withheld: [], yielded: 0, unresolved: grp.unresolved };
@@ -653,7 +679,11 @@ async function build(region = TOP) {
       const box = bboxOf(polys);
       /* test 3 — the era map must place this ground in one polity on the span */
       const near = era.meeting(box);
-      let nearWide = null;
+      const evidence = s.polityEvidence ? { ...s.polityEvidence, from, to } : null;
+      const wideBox = [box[0] - ERA_RES, box[1] - ERA_RES, box[2] + ERA_RES, box[3] + ERA_RES];
+      let nearWide = evidence ? era.meeting(wideBox) : null;
+      const documentaryRows = evidence ? (eraPolities ??= era.meeting([-180, -90, 180, 90]))
+        .filter((r) => r.rec === 'cs' && r.gw === evidence.gw) : [];
       const hits = near.map((eu) => { const m = hitMask(eu.polys, pts); let n = 0; for (let i = 0; i < m.length; i++) n += m[i]; return { n, m }; });
       /* the same points moved by the era outline's own resolution — asked only where the era map places none of
          this ground (below) */
@@ -664,9 +694,13 @@ async function build(region = TOP) {
         return shifted.get(q);
       };
       const bps = new Set();
-      for (const eu of near) { if (eu.s > from && eu.s < to) bps.add(eu.s); if (eu.e > from && eu.e < to) bps.add(eu.e); }
+      for (const eu of [...(nearWide || near), ...documentaryRows]) {
+        if (eu.s > from && eu.s < to) bps.add(eu.s);
+        if (eu.e > from && eu.e < to) bps.add(eu.e);
+      }
       if (era.present > from && era.present < to) bps.add(era.present);
       let alive = [], cur = from, last = null;
+      const documentaryWindows = [];
       for (const stop of [...bps].sort((p, q) => p - q).concat([to])) {
         const present = cur >= era.present;
         let located = 0, best = 0;
@@ -687,20 +721,32 @@ async function build(region = TOP) {
            points moved by ERA_RES (twice the era outline's vertex spacing) in eight directions are asked; if exactly
            one polity in force answers, the ground is read as that polity's. Two answering is not resolved this way:
            a unit the coarse lines put between two polities stays withheld (straddle is decided only on real hits). */
+        let nearby = 0;
         if (!present && located === 0) {
           const by = new Set();
-          nearWide ??= era.meeting([box[0] - ERA_RES, box[1] - ERA_RES, box[2] + ERA_RES, box[3] + ERA_RES]);
+          nearWide ??= era.meeting(wideBox);
           for (let q = 0; q < nearWide.length; q++) if (nearWide[q].s <= cur && nearWide[q].e > cur && nearBy(q)) by.add(nearWide[q].id);
-          if (by.size === 1) { answered = true; ok = true; }
+          nearby = by.size;
+          if (nearby === 1) { answered = true; ok = true; }
         }
         if (answered) last = ok;
+        else if (documentedPolityAt(evidence, documentaryRows, { from: cur, to: stop, located, nearby })) {
+          ok = true;
+          const previous = documentaryWindows.at(-1);
+          if (previous?.[1] === cur) previous[1] = stop;
+          else documentaryWindows.push([cur, stop]);
+        }
         if (ok) alive.push([cur, stop]);
         else R.withheld.push({ unit: u.id, span: k, from: isoOf(cur), to: isoOf(stop), why: answered ? 'the era map divides this ground between polities (straddle ' + Math.round((located - best) / located * 100) + '%)' : 'the era map places no polity on this ground', test: 3 });
         cur = stop;
       }
       alive = alive.reduce((acc, iv) => { const l = acc[acc.length - 1]; if (l && l[1] === iv[0]) l[1] = iv[1]; else acc.push(iv.slice()); return acc; }, []);
       /* test 4 — yield to the dated records */
-      const ans = answeredSpans(pts, box, rec, from, to);
+      const administrator = s.authorities?.find(a => a.role === 'administration');
+      // A sovereignty polygon cannot answer who administered the land under occupation.
+      const peers = administrator ? rec.filter(candidate => candidate.level === LEVEL &&
+        candidate.authorities?.some(a => a.role === administrator.role && a.state.en === administrator.state.en)) : rec;
+      const ans = answeredSpans(pts, box, peers, from, to, administrator ? 0.9 : OVERLAP_MIN);
       for (const iv of ans.spans) {
         const before = alive.reduce((acc, x) => acc + x[1] - x[0], 0);
         alive = alive.flatMap(([p, q]) => (iv[1] <= p || iv[0] >= q) ? [[p, q]] : [[p, iv[0]], [iv[1], q]].filter((x) => x[1] > x[0]));
@@ -738,9 +784,14 @@ async function build(region = TOP) {
         });
       }
       /* the overview outline, simplified once here so the full-precision union is not held until write() (see unionMemo) */
-      const shown = alive.length ? overviewPolys(polys, OVERVIEW.tol, OVERVIEW.dec) : null;
+      const shown = alive.length ? (gap.fullGeometry ? polys : overviewPolys(polys, OVERVIEW.tol, OVERVIEW.dec)) : null;
       for (const [p, q] of alive) {
-        rows.push({ country: grp.country, key: grp.key, unit: u, span: s, k, a: p, b: q, polys: shown, dossier: grp.file, parts: grp.parts || [], edge: s.edge ? grp.edge : null, dates: c.dates || null, startStated: p === from, endStated: q === to && s.to != null });
+        const polityEvidence = documentaryWindows.filter(([a, b]) => a < q && b > p).map(([a, b]) => ({
+          atom: evidence.atom, gw: evidence.gw, sourceUrls: evidence.sourceUrls, from: isoOf(Math.max(a, p)), to: isoOf(Math.min(b, q)),
+        }));
+        if (polityEvidence.length) (R.polityEvidence ??= []).push({ unit: u.id, span: k, evidence: polityEvidence });
+        rows.push({ country: grp.country, key: grp.key, unit: u, span: s, k, a: p, b: q, polys: shown, dossier: grp.file, parts: grp.parts || [], edge: s.edge ? grp.edge : null, dates: c.dates || null, startStated: p === from, endStated: q === to && s.to != null,
+          ...(polityEvidence.length ? { polityEvidence } : {}) });
         R.drawn++;
       }
     }
@@ -755,6 +806,7 @@ async function build(region = TOP) {
      them was created 1995-12-19) and Moldova's raioane from 2003-01-01 (in force 2003-03-21). */
   const withheld = [];
   for (const { file, D } of dossiers) {
+    if (regionOf(file) !== regionKey) continue;
     const scopeFrom = norm(D.scope.from), scopeEnd = addDay(norm(D.scope.to));
     for (const u of D.unresolved || []) {
       if (!Array.isArray(u.atoms) || !u.atoms.length) continue;
@@ -822,9 +874,10 @@ export async function fineUnits(recordKey) {
       ectx = edgeContext(D, geomOf, (set) => cats.get(set));
     }
     for (const u of D.units) for (const [k, s] of u.spans.entries()) {
-      const own = cachedUnion(D.atomSet, s.atoms, geom);
-      const outline = s.edge && ectx ? edgePolys(withUsableRings(own), s, ectx) : own;
-      out.push({ id: u.id, coords: clipSpanBounds(outline, s.clipBounds, u.id + ' span ' + k) });
+      if (gapOfRegion(spanRegion(f, s))?.fullGeometry) continue;
+      const coords = spanOutline(s, ids => cachedUnion(D.atomSet, ids, geom), u.id + ' span ' + k,
+        s.edge && ectx ? polys => edgePolys(polys, s, ectx) : undefined);
+      out.push({ id: u.id, coords });
     }
   }
   for (const m of await assemblers()) {
@@ -866,7 +919,7 @@ const REGION_FACTS = { ...REGION_GOVERNANCE_FACTS };
 function regionalAcquisitions(sources) {
   const inputs = Object.values(sources);
   const sets = new Set(inputs.map((s) => DOSSIERS_BY_URL.get(s.url)?.atomSet));
-  const read = ATOM_MODULES.filter((m) => sets.has(m.SET)).flatMap(creditsOf)
+  const read = ATOM_MODULES.filter((m) => sets.has(m.SET)).flatMap(m => m.CREDITS || [m.SOURCE].filter(Boolean))
     .filter((s) => s.retrievedAt).map((s) => ({ source: s.publisher, date: s.retrievedAt }));
   if (inputs.some((s) => s.parts?.length)) read.push({ source: 'geoBoundaries gbOpen release catalogue', date: MANIFEST.read });
   return read.sort((a, b) => a.date.localeCompare(b.date));
@@ -900,13 +953,16 @@ function regionFacts(data, gap) {
   });
   const acquisitions = regionalAcquisitions(sources);
   if (!acquisitions.length) throw new Error(gap.file + ' has no documented acquisition date for its pinned sources');
+  const regionalDossiers = 'scripts/histrecon/dossiers/' + gap.region + '/';
+  const citedRoutes = Object.values(sources).some(s => DOSSIERS_BY_URL.has(s.url) && !s.url.startsWith(REPO + regionalDossiers));
   return {
     generatedAt: built,
     retrievedAt: acquisitions.at(-1).date,
     retrievalBasis: { kind: 'latest documented acquisition among the pinned inputs', acquisitions },
     asOf: end,
     period: { start, end },
-    extent: 'First-level reconstruction in ' + countries + ' from scripts/histrecon/dossiers/' + gap.region + '/ and its assemblers.',
+    extent: 'First-level reconstruction in ' + countries + ' from ' + regionalDossiers + ' and its assemblers' +
+      (citedRoutes ? ', including spans delivered from other cited dossiers.' : '.'),
     quality,
   };
 }
@@ -968,10 +1024,13 @@ function write(rows, file, tol, dec, gap = G) {
       ...(r.unit.iso ? { iso: r.unit.iso } : {}),
       /* (hist-coverage-approx-line) the span declared its outline approximate: carried to the reader and to Atlas as data */
       ...(r.span.line ? { line: { certainty: r.span.line.certainty, note: r.span.line.note } } : {}),
+      ...(r.polityEvidence ? { polityEvidence: r.polityEvidence } : {}),
+      ...(r.span.authorities ? { authorities: r.span.authorities } : {}),
     };
   });
   const data = { v: 1, src: 'IntMap reconstruction: first-level units as unions of finer units — Natural Earth admin-1 (public domain), RISTAT 1897 uyezds (CC0 1.0), geoBoundaries (per dataset: public domain, CC0, CC BY, CC BY IGO, ODbL 1.0, CC BY-SA), Amasyalı kazas (CC BY 4.0), N03 and e-Stat for Japan (CC BY 4.0 compatible) — one cited fact per membership (scripts/histrecon/dossiers); a record derived from a share-alike source is offered under that licence, named in its sources entry (LICENSE §5) · assembled by scripts/build-hist-admin-recon.mjs',
-    built: new Date().toISOString().slice(0, 10), tolerance: tol, decimals: dec, levels: [LEVEL], dateSemantics: 'exclusive-end', reconstructed: true, sources, dates, rings, feats };
+    built: new Date().toISOString().slice(0, 10), tolerance: gap.fullGeometry ? 0 : tol, ...(gap.fullGeometry ? {} : { decimals: dec }),
+    levels: [LEVEL], dateSemantics: 'exclusive-end', reconstructed: true, sources, dates, rings, feats };
   const stamp = gap.region ? regionFacts(data, gap) : null;
   if (stamp) REGION_FACTS[gap.file] = stamp;
   fs.writeFileSync(file, 'window.' + gap.global + '=' + JSON.stringify(stamp ? stampRegion(data, gap, stamp) : data) + ';\n');
@@ -996,7 +1055,7 @@ async function check() {
      a row in the wrong region's file is as wrong as a row outside its span */
   for (const gap of RECON_GAPS) {
     const region = gap.region || null;
-    const mine = dossiers.filter(({ file }) => regionOf(file) === region);
+    const mine = dossiers.filter(({ file, D }) => dossierDeliversTo(file, D, region));
     const file = path.join(ROOT, gap.file);
     if (!fs.existsSync(file)) { if (mine.length) F(gap.file + ' missing while ' + mine.length + ' dossier(s) of its region exist'); continue; }
     const w = {}; vm.runInNewContext(fs.readFileSync(file, 'utf8'), { window: w });
@@ -1011,7 +1070,7 @@ async function check() {
     }
     /* a row names its record by its source key «recon:<record>» — a dossier's basename (one polity may have
        several: RUE-north, RUE-west…) or an assembler's KEY, which states its own units and their spans */
-    const byKey = new Map(mine.map(({ file, D }) => [path.basename(file, '.json'), D]));
+    const byKey = new Map(mine.map(({ file, D }) => [path.basename(file, '.json'), { file, D }]));
     const asm = new Map(asmAll.filter((m) => (m.REGION || null) === region && asmSpans.has(m.KEY)).map((m) => [m.KEY, asmSpans.get(m.KEY)]));
     const before = fail;
     d.feats.forEach((f, i) => {
@@ -1019,12 +1078,14 @@ async function check() {
       const a = f[2] * 10000 + f[3] * 100 + f[4], b = f[5] * 10000 + f[6] * 100 + f[7];
       if (!d.dates[i] || !d.dates[i].start) F('row ' + i + ' has no date record');
       let spans, scopeEnd;
-      const D = byKey.get(key);
-      if (D) {
+      const dossier = byKey.get(key);
+      if (dossier) {
+        const { file, D } = dossier;
         if (D.country !== f[12]) return F('row ' + i + ' names country ' + f[12] + ' but its record ' + key + ' is ' + D.country);
         const u = D.units.find((x) => x.id === f[11]);
         if (!u) return F('row ' + i + ' names unit ' + f[11] + ' which ' + key + ' does not have');
-        spans = u.spans; scopeEnd = ymd(addDay(norm(D.scope.to)));
+        spans = u.spans.filter(s => spanRegion(file, s) === region);
+        scopeEnd = ymd(addDay(norm(D.scope.to)));
       } else if (asm.has(key)) {
         const st = asm.get(key);
         spans = st.units.get(f[11]);
@@ -1061,11 +1122,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       const { rows, report: rep1, withheld } = await build(r);
       Object.assign(report.records, rep1.records);
       if (!ONLY) write(rows, path.join(ROOT, gapOfRegion(r).file), tol, dec, gapOfRegion(r));
-      if (!ONLY) writeWithheld(withheld, withheldPartFile(r === TOP ? null : r), tol, dec);
+      if (!ONLY && !RECORDS_ONLY) writeWithheld(withheld, withheldPartFile(r === TOP ? null : r), tol, dec);
     }
     if (!ONLY) {
       if (regions.some((r) => r !== TOP)) writeRegionFacts();
-      mergeWithheld();
+      if (!RECORDS_ONLY) mergeWithheld();
     }
     const rep = argOf('--report', null);
     if (rep) fs.writeFileSync(rep, JSON.stringify(report, null, 1));

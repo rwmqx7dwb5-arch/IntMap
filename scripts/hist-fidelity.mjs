@@ -57,7 +57,7 @@ import zlib from 'node:zlib';
 import { measure, status as knowStatus, KNOW, grid as kGrid, scan as kScan } from '../js/hist-knowledge.js';
 /* (hist-coverage-depth) the records spliced into the first tier — the one list js/time-admin1.js draws */
 import { HIST_ADMIN_GAPS } from '../js/border-coast.js';
-import { pickSheet, pieceIn } from '../js/hist-sheet-pick.js';
+import { pickSheet, pieceIn, reviewedClioTitle } from '../js/hist-sheet-pick.js';
 /* (hist-admin-continuity) the ground a tracking source covers unchanged — a function, so the import cycle is harmless */
 import { continuityAt } from './hist-continuity.mjs';
 import { buildWater } from './bordercoast/water.mjs';
@@ -302,7 +302,9 @@ const resolve = (polys, rings) => polys.map((poly) => poly.map((r) => rings[r]))
 function snapsAt(R, y, sheetY) {
   const out = []; if (!R.sn) return out;
   for (const f of R.sn.feats) { if (!inForce(f, y, 7, 1)) continue; const m = f[9] || {}; if (m.t === 'sheet' && m.y !== sheetY) continue;
-    out.push({ nm: typeof f[0] === 'string' ? f[0] : ((f[0] && f[0].en) || '?'), polys: resolve(f[8], R.sn.rings), rec: 'coast-snap' }); }
+    const parent = m.t === 'clio' && R.cl?.feats[m.i];
+    const name = (parent && reviewedClioTitle(parent)?.nameEn) || (typeof f[0] === 'string' ? f[0] : f[0]?.en);
+    out.push({ nm: name || '?', polys: resolve(f[8], R.sn.rings), rec: 'coast-snap' }); }
   return out;
 }
 export function politiesAt(y, opt = {}) {
@@ -317,7 +319,7 @@ export function politiesAt(y, opt = {}) {
     /* (hist-colonial-era-borders) …then OpenHistoricalMap on the ground CShapes leaves (js/time-borders.js csComposite) */
     if (ol) for (const f of ol.feats) if (inForce(f, y, 7, 1)) out.push({ nm: f[0].en, polys: resolve(f[8], ol.rings), rec: 'ohm-late' });
     /* (hist-coverage-expansion) …and Cliopatria on the ground CShapes leaves (js/time-borders.js csComposite) */
-    if (cl) for (const f of cl.feats) if (!(f[9] && f[9].r) && inForce(f, y, 7, 1)) out.push({ nm: f[0].en, polys: resolve(f[8], cl.rings), rec: 'clio' });
+    if (cl) for (const f of cl.feats) if (!(f[9] && f[9].r) && inForce(f, y, 7, 1)) out.push({ nm: reviewedClioTitle(f)?.nameEn || f[0].en, polys: resolve(f[8], cl.rings), rec: 'clio' });
     /* (hist-polity-gaps) …and the sheet, cut at every instant against these same records, on the ground none of them states
        (js/time-borders.js csSide) */
     const sb = rs && !opt.band && opt.late !== false && rs.snaps ? pickSheet(y, rs.snaps, csLo) : null;
@@ -333,7 +335,7 @@ export function politiesAt(y, opt = {}) {
   if (y < csLo && cl && rs) {
     if (y >= hbLo && y <= hbHi) for (const f of hb.feats) if (inForce(f, y, 7, 1)) out.push({ nm: (f[0] && f[0].en) || f[1], polys: resolve(f[8], hb.rings), rec: 'ohm' });
     /* a realm (`r`) is the union of member rows drawn beside it — its ground is counted through them */
-    for (const f of cl.feats) if (!(f[9] && f[9].r) && inForce(f, y, 7, 1)) out.push({ nm: f[0].en, polys: resolve(f[8], cl.rings), rec: 'clio' });
+    for (const f of cl.feats) if (!(f[9] && f[9].r) && inForce(f, y, 7, 1)) out.push({ nm: reviewedClioTitle(f)?.nameEn || f[0].en, polys: resolve(f[8], cl.rings), rec: 'clio' });
     /* (hist-polity-gaps) the sheet the page draws, and of it only the pieces in force on 1 July (js/hist-sheet-pick.js `pieceIn`) */
     const sb = rs.snaps.length ? pickSheet(y, rs.snaps, csLo) : null;
     if (sb) for (const f of sb.feats) if (pieceIn(f[1] && f[1].on, y * 10000 + 701)) out.push({ nm: (f[0] && f[0].en) || '?', polys: resolve(f[2], rs.rings), rec: 'sheet ' + sb.y });

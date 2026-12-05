@@ -1,11 +1,36 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { setTimeout } from 'node:timers/promises';
 import { heavySlot } from './heavy-lock.mjs';
+
+const adminDerived = {
+  script: 'scripts/hist-fidelity.mjs',
+  steps: [['--update']],
+  verify: ['--check'],
+  after: [['scripts/hist-not-drawn.mjs', '--check']],
+};
+const adminDerivedSteps = [
+  ['scripts/build-border-coast.mjs'],
+  ['scripts/build-hist-courses.mjs', '--rebasis'],
+  ['scripts/hist-line-precision.mjs', '--check', '--update'],
+  ['scripts/build-hist-admin-surveys.mjs', '--check'],
+  ['scripts/build-border-provenance.mjs', '--gaps'],
+  ['scripts/build-border-provenance.mjs', '--check'],
+  ['scripts/hist-continuity.mjs', '--update'],
+  ['scripts/upstream-change.mjs', '--update', '--missing-only'],
+  ['scripts/data-governance.mjs', '--rule=ledger-shrinks'],
+  ['scripts/data-governance.mjs', '--update'],
+  ['scripts/data-governance.mjs', '--check'],
+];
+const adminDerivedOutputs = [
+  'data/border-coast.js', 'data/hist-courses.js', 'data/hist-continuity.json', 'data/hist-fidelity.json',
+  'data/hist-coverage-holes.json', 'data/hist-claims.json', 'data/data-facts.json', 'data/governance-ledger.json',
+  'data/upstream-fingerprints.json', 'data/border-provenance-gaps.json', 'tests/hist-line-precision-ledger.json',
+];
 
 const JOBS = Object.freeze({
   'hist-clio': {
@@ -19,6 +44,62 @@ const JOBS = Object.freeze({
     outputs: ['data/hist-clio.js', 'data/hist-eras-rest.js', 'scripts/histclio/review.json', 'data/hist-coast-snap.js'],
     // Use the reviewed late OHM bundle in the checkout. Refreshing OHM is a separate source update.
     steps: [['--fetch-shapes'], [], ['--coast-snap']],
+    verify: ['--check'],
+  },
+  'hist-derived': {
+    script: 'scripts/build-hist-derived.mjs',
+    outputs: [
+      'data/border-coast.js',
+      'data/border-provenance-gaps.json',
+      'data/data-facts.json',
+      'data/governance-ledger.json',
+      'data/hist-admin-recon-east-asia.js',
+      'data/hist-admin-recon-sasia-oceania.js',
+      'data/hist-admin-recon-siberia.js',
+      'data/hist-claims.json',
+      'data/hist-continuity.json',
+      'data/hist-courses.js',
+      'data/hist-coverage-holes.json',
+      'data/hist-fidelity.json',
+      'scripts/hist-not-drawn-loans.json',
+      'scripts/hist-region-cover-ledger.json',
+      'scripts/histrecon/region-governance-facts.mjs',
+    ],
+    steps: [[]],
+  },
+  'hist-admin-dates': {
+    script: 'scripts/hist-fidelity.mjs',
+    before: [['scripts/build-hist-admin1.mjs', '--withdrawn']],
+    outputs: ['data/hist-admin1.js', 'data/hist-admin2.js', 'data/hist-fidelity.json',
+      'data/hist-coverage-holes.json', 'data/hist-claims.json'],
+    steps: [['--update']],
+    verify: ['--check'],
+  },
+  'hist-soviet-surveys': {
+    ...adminDerived,
+    before: [
+      ['scripts/build-hist-admin1.mjs', '--withdrawn'],
+      ['scripts/build-hist-admin-surveys.mjs', '--only', 'rusmap,ristat-rsfsr,ohm-rsfsr,transcultural', '--fetch'],
+      ...adminDerivedSteps,
+    ],
+    outputs: ['data/hist-admin1.js', 'data/hist-admin2.js', 'data/hist-admin-surveys-ohm-rsfsr.js',
+      'data/hist-admin-surveys-rusmap.js', 'data/hist-admin-surveys-transcultural.js',
+      'data/hist-admin-surveys-ristat-rsfsr.js', ...adminDerivedOutputs],
+  },
+  'hist-russian-regional-integration': {
+    ...adminDerived,
+    before: [
+      ['scripts/build-hist-admin-recon.mjs', '--check'],
+      ['scripts/build-hist-admin-surveys.mjs', '--only', 'ristat-rsfsr', '--fetch'],
+      ...adminDerivedSteps,
+    ],
+    outputs: ['data/hist-admin-surveys-ristat-rsfsr.js', ...adminDerivedOutputs],
+  },
+  'hist-siberia-reconstruction': {
+    script: 'scripts/build-hist-admin-recon.mjs',
+    outputs: ['data/hist-admin-recon-siberia.js', 'scripts/histrecon/atoms/catalogue-lock-siberia.json',
+      'scripts/histrecon/region-governance-facts.mjs'],
+    steps: [['--region', 'siberia', '--records-only']],
     verify: ['--check'],
   },
   'static-checks': { script: 'scripts/static-checks.mjs', outputs: [], steps: [[]] },
@@ -62,8 +143,17 @@ function checkOutputs(job, changed) {
 }
 
 function build(job) {
-  for (const args of job.steps) node([job.script, ...args]);
-  if (job.verify) node([job.script, ...job.verify]);
+  const newOutputs = new Set(job.outputs.filter(path => !existsSync(path)));
+  const step = args => {
+    node(args);
+    const ready = [...newOutputs].filter(path => existsSync(path));
+    if (ready.length) git('add', '--intent-to-add', '--', ...ready);
+    for (const path of ready) newOutputs.delete(path);
+  };
+  for (const args of job.before || []) step(args);
+  for (const args of job.steps) step([job.script, ...args]);
+  if (job.verify) step([job.script, ...job.verify]);
+  for (const args of job.after || []) step(args);
   checkOutputs(job, git('diff', '--name-only', 'HEAD'));
 }
 
