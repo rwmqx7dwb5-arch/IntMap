@@ -86,7 +86,7 @@ import { water as coastWater, inlandKmFor, KM_PER_DEG } from './build-border-coa
 import { pointInRing, simplifyRing, ringArea } from './histborders/geom.mjs';
 import { CLIOPATRIA, AOUREDNIK_BASEMAPS, OPENHISTORICALMAP, NATURAL_EARTH } from './lib/upstream-cadence.mjs';
 import { buildCoastSnap, checkCoastSnap, measurePorts, SNAP_FILE, clockFloor } from './histclio/coast-snap.mjs';
-import { sheetReach } from '../js/hist-sheet-pick.js';
+import { sheetReach, sheetReviews } from '../js/hist-sheet-pick.js';
 import { heavyEntry, peakOfThisProcessMB, reserveWorkerMemory, waitForWorkerMemory } from './heavy-lock.mjs';
 await heavyEntry(import.meta.url, { elastic: true });   /* queue with every other session's heavy work (scripts/heavy-lock.mjs) */
 
@@ -1111,7 +1111,6 @@ function northOfTreaty(polys) {
    3166-2 code, the outline from data/admin1-world.json.gz), cut from every sheet piece before its date like a record
    above. The page and the gate need nothing: the piece is gone from the bundle. */
 const STATELESS = join(ROOT, 'scripts', 'histclio', 'stateless.json');
-const SHEET_REVIEW = join(ROOT, 'scripts', 'histclio', 'sheet-review.json');
 const ADMIN1 = join(ROOT, 'data', 'admin1-world.json.gz');
 export function statelessRows() {
   const spec = JSON.parse(readFileSync(STATELESS, 'utf8')).land;
@@ -1128,7 +1127,7 @@ const polysSha = (polys) => createHash('sha256').update(JSON.stringify(polys)).d
 async function restSheets(clio, ohm, clip) {
   const er = evalBundle(ER, '__HISTERAS');
   const { reviewSheets, sheetClaims } = await import('./histclio/sheet-review.mjs');
-  const reviews = reviewSheets(er, JSON.parse(readFileSync(SHEET_REVIEW, 'utf8')), inRingXY);
+  const reviews = reviewSheets(er, sheetReviews, inRingXY);
   /* the clock's floor and CShapes' last year bound the reach of the first and the last sheet — the page's own values */
   const floor = clockFloor(), lastY = Math.floor(ohm.top / 10000) - (ohm.top % 10000 === 101 ? 1 : 0);
   const csLo = Math.min(...ohm.rows.filter((o) => o.cs).map((o) => Math.floor(o.s / 10000)));

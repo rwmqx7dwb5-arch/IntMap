@@ -9,18 +9,24 @@ export function makeIsolatedProgram(image) {
   let observed;
   const inspect = () => {
     if (observed?.until > Date.now()) return observed.result;
-    const result = command('docker', ['image', 'inspect', '--format', '{{.Id}}', image], { windowsHide: true, timeout: 2000 })
+    const result = command('docker', ['image', 'inspect', '--format', '{{json .}}', image], { windowsHide: true, timeout: 2000 })
       .then(({ stdout }) => {
-        const id = stdout.trim();
-        return /^sha256:[a-f0-9]{64}$/u.test(id) ? id : null;
+        const data = JSON.parse(stdout);
+        if (!/^sha256:[a-f0-9]{64}$/u.test(data.Id)) return null;
+        const engines = ['python', 'duckdb'];
+        if (data.Config?.Labels?.['org.intmap.atlas.duckdb-spatial']) engines.push('duckdb-spatial');
+        return { id: data.Id, engines };
       }).catch(() => null);
     observed = { until: Date.now() + 10_000, result };
     return result;
   };
   // The image and runtime are operator configuration. Request arguments cross only stdin.
   const run = async ({ signal, ...request }) => {
-    const imageId = await inspect();
-    if (!imageId) throw Object.assign(new Error('The isolated program image is not available'), { code: 'compute_engine_unavailable' });
+    const observedImage = await inspect();
+    if (!observedImage?.engines.includes(request.engine)) {
+      throw Object.assign(new Error('The isolated program engine is not available'), { code: 'compute_engine_unavailable' });
+    }
+    const imageId = observedImage.id;
     const deadline = AbortSignal.timeout(110000);
     const budget = signal ? AbortSignal.any([signal, deadline]) : deadline;
     budget.throwIfAborted();
@@ -55,6 +61,6 @@ export function makeIsolatedProgram(image) {
       await command('docker', ['rm', '--force', name], { windowsHide: true, timeout: 8000 }).catch(() => {});
     }
   };
-  run.probe = inspect;
+  run.engines = async () => (await inspect())?.engines || [];
   return run;
 }

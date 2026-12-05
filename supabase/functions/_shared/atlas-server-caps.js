@@ -251,10 +251,11 @@ const gisJob = {
   },
 };
 
-const PROGRAM_ENGINES = Object.freeze(["python", "duckdb", "mcp"]);
+const PROGRAM_ENGINES = Object.freeze(["python", "duckdb", "duckdb-spatial", "mcp"]);
 
 function computeTwin(engines) {
   const fileEngines = engines.filter((engine) => engine !== "mcp");
+  const spatial = engines.includes("duckdb-spatial");
   return {
     id: "compute.run",
     needs: ["executor"],
@@ -264,11 +265,13 @@ function computeTwin(engines) {
       output: "versioned structured values, tables and files", stateEffects: "job artifacts only",
       resume: "completed result; MCP task identifier when offered",
       workspace: fileEngines.length ? {
-        language: fileEngines, binaryFiles: true, network: false, geometry: false, persistFiles: true,
-        packages: engines.includes("duckdb") ? ["duckdb"] : [],
+        language: fileEngines, binaryFiles: true, network: false, geometry: spatial, persistFiles: true,
+        ...(spatial && { geometryLanguages: ["duckdb-spatial"] }),
+        packages: spatial ? ["duckdb", "spatial"] : engines.includes("duckdb") ? ["duckdb"] : [],
       } : null,
     },
-    args: '{"engine":"' + engines.join('"|"') + '","code"?:str,"inputs"?:[job output ref,…],"files"?:[{name,encoding,content}],"outputs"?:[file name,…],"tool"?:str,"arguments"?:{…}} — Python can read INPUTS and FILES and assigns result; DuckDB SELECT reads input_0 onward and file_0 onward; MCP uses an operator-approved read-only tool.',
+    args: '{"engine":"' + engines.join('"|"') + '","code"?:str,"inputs"?:[job output ref,…],"files"?:[{name,encoding,content}],"outputs"?:[file name,…],"tool"?:str,"arguments"?:{…}} — Python can read INPUTS and FILES and assigns result; DuckDB SELECT reads input_0 onward and file_0 onward; MCP uses an operator-approved read-only tool.'
+      + (spatial ? " DuckDB Spatial additionally reads input_0_geo onward for GeoJSON collections. Columns are row_index, feature_id, properties, raw_geometry, geometry, and geometry_status. Geometry is planar in the input CRS; check geometry_status before interpreting absent matches. For a file result, declare one .ndjson output." : ""),
     async run(args, ctx) {
       const engine = args.engine || "python";
       if (!engines.includes(engine)) return { ok: false, code: "compute_engine_unavailable", text: "Configured program engines: " + engines.join(", ") };
@@ -286,7 +289,8 @@ function computeTwin(engines) {
       const provenance = { kind: "compute", language: engine, inputs: wire.map((item) => item?.intmap?.version || null),
         external: got.provenance, untrusted: got.untrusted === true };
       const { raw: _externalRaw, resources, ...external } = got;
-      const value = { result: got.result ?? (engine === "mcp" ? external : null), columns: got.columns, files: got.files, stdout: got.stdout };
+      const value = { result: got.result ?? (engine === "mcp" ? external : null), columns: got.columns, files: got.files, stdout: got.stdout,
+        ...(Array.isArray(got.spatialInputs) && { spatialInputs: got.spatialInputs }) };
       provenance.inputVersion = await digestJobPart([engine, args, wire]);
       provenance.outputVersion = await digestJobPart(value);
       const evidence = (args.inputs || []).map((input, index) => ({ input: typeof input === "string" ? input : index, version: wire[index]?.intmap?.version || null }));
