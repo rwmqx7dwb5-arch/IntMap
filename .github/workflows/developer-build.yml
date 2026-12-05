@@ -33,7 +33,6 @@ jobs:
       REVISION: ${{ inputs.revision }}
       BASIS: ${{ inputs.basis }}
       PRIOR: ${{ inputs.approved_detail }}
-      INTMAP_DATA_STORE: ${{ runner.temp }}/intmap-data
       NODE_OPTIONS: --max-old-space-size=10000
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -52,6 +51,7 @@ jobs:
           git merge-base --is-ancestor "$BASIS" "$GITHUB_SHA"
           git merge-base --is-ancestor "$PRIOR" "$GITHUB_SHA"
           git diff --quiet "$BASIS" HEAD -- data-assets.json
+          printf 'INTMAP_DATA_STORE=%s/intmap-data\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
       - uses: ./.github/actions/data-assets
       - name: Verify and publish the combined high-resolution archive
         env:
