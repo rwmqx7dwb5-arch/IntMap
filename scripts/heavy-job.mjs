@@ -118,6 +118,7 @@ const JOBS = Object.freeze({
     steps: [['--region', 'siberia', '--records-only']],
     verify: ['--check'],
   },
+  'northern-sakhalin-district-browser': { script: 'cloud-input/verify-district-browser.mjs', outputs: [], steps: [[]] },
   'static-checks': { script: 'scripts/static-checks.mjs', outputs: [], steps: [[]] },
   [RECON]: { script: RECON_SCRIPT, outputs: RECON_OUTPUTS, steps: [[]], verify: ['--check'] },
 });
@@ -596,3 +597,4 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   try { await main(process.argv.slice(2)); }
   catch (error) { console.error('developer build: ' + error.message); process.exitCode = 1; }
 }
+
