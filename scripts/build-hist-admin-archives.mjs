@@ -4,16 +4,100 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { heavyEntry } from './heavy-lock.mjs';
-import { norm } from './histrecon/dossier-check.mjs';
+import { norm, precisionOf } from './histrecon/dossier-check.mjs';
 
 export const GOVERNANCE = {
   'data/hist-admin-archival-regions.js': {
-    period: { start: '1937', end: '1952-01-01' },
-    extent: 'First-level regions of Madagascar in 1937 and the five provinces documented in 1947–1952',
-    method: 'Join reviewed interior lines between historically attested units to an independent physical coastline. Use the contemporary gazettes for membership, and distinguish the 1932 organization from the provinces established in 1947.',
+    period: { start: '1900', end: '2000' },
+    extent: 'First-level archival subdivisions of Ethiopia, Kenya, Madagascar, Persia and Iran, and Saudi Arabia, in their individually documented periods',
+    method: 'Trace reviewed internal boundaries on the contemporary maps and check administrative rank and membership in the official records. For coastal subdivisions, close the reviewed interior joins on an independently documented coastline.',
     resolution: 'Shared archival lines at the scale of each source and the independent Natural Earth 1:10,000,000 coast',
-    completeness: 'Madagascar and the verified coastal islands. In 1937, only closed regions with a unique historical assignment are included. The later provinces cover the principal island, Nossi-Bé and Sainte-Marie.',
+    completeness: 'Arsi in 1975–1976, Arsi and Shewa in 1979, nine federal Ethiopian regions and two city administrations in 1995–2000, the 1924 Northern Frontier Province, Hormuz in 1900–1908 and the documented 1910 mainland of Astarabad, two Iranian subdivisions, three Saudi mainland provinces and the two main Farasan Islands of Jazan during their reviewed dates, reviewed Malagasy regions and provinces in 1937 and 1947–1951, and the two main islands with province assignments in 1957–1960.',
     upstreams: [
+      {
+        publisher: 'John M. Cohen, The Scandinavian Institute of African Studies',
+        url: 'https://www.diva-portal.org/smash/get/diva2%3A274046/FULLTEXT01.pdf#page=152',
+        licence: 'unknown',
+        attribution: false,
+        creditRequired: false,
+      },
+      {
+        publisher: 'GeoNames',
+        url: 'https://www.geonames.org/',
+        licence: 'CC BY 4.0',
+        licenceUrl: 'https://creativecommons.org/licenses/by/4.0/',
+        attribution: true,
+        creditRequired: true,
+        paidBy: 'GeoNames',
+      },
+      {
+        publisher: 'Journal officiel de Madagascar et dépendances',
+        url: 'https://www.rfnum.org/ark:/12148/bpt6k6477656q/f4.item',
+        licence: 'Public domain',
+        attribution: false,
+        creditRequired: false,
+      },
+      {
+        publisher: 'Famine Early Warning Systems Network (FEWS NET)',
+        url: 'https://fews.net/ethiopia-fews-net-admin-boundaries-january-1994-december-2000',
+        licence: 'FEWS NET public data, attribution required',
+        licenceUrl: 'https://help.fews.net/fdp/data-and-information-use-and-attribution-policy',
+        attribution: true,
+        creditRequired: true,
+        paidBy: 'FEWS NET — Ethiopia administrative boundaries, 1994–2000',
+      },
+      {
+        publisher: 'Central Intelligence Agency, Perry-Castaneda Library Map Collection at the University of Texas at Austin',
+        url: 'https://maps-prod.lib.utexas.edu/maps/africa/txu-pclmaps-oclc-11302687-ethiopia_pol-1979.jpg',
+        licence: 'Public domain',
+        licenceUrl: 'https://maps-prod.lib.utexas.edu/maps/faq.html',
+        attribution: false,
+        creditRequired: false,
+      },
+      {
+        publisher: 'Directorate of Overseas Surveys, reproduced by Kenya’s Interim Independent Boundaries Review Commission',
+        url: 'https://iebc.or.ke/uploads/resources/oep20PEuYn.pdf#page=44',
+        licence: 'unknown',
+        attribution: false,
+        creditRequired: false,
+      },
+      {
+        publisher: 'Hyacinth Louis Rabino, E. J. W. Gibb Memorial Trust',
+        url: 'https://katalog.marmara.edu.tr/veriler/yordambt/cokluortam/8A/T0053827.pdf',
+        licence: 'Public domain',
+        attribution: false,
+        creditRequired: false,
+      },
+      {
+        publisher: 'Arthur William Stiffe, The Geographical Magazine and the British Library',
+        url: 'https://www.qdl.qa/en/archive/81055/vdc_100023320860.0x000002',
+        licence: 'Public domain',
+        attribution: false,
+        creditRequired: false,
+      },
+      {
+        publisher: 'U.S. Geological Survey and NASA, Landsat 2',
+        url: 'https://landsatlook.usgs.gov/stac-server/collections/landsat-c2l1/items/LM02_L1TP_180048_19751026_20200908_02_T2',
+        licence: 'Public domain',
+        attribution: false,
+        creditRequired: false,
+      },
+      {
+        publisher: 'Statistical Centre of Iran, Statistical Publications Division',
+        url: 'https://upload.wikimedia.org/wikipedia/commons/b/bd/Semnan_Fargang_Abadi45.pdf',
+        licence: 'Public domain',
+        licenceUrl: 'https://www.wipo.int/wipolex/en/legislation/details/7708',
+        attribution: false,
+        creditRequired: false,
+      },
+      {
+        publisher: 'Statistical Centre of Iran, Statistical Publications Division',
+        url: 'https://upload.wikimedia.org/wikipedia/commons/9/9d/Bakhtiari_va_Chaharmahal_Fargang_Abadi45.pdf',
+        licence: 'Public domain',
+        licenceUrl: 'https://www.wipo.int/wipolex/en/legislation/details/7708',
+        attribution: false,
+        creditRequired: false,
+      },
       {
         publisher: 'Carl Müller-Crepon, via Harvard Dataverse',
         url: 'https://doi.org/10.7910/DVN/9JI06R',
@@ -43,6 +127,14 @@ export const GOVERNANCE = {
         attribution: false,
         creditRequired: false,
       },
+      {
+        publisher: 'Central Intelligence Agency, Perry-Castaneda Library Map Collection at the University of Texas at Austin',
+        url: 'https://maps-prod.lib.utexas.edu/maps/middle_east_and_asia/saudi_arabia_rel_1974.pdf',
+        licence: 'Public domain',
+        licenceUrl: 'https://www.cia.gov/site-policies/',
+        attribution: false,
+        creditRequired: false,
+      },
     ],
     cadence: 'static',
     cadenceBasis: {
@@ -53,12 +145,49 @@ export const GOVERNANCE = {
     },
   },
   'data/hist-admin-districts.js': {
-    period: { start: '1937', end: '1937' },
-    extent: 'Reviewed districts of Madagascar in the 1937 snapshot',
-    method: 'Read published district borders that close on shared interior lines and match the historical district names in dated official records. The source footprint and its coastline contribute no coordinates. The date is the documented snapshot year.',
+    period: { start: '1937', end: '1976' },
+    extent: 'Reviewed districts in Madagascar in 1937, 1948–1951 and 1957–1960 and the three Awrajas of Arsi in 1976',
+    method: 'Read district borders on shared interior lines and match the names to dated official records. The 1937 source perimeter contributes no coordinates. For the two later island districts the official maps establish membership and the provincial coastline supplies the geometry.',
     resolution: 'Full reviewed interior coordinates as stored, with no further simplification. The source digitization remains approximate.',
-    completeness: 'Only districts whose names, tier and closed outlines have been independently reviewed are included.',
+    completeness: 'Closed districts whose names and tier have been independently reviewed, including the main islands of Nossi-Bé and Sainte-Marie in 1948–1951 and 1957–1960 and Arsi’s three Awrajas in 1976.',
     upstreams: [
+      {
+        publisher: 'John M. Cohen, The Scandinavian Institute of African Studies',
+        url: 'https://www.diva-portal.org/smash/get/diva2%3A274046/FULLTEXT01.pdf#page=152',
+        licence: 'unknown',
+        attribution: false,
+        creditRequired: false,
+      },
+      {
+        publisher: 'GeoNames',
+        url: 'https://www.geonames.org/',
+        licence: 'CC BY 4.0',
+        licenceUrl: 'https://creativecommons.org/licenses/by/4.0/',
+        attribution: true,
+        creditRequired: true,
+        paidBy: 'GeoNames',
+      },
+      {
+        publisher: 'Journal officiel de Madagascar et dépendances',
+        url: 'https://www.rfnum.org/ark:/12148/bpt6k6477656q/f4.item',
+        licence: 'Public domain',
+        attribution: false,
+        creditRequired: false,
+      },
+      {
+        publisher: 'Madagascar Service de Statistique, archived by INED/CEPED',
+        url: 'https://ireda.ceped.org/inventaire/ressources/mdg-1955-1958-rad-k1_carte_administrative_1948.pdf',
+        licence: 'Public domain',
+        attribution: false,
+        creditRequired: false,
+      },
+      {
+        publisher: 'Natural Earth',
+        url: 'https://www.naturalearthdata.com/about/terms-of-use/',
+        licence: 'Public domain',
+        attribution: false,
+        creditRequired: false,
+      },
       {
         publisher: 'Carl Müller-Crepon, via Harvard Dataverse',
         url: 'https://doi.org/10.7910/DVN/9JI06R',
@@ -95,22 +224,17 @@ const bundles = [
 const readJson = path => JSON.parse(readFileSync(path, 'utf8'));
 
 function effectiveDates(year, span) {
-  if (!span) {
-    return {
-      start: { raw: String(year), precision: 'year' },
-      end: { raw: String(year + 1), precision: 'year', derived: true, basis: 'end of the documented snapshot year' },
-    };
+  const { from = String(year), to = String(year + 1), endBasis = 'end of the documented snapshot year' } = span ?? {};
+  for (const raw of [from, to]) {
+    const iso = norm(raw);
+    const date = new Date(iso + 'T00:00:00Z');
+    assert.ok(Number.isFinite(+date) && date.toISOString().slice(0, 10) === iso, 'Invalid archival date ' + raw);
   }
-  const { from, to, endBasis } = span;
-  for (const day of [from, to]) {
-    assert.match(day, /^\d{4}-\d{2}-\d{2}$/u);
-    const date = new Date(day + 'T00:00:00Z');
-    assert.ok(Number.isFinite(+date) && date.toISOString().slice(0, 10) === day, 'Invalid archival date ' + day);
-  }
-  assert.ok(from < to && from < (year + 1) + '-01-01' && to > year + '-01-01' && endBasis?.trim(), 'Invalid archival span');
+  assert.ok(norm(from) < norm(to) && norm(from) < norm(String(year + 1)) && norm(to) > norm(String(year))
+    && endBasis.trim(), 'Invalid archival span');
   return {
-    start: { raw: from, precision: 'day' },
-    end: { raw: to, precision: 'day', derived: true, basis: endBasis },
+    start: { raw: from, precision: precisionOf(from) },
+    end: { raw: to, precision: precisionOf(to), derived: true, basis: endBasis },
   };
 }
 
@@ -145,10 +269,10 @@ function assemble({ directory, field, level, decimals }, built) {
     assert.match(country, /^[A-Z]{3}$/u);
     assert.ok(Number.isInteger(year) && !sources[record] && units.length);
     sources[record] = source;
-    const effective = effectiveDates(year, span);
-    const tuple = [effective.start, effective.end].flatMap(({ raw }) => norm(raw).split('-').map(Number));
     const usedRings = new Set();
-    for (const { id, names, polygons, region } of units) {
+    for (const { id, names, polygons, region, span: unitSpan } of units) {
+      const effective = effectiveDates(year, unitSpan ?? span);
+      const tuple = [effective.start, effective.end].flatMap(({ raw }) => norm(raw).split('-').map(Number));
       assert.ok(!ids.has(id) && names.en && names.ja && polygons.length, 'Invalid or repeated unit ' + id);
       dates[feats.length] = {
         ...effective,
@@ -171,9 +295,21 @@ function assemble({ directory, field, level, decimals }, built) {
     }
   }
   const terms = [...new Set(Object.values(sources).map(source => source.licence))];
+  const creditLinks = new Set();
+  const escapeCredit = value => value.replace(/[&<>"]/gu, character =>
+    ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[character]);
+  for (const { requiredCredit } of Object.values(sources)) {
+    if (!requiredCredit) continue;
+    const url = new URL(requiredCredit.url);
+    assert.equal(url.protocol, 'https:');
+    assert.ok(requiredCredit.name?.trim());
+    creditLinks.add('<a href="' + escapeCredit(url.href) + '" target="_blank" rel="noopener">' +
+      escapeCredit(requiredCredit.name) + '</a>');
+  }
   return {
     v: 1,
-    src: 'IntMap archival reconstruction from reviewed interior lines and contemporary official records. Source terms: ' + terms.join(' · '),
+    src: 'IntMap archival reconstruction from reviewed interior lines and contemporary official records. Source terms: ' + terms.join(' · ') +
+      (creditLinks.size ? ' · ' + [...creditLinks].join(' · ') : ''),
     built,
     tolerance: 0,
     decimals,
