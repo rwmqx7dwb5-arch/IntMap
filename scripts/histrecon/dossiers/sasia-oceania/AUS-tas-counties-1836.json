@@ -13,7 +13,7 @@
   {
    "id": "AUS:TAS-county:Buckingham",
    "names": {
-    "en": "County of Buckingham (Van Diemen's Land)",
+    "en": "County of Buckingham",
     "ja": "バッキンガム郡"
    },
    "spans": [
@@ -51,7 +51,7 @@
   {
    "id": "AUS:TAS-county:Cornwall",
    "names": {
-    "en": "County of Cornwall (Van Diemen's Land)",
+    "en": "County of Cornwall",
     "ja": "コーンウォール郡"
    },
    "spans": [
@@ -89,7 +89,7 @@
   {
    "id": "AUS:TAS-county:Cumberland",
    "names": {
-    "en": "County of Cumberland (Van Diemen's Land)",
+    "en": "County of Cumberland",
     "ja": "カンバーランド郡"
    },
    "spans": [
@@ -127,7 +127,7 @@
   {
    "id": "AUS:TAS-county:Devon",
    "names": {
-    "en": "County of Devon (Van Diemen's Land)",
+    "en": "County of Devon",
     "ja": "デヴォン郡"
    },
    "spans": [
@@ -165,7 +165,7 @@
   {
    "id": "AUS:TAS-county:Dorset",
    "names": {
-    "en": "County of Dorset (Van Diemen's Land)",
+    "en": "County of Dorset",
     "ja": "ドーセット郡"
    },
    "spans": [
@@ -203,7 +203,7 @@
   {
    "id": "AUS:TAS-county:Glamorgan",
    "names": {
-    "en": "County of Glamorgan (Van Diemen's Land)",
+    "en": "County of Glamorgan",
     "ja": "グラモーガン郡"
    },
    "spans": [
@@ -241,7 +241,7 @@
   {
    "id": "AUS:TAS-county:Kent",
    "names": {
-    "en": "County of Kent (Van Diemen's Land)",
+    "en": "County of Kent",
     "ja": "ケント郡"
    },
    "spans": [
@@ -279,7 +279,7 @@
   {
    "id": "AUS:TAS-county:Monmouth",
    "names": {
-    "en": "County of Monmouth (Van Diemen's Land)",
+    "en": "County of Monmouth",
     "ja": "モンマス郡"
    },
    "spans": [
@@ -317,7 +317,7 @@
   {
    "id": "AUS:TAS-county:Pembroke",
    "names": {
-    "en": "County of Pembroke (Van Diemen's Land)",
+    "en": "County of Pembroke",
     "ja": "ペンブルック郡"
    },
    "spans": [
@@ -355,7 +355,7 @@
   {
    "id": "AUS:TAS-county:Somerset",
    "names": {
-    "en": "County of Somerset (Van Diemen's Land)",
+    "en": "County of Somerset",
     "ja": "サマセット郡"
    },
    "spans": [
@@ -393,7 +393,7 @@
   {
    "id": "AUS:TAS-county:Westmoreland",
    "names": {
-    "en": "County of Westmoreland (Van Diemen's Land)",
+    "en": "County of Westmoreland",
     "ja": "ウェストモーランド郡"
    },
    "spans": [
@@ -431,7 +431,7 @@
   {
    "id": "AUS:TAS-county:Arthur",
    "names": {
-    "en": "County of Arthur (Tasmania)",
+    "en": "County of Arthur",
     "ja": "アーサー郡"
    },
    "spans": [
@@ -481,7 +481,7 @@
   {
    "id": "AUS:TAS-county:Franklin",
    "names": {
-    "en": "County of Franklin (Tasmania)",
+    "en": "County of Franklin",
     "ja": "フランクリン郡"
    },
    "spans": [
@@ -531,7 +531,7 @@
   {
    "id": "AUS:TAS-county:Lincoln",
    "names": {
-    "en": "County of Lincoln (Tasmania)",
+    "en": "County of Lincoln",
     "ja": "リンカーン郡"
    },
    "spans": [
@@ -581,7 +581,7 @@
   {
    "id": "AUS:TAS-county:Montagu",
    "names": {
-    "en": "County of Montagu (Tasmania)",
+    "en": "County of Montagu",
     "ja": "モンタギュー郡"
    },
    "spans": [
@@ -631,7 +631,7 @@
   {
    "id": "AUS:TAS-county:Montgomery",
    "names": {
-    "en": "County of Montgomery (Tasmania)",
+    "en": "County of Montgomery",
     "ja": "モンゴメリー郡"
    },
    "spans": [
@@ -681,7 +681,7 @@
   {
    "id": "AUS:TAS-county:Russell",
    "names": {
-    "en": "County of Russell (Tasmania)",
+    "en": "County of Russell",
     "ja": "ラッセル郡"
    },
    "spans": [
@@ -731,7 +731,7 @@
   {
    "id": "AUS:TAS-county:Wellington",
    "names": {
-    "en": "County of Wellington (Tasmania)",
+    "en": "County of Wellington",
     "ja": "ウェリントン郡"
    },
    "spans": [

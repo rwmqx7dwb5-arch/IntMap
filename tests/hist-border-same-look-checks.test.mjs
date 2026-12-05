@@ -77,9 +77,11 @@ test('both time modules hand their bundle line sources through strokedOnce', () 
     'only the common painter and the empty Now hand-off may write the era outline directly');
   assert.match(tb, /function setEraStroke\(fc,stroke=_strokeFor\(fc\)\)/);
   const calls = tb.match(/(?<!function )\bsetEraStroke\(/g) || [];
-  const deduplicated = tb.match(/\bsetEraStroke\((?:shownFC|fc(?:,_ln\(\))?)\)/g) || [];
+  const deduplicated = tb.match(/\bsetEraStroke\((?:shownFC|fc(?:,_ln\(\)|,\{type:'FeatureCollection',features:reference\})?)\)/g) || [];
   assert.ok(calls.length >= 6, 'initial, late-data and style-rebuild outline hand-offs must be covered');
   assert.equal(deduplicated.length, calls.length, 'an outline hand-off bypasses the deduplicated stroke');
+  assert.match(tb, /const day=.*reference=stroke\.features;/,
+    'a reprojection can only reapply the deduplicated reference that was handed to the painter');
   assert.match(tb, /const _ln=\(\)=>\{ try\{ return _strokeFor\(fc\)/);
   const fromRecord = tb.slice(tb.indexOf('const _strokeFor0='),tb.indexOf('let _pr='));
   assert.match(fromRecord, /_BC\(\)\.strokedOnce\(v,nodes\)/);
