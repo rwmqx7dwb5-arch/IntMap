@@ -18,12 +18,19 @@ test "$(< "$checkpoint/verified-revision.txt")" = 0f8c976a95110b2541c8d564d83032
 
 node scripts/hist-brazil-mato-cloud.mjs input "$RUNNER_TEMP"
 node scripts/data-assets.mjs materialize border-detail
-node scripts/hist-brazil-mato-cloud.mjs overlay "$checkpoint"
-node scripts/build-border-detail.mjs --check-source --only hist-admin1 --only-relations 2905825,2905826,2905827
+find data/border-detail -maxdepth 1 -type f -printf '%f\n' | sort > "$checkpoint/baseline-detail.txt"
+git show "$baseline:data/hist-admin1.js" > "$checkpoint/baseline-admin1.js"
+ids=2905825,2905826,2905827
+node scripts/build-border-detail.mjs --sets hist-admin1 --only-relations "$ids" --was "$checkpoint/baseline-admin1.js"
+node scripts/hist-brazil-mato-cloud.mjs verify-details "$checkpoint"
+node scripts/build-border-detail.mjs --check-source --only hist-admin1 --only-relations "$ids"
 node --input-type=module -e "import { check } from './scripts/build-border-detail.mjs'; check();"
 node --input-type=module -e "import { digestOf } from './scripts/data-assets.mjs'; console.log(JSON.stringify(digestOf('data/border-detail','dir')));" > "$out/content-digest.json"
-cp "$checkpoint"/detail/hist-admin1-*.json data/border-detail/index.json "$out/detail/"
+cp data/border-detail/index.json "$out/detail/"
 find data/border-detail -maxdepth 1 -type f -printf '%f\n' | sort > "$out/detail-files.txt"
+comm -13 "$checkpoint/baseline-detail.txt" "$out/detail-files.txt" | while IFS= read -r name; do
+  cp "data/border-detail/$name" "$out/detail/"
+done
 (cd "$out"; sha256sum detail/*.json > detail-sha256.txt)
 
 node scripts/build-hist-courses.mjs --rebasis
