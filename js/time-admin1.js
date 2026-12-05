@@ -1598,7 +1598,10 @@ export function timeAdmin1(HOST) {
         import('./hist-knowledge-hatch.js'), import('../src/hist-knowledge-worker-client.js'),
       ]).catch(() => { mod = null; return null; }));
       function loadLand() {
-        return landP ||= HOST.loadNECountries('10m').then(fc => fc.features, () => { landP = null; return null; });
+        return landP ||= import('./historical-surface-loader.js')
+          .then(surfaces => surfaces.loadMarineReference(url => import('./data-door.js').then(m => m.loadData(url))))
+          .catch(() => HOST.loadNECountries('10m').then(fc => ({features:fc.features})))
+          .catch(() => { landP = null; return null; });
       }
       function claims() {
         if (ledger) return Promise.resolve(ledger);
@@ -1683,18 +1686,17 @@ export function timeAdmin1(HOST) {
           const modulesP = load();
           // Original outlines and dated surface observations supplement the base coverage.
           // A missing optional chunk must leave the archived outlines and reference land usable.
-          const surfaceP = needsLand ? import('./historical-surface-loader.js').then(surfaces => current() ? Promise.all([
-            surfaces.loadHistoricalSurfaces(partsOfDay(when), exact, url => jsonWithin(url, clockFor(url))).catch(() => []),
-            surfaces.loadMarineReference(url => import('./data-door.js').then(m => m.loadData(url))).catch(() => null),
-          ]) : [[],null]).catch(() => [[],null]) : [[],null];
+          const evidenceP = needsLand ? import('./historical-surface-loader.js').then(surfaces => current()
+            ? surfaces.loadHistoricalSurfaces(partsOfDay(when), exact, url => jsonWithin(url, clockFor(url))) : []).catch(() => []) : [];
           const facesP = needsLand ? modulesP.then(modules => modules && current()
             ? import('./historical-coverage-faces.js').then(faces => current() ? faces.loadCoverageFaces(
               fc.features, _ymd(...partsOfDay(when)), { geometryKey: BC().geometryKey, polysOf: modules[0].polysOf },
             ) : null) : null).catch(() => null) : null;
-          const [modules, earth, [evidence,marineReference], faces] = await Promise.all([modulesP, needsLand ? loadLand() : [], surfaceP, facesP]);
-          if (!modules || (needsLand && !earth?.length) || !current()) return;
+          const [modules, earth, evidence, faces] = await Promise.all([modulesP, needsLand ? loadLand() : null, evidenceP, facesP]);
+          if (!modules || (needsLand && !earth) || !current()) return;
           const [M, { startHistoricalCoverage }] = modules;
-          const land = earth.flatMap(f => M.polysOf(f.geometry)).concat((coast || []).flatMap(M.polysOf));
+          const land = (earth?.polygons || earth?.features.flatMap(f => M.polysOf(f.geometry)) || []).concat((coast || []).flatMap(M.polysOf));
+          const marineReference = earth?.source ? {source:earth.source} : null;
           /* (hist-admin-continuity) THE GROUND THE MAP CANNOT ANSWER FOR is no longer «every polity without a unit»: where a
              tracking source covers today's units unchanged, today's are drawn (js/admin-continuity.js). What is unanswered is
              the ground of today's units no source covers at this date, or that are stated to have begun later, where no unit

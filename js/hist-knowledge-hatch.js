@@ -25,40 +25,37 @@ const collection = features => ({ type: 'FeatureCollection', features });
    contain territorial waters; use the coast before measuring or shading them.
    Keep the dated source geometries themselves as the inputs for known ground. */
 function restrictToLand(polities, land, evidence, marineReference) {
-  const masks = land.map(polygon => ({
-    polygon, box: bboxOf([polygon]), shape: feature({ type: 'Polygon', coordinates: polygon }),
-  }));
+  const masks = geojsonRbush().load(land.map((polygon, order) => ({
+    ...feature({type:'Polygon',coordinates:polygon}), bbox:bboxOf([polygon]), properties:{order},
+  })));
   const observations = indexObservations(evidence);
-  const ocean = indexObservations(marineReference ? [marineReference] : []);
   const sources = new Set();
-  const referenceSources = new Set();
   const referencePolities = [];
   const clipped = polities.map(pol => {
     const baseline = [];
     const polys = pol.polys.flatMap(polygon => {
       const box = bboxOf([polygon]);
-      const candidates = masks.filter(mask => overlaps(box, mask.box));
+      const candidates = masks.search(box).features.filter(mask => overlaps(box, mask.bbox))
+        .sort((a,b) => a.properties.order-b.properties.order);
       let reference = [];
       try {
         // Trim distant edges before the intersection. The rectangular cut lies
         // outside the target, including where a target edge spans its own box.
         const frame = box.map((value, index) => value + (index < 2 ? -1e-6 : 1e-6));
-        const nearby = candidates.map(({ shape }) =>
+        const nearby = candidates.map(shape =>
           bboxClip(shape, frame).geometry.coordinates).filter(poly => poly.length);
         if (nearby.length) reference = polygonClipping.intersection([polygon], nearby);
       } catch (_) {
-        const boundaries = candidates.map(mask => mask.shape);
-        const mask = boundaries.length === 1 ? boundaries[0] : preciseUnion(collection(boundaries));
+        const mask = candidates.length === 1 ? candidates[0] : preciseUnion(collection(candidates));
         if (mask) reference = polysOf(preciseIntersection(collection([feature(multi([polygon])), mask]))?.geometry);
       }
-      reference = applyObservations(polygon, box, reference, ocean, referenceSources);
       for (const part of reference) baseline.push(part);
       return applyObservations(polygon, box, reference, observations, sources);
     });
     referencePolities.push({ ...pol, polys: baseline });
     return { ...pol, polys };
   });
-  return { polities: clipped, referencePolities, sources: [...sources], referenceSources:[...referenceSources] };
+  return { polities: clipped, referencePolities, sources: [...sources], referenceSources:marineReference ? [marineReference] : [] };
 }
 
 function indexObservations(evidence) {

@@ -28,10 +28,10 @@ export async function loadHistoricalSurfaces(day, exact, read) {
 
 export function loadMarineReference(read) {
   return reference ||= read('data/historical-marine-reference.json.gz').then(doc => {
-    if (doc?.version !== 1 || !Array.isArray(doc.features) || !doc.source?.attribution ||
+    if (doc?.version !== 2 || !doc.polygons?.length || !Array.isArray(doc.polygons) || !doc.source?.attribution ||
         !/^[a-f0-9]{64}$/.test(doc.baseline) || !/^[a-f0-9]{64}$/.test(doc.source.sha256)) {
       throw new Error('Invalid marine reference');
     }
-    return { priority: 0, source: {...doc.source, baseline:doc.baseline}, features: doc.features };
+    return { source: {...doc.source, baseline:doc.baseline}, polygons: doc.polygons };
   }).catch(error => { reference = null; throw error; });
 }

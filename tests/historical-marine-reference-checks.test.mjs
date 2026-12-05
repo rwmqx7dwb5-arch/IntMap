@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import contains from '@turf/boolean-point-in-polygon';
-import { marineDifference, marineExteriors } from '../scripts/build-historical-marine-reference.mjs';
+import { refineMarineReference, marineExteriors } from '../scripts/build-historical-marine-reference.mjs';
 import { unknownGround } from '../js/hist-knowledge-hatch.js';
 
 const rect = (left,bottom,right,top) => [[left,bottom],[right,bottom],[right,top],[left,top],[left,bottom]];
@@ -15,24 +15,23 @@ test('the reference identifies marine water, keeps enclosed water for dated evid
   const outer = rect(0,0,2,2);
   const pond = rect(.5,.5,1.5,1.5);
   const hulls = marineExteriors([{p:[outer,pond],b:[0,0,2,2]}]).map(({p}) => p);
-  const water = marineDifference(dry[0],hulls);
-  assert.ok(contains([2.5,1],water));
-  assert.ok(!contains([1,1],water));
-  assert.equal(marineDifference([rect(4,0,5,1)],hulls),null);
+  const geometry = {type:'MultiPolygon',coordinates:refineMarineReference(dry[0],hulls)};
+  assert.ok(!contains([2.5,1],geometry));
+  assert.ok(contains([1,1],geometry));
+  assert.deepEqual(refineMarineReference([rect(4,0,5,1)],hulls),[[rect(4,0,5,1)]]);
 });
 
 test('the physical reference excludes offshore hatch and dated evidence can restore past land', () => {
-  const ocean = marineDifference(dry[0],[[rect(0,0,2,2)]]);
-  ocean.properties.surface = 'water';
-  const marineReference = {priority:0,source:source('Marine reference'),features:[ocean]};
-  const result = unknownGround(target,coverage,{ land:dry,marineReference,res:.25 });
+  const land = refineMarineReference(dry[0],[[rect(0,0,2,2)]]);
+  const marineReference = {source:source('Marine reference')};
+  const result = unknownGround(target,coverage,{ land,marineReference,res:.25 });
   assert.equal(result.measure.pct,50);
   assert.ok(hits(result,[1.5,1]));
   assert.ok(!hits(result,[2.5,1]));
   assert.equal(result.referenceSurfaceSources[0].source.attribution,'Marine reference');
   const oldLand = {type:'Feature',properties:{surface:'land'},geometry:{type:'Polygon',coordinates:[rect(2,0,2.75,2)]}};
   const evidence = [{priority:3,source:source('Dated survey'),features:[oldLand]}];
-  const dated = unknownGround(target,coverage,{ land:dry,marineReference,evidence,res:.25 });
+  const dated = unknownGround(target,coverage,{ land,marineReference,evidence,res:.25 });
   assert.equal(dated.measure.pct,50);
   assert.ok(dated.datedMeasure.pct < dated.measure.pct);
   assert.ok(hits(dated,[2.5,1]));
