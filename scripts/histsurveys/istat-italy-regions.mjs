@@ -10,8 +10,8 @@ const CONVERTER = fileURLToPath(new URL('./istat_italy_regions.py', import.meta.
 const DIRECTORY = join(tmpdir(), 'intmap-histsurveys-cache', 'istat-italy-regions');
 const ARCHIVE = 'https://www.istat.it/storage/cartografia/confini-amministrativi-storici/';
 const PAGE = 'https://www.istat.it/notizia/confini-statistico-amministrativi-analisi-storica/';
-const {editions, end} = JSON.parse(readFileSync(RECORD, 'utf8'));
-const archiveName = year => 'Limiti_' + year + '.zip';
+const {editions, end, withheldZones} = JSON.parse(readFileSync(RECORD, 'utf8'));
+const inputs = editions.map(edition => ({...edition, file: 'Limiti_' + edition.year + '.zip'})).concat(withheldZones);
 
 export const SOURCE = {
   key: 'istat-italy-regions',
@@ -24,24 +24,24 @@ export const SOURCE = {
   citation: 'Istat, Confini statistico-amministrativi: analisi storica, 1971 and 1981. IntMap took the union of the provinces assigned to each region by the published legal census population table. Istat requires attribution under CC BY 4.0.',
 };
 
-function verify(bytes, {year, sha256}) {
+function verify(bytes, {file, sha256}) {
   if (createHash('sha256').update(bytes).digest('hex') !== sha256) {
-    throw new Error('The ISTAT archive differs from the reviewed census edition: ' + year);
+    throw new Error('The ISTAT archive differs from the reviewed census edition: ' + file);
   }
 }
 
 export async function fetchRaw() {
   mkdirSync(DIRECTORY, {recursive:true});
-  await Promise.all(editions.map(async edition => {
-    const target = join(DIRECTORY, archiveName(edition.year));
+  await Promise.all(inputs.map(async edition => {
+    const target = join(DIRECTORY, edition.file);
     try {
       verify(readFileSync(target), edition);
       return;
     } catch (error) {
       if (error.code !== 'ENOENT') throw error;
     }
-    const response = await fetch(ARCHIVE + archiveName(edition.year), {signal: AbortSignal.timeout(60_000)});
-    if (!response.ok) throw new Error('ISTAT download failed: HTTP ' + response.status + ' for ' + edition.year);
+    const response = await fetch(edition.url ?? ARCHIVE + edition.file, {signal: AbortSignal.timeout(120_000)});
+    if (!response.ok) throw new Error('ISTAT download failed: HTTP ' + response.status + ' for ' + edition.file);
     const bytes = Buffer.from(await response.arrayBuffer());
     verify(bytes, edition);
     const temporary = target + '.' + process.pid + '.tmp';
@@ -51,8 +51,8 @@ export async function fetchRaw() {
 }
 
 export async function harvest() {
-  const archives = editions.map(edition => {
-    const target = join(DIRECTORY, archiveName(edition.year));
+  const archives = inputs.map(edition => {
+    const target = join(DIRECTORY, edition.file);
     verify(readFileSync(target), edition);
     return target;
   });
@@ -69,6 +69,7 @@ export async function harvest() {
   })), dropped: [
     'The provincial archives before the regional system entered into force do not establish equivalent historic regional jurisdictions.',
     'The 1951 census archive shows the outline of present-day Trieste, which was a Free Territory then.',
+    ...withheldZones.map(zone => 'A disputed area shown as assigned by the retrospective delineation has been withheld. ' + zone.citation + '.'),
   ]};
 }
 

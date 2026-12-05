@@ -6,6 +6,26 @@
     {"year": 1971, "day": "1971-10-24", "sha256": "50916f27f04f2c111bfe0bd2e153b5dcf2986a24b1f805a623aba828aaffeed7"},
     {"year": 1981, "day": "1981-10-25", "sha256": "4cb180f3d2894e51bb04cfdffe8a2d66988da1caeb759283cad224cc14d247a2"}
   ],
+  "withheldZones": [
+    {
+      "file": "Limiti1991.zip",
+      "url": "https://www.istat.it/storage/cartografia/confini_amministrativi/non_generalizzati/Limiti1991.zip",
+      "sha256": "4971db08c8b1574f0938c147d3bd1e21bc34c4aa0cbff5d539dd2ec3185435fd",
+      "fields": {
+        "COD_ZONA_C": "43",
+        "PRO_COM_T": "025044",
+        "DEN_ZONA_C": "Monte Marmolada"
+      },
+      "affected": [
+        "trentino-alto-adige",
+        "veneto"
+      ],
+      "citation": "Istat, 1981 census, Belluno, appendix D (Monte Marmolada, dispute recorded since 1971); 1991 special areas, Monte Marmolada, zone 43, Rocca Pietore; Constitutional Court decision 743/1988 cites the decree of 29 May 1982",
+      "reference": "https://lipari.istat.it/digibib/Censimenti%20popolazione/censpop1981/IST0007175VOL2_Caratteristiche_strutturali_popolazione_e_abitazioni/fascicoli_provinciali/IST0004040CP1981_25BL.pdf#page=142",
+      "ruling": "https://www.cortecostituzionale.it/scheda-pronuncia/1988/743",
+      "layer": "Limiti1991/AreeSpeciali1991/ZoneCont_WGS84_1991"
+    }
+  ],
   "regions": [
     ["piemonte", "Piemonte", [1, 2, 3, 4, 5, 6]],
     ["valle-aosta", "Valle d’Aosta", [7]],

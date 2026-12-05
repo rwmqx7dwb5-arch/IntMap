@@ -6,7 +6,8 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 from pyogrio.raw import read
-from pyproj import CRS
+from pyproj import CRS, Transformer
+from pyproj.enums import TransformDirection
 from pyproj.transformer import TransformerGroup
 from shapely import from_wkb, make_valid, normalize, transform, union_all
 from shapely.geometry import MultiPolygon, mapping
@@ -48,10 +49,28 @@ def regions(path, year, roster, work):
     return shapes
 
 
+def disputed_area(path, review, work):
+    stem = work / path.stem
+    with ZipFile(path) as source:
+        for suffix in ('.shp', '.shx', '.dbf', '.prj', '.cpg'):
+            stem.with_suffix(suffix).write_bytes(source.read(review['layer'] + suffix))
+    fields = review['fields']
+    metadata, _, geometries, columns = read(stem.with_suffix('.shp'), columns=list(fields))
+    if CRS.from_user_input(metadata['crs']).to_epsg() != 32632:
+        raise ValueError(f'Unexpected CRS for census zone: {path.name}')
+    expected = [fields[field] for field in metadata['fields']]
+    wkb, = [raw for raw, *values in zip(geometries, *columns) if [str(value) for value in values] == expected]
+    return make_valid(from_wkb(wkb))
+
+
 def compile_editions(roster, paths):
+    count = len(roster['editions'])
+    reviews = roster['withheldZones']
     with TemporaryDirectory(prefix='intmap-istat-regions-') as work:
         editions = [regions(path, entry['year'], roster, Path(work))
-                    for path, entry in zip(paths, roster['editions'], strict=True)]
+                    for path, entry in zip(paths[:count], roster['editions'], strict=True)]
+        withheld = [(review, disputed_area(path, review, Path(work)))
+                    for path, review in zip(paths[count:], reviews, strict=True)]
     original, *later = editions
     if any(not geometry.equals(edition[key]) for edition in later for key, geometry in original.items()):
         raise ValueError('At least one regional boundary differs between the reviewed census editions')
@@ -59,13 +78,22 @@ def compile_editions(roster, paths):
     # EPSG 1133 reproduces the datum conversion in ISTAT's paired 2008 editions.
     options = TransformerGroup(23032, 4326, always_xy=True, allow_ballpark=False).transformers
     datum_operation = {'authority': 'EPSG', 'code': 1133}
-    projection = next(option.transform for option in options if
+    projection = next(option for option in options if
                       any(step.to_json_dict().get('id') == datum_operation for step in option.operations))
-    extent = transform(union_all(list(original.values())), projection, interleaved=False).bounds
+    extent = transform(union_all(list(original.values())), projection.transform, interleaved=False).bounds
+    section_to_geographic = Transformer.from_crs(32632, 4326, always_xy=True)
+    for review, zone in withheld:
+        geographic = transform(zone, section_to_geographic.transform, interleaved=False)
+        native = transform(geographic, lambda x, y: projection.transform(x, y, direction=TransformDirection.INVERSE),
+                           interleaved=False)
+        if native.is_empty or not all(original[key].intersects(native) for key in review['affected']):
+            raise ValueError(f"Census zone does not intersect all cited regions: {review['fields']}")
+        for key in review['affected']:
+            original[key] = normalize(MultiPolygon(polygons(original[key].difference(native))))
     return {
         'extent': extent,
         'units': [{'id': key, 'name': name,
-                   'coordinates': mapping(transform(original[key], projection, interleaved=False))['coordinates']}
+                   'coordinates': mapping(transform(original[key], projection.transform, interleaved=False))['coordinates']}
                   for key, name, _ in roster['regions']],
     }
 
