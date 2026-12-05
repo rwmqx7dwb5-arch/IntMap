@@ -451,7 +451,7 @@ export function recordFiles() {
   const tiers = fs.readdirSync(path.join(ROOT, 'data')).filter((n) => /^hist-admin\d+\.js$/.test(n)).sort().map((n) => 'data/' + n);
   /* (hist-reconstruction) a reconstruction is derived, but from a cited timeline of the unit itself — the outline
      carried back on «Wikidata says the name was founded in D» is the weaker claim and yields to it too */
-  const surveyed = HIST_ADMIN_GAPS.filter((g) => (g.derived === false || g.reconstructed) && fs.existsSync(path.join(ROOT, g.file))).map((g) => g.file);
+  const surveyed = HIST_ADMIN_GAPS.filter((g) => !g.tier && (g.derived === false || g.reconstructed) && fs.existsSync(path.join(ROOT, g.file))).map((g) => g.file);
   return tiers.concat(surveyed);
 }
 /* ══ (hist-reconstruction) THE SAME UNIT, BY ITS IDENTIFIER — NOT ONLY BY WHERE ITS SAMPLES FALL ══════════════

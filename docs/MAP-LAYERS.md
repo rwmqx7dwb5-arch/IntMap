@@ -2138,6 +2138,11 @@ API ホストを含むか目録を import するファイルの行表（`{id:'<k
   ウラル州とシベリア地方は、ライブタイルに一部の線しかない場所でも確認済みの同梱輪郭を描く。Rusmap の抽出資料（ODbL 1.0）は
   `scripts/histsurveys/rusmap-record.json` に、配信用の派生データは `data/hist-admin-surveys-rusmap.js` に置く。
 
+  北樺太の亜港・ルイコフスコエ軍政署管区は第2級の史料束 `data/hist-admin-districts.js` で扱う。
+  市川與一郎の1920年図で郡界を復元し、管轄を記した1925年1月11日付『イズベスチヤ』と照合した。
+  外周と返還区域は第1級の占領行政記録に従い、東側の軍政署管区は1925年4月14日の引継ぎで終了する。
+  地図には両管区が接する内部線を追加し、地図と Atlas に軍政と法的主権を別々に提供する。
+
 - ⚠⚠⚠ **どの記録も述べていない区分は、IntMap が史実から復元する** — `data/hist-admin-recon.js`
   （`window.__HISTADMRECON`）。生成は `scripts/build-hist-admin-recon.mjs`、門は `npm run check:histrecon`、
   **方法・調書の形式・判定基準・対象の選び方の正本は `docs/HIST-RECONSTRUCTION.md`**（ここに書き写さない）。

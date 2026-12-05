@@ -757,6 +757,7 @@ window.IntMapPageI18N.define('ja', {
     "政府統計の総合窓口（e-Stat）国勢調査 2020 年 小地域（町丁・字等別）境界データ — 明治の府県の復元で旧村を切り分ける部品": "国勢調査 2020 年の小地域の境界——明治の府県の間を移った 1889 年以前の旧村を切り分けるのに使う。",
     "Virtual Shanghai (ENP-China Project) — Provinces in Republican China, 1912-1949 (CC0 1.0)": "中華民国の省（1912–49 年）。出典が述べる期間のとおりに、OpenHistoricalMap に記録が無い土地で描く。",
     "Electronic Repository of Russian Historical Statistics (RISTAT) — Russian Empire Historical GIS Maps, 1897 (CC0 1.0)": "1897 年の国勢調査時点の県・州・郡。ウラリスク州とクルスク県は、境界の連続を当時の記録で確認できる期間にも同じ輪郭を使用します。北樺太では条約や引継ぎ記録の境に沿って郡の輪郭を結合・切り分けています。",
+    "Ichikawa Yōichirō — Sakhalin administrative map (1920, public domain)": "当時の郡界を原図から復元し、占領下の二つの軍政署管区と法的主権を別々の史料から示します。",
     "Historical Map of Russia (Rusmap) — historical governorates (ODbL 1.0)": "当時の地図・行政記録と照合した県の概略境界。Rusmap の抽出データと配信する境界データを、独立した ODbL 1.0 のデータベースとして提供します。境界は IntMap から配信します。",
     "Transcultural Empire project — first-level subdivisions of the RSFSR in the 1926 census (CC BY 4.0)": "1926 年ソ連国勢調査の GIS による RSFSR 直轄区分の境界。当時の行政記録で所属を確認し、下位の区分は親区分と一体に描きます。境界は IntMap から配信します。",
     "Victor Gay, TRF-GIS — Départements of metropolitan France, 1870–1940 (CC BY 4.0)": "1870〜1940年のフランス本土の県境を年ごとに収録。1871年のアルザス＝ロレーヌ割譲と1919年の復帰を反映しています。",

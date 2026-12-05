@@ -6,6 +6,7 @@ await heavyEntry(import.meta.url);
 // Derive the published instruments from the pinned bundles in this checkout.
 const steps = [
   ['build-hist-admin-recon.mjs', '--refresh-governance'],
+  ['build-hist-admin-districts.mjs'],
   ['build-border-coast.mjs'],
   ['build-hist-courses.mjs', '--rebasis'],
   ['build-border-provenance.mjs', '--gaps'],

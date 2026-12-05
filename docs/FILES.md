@@ -2253,6 +2253,7 @@ data/hist-kuni.js                 **IntMap 自身が導出した**日本の令�
                                   z10 ラスタ、名前は Wikidata（CC0）。生成は scripts/build-hist-kuni.mjs
                                   （docs/MAP-LAYERS.md §7.7 に、なぜ同梱できる既製データセットが無いか）
 data/hist-admin-changes.json      測量時点の市町村境と移管日から復元した行政区変更。scripts/build-hist-admin-changes.mjs から再生成する。
+data/hist-admin-districts.js      第2級の史料補足。北樺太の軍政署管区を1920年図と引継ぎ記録から復元する。scripts/build-hist-admin-districts.mjs が生成。
 data/hist-admin-fill.js           **IntMap 自身が遡らせた**現代の第1級区分（`window.__HISTADMFILL`）。
                                   形は同梱の Natural Earth 10m（public domain・data/admin1-world.json.gz を
                                   読む。2 本目の写しを作らない）、**有効期間は Wikidata が述べる発足日**

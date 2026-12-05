@@ -81,7 +81,7 @@ const RECORDS_ONLY = args.includes('--records-only');
 const TOP = 'top-level';
 const REGION_DIR = /^[a-z][a-z0-9-]*$/;
 const REGION_ARG = argOf('--region', null);
-const RECON_GAPS = HIST_ADMIN_GAPS.filter((g) => g.reconstructed);
+const RECON_GAPS = HIST_ADMIN_GAPS.filter((g) => g.reconstructed && !g.tier);
 /** the gap entry a region builds into (null / 'top-level' → the record without a region) */
 export const gapOfRegion = (r) => RECON_GAPS.find((g) => (g.region || null) === (r == null || r === TOP ? null : r)) || null;
 const G = gapOfRegion(null);

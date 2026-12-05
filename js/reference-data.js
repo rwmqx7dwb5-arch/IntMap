@@ -681,6 +681,8 @@ export const IntMapRefData = (function(){
      cite:'Christian Henriot (author), Pierre-Henri Dubois (cartographer), Provinces in Republican China, Virtual Shanghai / ENP-China Project, https://www.virtualshanghai.net/Maps/Base?ID=2210.'},
     {n:'Electronic Repository of Russian Historical Statistics (RISTAT) — Russian Empire Historical GIS Maps, 1897 (CC0 1.0)',u:'https://doi.org/10.34894/NQOASN',lic:'CC0 1.0 with a request for attribution',licUrl:'https://creativecommons.org/publicdomain/zero/1.0/',credit:false,
      cite:'Electronic Repository of Russian Historical Statistics, 18th - 21st centuries, https://ristat.org/, Version I (2020): Russian Empire Historical GIS Maps (1897). DataverseNL, https://doi.org/10.34894/NQOASN.'},
+    {n:'Ichikawa Yōichirō — Sakhalin administrative map (1920, public domain)',u:'https://ndlsearch.ndl.go.jp/books/R100000002-I000000564298',lic:'Public Domain Mark 1.0',licUrl:'https://creativecommons.org/publicdomain/mark/1.0/',credit:false,
+     cite:'市川與一郎『薩哈嗹州及沿海州全圖』、1920年12月25日。国立国会図書館デジタルコレクション 948665。'},
     {n:'Historical Map of Russia (Rusmap) — historical governorates (ODbL 1.0)',u:'https://rusmap.org/data/',lic:'ODbL 1.0',licUrl:'https://opendatacommons.org/licenses/odbl/1-0/',credit:true,
      cite:'Historical Map of Russia, rusmap.org. Selected administrative outlines.'},
     {n:'Transcultural Empire project — first-level subdivisions of the RSFSR in the 1926 census (CC BY 4.0)',u:'https://doi.org/10.11588/data/10064',lic:'CC BY 4.0',licUrl:'https://creativecommons.org/licenses/by/4.0/',credit:true,

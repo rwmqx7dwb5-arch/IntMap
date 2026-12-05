@@ -53,6 +53,7 @@ const JOBS = Object.freeze({
       'data/border-provenance-gaps.json',
       'data/data-facts.json',
       'data/governance-ledger.json',
+      'data/hist-admin-districts.js',
       'data/hist-admin-recon-east-asia.js',
       'data/hist-admin-recon-sasia-oceania.js',
       'data/hist-admin-recon-siberia.js',

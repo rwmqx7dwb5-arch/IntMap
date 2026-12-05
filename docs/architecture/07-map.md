@@ -746,7 +746,8 @@ M5 以上の実際の地震について、今後 1 日・1 週間・1 か月・1
   `hist-kuni` / `hist-admin-fill` / `hist-admin-surveys` / `hist-admin-surveys-nc` /
   `hist-admin-surveys-rusmap` / `hist-admin-surveys-ristat-rsfsr` / `hist-admin-surveys-transcultural` / `hist-admin-surveys-ohm-rsfsr` /
   `hist-admin-recon` / `hist-admin-recon-east-asia` / `hist-admin-recon-sasia-oceania` / `hist-admin-recon-siberia`）の全リング **146,979 本**について「描く run」を
-  印す。束は `data/` を走査して発見し（`discoverBundles()`）、`--check` は印された束の集合が `data/` の束の集合と厳密に一致することを要求する。各
+  印す。束は `data/` を走査して発見し（`discoverBundles()`）、`--check` は印された束の集合が走査結果と一致することを要求する。
+  史料が示す隣接区分の内部線を同梱する第2級の補足記録は、外周を描画する海岸線印の対象から外す。各
   エントリは自分のグローバル名（`global`）を持つ。面積 0 のリングは描かない（束からは削らない）。印の**読み手は `js/border-coast.js`** ただ1つで、
   `js/time-borders.js` と `js/time-admin1.js` が呼び、run だけをつないだ MultiLineString を線用の source（`imtb-ln-src` / `imta-ln-src` /
   `imta2-ln-src`）へ流す。多角形は `imtb-fill` / `imta-src` / `imta2-src` に残る。規則は地方区分にも同じ定数で効き、帯は記録ごと

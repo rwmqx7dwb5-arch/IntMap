@@ -289,7 +289,7 @@ export function discoverBundles(dir = join(ROOT, 'data')) {
     if (!/"rings"\s*:\s*\[/.test(src)) continue;      /* cheap: do not evaluate 9.7 MB to learn it has no pool */
     let d = null;
     try { const w = {}; new Function('window', src)(w); d = w[m[1]]; } catch (_) { continue; }
-    if (!ringPool(d)) continue;
+    if (!ringPool(d) || d.borderDrawing === 'internal-boundaries') continue;
     out.push({ key: keyFor(m[1]), file, global: m[1] });
   }
   return out;

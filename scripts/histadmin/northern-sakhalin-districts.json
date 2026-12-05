@@ -1,0 +1,56 @@
+{
+  "parent": "Northern-Sakhalin:Japanese-military-administration",
+  "level": 5,
+  "firstFullMonth": "1920-09-01",
+  "organizationMonth": "1920-08",
+  "map": {
+    "title": "市川與一郎『薩哈嗹州及沿海州全圖』1920年12月25日、縮尺1:1,250,000",
+    "url": "https://ndlsearch.ndl.go.jp/books/R100000002-I000000564298",
+    "image": "https://dl.ndl.go.jp/api/iiif/948665/R0000002/full/full/0/default.jpg",
+    "sha256": "f27055e52c3e66fe58df27e00e5c915e3011ea958ec111392c035f3a0414b9e3",
+    "licence": "Public Domain Mark",
+    "reviewImage": "Scan rotated to north-up and resized to 1142 × 1720",
+    "primeMeridian": 30.327358333333333,
+    "referenceMeridian": "https://www.govinfo.gov/content/pkg/GOVPUB-W-d2bfd41bd7134310b49d5aa8d410782a/pdf/GOVPUB-W-d2bfd41bd7134310b49d5aa8d410782a.pdf#page=99",
+    "gridIntersections": [[452,259,110,54],[788,263,112,54],[445,832,110,52],[797,834,112,52],[431,1415,110,50],[805,1423,112,50]],
+    "districtLinePixels": [[849,149],[847,195],[848,250],[845,340],[845,420],[843,520],[843,610],[841,700],[840,800],[839,880],[838,950],[838,988],[837,1025],[836,1060],[835,1100],[836,1135],[835,1180],[834,1220],[833,1280],[833,1350],[833,1419]],
+    "extensionsPixels": [[850,72],[832,1460]],
+    "verification": "The Japanese legend identifies the dash-dot line as a subdivision boundary. Two archive controls, Cape Yelizavety and Pogibi, compare within 4.6 km and 7.7 km of modern coastal references. The extensions are discarded outside the independently sourced parent footprint."
+  },
+  "districts": [
+    {"id":"Northern-Sakhalin:Aleksandrovsk-military-district","names":{"en":"Aleksandrovsk Military Administration District","ja":"亜港軍政署管区","local":"亜港軍政署管区"},"side":"west"},
+    {"id":"Northern-Sakhalin:Rykovskoye-military-district","names":{"en":"Rykovskoye Military Administration District","ja":"ルイコフスコエ軍政署管区","local":"ルイコフスコエ軍政署管区"},"side":"east","to":"1925-04-14"}
+  ],
+  "sources": [
+    {
+      "title":"Известия № 9 (2342), 11 января 1925 г.",
+      "url":"https://docs.historyrussia.org/ru/nodes/138039",
+      "says":"The Aleksandrovsk office exercised authority in the Aleksandrovsk district, and the Rykovskoye office in the Tym district."
+    },
+    {
+      "title":"薩哈嗹軍政部官報第1号、薩軍令第14号",
+      "url":"https://www.digital.archives.go.jp/item/3152866",
+      "says":"On 30 August 1920 the expeditionary commander issued an order governing rulemaking power of the military administration, district offices and branch offices within their respective civil jurisdictions. Issue 1 made the order effective on publication."
+    },
+    {
+      "title":"薩哈嗹州派遣軍軍政部 1922年5月1日現在職業統計",
+      "url":"https://www.jacar.archives.go.jp/das/meta/B13080408800",
+      "says":"The military administration records the Aleksandrovsk and Rykov offices separately in its occupational census."
+    },
+    {
+      "title":"大田篠吉『従軍中の視察記 サガレン案内』付図、1923年",
+      "url":"https://commons.wikimedia.org/wiki/File:NDL971960_%E3%82%B5%E3%82%AC%E3%83%AC%E3%83%B3%E6%A1%88%E5%86%85_-_%E5%BE%93%E8%BB%8D%E4%B8%AD%E3%81%AE%E8%A6%96%E5%AF%9F%E8%A8%98_%E9%99%84%E3%83%BB%E5%B0%BC%E6%B8%AF%E3%81%AE%E6%82%B2%E6%83%A8%E4%BA%8B_part1.pdf",
+      "says":"The map corroborates the east-west jurisdictions and their north-south division, calling the western district Mikhailovskii. Its sketch does not resolve the surveyed course."
+    },
+    {
+      "title":"竹野学『保障占領下北樺太における日本人の活動 (1920–1925)』p. 34, note 22",
+      "url":"https://eprints.lib.hokudai.ac.jp/repo/huscap/all/52284/ES_62%283%29_031.pdf#page=5",
+      "says":"The study cites the General Staff history pp. 851–852 for the two districts created in August 1920. Continental territory initially under Aleksandrovsk is outside this island reconstruction."
+    },
+    {
+      "title":"Доклад председателя Сахалинского ревкома, апрель 1925 г., документ 242",
+      "url":"https://ru.djvu.online/file/626BPiGD73cub#:~:text=закончилась%20эвакуация%20японских%20войск",
+      "says":"The chairman reports that the Japanese evacuated and transferred civil power in the Rykovskoye district on 14 April. The report counts four local administrative departments headed by garrison chiefs, distinct from the two district offices documented by the Japanese General Staff."
+    }
+  ]
+}

@@ -87,6 +87,7 @@ export const HIST_ADMIN_GAPS = [
   { file: 'data/hist-admin-recon-east-asia.js', global: '__HISTADMRECON_EAST_ASIA', set: 'histadmrecon_east_asia', derived: true, reconstructed: true, region: 'east-asia' },
   { file: 'data/hist-admin-recon-sasia-oceania.js', global: '__HISTADMRECON_SASIA_OCEANIA', set: 'histadmrecon_sasia_oceania', derived: true, reconstructed: true, region: 'sasia-oceania' },
   { file: 'data/hist-admin-recon-siberia.js', global: '__HISTADMRECON_SIBERIA', set: 'histadmrecon_siberia', derived: true, reconstructed: true, region: 'siberia', fullGeometry: true },
+  { file: 'data/hist-admin-districts.js', global: '__HISTADMDISTRICTS', set: 'histadmdistricts', derived: true, reconstructed: true, fullGeometry: true, tier: 'a2' },
 ];
 export const IntMapBorderCoast = (function () {
   let _D = null, _P = null;
