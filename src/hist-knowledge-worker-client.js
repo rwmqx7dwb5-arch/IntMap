@@ -7,7 +7,7 @@ export function startHistoricalCoverage(polities, units, fallback, options) {
   try {
     worker = new Worker(new URL('./hist-knowledge-worker.js', import.meta.url), { type: 'module' });
   } catch (_) {
-    return { promise: runOnPage(), cancel() {} };
+    return { promise: Promise.resolve().then(runOnPage), cancel() {} };
   }
 
   let cancel;
@@ -22,7 +22,7 @@ export function startHistoricalCoverage(polities, units, fallback, options) {
     worker.onerror = error => {
       error.preventDefault();
       stop();
-      runOnPage().then(resolve, reject);
+      Promise.resolve().then(runOnPage).then(resolve, reject);
     };
     try { worker.postMessage(options ? { polities, units, options } : { polities, units }); }
     catch (error) { stop(); reject(error); }

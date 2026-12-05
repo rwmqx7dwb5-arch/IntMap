@@ -60,10 +60,11 @@ function restrictToLand(polities, land, surface) {
   return { polities: clipped, referencePolities: referencePolities || clipped, sources: surface ? [...surface.sources] : [] };
 }
 
-function subtractKnown(polys, records) {
+function subtractKnown(polys, records, clippedToLand) {
   const cuts = records.map(record => record.polygon);
   try {
-    const land = polygonClipping.union(polys);
+    // A single polygon from the land intersection is already normalized by the clipper.
+    const land = clippedToLand && polys.length === 1 ? polys : polygonClipping.union(polys);
     let missing;
     try { missing = polygonClipping.difference(land, ...cuts); }
     catch (_) { missing = polygonClipping.difference(land, polygonClipping.union(...cuts)); }
@@ -113,7 +114,8 @@ function gapLabel(polygons, resolution) {
  * The separately returned world measure retains exclusive cell ownership.
  */
 export function unknownGround(polities, units, opts = {}) {
-  const surface = opts.land ? restrictToLand(polities, opts.land, opts.surface)
+  const clippedToLand = !!opts.land;
+  const surface = clippedToLand ? restrictToLand(polities, opts.land, opts.surface)
     : { polities, referencePolities: polities, sources: [] };
   polities = surface.polities;
   const res = opts.res || KNOW.res;
@@ -128,7 +130,7 @@ export function unknownGround(polities, units, opts = {}) {
     const covered = records.filter(record => boxes.some(box => overlaps(box, record.box)));
     let missing = pol.polys, fraction = 0;
     if (covered.length) {
-      const result = subtractKnown(pol.polys, covered);
+      const result = subtractKnown(pol.polys, covered, clippedToLand);
       missing = result.missing;
       if (!missing.length) continue;
       const total = area(multi(result.land));
