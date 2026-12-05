@@ -943,6 +943,7 @@ hist-admin-changes.js             史料に基づく行政区変更を形状・�
 hist-admin-frontiers.js           政体の両側・日付・外周の照合で、同じ歴史境界の区分線だけを既存の国境線に譲る。
 hist-admin-frontier-paths.js      共有境界の外周を同定する Geoscience Australia の現行州境。対象日への移動時だけ読む。
 hist-country-courses.js           条約等が日付を示す国境変更を両国の輪郭と共有する区間の線に適用する。
+admin-display-hierarchy.js        出典・管轄域・有効日に基づき、行政区分の境界線と歴史地名の表示階層を決める
 admin-present.js                  過去の日付の**国境**が今と同じ所を決める純関数（`makeRegion`・`PRESENT_EPS_KM`）と、線を切る道具
                                   （`clipLines`・`ownPieces`・`rowIsToday`）。time-borders.js（国境）がそこを現在の線で描く（docs/MAP-LAYERS.md §7.7）
 admin-continuity.js               過去の日付の**地方区分**で今の線を描く土地を決める純関数——変更を追跡している資料がその土地を対象にし
